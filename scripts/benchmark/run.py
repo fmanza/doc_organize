@@ -17,6 +17,11 @@ Subcomandos:
 ``agreement``
     Acuerdo (kappa de Cohen por eje) entre la hoja a ciegas ya rellenada y la referencia.
 
+``compare``
+    Compara dos configuraciones ya medidas con ``run`` (cada una en su carpeta, con la misma referencia, tramo y
+    semilla) sin volver a clasificar: ``run`` guarda en ``contextos/`` el contexto de cada configuración y
+    repetición. Escribe ``comparacion.md`` en ``--out``.
+
 La referencia y los informes contienen nombres de documentos reales: `--out` tiene que estar **fuera** del repositorio
 (se rechaza si no) y la referencia no se sube nunca.
 
@@ -29,6 +34,8 @@ Uso (desde la raíz del repo, con el `.venv`):
 
     python scripts/benchmark/run.py blind-sheet --gold <referencia.xlsx> --size 50 --out <carpeta fuera del repo>
     python scripts/benchmark/run.py agreement --gold <referencia.xlsx> --blind <hoja_a_ciegas.xlsx> --out <carpeta>
+    python scripts/benchmark/run.py compare --gold <referencia.xlsx> --baseline <carpeta de run> \
+        --candidate <carpeta de run> [--baseline-config NOMBRE] [--candidate-config NOMBRE] --out <carpeta>
 """
 
 from __future__ import annotations
@@ -78,6 +85,8 @@ ABLATIONS = ("whole_word", "no_divide", "head_only", "tie_abstain")
 #: Caracteres de título + comienzo que mira la ablación `head_only` (como `TAG_AXIS_TEXT_CHARS` en los ejes que etiquetan).
 HEAD_CHARS = 6000
 DEFAULT_COLUMNS = {"domains": "dominio_ok", "material_types": "tipo_ok"}
+#: Subcarpeta de `--out` con el contexto en seco de cada configuración y repetición (para `compare`).
+CONTEXTS_DIR = "contextos"
 
 
 # --- entrada y salida ------------------------------------------------------------------------------------------------
@@ -454,6 +463,9 @@ async def _run(args: argparse.Namespace) -> None:
         "seed": args.seed,
         "documents": len(documents),
         "labelled": len(gold.labels),
+        "columns": columns,
+        "roots": roots,
+        "gold_keys": sorted(labelled),
         "runs": [],
     }
     contexts: dict[str, list[Context]] = {}
@@ -464,11 +476,15 @@ async def _run(args: argparse.Namespace) -> None:
             print(f"[benchmark] {config['name']} ({repetition + 1}/{args.repeat}) sobre {len(documents)} documentos…", flush=True)
             context, seconds = await _dry_run(project, documents, gold, roots, config)
             contexts.setdefault(config["name"], []).append(context)
+            context_file = _context_file(config["name"], repetition)
+            (out / context_file).parent.mkdir(exist_ok=True)
+            (out / context_file).write_text(context.model_dump_json(), encoding="utf-8")
             stats = context.ai_stats
             record["runs"].append(
                 {
                     "config": config["name"],
                     "repetition": repetition,
+                    "context_file": context_file,
                     "seconds": round(seconds, 1),
                     "settings": {key: str(value) for key, value in config.items()},
                     "template_sha256": _sha256(Path(config["template"]).read_bytes()),
@@ -483,6 +499,11 @@ async def _run(args: argparse.Namespace) -> None:
     (out / "informe.md").write_text(report, encoding="utf-8")
     (out / "run.json").write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[benchmark] informe: {out / 'informe.md'}")
+
+
+def _context_file(name: str, repetition: int) -> str:
+    """Ruta, relativa a `--out`, del contexto en seco de una configuración y repetición."""
+    return f"{CONTEXTS_DIR}/{re.sub(r'[^0-9A-Za-z._-]', '_', name)}.{repetition}.json"
 
 
 def _profile_sha(root: Path) -> str | None:
@@ -553,19 +574,34 @@ def _report(
         lines += ["", "Si el rango es comparable a la diferencia entre configuraciones, no se decide (§9.3.7)."]
     baseline = configs[0]["name"]
     for config in configs[1:]:
-        comparison = compare_classifications(
-            contexts[baseline][0], contexts[config["name"]][0], gold, roots=roots, seed=args.seed, margin=args.margin
+        lines += _comparison_section(
+            baseline, config["name"], contexts[baseline][0], contexts[config["name"]][0], gold, roots, args.seed, args.margin
         )
-        verdict = "pasa la puerta" if comparison.non_inferior and comparison.improved else "no pasa la puerta"
-        lines += ["", f"## {config['name']} frente a {baseline} ({verdict})", "", comparison.to_markdown()]
         if args.repeat > 1:
             lines.append("\nComparación con la primera repetición de cada configuración; el ruido, arriba.")
-        if comparison.unpaired:
-            lines.append(f"\n{len(comparison.unpaired)} documentos sin parear.")
     models = {run.model_for_task("classify") for runs in contexts.values() for run in runs if run.model_for_task("classify")}
     if any(model and "claude" in model.casefold() for model in models):
         lines += ["", "> Aviso (§9.3.9): hay resultados con modelos Claude y la referencia la propuso en su mayoría Claude; léelos aparte."]
     return "\n".join(lines) + "\n"
+
+
+def _comparison_section(
+    baseline_name: str,
+    candidate_name: str,
+    baseline: Context,
+    candidate: Context,
+    gold: GoldStandard,
+    roots: Sequence[str] | None,
+    seed: int,
+    margin: float,
+) -> list[str]:
+    """La comparación pareada de `candidate` con `baseline` y el veredicto de la puerta."""
+    comparison = compare_classifications(baseline, candidate, gold, roots=roots, seed=seed, margin=margin)
+    verdict = "pasa la puerta" if comparison.non_inferior and comparison.improved else "no pasa la puerta"
+    lines = ["", f"## {candidate_name} frente a {baseline_name} ({verdict})", "", comparison.to_markdown()]
+    if comparison.unpaired:
+        lines.append(f"\n{len(comparison.unpaired)} documentos sin parear.")
+    return lines
 
 
 def _small_support_warning(report: Any) -> list[str]:
@@ -643,6 +679,73 @@ def _agreement(args: argparse.Namespace) -> None:
     print(f"[benchmark] acuerdo: {out / 'acuerdo.md'}")
 
 
+# --- comparar mediciones guardadas -----------------------------------------------------------------------------------
+
+
+def _stored_run(folder: Path, config: str | None) -> tuple[dict[str, Any], Context, str]:
+    """El `run.json` de una carpeta de `run`, el contexto guardado de la configuración pedida (primera repetición) y
+    su nombre. Sin `config`, la carpeta tiene que tener una sola configuración."""
+    path = folder / "run.json"
+    if not path.is_file():
+        sys.exit(f"{folder}: no tiene run.json; no es una carpeta de `run`.")
+    record: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    names = list(dict.fromkeys(run["config"] for run in record["runs"]))
+    if config is None:
+        if len(names) != 1:
+            sys.exit(f"{folder}: tiene varias configuraciones ({', '.join(names)}); elige una con --baseline-config / --candidate-config.")
+        config = names[0]
+    runs = [run for run in record["runs"] if run["config"] == config and run["repetition"] == 0]
+    if not runs:
+        sys.exit(f"{folder}: no tiene la configuración {config!r} (tiene {', '.join(names)}).")
+    if "context_file" not in runs[0] or "gold_keys" not in record:
+        sys.exit(f"{folder}: se midió sin guardar el contexto (antes de `compare`); hay que repetir la medición con `run`.")
+    context_path = (folder / runs[0]["context_file"]).resolve()
+    if folder.resolve() not in context_path.parents:
+        sys.exit(f"{folder}: run.json apunta a un contexto fuera de la carpeta ({runs[0]['context_file']}).")
+    return record, Context.model_validate_json(context_path.read_text(encoding="utf-8")), config
+
+
+def _comparable(baseline: Mapping[str, Any], candidate: Mapping[str, Any], gold_sha256: str) -> str | None:
+    """Por qué dos mediciones no se pueden parear, o `None` si se puede."""
+    if baseline["gold_sha256"] != gold_sha256 or candidate["gold_sha256"] != gold_sha256:
+        return "las mediciones no se hicieron con esta referencia (su huella no coincide); compara con la referencia que usaron."
+    for field, what in (("split", "tramo"), ("seed", "semilla"), ("gold_keys", "documentos"), ("roots", "raíces"), ("columns", "columnas")):
+        if baseline.get(field) != candidate.get(field):
+            return f"las mediciones tienen distinto {what} ({field}); no se pueden parear."
+    return None
+
+
+def _compare(args: argparse.Namespace) -> None:
+    out = _safe_out(args.out)
+    baseline_record, baseline, baseline_name = _stored_run(args.baseline, args.baseline_config)
+    candidate_record, candidate, candidate_name = _stored_run(args.candidate, args.candidate_config)
+    problem = _comparable(baseline_record, candidate_record, _sha256(args.gold.read_bytes()))
+    if problem:
+        sys.exit(problem)
+    if (args.baseline.resolve(), baseline_name) == (args.candidate.resolve(), candidate_name):
+        sys.exit("--baseline y --candidate son la misma configuración de la misma carpeta.")
+    gold = _subset(load_gold_xlsx(args.gold, columns=baseline_record["columns"]), set(baseline_record["gold_keys"]))
+    roots = baseline_record["roots"]
+    seed = int(baseline_record["seed"])
+    from doc_organize import evaluate_classification
+
+    lines = [
+        "# Comparación de mediciones guardadas",
+        "",
+        f"doc_organize {__version__} · tramo `{baseline_record['split']}` · {len(gold.labels)} documentos etiquetados · semilla {seed}",
+        "",
+        "> Privado: contiene nombres de documentos reales. No subir al repositorio.",
+    ]
+    for label, folder, name, context in (
+        ("Partida", args.baseline, baseline_name, baseline),
+        ("Candidata", args.candidate, candidate_name, candidate),
+    ):
+        lines += ["", f"## {label}: {name} ({folder.name})", "", evaluate_classification(context, gold, roots=roots).to_markdown(detail=True)]
+    lines += _comparison_section(baseline_name, candidate_name, baseline, candidate, gold, roots, seed, args.margin)
+    (out / "comparacion.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"[benchmark] comparación: {out / 'comparacion.md'}")
+
+
 # --- CLI -------------------------------------------------------------------------------------------------------------
 
 
@@ -682,6 +785,15 @@ def main(argv: Sequence[str] | None = None) -> None:
     agreement.add_argument("--blind", type=Path, required=True)
     agreement.add_argument("--out", type=Path, required=True)
 
+    compare = commands.add_parser("compare", help="comparar dos configuraciones ya medidas con `run`, sin volver a clasificar")
+    compare.add_argument("--gold", type=Path, required=True, help="la referencia .xlsx con la que se midieron")
+    compare.add_argument("--baseline", type=Path, required=True, help="carpeta --out de `run` con la configuración de partida")
+    compare.add_argument("--candidate", type=Path, required=True, help="carpeta --out de `run` con la candidata (puede ser la misma)")
+    compare.add_argument("--baseline-config", default=None, help="nombre de la configuración de partida si la carpeta tiene varias")
+    compare.add_argument("--candidate-config", default=None, help="nombre de la candidata si la carpeta tiene varias")
+    compare.add_argument("--margin", type=float, default=0.03, help="margen de no inferioridad (0,03 = 3 puntos)")
+    compare.add_argument("--out", type=Path, required=True, help="carpeta de salida, fuera del repositorio")
+
     args = parser.parse_args(argv)
     if args.command == "run":
         if args.repeat < 1:
@@ -693,6 +805,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         asyncio.run(_run(args))
     elif args.command == "blind-sheet":
         _blind_sheet(args)
+    elif args.command == "compare":
+        _compare(args)
     else:
         _agreement(args)
 

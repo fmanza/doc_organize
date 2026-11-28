@@ -6,6 +6,13 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Added
+
+- **Benchmark** (`scripts/benchmark/run.py`, no se empaqueta): `run` guarda en `contextos/` el contexto en seco de cada
+  configuración y repetición, y en `run.json` los documentos medidos, las raíces y las columnas. El subcomando nuevo
+  `compare` compara de forma pareada (la misma puerta) dos configuraciones medidas en ejecuciones distintas sin volver
+  a clasificar, y rechaza las que no se pueden parear (otra referencia, tramo, semilla o documentos).
+
 ## [2.7.0] - 2026-11-28
 
 La IA puede clasificar todos los documentos (P3, tras el cierre de F0) y la puerta de `compare_classifications` deja de

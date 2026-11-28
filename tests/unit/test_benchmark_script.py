@@ -219,3 +219,128 @@ def test_strata_missing_from_the_saved_context_are_reported(bench: ModuleType) -
 
     assert bench._missing_strata(rows, Counter({"riesgos": 10, "sin-clasificar": 3}), "dominio_doc_organize") == []
     assert bench._missing_strata(rows, Counter({"calidad": 10}), "dominio_doc_organize") == ["riesgos", "sin-clasificar"]
+
+
+def test_context_files_have_a_safe_name(bench: ModuleType) -> None:
+    assert bench._context_file("ia qwen/14b", 1) == "contextos/ia_qwen_14b.1.json"
+
+
+def _reference(tmp_path: Path, domains: list[str]) -> Path:
+    workbook = Workbook()
+    sheet = workbook.active
+    assert sheet is not None
+    sheet.title = "Referencia"
+    sheet.append(["documento", "dominio_ok"])
+    for i, domain in enumerate(domains):
+        sheet.append([f"ENS/d{i}.pdf", domain])
+    path = tmp_path / "referencia.xlsx"
+    workbook.save(path)
+    return path
+
+
+def _assigned(domains: list[str]) -> Context:
+    by_domain: dict[str, list[DomainDocument]] = {}
+    for i, domain in enumerate(domains):
+        by_domain.setdefault(domain, []).append(
+            DomainDocument(
+                source_path=f"/mnt/e/ENS/d{i}.pdf", markdown_path="x.md", json_path="x.json", title="t", document_type="pdf", confidence=0.5
+            )
+        )
+    return Context(
+        project_name="p",
+        created_at="2026-11-28T00:00:00+00:00",
+        updated_at="2026-11-28T00:00:00+00:00",
+        domains=[Domain(slug=slug, name=slug, documents=documents) for slug, documents in by_domain.items()],
+    )
+
+
+def _stored(bench: ModuleType, folder: Path, reference: Path, configs: dict[str, Context], **changes: object) -> Path:
+    """Una carpeta como la que deja `run`: run.json y el contexto de cada configuración."""
+    import json
+
+    folder.mkdir()
+    runs = []
+    for name, context in configs.items():
+        context_file = bench._context_file(name, 0)
+        (folder / context_file).parent.mkdir(exist_ok=True)
+        (folder / context_file).write_text(context.model_dump_json(), encoding="utf-8")
+        runs.append({"config": name, "repetition": 0, "context_file": context_file})
+    record = {
+        "gold_sha256": bench._sha256(reference.read_bytes()),
+        "split": "calibrate",
+        "seed": 0,
+        "columns": {"domains": "dominio_ok"},
+        "roots": ["/mnt/e"],
+        "gold_keys": [f"ENS/d{i}.pdf" for i in range(10)],
+        "runs": runs,
+    } | changes
+    (folder / "run.json").write_text(json.dumps(record), encoding="utf-8")
+    return folder
+
+
+def test_compare_pairs_two_saved_runs_without_classifying_again(bench: ModuleType, tmp_path: Path) -> None:
+    truth = ["calidad"] * 5 + ["riesgos"] * 5
+    reference = _reference(tmp_path, truth)
+    baseline = _stored(bench, tmp_path / "partida", reference, {"reglas": _assigned(["calidad"] * 10)})
+    candidate = _stored(bench, tmp_path / "candidata", reference, {"otra": _assigned(["calidad"] * 10), "ia": _assigned(truth)})
+
+    bench.main(
+        ["compare", "--gold", str(reference), "--baseline", str(baseline), "--candidate", str(candidate), "--candidate-config", "ia"]
+        + ["--out", str(tmp_path / "salida")]
+    )
+
+    report = (tmp_path / "salida" / "comparacion.md").read_text(encoding="utf-8")
+    assert "## Partida: reglas (partida)" in report and "## Candidata: ia (candidata)" in report
+    assert "## ia frente a reglas (" in report and "| domains | 10 | 0.5 | 1.0 |" in report
+
+
+def test_compare_asks_which_config_when_a_folder_has_several(bench: ModuleType, tmp_path: Path) -> None:
+    reference = _reference(tmp_path, ["calidad"] * 10)
+    folder = _stored(bench, tmp_path / "dos", reference, {"a": _assigned(["calidad"] * 10), "b": _assigned(["calidad"] * 10)})
+
+    with pytest.raises(SystemExit, match="varias configuraciones"):
+        bench._stored_run(folder, None)
+    with pytest.raises(SystemExit, match="no tiene la configuración 'c'"):
+        bench._stored_run(folder, "c")
+
+
+def test_compare_refuses_runs_saved_before_it_existed(bench: ModuleType, tmp_path: Path) -> None:
+    import json
+
+    folder = tmp_path / "antigua"
+    folder.mkdir()
+    (folder / "run.json").write_text(json.dumps({"gold_sha256": "x", "runs": [{"config": "a", "repetition": 0}]}), encoding="utf-8")
+
+    with pytest.raises(SystemExit, match="sin guardar el contexto"):
+        bench._stored_run(folder, None)
+
+
+def test_compare_refuses_a_context_file_outside_the_folder(bench: ModuleType, tmp_path: Path) -> None:
+    reference = _reference(tmp_path, ["calidad"] * 10)
+    folder = _stored(bench, tmp_path / "rara", reference, {"a": _assigned(["calidad"] * 10)})
+    import json
+
+    record = json.loads((folder / "run.json").read_text(encoding="utf-8"))
+    record["runs"][0]["context_file"] = "../fuera.json"
+    (folder / "run.json").write_text(json.dumps(record), encoding="utf-8")
+
+    with pytest.raises(SystemExit, match="fuera de la carpeta"):
+        bench._stored_run(folder, None)
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"gold_sha256": "otra"}, "huella"),
+        ({"split": "holdout"}, "tramo"),
+        ({"gold_keys": ["ENS/d0.pdf"]}, "documentos"),
+        ({"seed": 1}, "semilla"),
+    ],
+)
+def test_compare_refuses_runs_that_cannot_be_paired(bench: ModuleType, tmp_path: Path, changes: dict, message: str) -> None:
+    reference = _reference(tmp_path, ["calidad"] * 10)
+    baseline = _stored(bench, tmp_path / "partida", reference, {"a": _assigned(["calidad"] * 10)})
+    candidate = _stored(bench, tmp_path / "candidata", reference, {"b": _assigned(["calidad"] * 10)}, **changes)
+
+    with pytest.raises(SystemExit, match=message):
+        bench.main(["compare", "--gold", str(reference), "--baseline", str(baseline), "--candidate", str(candidate), "--out", str(tmp_path / "s")])
