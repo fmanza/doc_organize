@@ -37,8 +37,21 @@ python scripts/benchmark/run.py run --project-root <raíz del proyecto> --gold <
 - `--path-map`: el contexto guardado por la web tiene rutas del contenedor; así se leen las conversiones en el equipo.
 - `--column eje=columna`: si la plantilla no usa los ejes `domains` y `material_types`.
 
-Salida en `--out`: `informe.md` (métricas en las tres vistas de la referencia, comparación con la de partida, ruido) y
-`run.json` (versión, modelo, huellas de la referencia, la plantilla, el perfil y los prompts, tokens y tiempos).
+Salida en `--out`: `informe.md` (métricas en las tres vistas de la referencia, comparación con la de partida, ruido),
+`run.json` (versión, modelo, huellas de la referencia, la plantilla, el perfil y los prompts, tokens y tiempos, y los
+documentos medidos) y `contextos/` (el contexto en seco de cada configuración y repetición, para `compare`).
+
+## 3. Comparar mediciones ya hechas
+
+```bash
+python scripts/benchmark/run.py compare --gold <referencia.xlsx>     --baseline <carpeta de run> --candidate <carpeta de run>     [--baseline-config NOMBRE] [--candidate-config NOMBRE] [--margin 0.03] --out <carpeta>
+```
+
+Compara de forma pareada (la misma puerta que `run`) dos configuraciones medidas en ejecuciones distintas, sin volver a
+clasificar: útil cuando una candidata se midió sola. Lee la primera repetición de cada una de `contextos/`. Las dos
+mediciones tienen que tener la misma referencia (su huella), tramo, semilla, documentos, raíces y columnas; si no, se
+rechaza. `--baseline-config` / `--candidate-config` eligen la configuración cuando la carpeta tiene varias. Escribe
+`comparacion.md`. Las carpetas medidas antes de este subcomando no guardan el contexto y no se pueden comparar.
 
 ## Configuraciones (`configs/*.toml`)
 
