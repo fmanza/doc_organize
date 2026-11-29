@@ -45,11 +45,10 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 
 from datetime import datetime
 from pathlib import Path
-
-import tomllib
 
 # Root directory: scripts/ -> root/
 # If script is in scripts/build_docs_zip.py:
@@ -86,7 +85,7 @@ def _version() -> str:
             file=sys.stderr,
         )
         sys.exit(1)
-    except Exception as e:
+    except (OSError, tomllib.TOMLDecodeError, AttributeError, TypeError, ValueError) as e:
         print(
             f"[build_docs_zip] ERROR: Cannot read version from {PYPROJECT}: {e}",
             file=sys.stderr,
@@ -134,7 +133,7 @@ def _build(builder: str, strict: bool) -> None:
             file=sys.stderr,
         )
         sys.exit(1)
-    except Exception as e:
+    except OSError as e:
         print(
             f"[build_docs_zip] ERROR: Build failed: {e}",
             file=sys.stderr,
@@ -189,7 +188,7 @@ def _zip(output_dir: Path, version: str) -> Path:
         print(f"[build_docs_zip] Creating ZIP archive from {SITE_DIR}...")
         archive = Path(shutil.make_archive(str(zip_stem), "zip", SITE_DIR))
         return archive
-    except Exception as e:
+    except OSError as e:
         print(
             f"[build_docs_zip] ERROR: Failed to create ZIP: {e}",
             file=sys.stderr,
@@ -211,7 +210,7 @@ def _sha256_file(file_path: Path) -> str:
         with open(file_path, "rb") as f:
             for chunk in iter(lambda: f.read(8192), b""):
                 sha256_hash.update(chunk)
-    except Exception as e:
+    except OSError as e:
         print(
             f"[build_docs_zip] ERROR: Cannot read {file_path} for hashing: {e}",
             file=sys.stderr,
@@ -247,7 +246,7 @@ def _create_checksum_files(archive: Path) -> str:
             os.chmod(sha256_file, 0o644)
         except OSError:
             pass  # chmod may not be supported on all platforms (e.g., Windows)
-    except Exception as e:
+    except OSError as e:
         print(
             f"[build_docs_zip] ERROR: Cannot write {sha256_file}: {e}",
             file=sys.stderr,
@@ -264,7 +263,7 @@ def _create_checksum_files(archive: Path) -> str:
             os.chmod(checksums_file, 0o644)
         except OSError:
             pass  # chmod may not be supported on all platforms (e.g., Windows)
-    except Exception as e:
+    except OSError as e:
         print(
             f"[build_docs_zip] ERROR: Cannot write {checksums_file}: {e}",
             file=sys.stderr,
