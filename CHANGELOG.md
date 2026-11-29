@@ -6,6 +6,11 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-11-29
+
+La IA sobre todos los documentos sin perder los ejes que solo etiquetan: `ai_scope="all_axes"`. Versión menor: un
+valor nuevo de `AiScope`; ninguna firma cambia y `"all"` se comporta como en 2.7.0.
+
 ### Added
 
 - **`ai_scope="all_axes"`** en `ContextBuilder.build` y `dry_run_classify` (con manifiesto; sin él, `ValueError`): lo
