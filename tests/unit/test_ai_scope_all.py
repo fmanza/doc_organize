@@ -1,6 +1,7 @@
 """`ai_scope="all"` (2.7.0, P3): la IA clasifica todos los documentos en los ejes organizadores y sustituye lo que
 asignaron las reglas, con su propuesta guardada por eje y las sustituciones contadas. Lo decidido por personas no se
-pregunta; la cola no se llena de discrepancias con las reglas (PLAN C2, C3)."""
+pregunta; la cola no se llena de discrepancias con las reglas (PLAN C2, C3). `ai_scope="all_axes"` (2.8.0) pide además,
+en la misma llamada, los ejes que solo etiquetan y estén vacíos, sin sustituir nunca lo que pusieron las reglas en ellos."""
 
 import json
 
@@ -179,3 +180,107 @@ def test_contexts_from_2_6_load_without_the_new_fields() -> None:
 
     assert (document.rules_material_type, document.rules_material_type_confidence) == (None, None)
     assert stats.classification.replaced == 0
+
+
+# --- 2.8.0, `all_axes`: los ejes que solo etiquetan, vacíos, van en la misma llamada --------------------------------------------
+
+
+def _with_norms():
+    """Manifiesto con un eje de etiqueta con reglas (`normas`, casa con el texto) y otro sin reglas (`topics`)."""
+    domains = [TaxonomyEntry(slug="calidad", name="Calidad", keywords=["calidad"]), TaxonomyEntry(slug="seguridad", name="Seguridad")]
+    types = [TaxonomyEntry(slug="manual", name="Manual", keywords=["manual"]), TaxonomyEntry(slug="politica", name="Política")]
+    norms = TaxonomyAxis(key="normas", name="Normas", multiple=True, entries=[TaxonomyEntry(slug="iso-9001", name="ISO 9001", keywords=["iso 9001"])])
+    topics = TaxonomyAxis(key="topics", name="Temas", multiple=True, rules=False, entries=[TaxonomyEntry(slug="iso-9001", name="ISO 9001")])
+    return two_axis_manifest(domains, types, extra_axes=[norms, topics])
+
+
+def _everything(request: FakeRequest) -> dict:
+    return {
+        "domains": _choice("seguridad"),
+        "material_types": _choice("politica"),
+        "normas": _choice("iso-9001"),
+        "topics": _choice("iso-9001"),
+    }
+
+
+@pytest.mark.asyncio
+async def test_all_axes_fills_the_empty_tag_axes_in_the_same_call(tmp_path) -> None:
+    document = _document(tmp_path, "manual", "Manual de calidad")
+
+    context, by_path, llm = await _build(tmp_path, [document], _everything, ai_scope="all_axes")
+
+    [request] = llm.proxy.requests  # una sola llamada por documento
+    assert request.axes == ["domains", "material_types", "topics"]
+    _, result = by_path[document.source_path]
+    assert [(value.slug, value.classified_by) for value in result.classification.axes["topics"]] == [("iso-9001", "ai")]
+    assert context.ai_stats.classification.replaced == 2  # solo los organizadores cuentan como sustituidos
+
+
+@pytest.mark.asyncio
+async def test_all_axes_never_asks_or_replaces_a_tag_axis_the_rules_filled(tmp_path) -> None:
+    document = _document(tmp_path, "manual", "Manual de calidad")
+
+    _, by_path, llm = await _build(tmp_path, [document], _everything, ai_scope="all_axes", taxonomy_manifest=_with_norms())
+
+    [request] = llm.proxy.requests
+    assert "normas" not in request.axes and "topics" in request.axes
+    _, result = by_path[document.source_path]
+    assert [(value.slug, value.classified_by) for value in result.classification.axes["normas"]] == [("iso-9001", "rules")]
+
+
+@pytest.mark.asyncio
+async def test_all_axes_never_asks_a_tag_axis_a_person_decided(tmp_path) -> None:
+    document = _document(tmp_path, "decidido", "Manual de calidad")
+    decision = ClassificationDecision(
+        document_key="Calidad/decidido.pdf", action="set_axis", axes={"topics": ["iso-9001"]}, source_sha256="sha-1", id="d-1"
+    )
+
+    _, by_path, llm = await _build(tmp_path, [document], _everything, ai_scope="all_axes", decisions=[decision])
+
+    [request] = llm.proxy.requests
+    assert request.axes == ["domains", "material_types"]
+    _, result = by_path[document.source_path]
+    assert [value.classified_by for value in result.classification.axes["topics"]] == ["human"]
+
+
+@pytest.mark.asyncio
+async def test_all_axes_tag_values_below_the_axis_threshold_stay_empty(tmp_path) -> None:
+    document = _document(tmp_path, "manual", "Manual de calidad")
+
+    def weak_topics(request: FakeRequest) -> dict:
+        return _seguridad_politica(request) | {"topics": _choice("iso-9001", confidence=0.2)}
+
+    _, by_path, _ = await _build(tmp_path, [document], weak_topics, ai_scope="all_axes")
+
+    _, result = by_path[document.source_path]
+    assert not result.classification.axes.get("topics")
+
+
+@pytest.mark.asyncio
+async def test_all_axes_without_tag_axes_asks_the_same_as_all(tmp_path) -> None:
+    domains = [TaxonomyEntry(slug="calidad", name="Calidad", keywords=["calidad"]), TaxonomyEntry(slug="seguridad", name="Seguridad")]
+    types = [TaxonomyEntry(slug="manual", name="Manual", keywords=["manual"]), TaxonomyEntry(slug="politica", name="Política")]
+    document = _document(tmp_path, "manual", "Manual de calidad")
+
+    _, _, llm = await _build(tmp_path, [document], _seguridad_politica, ai_scope="all_axes", taxonomy_manifest=two_axis_manifest(domains, types))
+
+    [request] = llm.proxy.requests
+    assert request.axes == ["domains", "material_types"]  # misma petición, misma clave de caché que con "all"
+
+
+@pytest.mark.asyncio
+async def test_all_axes_without_a_manifest_is_rejected(tmp_path) -> None:
+    with pytest.raises(ValueError, match="all_axes.*manifiesto"):
+        await ContextBuilder().build(_project(tmp_path), [], llm=fake_client(), ai_scope="all_axes")
+
+
+@pytest.mark.asyncio
+async def test_all_axes_replaces_the_organizers_like_all(tmp_path) -> None:
+    document = _document(tmp_path, "manual", "Manual de calidad")
+
+    context, by_path, _ = await _build(tmp_path, [document], _seguridad_politica, ai_scope="all_axes")
+
+    domain_slug, result = by_path[document.source_path]
+    assert (domain_slug, result.material_type) == ("seguridad", "politica")
+    assert (result.rules_domain, result.rules_material_type) == ("calidad", "manual")
+    assert (context.ai_stats.scope, context.ai_stats.classification.replaced) == ("all_axes", 2)

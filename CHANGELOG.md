@@ -8,6 +8,15 @@ releases publicados antes de esa versión).
 
 ### Added
 
+- **`ai_scope="all_axes"`** en `ContextBuilder.build` y `dry_run_classify` (con manifiesto; sin él, `ValueError`): lo
+  de `"all"` y, en la misma llamada, los ejes que solo etiquetan y estén vacíos (también los de `rules: false`), que
+  solo se rellenan, como con `"missing_axes"`. Sin llamadas extra. Es una opción aparte de `"all"`, que no cambia: en
+  F0 (100 documentos, plantilla con un eje `rules: false`), dominio 0,57 → 0,58 (IC [−0,04, 0,06], no pasa la puerta de
+  no inferioridad de −0,03) y tipo 0,78 → 0,83 (IC [0,00, 0,11]); un 36 % más de tiempo, un 32 % más de tokens de
+  salida y 1 respuesta de 100 cortada por el tope de `max_tokens` de `classify` (1024).
+- **Benchmark** (`scripts/benchmark/run.py`): `ai_scope = "all_axes"` en una configuración cuenta como IA sobre toda
+  la referencia (comprueba que la IA llegó a todos).
+
 - **Benchmark** (`scripts/benchmark/run.py`, no se empaqueta): `run` guarda en `contextos/` el contexto en seco de cada
   configuración y repetición, y en `run.json` los documentos medidos, las raíces y las columnas. El subcomando nuevo
   `compare` compara de forma pareada (la misma puerta) dos configuraciones medidas en ejecuciones distintas sin volver

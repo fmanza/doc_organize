@@ -199,6 +199,13 @@ casi todo el corpus; sí recibe, como siempre, los valores de la IA con confianz
 llamada por documento (con un modelo local, del orden de 20 s por documento); la caché evita repetirlas al
 reconstruir sin cambios. Con un modelo externo, el corpus entero sale del equipo.
 
+Con `ai_scope="all_axes"` (2.8.0) pasa lo mismo y, **en la misma llamada**, la IA rellena además los ejes que solo
+etiquetan y estén vacíos (también los de `rules: false`, como una «acción» que solo decide la IA o una persona), con la
+regla de `missing_axes`: lo que pusieron las reglas en esos ejes no se pide ni se cambia. Es una opción aparte de
+`"all"` porque en la medición F0 no pasó la puerta de no inferioridad en el dominio (ver
+[medir la clasificación](../guides/medir_clasificacion.md)); las respuestas son más largas (más tiempo y algún corte por
+el tope de tokens).
+
 Si no existe `taxonomy_manifest.md`, todo el comportamiento (clasificación de un
 eje, `<tipo>`=extensión, nav plano por dominio) queda exactamente igual que antes.
 

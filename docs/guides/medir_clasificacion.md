@@ -41,7 +41,10 @@ al 95 % es de **±7 puntos**. Una mejora de 1 o 2 puntos entre dos evaluaciones 
    exactitud alta puede no aportar nada.
 5. **Ablación.** Un cambio por ejecución; las combinaciones, solo para confirmar.
 6. **IA sobre toda la referencia.** Para medir un cambio de prompt o de modelo, mandar a la IA todos los documentos, no
-   solo los que las reglas dejan sin clasificar (`ai_scope="all"` desde 2.7.0).
+   solo los que las reglas dejan sin clasificar (`ai_scope="all"` desde 2.7.0, con `ai_all = true` en la
+   configuración). Para medir `ai_scope="all_axes"` (2.8.0), `ai_scope = "all_axes"` en la configuración: también
+   comprueba que la IA llegó a todos. Si la plantilla no tiene ejes de etiqueta vacíos tras las reglas, las dos
+   opciones mandan las mismas peticiones y la medición no distingue nada.
 7. **Ruido de la IA.** Repetir 2-3 veces la configuración base sin caché; si la variación es comparable al efecto, no
    se decide.
 8. **Ejemplos y decisiones por pliegues.** Si una configuración usa decisiones o ejemplos, en cada pliegue sirven de
