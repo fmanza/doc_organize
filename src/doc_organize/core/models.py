@@ -1164,11 +1164,12 @@ class Domain(BaseModel):
 AiClassificationStopReason = Literal["auth", "connection", "budget"]
 """Motivo por el que `ContextBuilder.build()` detuvo una fase de IA (`AiPhaseStats.stopped`, L-3a/L-3b)."""
 
-AiScope = Literal["off", "unclassified", "missing_axes", "all"]
+AiScope = Literal["off", "unclassified", "missing_axes", "all", "all_axes"]
 """Qué documentos van a la IA para clasificarse (`ContextBuilder.build(ai_scope=)`, 2.0.0): ninguno; los que las reglas
 dejaron sin clasificar en algún eje organizador (`unclassified`, la Sub-fase B de 1.x); además los que tienen vacío
 algún eje que solo etiqueta (`missing_axes`, opt-in: más documentos van a la IA); o todos, en los ejes organizadores,
-sustituyendo lo que asignaron las reglas (`all`, 2.7.0, solo con manifiesto: todo el corpus va a la IA)."""
+sustituyendo lo que asignaron las reglas (`all`, 2.7.0, solo con manifiesto: todo el corpus va a la IA); o como `all` y
+además, en la misma llamada, los ejes que solo etiquetan y estén vacíos, sin sustituir nada en ellos (`all_axes`, 2.8.0)."""
 
 
 class AiPhaseStats(BaseModel):

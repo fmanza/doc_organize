@@ -415,7 +415,9 @@ class ContextBuilder:
                 alcances la IA solo rellena ejes vacíos: nunca cambia lo que decidieron las reglas. `"all"` (2.7.0, con
                 manifiesto): todos los documentos, en los dos ejes organizadores, y la IA **sustituye** lo que asignaron
                 las reglas (su propuesta queda en `rules_domain`/`rules_material_type`, y las sustituciones en
-                `AiPhaseStats.replaced`); los ejes que solo etiquetan no se piden. Todo el corpus va a la IA. Con
+                `AiPhaseStats.replaced`); los ejes que solo etiquetan no se piden. Todo el corpus va a la IA.
+                `"all_axes"` (2.8.0, con manifiesto): como `"all"` y, en la misma llamada, los ejes que solo etiquetan y
+                estén vacíos (también los de `rules: false`), que solo se rellenan, como con `"missing_axes"`. Con
                 cualquier alcance, lo que decidió una persona no se pregunta ni se cambia.
             enrich: Describir con IA (tarea `enrich`) los documentos clasificados que no declaran descripción o palabras
                 clave; solo se rellena lo que falta (`DomainDocument.ai_filled`). El autor nunca sale de la IA.
@@ -475,8 +477,8 @@ class ContextBuilder:
             raise ValueError("ai_max_documents debe ser >= 0 (o None)")
         if (ai_scope != "off" or enrich or semantic) and llm is None:
             raise ValueError("ai_scope, enrich y semantic necesitan un cliente de IA (llm)")
-        if ai_scope == "all" and taxonomy_manifest is None:
-            raise ValueError('ai_scope="all" necesita un manifiesto de taxonomía (taxonomy_manifest)')
+        if ai_scope in ("all", "all_axes") and taxonomy_manifest is None:
+            raise ValueError(f'ai_scope="{ai_scope}" necesita un manifiesto de taxonomía (taxonomy_manifest)')
         if not 0.0 <= semantic_threshold <= 1.0:
             raise ValueError(f"semantic_threshold debe estar entre 0 y 1, no {semantic_threshold}")
         checkpoint(cancel_token)
@@ -864,6 +866,8 @@ class ContextBuilder:
           `rules: false`).
         - `scope="all"` (2.7.0): todos, en los dos ejes organizadores, y lo que responde la IA **sustituye** lo de las
           reglas (`_apply_manifest_ai`). Es la única excepción a «nunca sustituye».
+        - `scope="all_axes"` (2.8.0): lo de `"all"` y, en la misma llamada, lo de `"missing_axes"` en los ejes que solo
+          etiquetan (se rellenan si estaban vacíos; nunca se sustituyen).
 
         Una llamada por documento con los ejes que le faltan (los dos organizadores si falta alguno, para conservar la
         propuesta de la IA en `ai_domain`). Solo se aplica a lo que estaba vacío: nunca sustituye lo que decidieron las
@@ -874,14 +878,15 @@ class ContextBuilder:
         vez (`ai_concurrency`); los resultados se aplican en el orden de los documentos.
         """
         folder, subfolder = manifest.folder_axis, manifest.subfolder_axis
+        replaces = scope in ("all", "all_axes")  # la IA sustituye lo de las reglas en los organizadores (2.7.0)
         requests_by_key = {axis.key: AxisRequest.from_axis(axis, DomainClassifier._slugify if axis.organizes else str) for axis in manifest.axes}
         terms_by_key = {axis.key: [term for entry in axis.entries for term in (entry.name, *entry.keywords)] for axis in manifest.axes}
 
         def missing(domain_slug: str, document: DomainDocument) -> list[str]:
             keys = []
-            if scope == "all" or domain_slug == _UNCLASSIFIED_SLUG or document.material_type == _UNCLASSIFIED_SLUG:
+            if replaces or domain_slug == _UNCLASSIFIED_SLUG or document.material_type == _UNCLASSIFIED_SLUG:
                 keys += [folder.key, subfolder.key]
-            if scope == "missing_axes":
+            if scope in ("missing_axes", "all_axes"):
                 keys += [axis.key for axis in manifest.tag_axes if not document.classification.axes.get(axis.key)]
             decided = (locked or {}).get(id(document), set())  # lo que decidió una persona no se pregunta (F6)
             return [key for key in keys if key not in decided]
@@ -940,7 +945,7 @@ class ContextBuilder:
         results = await self._run_ai_phase(list(zip(pending, hits, strict=True)), call, ai_run, on_progress, lambda item: item[0][1].source_path)
         for (old_domain_slug, document, _keys), answer in zip(pending, results, strict=True):
             if answer is not None:
-                self._apply_manifest_ai(document, old_domain_slug, answer, classified, manifest, ai_run, threshold, replace=scope == "all")
+                self._apply_manifest_ai(document, old_domain_slug, answer, classified, manifest, ai_run, threshold, replace=replaces)
 
         # Poda buckets que quedaron vacíos (p.ej. todo "sin-clasificar" se resolvió a otros
         # dominios) — sin esto, `build()` crearía un `Domain` fantasma sin documentos.

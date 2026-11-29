@@ -328,7 +328,8 @@ def _scope(config: dict[str, Any]) -> tuple[bool, float, str]:
     threshold = float(config.get("threshold", 0.5))
     if config.get("ai_all", False):
         return True, threshold, "all"
-    return False, threshold, str(config.get("ai_scope", "off"))
+    scope = str(config.get("ai_scope", "off"))
+    return scope == "all_axes", threshold, scope  # 2.8.0: también todos los documentos
 
 
 def _incomplete(context: Context, documents: Sequence[ConversionResult], ai_all: bool) -> str | None:

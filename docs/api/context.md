@@ -220,7 +220,7 @@ class AiPhaseStats(BaseModel):  # 2.0.0
     replaced: int                # 2.7.0: ejes en que la IA sustituyó un valor distinto de las reglas (ai_scope="all")
 
 class AiStats(BaseModel):  # 2.0.0
-    scope: Literal["off", "unclassified", "missing_axes", "all"]  # "all": 2.7.0
+    scope: Literal["off", "unclassified", "missing_axes", "all", "all_axes"]  # "all": 2.7.0; "all_axes": 2.8.0
     enrich: bool
     classification: AiPhaseStats
     enrichment: AiPhaseStats
@@ -304,7 +304,7 @@ class ContextBuilder:
         taxonomy_template_name: str | None = None,
         output_folder_name: str = "organizado",
         llm: LlmClient | None = None,                   # 2.0.0
-        ai_scope: Literal["off", "unclassified", "missing_axes", "all"] = "off",  # 2.0.0; "all": 2.7.0
+        ai_scope: Literal["off", "unclassified", "missing_axes", "all", "all_axes"] = "off",  # 2.0.0; "all": 2.7.0; "all_axes": 2.8.0
         enrich: bool = False,                           # 2.0.0
         prompts: PromptRegistry | None = None,          # 2.0.0
         ai_cache: bool | AiResultCache = True,          # 2.0.0
@@ -335,7 +335,7 @@ Orquesta Sub-fase A (reglas, siempre) + Sub-fase B (IA, opt-in) y persiste el `C
 | `taxonomy_manifest` | `TaxonomyManifest \| None` | Manifiesto de taxonomía (ver [TaxonomyManifest](#taxonomymanifest-manifiesto-de-taxonomia)): clasificación por ejes |
 | `taxonomy_template_name` | `str \| None` | Plantilla de la que proviene `taxonomy_manifest`, si es de una plantilla (informativo, `Context.taxonomy_template_name`) |
 | `llm` | `LlmClient \| None` | (2.0.0) Cliente único de IA. Sin él no se llama a ninguna IA |
-| `ai_scope` | `"off" \| "unclassified" \| "missing_axes" \| "all"` | (2.0.0) `"unclassified"`: la IA clasifica lo que las reglas dejaron sin clasificar en algún eje organizador (la Sub-fase B de 1.x). `"missing_axes"` (con manifiesto): además, los documentos con algún eje que solo etiqueta vacío (también los de `rules: false`). Una llamada por documento con solo los ejes que le faltan; con estos dos alcances la IA **solo rellena ejes vacíos**, nunca cambia lo que decidieron las reglas. `"all"` (2.7.0, con manifiesto; sin él, `ValueError`): **todos** los documentos van a la IA en los dos ejes organizadores y lo que responde **sustituye** lo de las reglas; su propuesta queda en `rules_domain` y `rules_material_type`, y las sustituciones en `ai_stats.classification.replaced`. Los ejes que solo etiquetan no se piden. Lo que decidió una persona no se pregunta con ningún alcance. Se guarda en `Context.ai_stats.scope` |
+| `ai_scope` | `"off" \| "unclassified" \| "missing_axes" \| "all" \| "all_axes"` | (2.0.0) `"unclassified"`: la IA clasifica lo que las reglas dejaron sin clasificar en algún eje organizador (la Sub-fase B de 1.x). `"missing_axes"` (con manifiesto): además, los documentos con algún eje que solo etiqueta vacío (también los de `rules: false`). Una llamada por documento con solo los ejes que le faltan; con estos dos alcances la IA **solo rellena ejes vacíos**, nunca cambia lo que decidieron las reglas. `"all"` (2.7.0, con manifiesto; sin él, `ValueError`): **todos** los documentos van a la IA en los dos ejes organizadores y lo que responde **sustituye** lo de las reglas; su propuesta queda en `rules_domain` y `rules_material_type`, y las sustituciones en `ai_stats.classification.replaced`. Los ejes que solo etiquetan no se piden. `"all_axes"` (2.8.0, con manifiesto): como `"all"` y, en la misma llamada, los ejes que solo etiquetan y estén vacíos, que **solo se rellenan** (como con `"missing_axes"`). Lo que decidió una persona no se pregunta con ningún alcance. Se guarda en `Context.ai_stats.scope` |
 | `enrich` | `bool` | (2.0.0) Describir con IA los documentos que no declaran descripción o palabras clave. Ver [Autor, descripción y palabras clave](#autor-descripcion-y-palabras-clave-150) |
 | `prompts` | `PromptRegistry \| None` | (2.0.0) Prompts de cada tarea; por defecto, los de `<raíz>/.doc_organize/prompts/` o los empaquetados |
 | `ai_cache` | `bool \| AiResultCache` | (2.0.0) Caché de resultados de IA (por defecto, la del proyecto): reconstruir sin cambios no llama al modelo. Ver [Caché de resultados](llm_client.md#cache-de-resultados) |

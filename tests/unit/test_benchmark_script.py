@@ -193,6 +193,7 @@ def test_ai_all_with_nothing_classified_is_not_a_pass(bench: ModuleType) -> None
         ({"ai_all": True, "threshold": 0.6}, (True, 0.6, "all")),
         ({"ai_all_legacy": True}, (True, 1.01, "unclassified")),
         ({"ai_scope": "missing_axes"}, (False, 0.5, "missing_axes")),
+        ({"ai_scope": "all_axes"}, (True, 0.5, "all_axes")),
         ({}, (False, 0.5, "off")),
     ],
 )
