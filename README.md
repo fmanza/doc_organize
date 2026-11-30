@@ -18,6 +18,7 @@ tipo de material, que organizan carpetas, y los que solo etiquetan, como el marc
 quiere, con embeddings e IA a través de un LiteLLM Proxy; reorganiza una copia en carpetas y genera un sitio navegable
 con Zensical, también para verlo sin conexión, y un paquete para subir a un chat o agente de IA.
 
+> **2.9.0**: subcarpetas en la caché (`folder`, `list_subfolders`) y tipos MIME de Office sin `/etc/mime.types`.
 > **2.8.0**: `ai_scope="all_axes"`: lo de `"all"` y, en la misma llamada, los ejes que solo etiquetan y estén vacíos.
 > **2.7.0**: la IA puede clasificar todos los documentos (`ai_scope="all"`) y sustituir a las reglas, y la puerta de
 > `compare_classifications` exige F1 macro y superar la línea base de mayoría. **2.6.0**: medir la clasificación antes de cambiarla (métricas por valor, `compare_classifications` y benchmark
@@ -130,7 +131,7 @@ python scripts/build_docs_zip.py
 **Verificación de integridad:**
 ```bash
 sha256sum -c doc_organize-docs-*.zip.sha256
-# Output: doc_organize-docs-2.8.0.zip: OK
+# Output: doc_organize-docs-2.9.0.zip: OK
 ```
 
 ## Estructura del proyecto

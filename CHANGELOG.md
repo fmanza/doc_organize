@@ -6,6 +6,11 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-11-30
+
+Subcarpetas en la caché para filtrar y navegar por carpetas sin leerla entera, y el tipo MIME de los documentos de
+Office sin depender del sistema. Versión menor: parámetros nuevos con valor por defecto y un método nuevo.
+
 ### Added
 
 - **cache**: subcarpetas. `CacheManager.count_entries`, `load_cache_page` y `list_mime_types` aceptan `folder` (una
