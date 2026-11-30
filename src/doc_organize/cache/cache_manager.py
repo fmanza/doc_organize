@@ -147,6 +147,11 @@ def _py_subfolder(relative: str | None, parent: str | None) -> str | None:
     return head if separator and head else None
 
 
+def _py_child(file_path: str | None, root: str | None, parent: str | None) -> str | None:
+    """Funcion SQL `py_child` (2.9.0): `py_subfolder(py_relposix(file_path, root), parent)` en una sola llamada."""
+    return _py_subfolder(_py_relposix(file_path, root), parent)
+
+
 def normalize_cache_folder(folder: str) -> str:
     """Subcarpeta relativa a la raíz escaneada como la esperan `folder` y `parent` (2.9.0): `/` como separador, sin
     barras al principio ni al final; `""` es la raíz.
@@ -236,6 +241,7 @@ class CacheManager:
         await self._connection.create_function("py_relpath", 2, _py_relpath, deterministic=True)
         await self._connection.create_function("py_relposix", 2, _py_relposix, deterministic=True)
         await self._connection.create_function("py_subfolder", 2, _py_subfolder, deterministic=True)
+        await self._connection.create_function("py_child", 3, _py_child, deterministic=True)
         return self
 
     async def _connect_read_only(self) -> None:
@@ -514,16 +520,21 @@ class CacheManager:
             []
         """
         normalized = normalize_cache_folder(parent)
-        where, params = self._build_filters(search, relative_to, conversion_status, mime_type, normalized or None)
-        root = _normalize_root(relative_to)
+        # Una sola función Python por fila (`py_child`): ya deja fuera lo que no cuelga de `relative_to` ni de `parent`,
+        # así que `relative_to` solo entra en el `WHERE` si hay `search` (que se aplica a la ruta relativa). Con 100 000
+        # entradas, tres llamadas por fila pasaban de 1 s en el CI.
+        where, params = self._build_filters(search, relative_to if search else None, conversion_status, mime_type)
         query = (
-            "SELECT MIN(name), COUNT(*) FROM ("
-            f"SELECT py_subfolder(py_relposix(file_path, ?), ?) AS name FROM cache_entries{where}"
-            ") WHERE name IS NOT NULL GROUP BY py_lower(name)"
+            f"SELECT name, COUNT(*) FROM (SELECT py_child(file_path, ?, ?) AS name FROM cache_entries{where}) WHERE name IS NOT NULL GROUP BY name"
         )
-        async with self._connection.execute(query, [root, normalized, *params]) as cursor:
-            found = [(str(name), int(count)) async for name, count in cursor]
-        return sorted(found, key=lambda item: (_fold(item[0]), item[0]))
+        merged: dict[str, tuple[str, int]] = {}
+        async with self._connection.execute(query, [_normalize_root(relative_to), normalized, *params]) as cursor:
+            async for name, count in cursor:
+                # Las que solo difieren en mayúsculas (Linux) se juntan, como en el filtro `folder`, con el menor nombre.
+                key = str(name).lower()
+                previous = merged.get(key)
+                merged[key] = (min(previous[0], str(name)), previous[1] + int(count)) if previous else (str(name), int(count))
+        return sorted(merged.values(), key=lambda item: (_fold(item[0]), item[0]))
 
     async def load_cache_page(
         self,
