@@ -11,9 +11,10 @@ classDiagram
         -db_path: Path
         +load_cache() dict[str, CacheEntry]
         +read_only: bool
-        +count_entries(search, relative_to, conversion_status, mime_type) int
-        +load_cache_page(limit, offset, search, relative_to, conversion_status, order_by, descending, mime_type) list[CacheEntry]
-        +list_mime_types(search, relative_to, conversion_status) list[tuple[str, int]]
+        +count_entries(search, relative_to, conversion_status, mime_type, folder) int
+        +load_cache_page(limit, offset, search, relative_to, conversion_status, order_by, descending, mime_type, folder) list[CacheEntry]
+        +list_mime_types(search, relative_to, conversion_status, folder) list[tuple[str, int]]
+        +list_subfolders(parent, relative_to, search, conversion_status, mime_type) list[tuple[str, int]]
         +get_changes(cache: dict, current_docs: list) tuple[list[str], list[str], list[str]]
         +save_entries(entries: list[CacheEntry]) None
         +clear() None
@@ -77,6 +78,17 @@ class CacheManager:
         *,
         relative_to: str | Path | None = None,
         conversion_status: ConversionStatus | str | None = None,
+        folder: str | None = None,                          # 2.9.0
+    ) -> list[tuple[str, int]]
+
+    async def list_subfolders(                              # 2.9.0
+        self,
+        parent: str = "",
+        *,
+        relative_to: str | Path,
+        search: str | None = None,
+        conversion_status: ConversionStatus | str | None = None,
+        mime_type: str | Sequence[str] | None = None,
     ) -> list[tuple[str, int]]
     
     def get_changes(
@@ -213,6 +225,29 @@ desplegable del filtro por tipo de una lista, sin leer la caché entera. Admite 
 
 ```python
 tipos = await cache.list_mime_types(relative_to="/mnt/datos/2024")  # [("application/pdf", 1520), ("text/plain", 40)]
+```
+
+---
+
+##### Subcarpetas: `folder` y list_subfolders (Async, 2.9.0)
+
+`count_entries`, `load_cache_page` y `list_mime_types` aceptan `folder`: una subcarpeta de `relative_to` (obligatorio
+con ella) con `/` como separador; deja las entradas de esa carpeta **y de todo lo que cuelga de ella**, sin distinguir
+mayúsculas. `""` es la raíz y no filtra. Una caché escrita en Windows (rutas con `\`) se filtra igual.
+
+`list_subfolders(parent)` devuelve las subcarpetas **inmediatas** de `parent` con cuántas entradas cuelgan de cada una
+(con los demás filtros), ordenadas por nombre sin distinguir mayúsculas ni tildes. Los ficheros que están directamente
+en `parent` no cuentan en ninguna. Agrupa SQLite (`py_subfolder`), sin leer la caché entera: con 100 000 entradas,
+menos de 1 s (test `test_list_subfolders_with_100000_entries_is_fast`).
+
+`folder` y `parent` se validan con `normalize_cache_folder`: `ValueError` con `..`, `.`, segmentos vacíos o caracteres
+de control; solo van a SQLite como parámetros.
+
+```python
+raiz = "/mnt/datos"
+await cache.list_subfolders(relative_to=raiz)                 # [("2024", 1520), ("2025", 310)]
+await cache.list_subfolders("2024", relative_to=raiz)         # [("enero", 120), ("febrero", 98)]
+await cache.count_entries(relative_to=raiz, folder="2024/enero")  # 120
 ```
 
 ---

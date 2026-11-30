@@ -2,6 +2,8 @@
 Cache transaccional (SQLite + WAL) de hashes de documentos (REQ-006).
 """
 
+import unicodedata
+
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Literal, Self, get_args
@@ -118,6 +120,60 @@ def _like_pattern(search: str) -> str:
     return f"%{escaped}%"
 
 
+def _like_prefix(prefix: str) -> str:
+    """`prefix%` para LIKE, escapando `\\`, `%` y `_` como `_like_pattern`."""
+    escaped = prefix.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"{escaped}%"
+
+
+def _py_relposix(file_path: str | None, root: str | None) -> str | None:
+    """Funcion SQL `py_relposix` (2.9.0): `py_relpath` con `/` como separador, también en una caché escrita en Windows."""
+    relative = _py_relpath(file_path, root)
+    return relative.replace("\\", "/") if relative is not None else None
+
+
+def _py_subfolder(relative: str | None, parent: str | None) -> str | None:
+    """Funcion SQL `py_subfolder` (2.9.0): la subcarpeta inmediata de `parent` donde está `relative` (ruta con `/`
+    relativa a la raíz), o `NULL` si el fichero está directamente en `parent` o no cuelga de ella. Sin distinguir
+    mayúsculas al comparar con `parent`."""
+    if relative is None or parent is None:
+        return None
+    if parent:
+        prefix = parent + "/"
+        if not relative.lower().startswith(prefix.lower()):
+            return None
+        relative = relative[len(prefix) :]
+    head, separator, _ = relative.partition("/")
+    return head if separator and head else None
+
+
+def normalize_cache_folder(folder: str) -> str:
+    """Subcarpeta relativa a la raíz escaneada como la esperan `folder` y `parent` (2.9.0): `/` como separador, sin
+    barras al principio ni al final; `""` es la raíz.
+
+    Raises:
+        ValueError: Con `..`, `.`, segmentos vacíos o caracteres de control.
+
+    Example:
+        >>> normalize_cache_folder("2024/enero/")
+        '2024/enero'
+        >>> normalize_cache_folder("")
+        ''
+    """
+    value = folder.replace("\\", "/").strip("/")
+    if not value:
+        return ""
+    parts = value.split("/")
+    if any(part in ("", ".", "..") for part in parts) or any(ord(char) < 32 for char in value):
+        raise ValueError(f"Subcarpeta no válida: {folder!r} (sin '..', '.', segmentos vacíos ni caracteres de control).")
+    return value
+
+
+def _fold(text: str) -> str:
+    """Clave de orden sin mayúsculas ni tildes, para que `list_subfolders` ordene como una persona."""
+    return "".join(char for char in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(char))
+
+
 class CacheManager:
     """Gestiona el cache transaccional de hashes en `cache.db` (SQLite, WAL).
 
@@ -178,6 +234,8 @@ class CacheManager:
         # "cafe" no encontraria "CAFE" en nombres de archivo en espanol con tildes.
         await self._connection.create_function("py_lower", 1, _py_lower, deterministic=True)
         await self._connection.create_function("py_relpath", 2, _py_relpath, deterministic=True)
+        await self._connection.create_function("py_relposix", 2, _py_relposix, deterministic=True)
+        await self._connection.create_function("py_subfolder", 2, _py_subfolder, deterministic=True)
         return self
 
     async def _connect_read_only(self) -> None:
@@ -245,10 +303,24 @@ class CacheManager:
         relative_to: str | Path | None,
         conversion_status: ConversionStatus | str | None,
         mime_type: str | Sequence[str] | None = None,
+        folder: str | None = None,
     ) -> tuple[str, list[object]]:
-        """Clausula `WHERE` (o cadena vacia) y parametros comunes a `count_entries`, `load_cache_page` y `list_mime_types`."""
+        """Clausula `WHERE` (o cadena vacia) y parametros comunes a `count_entries`, `load_cache_page`, `list_mime_types`
+        y `list_subfolders`.
+
+        Raises:
+            ValueError: `folder` sin `relative_to`, o `folder` no válida (`normalize_cache_folder`).
+        """
         conditions: list[str] = []
         params: list[object] = []
+        if folder is not None:
+            if relative_to is None:
+                raise ValueError("«folder» necesita «relative_to»: la subcarpeta es relativa a la raíz escaneada.")
+            normalized = normalize_cache_folder(folder)
+            if normalized:
+                # 2.9.0: la carpeta y todo lo que cuelga de ella, con `/` aunque la caché se escribiera en Windows.
+                conditions.append("py_lower(py_relposix(file_path, ?)) LIKE py_lower(?) ESCAPE '\\'")
+                params.extend([_normalize_root(relative_to), _like_prefix(normalized + "/")])
         if relative_to is not None:
             root = _normalize_root(relative_to)
             params.append(root)
@@ -326,6 +398,7 @@ class CacheManager:
         relative_to: str | Path | None = None,
         conversion_status: ConversionStatus | str | None = None,
         mime_type: str | Sequence[str] | None = None,
+        folder: str | None = None,
     ) -> int:
         """Cuenta entradas de `cache_entries`, opcionalmente filtradas.
 
@@ -340,9 +413,15 @@ class CacheManager:
             mime_type (str | Sequence[str] | None): Solo las entradas con ese tipo MIME
                 exacto, o con alguno de la lista (G43, 1.6.0). `None` o lista vacía no
                 filtra. Las entradas sin tipo (anteriores a 1.5.0) nunca coinciden.
+            folder (str | None): Solo las entradas de esa subcarpeta de `relative_to` **y de lo que cuelga de ella**
+                (2.9.0), con `/` como separador y sin distinguir mayúsculas; `""` es la raíz (no filtra). Exige
+                `relative_to`.
 
         Returns:
             int: Numero de entradas que coinciden.
+
+        Raises:
+            ValueError: `folder` sin `relative_to`, o con `..`, `.` o caracteres de control.
 
         Example:
             >>> import asyncio, tempfile
@@ -354,7 +433,7 @@ class CacheManager:
             >>> asyncio.run(main())
             0
         """
-        where, params = self._build_filters(search, relative_to, conversion_status, mime_type)
+        where, params = self._build_filters(search, relative_to, conversion_status, mime_type, folder)
         query = "SELECT COUNT(*) FROM cache_entries" + where
         async with self._connection.execute(query, params) as cursor:
             row = await cursor.fetchone()
@@ -366,11 +445,13 @@ class CacheManager:
         *,
         relative_to: str | Path | None = None,
         conversion_status: ConversionStatus | str | None = None,
+        folder: str | None = None,
     ) -> list[tuple[str, int]]:
         """Tipos MIME presentes en la caché con cuántas entradas tiene cada uno (G43, 1.6.0).
 
         Para construir el filtro por tipo de una lista sin leer la caché entera. Admite los mismos filtros que
-        `count_entries` (salvo el propio `mime_type`). Las entradas sin tipo (anteriores a 1.5.0) no aparecen.
+        `count_entries` (salvo el propio `mime_type`; `folder` desde 2.9.0). Las entradas sin tipo (anteriores a 1.5.0)
+        no aparecen.
 
         Returns:
             list[tuple[str, int]]: `(tipo, entradas)`, de más a menos entradas y, con empate, por tipo.
@@ -387,11 +468,62 @@ class CacheManager:
         """
         if "mime_type" not in self._optional_present:
             return []
-        where, params = self._build_filters(search, relative_to, conversion_status)
+        where, params = self._build_filters(search, relative_to, conversion_status, folder=folder)
         condition = " AND mime_type IS NOT NULL" if where else " WHERE mime_type IS NOT NULL"
         query = f"SELECT mime_type, COUNT(*) FROM cache_entries{where}{condition} GROUP BY mime_type ORDER BY COUNT(*) DESC, mime_type ASC"
         async with self._connection.execute(query, params) as cursor:
             return [(str(mime), int(count)) async for mime, count in cursor]
+
+    async def list_subfolders(
+        self,
+        parent: str = "",
+        *,
+        relative_to: str | Path,
+        search: str | None = None,
+        conversion_status: ConversionStatus | str | None = None,
+        mime_type: str | Sequence[str] | None = None,
+    ) -> list[tuple[str, int]]:
+        """Subcarpetas inmediatas de `parent` con cuántas entradas cuelgan de cada una (2.9.0).
+
+        Para navegar por carpetas en una lista sin leer la caché entera: SQLite agrupa con `py_subfolder`. Una
+        subcarpeta solo aparece si alguna entrada que cuelga de ella cumple los demás filtros (los de `count_entries`).
+        Los ficheros que están directamente en `parent` no cuentan en ninguna. Dos carpetas que solo difieren en
+        mayúsculas (en Linux) se juntan, como en el filtro `folder`, con el menor de sus nombres.
+
+        Args:
+            parent (str): Subcarpeta de `relative_to` cuyas hijas se listan, con `/`; `""` es la raíz.
+            relative_to (str | Path): Raíz escaneada (G22).
+            search (str | None): Igual que en `count_entries`.
+            conversion_status (ConversionStatus | str | None): Igual que en `count_entries`.
+            mime_type (str | Sequence[str] | None): Igual que en `count_entries`.
+
+        Returns:
+            list[tuple[str, int]]: `(nombre, entradas)`, ordenadas por nombre sin distinguir mayúsculas ni tildes.
+
+        Raises:
+            ValueError: `parent` con `..`, `.` o caracteres de control.
+
+        Example:
+            >>> import asyncio, tempfile
+            >>> from pathlib import Path
+            >>> async def main():
+            ...     db_path = Path(tempfile.mkdtemp()) / "cache.db"
+            ...     async with CacheManager(db_path) as cache:
+            ...         return await cache.list_subfolders(relative_to=db_path.parent)
+            >>> asyncio.run(main())
+            []
+        """
+        normalized = normalize_cache_folder(parent)
+        where, params = self._build_filters(search, relative_to, conversion_status, mime_type, normalized or None)
+        root = _normalize_root(relative_to)
+        query = (
+            "SELECT MIN(name), COUNT(*) FROM ("
+            f"SELECT py_subfolder(py_relposix(file_path, ?), ?) AS name FROM cache_entries{where}"
+            ") WHERE name IS NOT NULL GROUP BY py_lower(name)"
+        )
+        async with self._connection.execute(query, [root, normalized, *params]) as cursor:
+            found = [(str(name), int(count)) async for name, count in cursor]
+        return sorted(found, key=lambda item: (_fold(item[0]), item[0]))
 
     async def load_cache_page(
         self,
@@ -404,6 +536,7 @@ class CacheManager:
         order_by: CacheOrderBy = "file_path",
         descending: bool = False,
         mime_type: str | Sequence[str] | None = None,
+        folder: str | None = None,
     ) -> list[CacheEntry]:
         """Lee una pagina de `cache_entries`, ordenada por `file_path` (o por `order_by`) para paginacion estable.
 
@@ -427,12 +560,13 @@ class CacheManager:
                 `NULL` (`size_bytes` de entradas anteriores a 1.1.0, `conversion_status` sin valor, los metadatos de
                 1.5.0 en entradas anteriores) van al final en los dos sentidos.
             mime_type (str | Sequence[str] | None): Igual que en `count_entries` (G43, 1.6.0).
+            folder (str | None): Igual que en `count_entries` (2.9.0).
 
         Returns:
             list[CacheEntry]: Entradas de la pagina solicitada, en ese orden.
 
         Raises:
-            ValueError: Si `order_by` no es una de las columnas de `CacheOrderBy`.
+            ValueError: Si `order_by` no es una de las columnas de `CacheOrderBy`, o `folder` no es válida.
 
         Example:
             >>> import asyncio, tempfile
@@ -445,7 +579,7 @@ class CacheManager:
             []
         """
         order_clause = self._order_clause(order_by, descending)
-        where, params = self._build_filters(search, relative_to, conversion_status, mime_type)
+        where, params = self._build_filters(search, relative_to, conversion_status, mime_type, folder)
         if order_by == "file_path":
             query = f"SELECT {self._select_columns()} FROM cache_entries{where} ORDER BY {order_clause} LIMIT ? OFFSET ?"
         else:

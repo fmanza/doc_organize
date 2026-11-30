@@ -6,6 +6,21 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Added
+
+- **cache**: subcarpetas. `CacheManager.count_entries`, `load_cache_page` y `list_mime_types` aceptan `folder` (una
+  subcarpeta de `relative_to`, obligatorio con ella, y todo lo que cuelga de ella; `/` como separador, sin distinguir
+  mayúsculas, también en cachés escritas en Windows). Nuevo `CacheManager.list_subfolders(parent, *, relative_to, ...)`:
+  las subcarpetas inmediatas con su recuento, agrupadas en SQLite (< 1 s con 100 000 entradas). Nuevo
+  `normalize_cache_folder` (valida: sin `..`, `.`, segmentos vacíos ni caracteres de control). Para el filtro por
+  subcarpeta de la lista de documentos de doc_organize_web.
+
+### Fixed
+
+- **scanner**: `guess_mime_type` da el tipo de los documentos de Office (OOXML: `.docx`, `.xlsx`, `.pptx` y sus
+  variantes) y OpenDocument sin depender de `/etc/mime.types`. En una imagen Docker `slim` salían sin tipo. Un
+  reescaneo los rellena (`_refresh_file_metadata`).
+
 ## [2.8.0] - 2026-11-29
 
 La IA sobre todos los documentos sin perder los ejes que solo etiquetan: `ai_scope="all_axes"`. Versión menor: un

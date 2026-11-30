@@ -16,17 +16,44 @@ from doc_organize.utils.logging import get_logger
 
 _logger = get_logger(__name__)
 
+#: Tipos de Office (OOXML) y OpenDocument que `mimetypes` solo conoce si el sistema tiene `/etc/mime.types` (2.9.0):
+#: en una imagen Docker `slim` no lo tiene y `.docx`, `.xlsx` o `.pptx` salían sin tipo. Van antes que `mimetypes`.
+_DOCUMENT_TYPES: dict[str, str] = {
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".docm": "application/vnd.ms-word.document.macroEnabled.12",
+    ".dotx": "application/vnd.openxmlformats-officedocument.wordprocessingml.template",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".xlsm": "application/vnd.ms-excel.sheet.macroEnabled.12",
+    ".xltx": "application/vnd.openxmlformats-officedocument.spreadsheetml.template",
+    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    ".pptm": "application/vnd.ms-powerpoint.presentation.macroEnabled.12",
+    ".ppsx": "application/vnd.openxmlformats-officedocument.presentationml.slideshow",
+    ".potx": "application/vnd.openxmlformats-officedocument.presentationml.template",
+    ".odt": "application/vnd.oasis.opendocument.text",
+    ".ods": "application/vnd.oasis.opendocument.spreadsheet",
+    ".odp": "application/vnd.oasis.opendocument.presentation",
+    ".odg": "application/vnd.oasis.opendocument.graphics",
+}
+
 
 def guess_mime_type(path: Path | str) -> str | None:
     """Tipo MIME según la extensión (`mimetypes`), o `None` si la extensión no es conocida.
 
+    Los de Office y OpenDocument no dependen del sistema (2.9.0): salen aunque no haya `/etc/mime.types`.
+
     Example:
         >>> guess_mime_type("informe.pdf")
         'application/pdf'
+        >>> guess_mime_type("Acta.DOCX")
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
         >>> guess_mime_type("informe.desconocida") is None
         True
     """
-    mime, _ = mimetypes.guess_type(Path(path).name, strict=False)
+    name = Path(path).name
+    known = _DOCUMENT_TYPES.get(Path(name).suffix.lower())
+    if known is not None:
+        return known
+    mime, _ = mimetypes.guess_type(name, strict=False)
     return mime
 
 
