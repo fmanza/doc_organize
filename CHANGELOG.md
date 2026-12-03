@@ -6,6 +6,8 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-03
+
 ### Added
 
 - **deploy**: `deploy/litellm/docker-compose.override.yml` fija la imagen de LiteLLM Proxy a `v1.110.1` (publicada hace

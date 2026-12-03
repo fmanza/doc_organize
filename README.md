@@ -18,6 +18,8 @@ tipo de material, que organizan carpetas, y los que solo etiquetan, como el marc
 quiere, con embeddings e IA a través de un LiteLLM Proxy; reorganiza una copia en carpetas y genera un sitio navegable
 con Zensical, también para verlo sin conexión, y un paquete para subir a un chat o agente de IA.
 
+> **2.12.0**: `sgi-iso27001` con dominios `incidentes`, `proveedores`, `operaciones-tecnologia`, `personas` y
+> `proteccion-datos`, tipos nuevos y la imagen de LiteLLM fijada (sin quitar slugs).
 > **2.11.0**: `sgi-integrado` con dominios `personas`, `proteccion-datos` y `cumplimiento-legal`, tipos `acuerdo` y
 > `guia`, y marcos nuevos (sin quitar slugs).
 > **2.10.1**: la documentación se publica en GitHub Pages (el paquete no cambia).
@@ -136,7 +138,7 @@ python scripts/build_docs_zip.py
 **Verificación de integridad:**
 ```bash
 sha256sum -c doc_organize-docs-*.zip.sha256
-# Output: doc_organize-docs-2.11.0.zip: OK
+# Output: doc_organize-docs-2.12.0.zip: OK
 ```
 
 ## Estructura del proyecto
