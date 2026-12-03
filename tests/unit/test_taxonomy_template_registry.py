@@ -51,7 +51,7 @@ async def test_list_templates_includes_user_template_alongside_builtin(tmp_path)
     summaries = await registry.list_templates()
 
     names = {summary.name for summary in summaries}
-    assert names == {"sgi-iso27001", "calidad", "sgi-integrado", "propia"}
+    assert names == {"calidad", "ens", "ia-iso42001", "ia-reglamento-ue", "sgi-integrado", "sgi-iso27001", "propia"}
     propia = next(summary for summary in summaries if summary.name == "propia")
     assert propia.title == "Plantilla de Usuario"
     assert propia.description == "Una plantilla creada por el usuario, fuera del paquete."

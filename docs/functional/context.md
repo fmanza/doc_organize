@@ -223,8 +223,9 @@ Además del `taxonomy_manifest.md` propio de un proyecto, `doc_organize` mantien
 **biblioteca de plantillas** reutilizables entre proyectos — mismo formato de fichero
 (front matter YAML + prosa libre), pero fuera de cualquier `project.root_path`:
 `~/.doc_organize/taxonomy_templates/<nombre>.md` (gestionada por el usuario; ruta
-alternativa con `TaxonomyTemplateRegistry(templates_dir)`), más tres plantillas de
-ejemplo empaquetadas con la propia librería ("sgi-iso27001", "sgi-integrado", "calidad") que sirven de
+alternativa con `TaxonomyTemplateRegistry(templates_dir)`), más seis plantillas de
+ejemplo empaquetadas con la propia librería ("calidad", "ens", "ia-iso42001", "ia-reglamento-ue",
+"sgi-integrado" y "sgi-iso27001") que sirven de
 fallback de solo lectura cuando no hay una plantilla de usuario con ese nombre.
 
 Desde 2.10.0 las plantillas empaquetadas están escritas para cómo puntúan las reglas los ejes que organizan
@@ -244,6 +245,17 @@ sigue sin perfil, porque el probado empeoraba la clasificación con la IA.
 En 2.12.0 `sgi-iso27001` añade los dominios `incidentes`, `proveedores`, `operaciones-tecnologia`, `personas` y
 `proteccion-datos`, los tipos `normativa-legal`, `guia`, `manual`, `acuerdo`, `plan` e `informe-auditoria` y tres
 marcos, sin quitar ni renombrar slugs; `evidencia` queda para certificados y acreditaciones.
+
+2.13.0 añade tres plantillas:
+
+- `ens`: Esquema Nacional de Seguridad (Real Decreto 311/2022). Sus dominios siguen los grupos de medidas del Anexo
+  II, y los códigos de las medidas («op.exp», «mp.per»…) son palabras clave. Trae los ejes de etiqueta `categoria`
+  (básica, media, alta) y `marcos`.
+- `ia-iso42001`: sistema de gestión de la IA (ISO/IEC 42001), con dominios por cláusulas y controles del Anexo A.
+- `ia-reglamento-ue`: cumplimiento del Reglamento (UE) 2024/1689 de Inteligencia Artificial, con dominios por bloques de
+  obligaciones y los ejes de etiqueta `nivel_riesgo`, `rol` y `marcos`.
+
+Las dos de IA no se han medido con una colección real de documentos.
 
 Un proyecto usa una plantilla por nombre al construir el contexto, sin necesidad de copiar el fichero: el
 consumidor la carga (`TaxonomyTemplateRegistry.load_template(nombre)`) y la pasa como manifiesto, con

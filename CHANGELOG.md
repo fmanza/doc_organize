@@ -6,6 +6,20 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Added
+
+- **plantillas incluidas**: tres plantillas nuevas, sin perfil.
+  - `ens`: Esquema Nacional de Seguridad (Real Decreto 311/2022), con 13 dominios por grupos de medidas del Anexo II
+    (los códigos como «op.exp» son palabras clave), 12 tipos y los ejes de etiqueta `categoria` y `marcos`. Medida en
+    una colección real de 2506 documentos: por reglas clasifica poco (dominio en el 11 %) pero casi sin errores (1,4 %
+    de dominios incoherentes con el código del nombre); con la IA, dominio 0,97 (35/36) y tipo 0,88 (23/26).
+  - `ia-iso42001`: sistema de gestión de la IA (ISO/IEC 42001), con 10 dominios por cláusulas y controles del Anexo A.
+  - `ia-reglamento-ue`: cumplimiento del Reglamento (UE) 2024/1689 de Inteligencia Artificial, con 10 dominios por
+    bloques de obligaciones y los ejes de etiqueta `nivel_riesgo`, `rol` y `marcos`.
+
+  Las dos de IA cumplen los criterios de las plantillas incluidas, pero no se han medido con una colección real
+  (Revisión 23).
+
 ## [2.12.0] - 2026-12-03
 
 ### Added

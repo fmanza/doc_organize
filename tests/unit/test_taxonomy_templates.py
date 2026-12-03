@@ -178,6 +178,91 @@ BUILTIN_SLUGS = {
             "evidencia",
         ],
     },
+    # 2.13.0: plantillas nuevas (Revisión 23).
+    "ens": {
+        "domains": [
+            "marco-organizativo",
+            "planificacion",
+            "control-acceso",
+            "explotacion",
+            "incidentes",
+            "recursos-externos",
+            "continuidad",
+            "monitorizacion",
+            "instalaciones",
+            "personas",
+            "equipos-soportes",
+            "comunicaciones",
+            "aplicaciones",
+        ],
+        "material_types": [
+            "normativa-legal",
+            "guia",
+            "manual",
+            "politica",
+            "normas-internas",
+            "procedimiento",
+            "acuerdo",
+            "plan",
+            "declaracion-aplicabilidad",
+            "registro",
+            "informe-auditoria",
+            "certificado",
+        ],
+    },
+    "ia-iso42001": {
+        "domains": [
+            "gobierno",
+            "competencias",
+            "impacto",
+            "ciclo-vida",
+            "datos-entrenamiento",
+            "transparencia",
+            "utilizacion",
+            "terceros",
+            "riesgos",
+            "mejora",
+        ],
+        "material_types": [
+            "normativa-legal",
+            "guia",
+            "manual",
+            "politica",
+            "procedimiento",
+            "acuerdo",
+            "plan",
+            "ficha-modelo",
+            "registro",
+            "informe-auditoria",
+            "certificado",
+        ],
+    },
+    "ia-reglamento-ue": {
+        "domains": [
+            "practicas-prohibidas",
+            "alfabetizacion",
+            "salvaguardas",
+            "despliegue",
+            "conformidad",
+            "transparencia",
+            "uso-general",
+            "vigilancia",
+            "sanciones",
+            "proveedor",
+        ],
+        "material_types": [
+            "normativa-legal",
+            "guia",
+            "politica",
+            "procedimiento",
+            "acuerdo",
+            "evaluacion-impacto",
+            "documentacion-tecnica",
+            "declaracion-conformidad",
+            "registro",
+            "informe-auditoria",
+        ],
+    },
 }
 
 
@@ -194,7 +279,7 @@ def test_builtin_templates_are_written_for_the_rules_of_their_axes(name: str) ->
     """Criterio de las plantillas incluidas desde 2.10.0 (`score_catalog` puntúa aciertos ÷ términos): en los ejes que
     organizan, cada valor tiene palabras clave, como mucho 6 términos (slug y palabras clave; hace falta la mitad) y
     ninguno compartido con otro valor del eje; el front matter es el de 2.0 sin claves de más. Solo `calidad` trae
-    perfil: en las SGI, el perfil no pasó la puerta de la IA (Revisiones 20, 21 y 22)."""
+    perfil: en las SGI, el perfil no pasó la puerta de la IA (Revisiones 20, 21 y 22), y las de 2.13.0 no lo traen."""
     text = (BUILTIN_DIR / f"{name}.md").read_text(encoding="utf-8")
     template = load_builtin_template(name)
 

@@ -426,3 +426,22 @@ y 213 documentos, dominios incoherentes 34,3 → 20,0 % y 61,9 → 38,1 %, pero 
 en las otras; no se cumplió (más valores, más empates posibles). El mantenedor decidió publicar por la mejora con la
 IA y la coherencia por reglas. El perfil no se midió: en `sgi-integrado` (Revisión 21) empeoraba.
 **Sesgo conocido**: como en la Revisión 21, la referencia incluye documentos de los valores nuevos.
+
+## Revisión 23 — Plantillas `ens`, `ia-iso42001` e `ia-reglamento-ue` (2.13.0) (2026-12-03)
+
+**Decisión**: tres plantillas incluidas nuevas, sin perfil, escritas con las lecciones de la Revisión 22: palabras de
+slug poco frecuentes y sin compartir, frases clave que no repiten la palabra del slug, como mucho 6 términos.
+**`ens`**: dominios por grupos de medidas del Anexo II del RD 311/2022, con los códigos de las medidas como palabras
+clave. Se probaron tres versiones. Con valores de 3 términos (slug, código y código con punto, o slug, código y una
+frase), `control-acceso` se quedaba con casi todo porque «control» y «acceso» salen en cualquier texto; con códigos
+solos tampoco subía la cobertura, porque los códigos aparecen en los nombres de fichero más que en el texto. Se
+publica la versión con frases específicas: por reglas cubre poco (dominio en el 11 % de una colección real de 2506
+documentos) pero se equivoca poco (1,4 % de dominios incoherentes con el código del nombre; tipos 59,8 % coherentes,
+9,6 % incoherentes), y con la IA (60 documentos, referencia el código de la medida o el tipo que dice el nombre)
+acierta el dominio en 35 de 36 (0,97) y el tipo en 23 de 26 (0,88). `normativa-interna` pasó a `normas-internas`
+(compartía «normativa» con `normativa-legal`) y `aplicaciones-informacion` a `aplicaciones` («informacion» sale en
+todo) tras la medición con la IA.
+**`ia-iso42001` e `ia-reglamento-ue`**: dominios por cláusulas y controles del Anexo A de ISO/IEC 42001 y por bloques
+de obligaciones del Reglamento (UE) 2024/1689. No hay una colección real de documentación de IA con la que medirlas:
+cumplen los criterios de los tests y la documentación lo dice.
+**Impacto actual**: ninguno sobre los contextos existentes; son plantillas nuevas.

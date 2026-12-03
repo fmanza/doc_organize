@@ -736,8 +736,8 @@ Biblioteca de plantillas de `TaxonomyManifest` reutilizables entre proyectos —
 mismo formato de fichero que `taxonomy_manifest.md` (front matter YAML + prosa
 libre), pero fuera de cualquier `project.root_path`. `load_template(name)` busca
 primero en `templates_dir` (plantillas de usuario) y, si no encuentra `name` ahí,
-en las plantillas de ejemplo empaquetadas con `doc_organize` (`sgi-iso27001`,
-`calidad`, `sgi-integrado`) — una plantilla de usuario con el mismo nombre siempre
+en las plantillas de ejemplo empaquetadas con `doc_organize` (`calidad`,
+`ens`, `ia-iso42001`, `ia-reglamento-ue`, `sgi-integrado`, `sgi-iso27001`) — una plantilla de usuario con el mismo nombre siempre
 tiene prioridad.
 `list_templates()` combina ambos orígenes sin duplicar nombres, omitiendo del
 listado (no del error) cualquier fichero de usuario con front matter inválido.
@@ -773,8 +773,8 @@ Para un consumidor que guarda las plantillas fuera del disco (p. ej. en su base 
 - `render_taxonomy_template` escribe el front matter (y `body` detrás). Ida y vuelta estable:
   `parse_taxonomy_template(render_taxonomy_template(m)) == m`, también con `title`/`description` vacíos y con saltos
   de línea o `---` dentro de los textos (salen escapados entre comillas dobles).
-- `list_builtin_templates`/`load_builtin_template` leen las plantillas empaquetadas (`sgi-iso27001`, `calidad`,
-  `sgi-integrado`); son síncronas (ficheros pequeños del paquete).
+- `list_builtin_templates`/`load_builtin_template` leen las plantillas empaquetadas (`calidad`, `ens`,
+  `ia-iso42001`, `ia-reglamento-ue`, `sgi-integrado`, `sgi-iso27001`); son síncronas (ficheros pequeños del paquete).
 
 ```python
 from doc_organize import load_builtin_template, parse_taxonomy_template, render_taxonomy_template
