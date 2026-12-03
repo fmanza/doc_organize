@@ -18,6 +18,7 @@ tipo de material, que organizan carpetas, y los que solo etiquetan, como el marc
 quiere, con embeddings e IA a través de un LiteLLM Proxy; reorganiza una copia en carpetas y genera un sitio navegable
 con Zensical, también para verlo sin conexión, y un paquete para subir a un chat o agente de IA.
 
+> **2.10.1**: la documentación se publica en GitHub Pages (el paquete no cambia).
 > **2.10.0**: plantillas incluidas con palabras clave escritas para las reglas (mismos slugs; las SGI añaden el eje
 > `marcos`).
 > **2.9.0**: subcarpetas en la caché (`folder`, `list_subfolders`) y tipos MIME de Office sin `/etc/mime.types`.
@@ -133,7 +134,7 @@ python scripts/build_docs_zip.py
 **Verificación de integridad:**
 ```bash
 sha256sum -c doc_organize-docs-*.zip.sha256
-# Output: doc_organize-docs-2.10.0.zip: OK
+# Output: doc_organize-docs-2.10.1.zip: OK
 ```
 
 ## Estructura del proyecto
