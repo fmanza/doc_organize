@@ -6,6 +6,8 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-03
+
 ### Added
 
 - **plantillas incluidas**: tres plantillas nuevas, sin perfil.
