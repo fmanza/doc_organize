@@ -6,6 +6,22 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Added
+
+- **deploy**: `deploy/litellm/docker-compose.override.yml` fija la imagen de LiteLLM Proxy a `v1.110.1` (publicada hace
+  al menos 2 semanas) en lugar de `main-stable`; docker compose lo aplica solo.
+
+### Changed
+
+- **plantillas incluidas** (`sgi-iso27001`): dominios nuevos `incidentes`, `proveedores`, `operaciones-tecnologia`,
+  `personas` y `proteccion-datos`; tipos nuevos `normativa-legal`, `guia`, `manual`, `acuerdo`, `plan` e
+  `informe-auditoria` (`evidencia` queda para certificados); marcos nuevos `lopdgdd`, `iso-22301` y `nist-csf`.
+  Ningún slug se quita ni se renombra: las decisiones guardadas siguen valiendo. Cambian palabras clave de
+  `gobierno-seguridad`, `gestion-riesgos`, `control-acceso` y `cumplimiento`. Medido en una colección real de 2506
+  documentos: dominios incoherentes con el nombre del documento 17,2 → 7,5 % y tipos 9,8 → 6,2 % por reglas; con la
+  IA, tipo 0,43 → 0,96 y dominio 0,33 → 0,78 (IC 95 % por encima de 0 en los dos). Sin perfil (Revisión 22). Un
+  contexto construido con `sgi-iso27001` tiene carpetas nuevas al reconstruirlo.
+
 ## [2.11.0] - 2026-12-03
 
 ### Changed

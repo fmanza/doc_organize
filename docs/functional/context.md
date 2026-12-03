@@ -241,6 +241,10 @@ En 2.11.0 `sgi-integrado` añade los dominios `personas`, `proteccion-datos` y `
 `acuerdo` y `guia`, y los marcos `lopdgdd`, `lssi`, `iso-14001` y `nist-csf`, sin quitar ni renombrar ningún slug;
 sigue sin perfil, porque el probado empeoraba la clasificación con la IA.
 
+En 2.12.0 `sgi-iso27001` añade los dominios `incidentes`, `proveedores`, `operaciones-tecnologia`, `personas` y
+`proteccion-datos`, los tipos `normativa-legal`, `guia`, `manual`, `acuerdo`, `plan` e `informe-auditoria` y tres
+marcos, sin quitar ni renombrar slugs; `evidencia` queda para certificados y acreditaciones.
+
 Un proyecto usa una plantilla por nombre al construir el contexto, sin necesidad de copiar el fichero: el
 consumidor la carga (`TaxonomyTemplateRegistry.load_template(nombre)`) y la pasa como manifiesto, con
 `taxonomy_template_name` para que el contexto recuerde de dónde vino:
