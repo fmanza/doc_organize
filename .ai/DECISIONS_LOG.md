@@ -442,6 +442,10 @@ acierta el dominio en 35 de 36 (0,97) y el tipo en 23 de 26 (0,88). `normativa-i
 (compartía «normativa» con `normativa-legal`) y `aplicaciones-informacion` a `aplicaciones` («informacion» sale en
 todo) tras la medición con la IA.
 **`ia-iso42001` e `ia-reglamento-ue`**: dominios por cláusulas y controles del Anexo A de ISO/IEC 42001 y por bloques
-de obligaciones del Reglamento (UE) 2024/1689. No hay una colección real de documentación de IA con la que medirlas:
-cumplen los criterios de los tests y la documentación lo dice.
+de obligaciones del Reglamento (UE) 2024/1689. Medidas en una colección real de 91 documentos (implantación de ISO/IEC
+42001 y plan de cumplimiento del RIA), con la referencia que da el nombre del documento: con la IA, tipo 38/38 y 25/25,
+dominio 27/44 (0,61) y 12/20 (0,60); por reglas, dominio en el 29 % y el 13 %, tipo en el 26 % y el 43 %. Por reglas,
+`competencias` e `impacto` no reciben ningún documento y `ficha-modelo` solo 3 de 21 fichas: sus palabras clave no
+coinciden con cómo se escriben estos documentos. Queda para una revisión; la referencia de dominio por nombre es
+discutible (fichas como ciclo de vida, cursos como competencias).
 **Impacto actual**: ninguno sobre los contextos existentes; son plantillas nuevas.

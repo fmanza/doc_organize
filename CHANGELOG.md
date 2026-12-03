@@ -6,6 +6,8 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-03
+
 ### Added
 
 - **plantillas incluidas**: tres plantillas nuevas, sin perfil.
@@ -17,8 +19,10 @@ releases publicados antes de esa versión).
   - `ia-reglamento-ue`: cumplimiento del Reglamento (UE) 2024/1689 de Inteligencia Artificial, con 10 dominios por
     bloques de obligaciones y los ejes de etiqueta `nivel_riesgo`, `rol` y `marcos`.
 
-  Las dos de IA cumplen los criterios de las plantillas incluidas, pero no se han medido con una colección real
-  (Revisión 23).
+  Las dos de IA, medidas en una colección real de 91 documentos de implantación de ISO/IEC 42001 y del RIA: con la
+  IA aciertan el tipo en todos (38/38 y 25/25) y el dominio en torno a 0,6 (27/44 y 12/20); por reglas clasifican el
+  dominio de pocos (29 % y 13 %), y `competencias`, `impacto` y `ficha-modelo` aún no encajan con cómo se escriben
+  esos documentos (Revisión 23).
 
 ## [2.12.0] - 2026-12-03
 
