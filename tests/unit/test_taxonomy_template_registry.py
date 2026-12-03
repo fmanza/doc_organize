@@ -118,15 +118,21 @@ async def test_load_template_returns_sgi_integrado_manifest(tmp_path):
         "continuidad",
         "cadena-suministro",
         "tecnologia",
+        "personas",
+        "proteccion-datos",
         "compromiso-mejora-continua",
+        "cumplimiento-legal",
     ]
     material_type_slugs = [entry.slug for entry in manifest.subfolder_axis.entries]
-    # 2.10.0: «manual» va antes que «politica»: en un empate gana el primero, y un manual del sistema cita su política.
+    # En un empate gana el primero: «manual» antes que «politica» (un manual cita su política, 2.10.0) y, desde 2.11.0,
+    # «guia» antes que ambos (una guía CCN-STIC describe políticas y procedimientos ajenos).
     assert material_type_slugs == [
         "normativa-legal",
+        "guia",
         "manual",
         "politica",
         "procedimiento",
+        "acuerdo",
         "plan-estrategia",
         "declaracion",
         "registro-evidencia",

@@ -377,3 +377,25 @@ es de precisión, y una palabra clave genérica la infla: sin referencia, ningun
 mayoría; es la variante que más mejora el tipo (el tipo suele estar en el nombre del documento).
 **Impacto actual**: (1) cambia los contextos construidos con una plantilla incluida al reconstruirlos; las decisiones
 siguen valiendo. Los informes (con nombres de documentos) están fuera del repositorio.
+
+## Revisión 21 — `sgi-integrado` con dominios y tipos nuevos, sin perfil (2.11.0) (2026-12-03)
+
+**Decisión**: `sgi-integrado` añade los dominios `personas`, `proteccion-datos` y `cumplimiento-legal`, los tipos
+`acuerdo` y `guia`, y los marcos `lopdgdd`, `lssi`, `iso-14001` y `nist-csf` (antes LOPDGDD era palabra clave de
+`rgpd`). No se quita ni se renombra ningún slug. `riesgos`, `incidencia`, `cadena-suministro`, `tecnologia`,
+`registro-evidencia` y `certificado` cambian de palabras clave; en el orden, `guia` va antes que `manual`, `politica`
+y `procedimiento`, y `cumplimiento-legal` (el más genérico) al final de los dominios. Sigue sin perfil.
+**Por qué**: en la colección real de 2506 documentos había familias enteras sin valor (acuerdos y consentimientos
+firmados, guías CCN-STIC, documentos de personal y de protección de datos), `registro-evidencia` no llegaba nunca al
+umbral (5 términos con su slug, hacían falta 3) y `riesgos` se quedaba con casi todo (387 documentos).
+**Medición** (reglas, `check_taxonomy_rules`, umbral 0,5; acierto aproximado con lo que dice el nombre del documento):
+tipos, cobertura 35 → 47 %, coherentes 34 → 56 %, incoherentes 9,6 → 6,3 %; en las colecciones de 739 y 213
+documentos, incoherentes 23 → 19 % y 36 → 25 %. Dominios: cobertura 30 → 37 % con los mismos incoherentes y reparto
+más equilibrado (`riesgos` 387 → 77); en la de 739, cobertura 56 → 53 %. Con la IA (`ai_scope="all"`, qwen2.5:14b,
+60 documentos estratificados por tipo y dominio según su nombre, pareado): tipo 0,70 → 0,79 (+0,09 [−0,09, 0,27]),
+dominio 0,56 → 0,92 (+0,36 [0,19, 0,53]). La misma versión con perfil (contexto, desempates, glosario y ejemplos)
+quedó por debajo de la sin perfil (−0,09 en tipo y en dominio): no se incluye.
+**Sesgo conocido**: la referencia de dominio incluye documentos de los dominios nuevos, que la versión anterior no
+podía acertar; la mejora del dominio en los dominios que ya existían es menor.
+**Impacto actual**: un contexto construido con `sgi-integrado` tal cual tiene carpetas nuevas al reconstruirlo; las
+decisiones siguen valiendo. Los informes (con nombres de documentos) están fuera del repositorio.

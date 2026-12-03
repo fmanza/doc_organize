@@ -6,6 +6,17 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Changed
+
+- **plantillas incluidas** (`sgi-integrado`): dominios nuevos `personas`, `proteccion-datos` y `cumplimiento-legal`;
+  tipos nuevos `acuerdo` y `guia`; marcos nuevos `lopdgdd`, `lssi`, `iso-14001` y `nist-csf`. Ningún slug se quita ni se
+  renombra: las decisiones guardadas siguen valiendo. Cambian las palabras clave de `riesgos`, `incidencia`,
+  `cadena-suministro`, `tecnologia`, `registro-evidencia` y `certificado`, y el orden (`guia` antes que `manual`,
+  `politica` y `procedimiento`; `cumplimiento-legal` al final). Medido en una colección real de 2506 documentos: tipos
+  coherentes con el nombre del documento 34 → 56 % e incoherentes 9,6 → 6,3 % por reglas; con la IA, dominio 0,56 →
+  0,92 (+0,36, IC 95 % [0,19, 0,53]) y tipo 0,70 → 0,79. Sin perfil: el probado quedó por debajo (Revisión 21). Un
+  contexto construido con `sgi-integrado` tiene carpetas nuevas al reconstruirlo.
+
 ## [2.10.1] - 2026-12-03
 
 Solo CI: el paquete es el mismo que el de la 2.10.0.

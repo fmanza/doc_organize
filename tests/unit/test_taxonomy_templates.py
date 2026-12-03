@@ -123,12 +123,26 @@ BUILTIN_SLUGS = {
         "material_types": ["procedimiento", "instruccion-tecnica", "registro", "evidencia"],
     },
     "sgi-integrado": {
-        "domains": ["gobernanza", "riesgos", "incidencia", "continuidad", "cadena-suministro", "tecnologia", "compromiso-mejora-continua"],
+        # 2.11.0 añade personas, proteccion-datos y cumplimiento-legal; acuerdo y guia. Ninguno de 2.10 se quita.
+        "domains": [
+            "gobernanza",
+            "riesgos",
+            "incidencia",
+            "continuidad",
+            "cadena-suministro",
+            "tecnologia",
+            "personas",
+            "proteccion-datos",
+            "compromiso-mejora-continua",
+            "cumplimiento-legal",
+        ],
         "material_types": [
             "normativa-legal",
+            "guia",
             "manual",
             "politica",
             "procedimiento",
+            "acuerdo",
             "plan-estrategia",
             "declaracion",
             "registro-evidencia",
@@ -156,7 +170,7 @@ def test_builtin_templates_are_written_for_the_rules_of_their_axes(name: str) ->
     """Criterio de las plantillas incluidas desde 2.10.0 (`score_catalog` puntúa aciertos ÷ términos): en los ejes que
     organizan, cada valor tiene palabras clave, como mucho 6 términos (slug y palabras clave; hace falta la mitad) y
     ninguno compartido con otro valor del eje; el front matter es el de 2.0 sin claves de más. Solo `calidad` trae
-    perfil: en las SGI, el perfil y las descripciones nuevas no pasaron la puerta de la IA (Revisión 20)."""
+    perfil: en las SGI, el perfil no pasó la puerta de la IA (Revisiones 20 y 21)."""
     text = (BUILTIN_DIR / f"{name}.md").read_text(encoding="utf-8")
     template = load_builtin_template(name)
 
