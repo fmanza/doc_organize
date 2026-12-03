@@ -227,6 +227,16 @@ alternativa con `TaxonomyTemplateRegistry(templates_dir)`), más tres plantillas
 ejemplo empaquetadas con la propia librería ("sgi-iso27001", "sgi-integrado", "calidad") que sirven de
 fallback de solo lectura cuando no hay una plantilla de usuario con ese nombre.
 
+Desde 2.10.0 las plantillas empaquetadas están escritas para cómo puntúan las reglas los ejes que organizan
+(`score_catalog`: aciertos ÷ términos, como subcadena): cada valor tiene pocas palabras clave (como mucho 6 términos
+contando las palabras del slug), frases propias del tipo o del tema («este procedimiento», «evaluacion de
+proveedores») en lugar de palabras que salen en casi cualquier documento de un sistema de gestión («norma»,
+«registro», «seguridad») y ningún término compartido entre valores del mismo eje. `calidad` trae además descripciones
+nuevas y un perfil del proyecto con reglas de desempate y ejemplos para la IA; en `sgi-integrado` y `sgi-iso27001` lo
+que lee la IA (nombres, descripciones y cuerpo) no cambia, y añaden el eje de etiqueta `marcos` (marcos normativos).
+Los slugs de dominios y tipos no cambian, así que las decisiones guardadas siguen valiendo; un contexto construido con
+la versión anterior cambia al reconstruirlo.
+
 Un proyecto usa una plantilla por nombre al construir el contexto, sin necesidad de copiar el fichero: el
 consumidor la carga (`TaxonomyTemplateRegistry.load_template(nombre)`) y la pasa como manifiesto, con
 `taxonomy_template_name` para que el contexto recuerde de dónde vino:

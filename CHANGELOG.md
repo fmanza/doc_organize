@@ -6,6 +6,28 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Added
+
+- **benchmark** (`scripts/benchmark/run.py`, no se empaqueta): ablaciones `terms` y `terms_title` (los ejes que
+  organizan puntúan como `AxisRuleScorer`; en la segunda, el título cuenta doble). Medidas en F0: no pasan la puerta
+  (Revisión 20 de `.ai/DECISIONS_LOG.md`), así que la librería no cambia de puntuación.
+
+### Changed
+
+- **plantillas incluidas** (`calidad`, `sgi-integrado`, `sgi-iso27001`): reescritas para cómo puntúan las reglas los
+  ejes que organizan (`score_catalog`, aciertos ÷ términos): pocas palabras clave por valor (como mucho 6 términos con
+  las del slug), frases propias del tema o del tipo («este procedimiento», «evaluacion de proveedores») en vez de
+  palabras que salen en casi cualquier documento de un sistema de gestión («norma», «registro», «seguridad») y ningún
+  término compartido entre valores. Mismos slugs de dominios y tipos: las decisiones guardadas siguen valiendo.
+  `sgi-integrado` y `sgi-iso27001` añaden el eje de etiqueta `marcos`; en `sgi-integrado`, `manual` pasa antes que
+  `politica`. Medido en una colección real de 2506 documentos: entre los documentos cuyo nombre dice su tipo, los que
+  reciben uno incoherente por reglas bajan de 82 a 3 % (`calidad`), de 42 a 6 % (`sgi-integrado`) y de 31 a 1 %
+  (`sgi-iso27001`); la cobertura por reglas baja (eran sobre todo empates). `calidad` trae además descripciones nuevas y
+  un perfil con reglas de desempate y ejemplos: con la IA sobre todos los documentos (50 de esa colección), el tipo
+  acierta 0,78 → 0,92 (+0,14, IC 95 % [0,04, 0,26]). En las SGI no cambia lo que lee la IA (nombres, descripciones y
+  cuerpo): sus versiones con descripciones y perfil nuevos no pasaron la puerta de no inferioridad (−0,04 y 0,00, con
+  intervalos de ±0,1). Un contexto construido con una plantilla incluida cambia al reconstruirlo.
+
 ## [2.9.0] - 2026-11-30
 
 Subcarpetas en la caché para filtrar y navegar por carpetas sin leerla entera, y el tipo MIME de los documentos de

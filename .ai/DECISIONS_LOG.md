@@ -347,3 +347,33 @@ En el mismo despliegue, `doc-organize-taxonomy-design` y `doc-organize-agent` pa
 entra en bucle como agente (MEDICION_M8) y qwen3.8:27b es el único con ediciones medidas (MEDICION_M10). Antes,
 LiteLLM repartía cada alias entre una entrada de `config.yaml` y otra de su base de datos con modelos distintos; se
 borraron las de la base de datos.
+
+## Revisión 20 — Plantillas incluidas corregidas (2.10.0); sin puntuador nuevo de los ejes que organizan (2026-12-03)
+
+**Decisión**: (1) Las palabras clave de las tres plantillas empaquetadas se reescriben para cómo puntúa
+`score_catalog` (pocas, frases propias del tema o del tipo, ningún término compartido entre valores) con los mismos
+slugs; las SGI añaden el eje de etiqueta `marcos`. `calidad` trae además descripciones y perfil nuevos; en las SGI, lo
+que lee la IA no cambia. (2) No se añade un modo de puntuación de los ejes que
+organizan como `AxisRuleScorer` (G49 de doc_organize_web): no pasa la puerta. (3) `TaxonomyRulesReport.improves_on`
+no cambia (G50 de doc_organize_web, descartado).
+**Medición de (1)** (`check_taxonomy_rules`, umbral 0,5, colección real de 2506 documentos; acierto aproximado del tipo
+con los documentos cuyo nombre dice qué son): tipos incoherentes 82 → 3 % (`calidad`), 42 → 6 % (`sgi-integrado`) y
+31 → 1 % (`sgi-iso27001`); la cobertura baja (lo que se asignaba eran sobre todo empates). Mismo patrón en otras dos
+colecciones (739 y 213 documentos). Con la IA (`ai_scope="all"`, qwen2.5:14b, 50 documentos por plantilla cuyo nombre
+dice su tipo, pareado, versión completa con descripciones y perfil nuevos): `calidad` 0,78 → 0,92 (+0,14 [0,04, 0,26],
+mejora); `sgi-integrado` 0,86 → 0,82 (−0,04 [−0,14, 0,06]) y `sgi-iso27001` 0,96 → 0,96 (0,00 [−0,08, 0,08]): no son no
+inferiores (margen −0,03), así que en ellas solo cambian palabras clave, orden y el eje `marcos`.
+**Medición de (2)** (F0, calibración, 100 documentos, solo reglas, frente a las reglas v1; ablaciones `terms` y
+`terms_title` de `scripts/benchmark/run.py`):
+
+| Variante | Dominio | Tipo | Puerta |
+|---|---|---|---|
+| `terms` | 0,20 → 0,24 [−0,07, 0,14]; F1 macro 0,25 → 0,23 | 0,20 → 0,47 [0,12, 0,41] | no (dominio inferior en F1 macro) |
+| `terms_title` | 0,20 → 0,29 [−0,02, 0,20]; F1 macro 0,25 → 0,31 | 0,20 → 0,54 [0,19, 0,47]; F1 macro 0,14 → 0,39 | no (tipo por debajo de la mayoría, 0,55; dominio sin mejora) |
+
+**Razón de (3)**: «documentos cubiertos sin conflicto» empeora en 4 de los 6 ejes con las plantillas de (1), cuya mejora
+es de precisión, y una palabra clave genérica la infla: sin referencia, ninguna métrica de reglas ve si aciertan.
+**Reabrir (2) si**: una segunda referencia etiquetada, o el tramo bloqueado, confirma `terms_title` por encima de la
+mayoría; es la variante que más mejora el tipo (el tipo suele estar en el nombre del documento).
+**Impacto actual**: (1) cambia los contextos construidos con una plantilla incluida al reconstruirlos; las decisiones
+siguen valiendo. Los informes (con nombres de documentos) están fuera del repositorio.

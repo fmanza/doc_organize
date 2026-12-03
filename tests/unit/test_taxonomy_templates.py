@@ -14,6 +14,7 @@ from doc_organize.context import TaxonomyTemplateRegistry, taxonomy_templates
 from doc_organize.context.taxonomy_templates import list_builtin_templates, load_builtin_template, parse_taxonomy_template, render_taxonomy_template
 from doc_organize.core.exceptions import TaxonomyTemplateError
 from doc_organize.core.models import TaxonomyEntry, TaxonomyManifest
+from doc_organize.utils.folding import fold
 from tests.unit.taxonomy_helpers import two_axis_manifest
 
 BUILTIN_DIR = Path(taxonomy_templates.__file__).parent / "taxonomy_templates_builtin"
@@ -112,6 +113,67 @@ def test_builtin_templates_are_listed_and_loaded_from_the_package() -> None:
     assert names == sorted(path.stem for path in BUILTIN_DIR.glob("*.md"))
     for name in names:
         assert load_builtin_template(name).folder_axis.entries
+
+
+#: Slugs de los ejes que organizan de cada plantilla incluida. Las decisiones y los contextos guardados se refieren a
+#: ellos: cambiar las palabras clave o las descripciones (2.10.0) no puede cambiarlos.
+BUILTIN_SLUGS = {
+    "calidad": {
+        "domains": ["procesos", "mejora-continua", "satisfaccion-cliente", "gestion-proveedores"],
+        "material_types": ["procedimiento", "instruccion-tecnica", "registro", "evidencia"],
+    },
+    "sgi-integrado": {
+        "domains": ["gobernanza", "riesgos", "incidencia", "continuidad", "cadena-suministro", "tecnologia", "compromiso-mejora-continua"],
+        "material_types": [
+            "normativa-legal",
+            "manual",
+            "politica",
+            "procedimiento",
+            "plan-estrategia",
+            "declaracion",
+            "registro-evidencia",
+            "informe-auditoria",
+            "certificado",
+        ],
+    },
+    "sgi-iso27001": {
+        "domains": ["gobierno-seguridad", "gestion-riesgos", "control-acceso", "continuidad-negocio", "cumplimiento"],
+        "material_types": ["politica", "procedimiento", "registro", "evidencia"],
+    },
+}
+
+
+@pytest.mark.parametrize("name", sorted(BUILTIN_SLUGS))
+def test_builtin_templates_keep_the_slugs_of_their_organizing_axes(name: str) -> None:
+    template = load_builtin_template(name)
+
+    slugs = {axis.key: [entry.slug for entry in axis.entries] for axis in template.axes if axis.organizes is not None}
+    assert {key: sorted(values) for key, values in slugs.items()} == {key: sorted(values) for key, values in BUILTIN_SLUGS[name].items()}
+
+
+@pytest.mark.parametrize("name", sorted(BUILTIN_SLUGS))
+def test_builtin_templates_are_written_for_the_rules_of_their_axes(name: str) -> None:
+    """Criterio de las plantillas incluidas desde 2.10.0 (`score_catalog` puntúa aciertos ÷ términos): en los ejes que
+    organizan, cada valor tiene palabras clave, como mucho 6 términos (slug y palabras clave; hace falta la mitad) y
+    ninguno compartido con otro valor del eje; el front matter es el de 2.0 sin claves de más. Solo `calidad` trae
+    perfil: en las SGI, el perfil y las descripciones nuevas no pasaron la puerta de la IA (Revisión 20)."""
+    text = (BUILTIN_DIR / f"{name}.md").read_text(encoding="utf-8")
+    template = load_builtin_template(name)
+
+    report = doc_organize.inspect_taxonomy_front_matter(text)
+    assert report.implicit_axes == []
+    assert report.ignored_keys == []
+    if name == "calidad":
+        assert template.profile is not None
+        assert template.profile.context
+    for axis in (axis for axis in template.axes if axis.organizes is not None):
+        owners: dict[str, set[str]] = {}
+        for entry in axis.entries:
+            assert entry.keywords, f"{axis.key}/{entry.slug} sin palabras clave"
+            assert len(entry.slug.split("-")) + len(entry.keywords) <= 6, f"{axis.key}/{entry.slug}: demasiados términos"
+            for term in {fold(word) for word in entry.slug.split("-")} | {fold(keyword) for keyword in entry.keywords}:
+                owners.setdefault(term, set()).add(entry.slug)
+        assert {term: slugs for term, slugs in owners.items() if len(slugs) > 1} == {}, axis.key
 
 
 @pytest.mark.parametrize("name", ["../calidad", "Calidad", "no-existe", ""])
