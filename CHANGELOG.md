@@ -6,6 +6,13 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Fixed
+
+- **ci**: despliegue de la documentación en GitHub Pages. El job `deploy` de `docs.yml` instalaba las dependencias
+  pero no construía el sitio, así que `./site` no existía y fallaba en cada push a `main` (nunca se había
+  desplegado). Ahora ejecuta `zensical build --strict` antes de publicar, y los cambios en el propio workflow lo
+  disparan.
+
 ## [2.10.0] - 2026-12-03
 
 Plantillas incluidas escritas para cómo puntúan las reglas: muchos menos tipos incoherentes con el nombre del

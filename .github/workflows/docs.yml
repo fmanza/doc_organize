@@ -8,11 +8,13 @@ on:
       - "zensical.toml"
       - "src/**/*.py"
       - "pyproject.toml"
+      - ".github/workflows/docs.yml"
   pull_request:
     paths:
       - "docs/**"
       - "zensical.toml"
       - "src/**/*.py"
+      - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 concurrency:
@@ -66,6 +68,12 @@ jobs:
 
       - name: Install docs dependencies
         run: pip install -e ".[docs]"
+
+      - name: Build docs
+        # Sin este paso no existe ./site y peaceiris falla con ENOENT (nunca se había desplegado).
+        run: zensical build --strict
+        env:
+          PYTHONPATH: src
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
