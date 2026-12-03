@@ -24,7 +24,7 @@ Implementar 3 mejoras opcionales para la descarga de documentación:
 
 ### Ubicación en Sitio
 ```
-https://fmanza.github.io/doc_organize/downloads/
+https://fmanza.github.io/doc_organize/guides/downloads/
 ```
 
 ### Contenido
@@ -217,7 +217,7 @@ git push origin develop
 
 | Tipo | URL |
 |---|---|
-| **Página Descargas** | https://fmanza.github.io/doc_organize/downloads/ |
+| **Página Descargas** | https://fmanza.github.io/doc_organize/guides/downloads/ |
 | **GitHub Releases** | https://github.com/fmanza/doc_organize/releases |
 | **Workflow** | https://github.com/fmanza/doc_organize/actions/workflows/docs-zip-release.yml |
 | **Documentación** | [.github/workflows/DOCS_ZIP_WORKFLOW.md](.github/workflows/DOCS_ZIP_WORKFLOW.md) |
