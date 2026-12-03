@@ -150,9 +150,33 @@ BUILTIN_SLUGS = {
             "certificado",
         ],
     },
+    # 2.12.0 añade dominios (incidentes, proveedores, operaciones-tecnologia, personas, proteccion-datos) y
+    # tipos (normativa-legal, guia, manual, acuerdo, plan, informe-auditoria). Ninguno de 2.11 se quita.
     "sgi-iso27001": {
-        "domains": ["gobierno-seguridad", "gestion-riesgos", "control-acceso", "continuidad-negocio", "cumplimiento"],
-        "material_types": ["politica", "procedimiento", "registro", "evidencia"],
+        "domains": [
+            "gobierno-seguridad",
+            "gestion-riesgos",
+            "control-acceso",
+            "continuidad-negocio",
+            "incidentes",
+            "proveedores",
+            "operaciones-tecnologia",
+            "personas",
+            "proteccion-datos",
+            "cumplimiento",
+        ],
+        "material_types": [
+            "normativa-legal",
+            "guia",
+            "manual",
+            "politica",
+            "procedimiento",
+            "acuerdo",
+            "plan",
+            "registro",
+            "informe-auditoria",
+            "evidencia",
+        ],
     },
 }
 
@@ -170,7 +194,7 @@ def test_builtin_templates_are_written_for_the_rules_of_their_axes(name: str) ->
     """Criterio de las plantillas incluidas desde 2.10.0 (`score_catalog` puntúa aciertos ÷ términos): en los ejes que
     organizan, cada valor tiene palabras clave, como mucho 6 términos (slug y palabras clave; hace falta la mitad) y
     ninguno compartido con otro valor del eje; el front matter es el de 2.0 sin claves de más. Solo `calidad` trae
-    perfil: en las SGI, el perfil no pasó la puerta de la IA (Revisiones 20 y 21)."""
+    perfil: en las SGI, el perfil no pasó la puerta de la IA (Revisiones 20, 21 y 22)."""
     text = (BUILTIN_DIR / f"{name}.md").read_text(encoding="utf-8")
     template = load_builtin_template(name)
 

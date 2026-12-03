@@ -399,3 +399,30 @@ quedó por debajo de la sin perfil (−0,09 en tipo y en dominio): no se incluye
 podía acertar; la mejora del dominio en los dominios que ya existían es menor.
 **Impacto actual**: un contexto construido con `sgi-integrado` tal cual tiene carpetas nuevas al reconstruirlo; las
 decisiones siguen valiendo. Los informes (con nombres de documentos) están fuera del repositorio.
+
+## Revisión 22 — `sgi-iso27001` con dominios y tipos nuevos, sin perfil (2.12.0) (2026-12-03)
+
+**Decisión**: `sgi-iso27001` añade los dominios `incidentes`, `proveedores`, `operaciones-tecnologia`, `personas` y
+`proteccion-datos`, los tipos `normativa-legal`, `guia`, `manual`, `acuerdo`, `plan` e `informe-auditoria`, y los
+marcos `lopdgdd`, `iso-22301` y `nist-csf` (`iso-27002` gana la palabra clave «27002»). No se quita ni se renombra
+ningún slug; `evidencia` queda para certificados y acreditaciones. `gobierno-seguridad` deja «presente politica»
+(palabra clave del tipo `politica`), `control-acceso` y `cumplimiento` dejan frases que salen en cualquier documento
+de un SGSI («control de acceso», «auditoria interna») y `gestion-riesgos` cambia «analisis de riesgos» por «riesgo
+residual». Sin perfil.
+**Por qué**: con 5 dominios y 4 tipos, la plantilla dejaba sin valor familias enteras (acuerdos, guías CCN-STIC,
+documentos de personal y de protección de datos) y 312 de los unos 730 documentos con dominio estaban en conflicto.
+**Lecciones** (para las plantillas que vengan): la palabra del slug cuenta como término, así que una frase clave que
+la contiene (`gestion-incidentes` con «gestion de incidentes») acierta casi gratis; dos slugs con una palabra común
+(«gestion») la comparten como término, y por eso el valor nuevo es `incidentes`; un valor con una palabra que sale en
+cualquier texto («seguridad», «fisica» por «persona física») no llega a cobertura fiable y se descarta
+(`seguridad-fisica`), y una frase que arrastra documentos ajenos se sustituye por otra más específica.
+**Medición** (reglas, umbral 0,5; acierto aproximado con lo que dice el nombre del documento), colección de 2506
+documentos: dominios incoherentes 17,2 → 7,5 %, coherentes 3,0 → 19,9 %, conflictos 312 → 196, cobertura 29,2 →
+29,6 %; tipos coherentes 30,6 → 55,8 %, incoherentes 9,8 → 6,2 %, cobertura 29,5 → 45,5 %. En las colecciones de 739
+y 213 documentos, dominios incoherentes 34,3 → 20,0 % y 61,9 → 38,1 %, pero los conflictos suben (126 → 138 y 57 →
+66). Con la IA (`ai_scope="all"`, qwen2.5:14b, 60 documentos estratificados, pareado): tipo 0,43 → 0,96 (+0,54
+[0,32, 0,71]), dominio 0,33 → 0,78 (+0,45 [0,30, 0,60]).
+**Puerta**: el PLAN pedía bajar los conflictos de dominio a menos de la mitad (156) en la colección grande sin subirlos
+en las otras; no se cumplió (más valores, más empates posibles). El mantenedor decidió publicar por la mejora con la
+IA y la coherencia por reglas. El perfil no se midió: en `sgi-integrado` (Revisión 21) empeoraba.
+**Sesgo conocido**: como en la Revisión 21, la referencia incluye documentos de los valores nuevos.
