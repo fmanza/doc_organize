@@ -67,7 +67,7 @@ rechaza. `--baseline-config` / `--candidate-config` eligen la configuración cua
 | `ai_cache` | `false` | Usar la caché de resultados de IA |
 | `semantic`, `semantic_threshold` | `false`, librería | Fase semántica |
 | `decisions` | `false` | Aplicar las decisiones de personas (falsea la medición si la referencia sale de ellas) |
-| `ablation` | ninguna | Una o varias de `whole_word`, `no_divide`, `head_only`, `tie_abstain` (abajo) |
+| `ablation` | ninguna | Una o varias de `whole_word`, `no_divide`, `head_only`, `tie_abstain`; o `terms` o `terms_title`, solas (abajo) |
 | `no_divide_k` | `2.0` | Con `no_divide`, nota = min(1, términos encontrados / k) |
 
 ## Ablaciones de v1
@@ -80,5 +80,8 @@ Cada una cambia **un** defecto de `score_catalog` (análisis §4.1) solo dentro 
 | `no_divide` | La nota no se divide por el número de palabras clave |
 | `head_only` | Solo título y comienzo (6000 caracteres), como los ejes que etiquetan |
 | `tie_abstain` | En empate se abstiene (`sin-clasificar`) en vez de ganar la primera entrada del catálogo |
+| `terms` | Los ejes que organizan puntúan como los que etiquetan (`AxisRuleScorer`): slug como frase y palabras clave, sin las compartidas; palabra completa en el título y 6000 caracteres; confianza por términos distintos (1 → 0,6; 2 → 0,8; 3 → 1,0); la carpeta con el nombre del slug cuenta como un término |
+| `terms_title` | `terms` con los términos del título contando dos veces |
 
 Una ablación por ejecución; combinarlas (`ablation = ["whole_word", "no_divide"]`) solo para confirmar.
+`terms` y `terms_title` sustituyen la puntuación entera (G49, 2026-12-03) y no se combinan con las demás.

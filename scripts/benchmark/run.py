@@ -75,13 +75,14 @@ from doc_organize import (
 from doc_organize.context import domain_classifier
 from doc_organize.context.evaluation import NONE_LABEL, common_root, document_keys
 from doc_organize.core.models import Context, ConversionResult
+from doc_organize.utils.folding import FoldedText, fold
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 #: Solo con `ai_all_legacy` (mediciones de 2.6.0): umbral que ningún valor de reglas alcanza (notas 0-1), para que
 #: `ai_scope="unclassified"` mande **todos** los documentos a la IA en dominio y tipo. Desde 2.7.0, `ai_all` usa
 #: `ai_scope="all"` con el umbral normal; el truco se conserva para comparar con lo medido antes.
 AI_ALL_THRESHOLD = 1.01
-ABLATIONS = ("whole_word", "no_divide", "head_only", "tie_abstain")
+ABLATIONS = ("whole_word", "no_divide", "head_only", "tie_abstain", "terms", "terms_title")
 #: Caracteres de título + comienzo que mira la ablación `head_only` (como `TAG_AXIS_TEXT_CHARS` en los ejes que etiquetan).
 HEAD_CHARS = 6000
 DEFAULT_COLUMNS = {"domains": "dominio_ok", "material_types": "tipo_ok"}
@@ -143,11 +144,100 @@ def _whole_word(keyword: str, haystack: str) -> bool:
     return re.search(rf"(?<!\w){re.escape(keyword)}(?!\w)", haystack) is not None
 
 
+#: Confianza por términos distintos encontrados en las ablaciones `terms` (la de `AxisRuleScorer`: 1, 2, 3 o más).
+TERMS_CONFIDENCE = (0.0, 0.6, 0.8, 1.0)
+
+
+def _terms_scores(
+    catalog: Sequence[str],
+    title: str | None,
+    chunks_text: str,
+    folder_slug: str,
+    extra_keywords: Mapping[str, list[str]] | None,
+    *,
+    title_weight: bool,
+) -> list[tuple[str, float]]:
+    """Ablación `terms` (G49): cada entrada del eje que organiza puntúa como en un eje que etiqueta (`AxisRuleScorer`).
+
+    Términos: el slug como frase y las palabras clave, sin los que comparten dos o más entradas; palabra o frase completa
+    en el título y los primeros `HEAD_CHARS` caracteres; confianza por términos distintos encontrados (`TERMS_CONFIDENCE`).
+    La carpeta con el nombre del slug cuenta como un término más. Con `title_weight` (`terms_title`), cada término que
+    está en el título cuenta dos veces.
+    """
+    entries = {
+        slug: {term for term in {fold(slug.replace("-", " ")), *(fold(keyword) for keyword in (extra_keywords or {}).get(slug, []))} if term}
+        for slug in catalog
+    }
+    owners: dict[str, int] = {}
+    for terms in entries.values():
+        for term in terms:
+            owners[term] = owners.get(term, 0) + 1
+    head = FoldedText.of(title, chunks_text[:HEAD_CHARS])
+    in_title = FoldedText.of(title)
+    folder = fold(folder_slug.replace("-", " "))
+    scores = []
+    for slug, terms in entries.items():
+        own = [term for term in terms if owners[term] == 1]
+        hits = sum(1 for term in own if head.contains(term))
+        if title_weight:
+            hits += sum(1 for term in own if in_title.contains(term))
+        if folder and fold(slug.replace("-", " ")) == folder:
+            hits += 1
+        scores.append((slug, TERMS_CONFIDENCE[min(hits, len(TERMS_CONFIDENCE) - 1)]))
+    return scores
+
+
+def _best(scores: list[tuple[str, float]]) -> tuple[str | None, float]:
+    """La mejor (en empate, la primera del catálogo, como `score_catalog`)."""
+    best: tuple[str | None, float] = (None, 0.0)
+    for slug, score in scores:
+        if score > best[1]:
+            best = (slug, score)
+    return best
+
+
+@contextmanager
+def _terms_ablated(title_weight: bool) -> Iterator[None]:
+    """Parchea los métodos de `DomainClassifier` y `MaterialTypeClassifier` que usan `build` y `check_taxonomy_rules` (los
+    que reciben el título aparte) mientras dura el bloque (solo este proceso)."""
+    domains, materials = domain_classifier.DomainClassifier, domain_classifier.MaterialTypeClassifier
+    originals = (domains._best_from_catalog, domains.score_candidates, materials.classify_text, materials.score_candidates)
+
+    def best_from_catalog(self: Any, folder_slug: str, chunks_text: str, title: str | None, extra_keywords: Any = None) -> tuple[str | None, float]:
+        return _best(_terms_scores(self.candidate_domains or [], title, chunks_text, folder_slug, extra_keywords, title_weight=title_weight))
+
+    def domain_candidates(
+        self: Any, document: ConversionResult, chunks_text: str, title: str | None, *, extra_keywords: Any = None
+    ) -> list[tuple[str, float]]:
+        folder_slug = self._slugify(Path(document.source_path).parent.name)
+        return _terms_scores(self.candidate_domains or [], title, chunks_text, folder_slug, extra_keywords, title_weight=title_weight)
+
+    def classify_text(self: Any, *, title: str | None, chunks_text: str, extra_keywords: Any = None) -> tuple[str | None, float]:
+        slug, score = _best(_terms_scores(self.material_types, title, chunks_text, "", extra_keywords, title_weight=title_weight))
+        return (slug, score) if slug is not None and score >= self.threshold else (None, score)
+
+    def material_candidates(self: Any, *, title: str | None, chunks_text: str, extra_keywords: Any = None) -> list[tuple[str, float]]:
+        return _terms_scores(self.material_types, title, chunks_text, "", extra_keywords, title_weight=title_weight)
+
+    domains._best_from_catalog, domains.score_candidates = best_from_catalog, domain_candidates  # type: ignore[method-assign]
+    materials.classify_text, materials.score_candidates = classify_text, material_candidates  # type: ignore[method-assign]
+    try:
+        yield
+    finally:
+        domains._best_from_catalog, domains.score_candidates, materials.classify_text, materials.score_candidates = originals  # type: ignore[method-assign]
+
+
 @contextmanager
 def _ablated(ablations: Sequence[str], no_divide_k: float) -> Iterator[None]:
     """Parchea `score_catalog`/`catalog_scores` de `domain_classifier` mientras dura el bloque (solo este proceso)."""
     if not ablations:
         yield
+        return
+    if {"terms", "terms_title"} & set(ablations):
+        if len(ablations) > 1:
+            sys.exit("Las ablaciones `terms` y `terms_title` sustituyen la puntuación entera: van solas.")
+        with _terms_ablated(title_weight=ablations[0] == "terms_title"):
+            yield
         return
     original_scores, original_best = domain_classifier.catalog_scores, domain_classifier.score_catalog
     fold = domain_classifier.fold_accents

@@ -121,10 +121,11 @@ async def test_load_template_returns_sgi_integrado_manifest(tmp_path):
         "compromiso-mejora-continua",
     ]
     material_type_slugs = [entry.slug for entry in manifest.subfolder_axis.entries]
+    # 2.10.0: «manual» va antes que «politica»: en un empate gana el primero, y un manual del sistema cita su política.
     assert material_type_slugs == [
         "normativa-legal",
-        "politica",
         "manual",
+        "politica",
         "procedimiento",
         "plan-estrategia",
         "declaracion",

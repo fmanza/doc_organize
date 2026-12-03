@@ -10,56 +10,55 @@ axes:
   - slug: gobierno-seguridad
     name: Gobierno de la Seguridad
     description: Política, roles, responsabilidades y objetivos del SGSI
-    keywords:
-    - politica
-    - gobierno
-    - roles
-    - objetivos
+    keywords: [comite de seguridad, roles y responsabilidades, presente politica]
   - slug: gestion-riesgos
     name: Gestión de Riesgos
     description: Identificación, análisis y tratamiento de riesgos de seguridad de la información
-    keywords:
-    - riesgo
-    - analisis
-    - tratamiento
-    - declaracion de aplicabilidad
-    - soa
+    keywords: [analisis de riesgos, declaracion de aplicabilidad, tratamiento de riesgos]
   - slug: control-acceso
     name: Control de Acceso
     description: Gestión de identidades, permisos y accesos a sistemas e información
-    keywords:
-    - acceso
-    - identidad
-    - permisos
-    - autenticacion
+    keywords: [control de acceso, gestion de identidades, alta de usuarios]
   - slug: continuidad-negocio
     name: Continuidad de Negocio
     description: Planes de continuidad y recuperación ante incidentes
-    keywords:
-    - continuidad
-    - recuperacion
-    - contingencia
-    - bcp
+    keywords: [plan de continuidad, recuperacion ante desastres]
   - slug: cumplimiento
     name: Cumplimiento Normativo
     description: Requisitos legales, contractuales y de cumplimiento aplicables al SGSI
-    keywords:
-    - cumplimiento
-    - legal
-    - normativa
-    - auditoria
+    keywords: [requisitos legales, auditoria interna, revision por la direccion]
 - key: material_types
   name: Tipos de material
   organizes: subfolder
   entries:
   - slug: politica
     name: Política
+    keywords: [presente politica, esta politica, compromiso de la direccion]
   - slug: procedimiento
     name: Procedimiento
+    keywords: [este procedimiento, presente procedimiento, diagrama de flujo]
   - slug: registro
     name: Registro
+    keywords: [este registro, acta de reunion, orden del dia]
   - slug: evidencia
     name: Evidencia
+    keywords: [informe de auditoria, este certificado, se certifica]
+- key: marcos
+  name: Marcos normativos
+  description: Normas y leyes que el documento aplica o cita. Solo etiqueta, no crea carpetas.
+  multiple: true
+  entries:
+  - slug: iso-27001
+    name: ISO/IEC 27001
+    keywords: [SGSI]
+  - slug: iso-27002
+    name: ISO/IEC 27002
+  - slug: ens
+    name: ENS - Esquema Nacional de Seguridad
+    keywords: [311/2022]
+  - slug: rgpd
+    name: RGPD - Reglamento General de Protección de Datos
+    keywords: [2016/679, LOPDGDD]
 ---
 
 # Plantilla de taxonomía — SGI ISO 27001
