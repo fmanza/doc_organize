@@ -22,7 +22,8 @@ instalables desde fuera.
 
 | Versión | Python | Dependencias clave | Estado |
 |---|---|---|---|
-| 2.10.1 | `>=3.12` | Igual que 2.10.0: mismas dependencias, API y plantillas. Solo corrige el despliegue de la documentación en GitHub Pages (CI) | ✅ Activa |
+| 2.11.0 | `>=3.12` | Mismas dependencias y API que 2.10.1. **Cambio de comportamiento**: `sgi-integrado` añade dominios (`personas`, `proteccion-datos`, `cumplimiento-legal`), tipos (`acuerdo`, `guia`) y marcos, y cambia palabras clave y orden; no quita ni renombra slugs. Un contexto construido con ella tiene carpetas nuevas al reconstruirlo | ✅ Activa |
+| 2.10.1 | `>=3.12` | Igual que 2.10.0: mismas dependencias, API y plantillas. Solo corrige el despliegue de la documentación en GitHub Pages (CI) | ❌ EOL |
 | 2.10.0 | `>=3.12` | Mismas dependencias que 2.9.0. Sin cambios en la API. **Cambio de comportamiento**: las plantillas incluidas (`calidad`, `sgi-integrado`, `sgi-iso27001`) tienen otras palabras clave, con los mismos slugs de dominios y tipos; las SGI añaden el eje de etiqueta `marcos` y `calidad` trae otras descripciones y un perfil. Un contexto construido con una de ellas clasifica distinto al reconstruirlo | ❌ EOL |
 | 2.9.0 | `>=3.12` | Mismas dependencias que 2.8.0. Nuevos `folder` en `CacheManager.count_entries`, `load_cache_page` y `list_mime_types`, `CacheManager.list_subfolders` y `normalize_cache_folder`. **Cambio de comportamiento**: `guess_mime_type` da el tipo de Office (OOXML) y OpenDocument sin `/etc/mime.types` | ❌ EOL |
 | 2.8.0 | `>=3.12` | Mismas dependencias que 2.7.0. Nuevo `ai_scope="all_axes"` (con manifiesto: como `"all"` y, en la misma llamada, los ejes que solo etiquetan y estén vacíos, que solo se rellenan). `"all"` no cambia. Un `context.json` construido con `ai_scope="all_axes"` necesita 2.8.0 para leerse | ❌ EOL |

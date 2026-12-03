@@ -6,6 +6,8 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-03
+
 ### Changed
 
 - **plantillas incluidas** (`sgi-integrado`): dominios nuevos `personas`, `proteccion-datos` y `cumplimiento-legal`;
