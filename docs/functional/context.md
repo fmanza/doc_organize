@@ -237,6 +237,10 @@ que lee la IA (nombres, descripciones y cuerpo) no cambia, y añaden el eje de e
 Los slugs de dominios y tipos no cambian, así que las decisiones guardadas siguen valiendo; un contexto construido con
 la versión anterior cambia al reconstruirlo.
 
+En 2.11.0 `sgi-integrado` añade los dominios `personas`, `proteccion-datos` y `cumplimiento-legal`, los tipos
+`acuerdo` y `guia`, y los marcos `lopdgdd`, `lssi`, `iso-14001` y `nist-csf`, sin quitar ni renombrar ningún slug;
+sigue sin perfil, porque el probado empeoraba la clasificación con la IA.
+
 Un proyecto usa una plantilla por nombre al construir el contexto, sin necesidad de copiar el fichero: el
 consumidor la carga (`TaxonomyTemplateRegistry.load_template(nombre)`) y la pasa como manifiesto, con
 `taxonomy_template_name` para que el contexto recuerde de dónde vino:
