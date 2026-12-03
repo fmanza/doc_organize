@@ -6,6 +6,12 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-03
+
+Plantillas incluidas escritas para cómo puntúan las reglas: muchos menos tipos incoherentes con el nombre del
+documento, con los mismos slugs. Versión menor: sin cambios en la API; cambia el contenido de las plantillas
+incluidas.
+
 ### Added
 
 - **benchmark** (`scripts/benchmark/run.py`, no se empaqueta): ablaciones `terms` y `terms_title` (los ejes que

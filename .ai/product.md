@@ -18,7 +18,7 @@ vuelve a importar FastAPI/Starlette/uvicorn/Jinja2/`python-multipart` o si reapa
 estructura de carpetas original ni duplicar trabajo entre ejecuciones, y dejarlos organizados y listos para personas
 y asistentes de IA.
 
-**Versión**: 2.9.0 (`pyproject.toml`) | **Python**: ≥3.12 (`requires-python`; classifiers 3.12–3.14) |
+**Versión**: 2.10.0 (`pyproject.toml`) | **Python**: ≥3.12 (`requires-python`; classifiers 3.12–3.14) |
 **API pública (SemVer)**: los nombres de `doc_organize.__all__` (= claves de `_EXPORTS` en
 `src/doc_organize/__init__.py`, importadas bajo demanda, PEP 562); ver `docs/api/publica.md`.
 
@@ -178,6 +178,7 @@ reflejar 2.x).
 - **2.4.0**: API pública para lo que doc_organize_web importaba de submódulos.
 - **2.4.1**: progreso final del escaneo con unidades; canónico de la deduplicación estable ante empates de fecha.
 - **2.4.2**: claves fuera de `repr()`; decisiones huérfanas en la cola de revisión; bloqueo del historial con más margen.
+- **2.10.0**: plantillas incluidas reescritas para las reglas (mismos slugs, eje `marcos` en las SGI, perfil en `calidad`); G49 medido y no adoptado.
 - **2.9.0**: subcarpetas en la caché (`folder`, `list_subfolders`) y tipos MIME de Office sin `/etc/mime.types`.
 - **2.8.0**: `ai_scope="all_axes"` (como `"all"` y, en la misma llamada, los ejes de etiqueta vacíos, que solo se rellenan).
 - **2.7.0**: `ai_scope="all"` (la IA clasifica todo y sustituye a las reglas; propuesta de reglas por eje, `replaced`); la puerta exige F1 macro y superar la mayoría.
