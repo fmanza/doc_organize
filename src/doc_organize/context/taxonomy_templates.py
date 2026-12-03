@@ -30,6 +30,10 @@ _BUILTIN_TEMPLATES_DIR = Path(__file__).parent / "taxonomy_templates_builtin"
 #: `Path.__truediv__` (path traversal fuera de las carpetas de plantillas).
 _TEMPLATE_NAME_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
+#: Nombres antiguos de plantillas incluidas que siguen cargando la nueva, con aviso en el log, y no salen en el listado.
+#: `calidad` pasó a `calidad-iso9001` en 2.14.0 (sus slugs siguen todos en la nueva); se retira en 3.0.
+DEPRECATED_BUILTIN_ALIASES = {"calidad": "calidad-iso9001"}
+
 
 def parse_taxonomy_template(text: str, *, source: str = "<texto>") -> TaxonomyManifest:
     """Valida el front matter YAML de `text` (formato de fichero de una plantilla) como `TaxonomyManifest`.
@@ -93,7 +97,7 @@ def list_builtin_templates() -> list[TaxonomyTemplateSummary]:
     """Plantillas empaquetadas con doc_organize, ordenadas por nombre (una con front matter inválido se omite).
 
     Example:
-        >>> "calidad" in [summary.name for summary in list_builtin_templates()]
+        >>> "calidad-iso9001" in [summary.name for summary in list_builtin_templates()]
         True
     """
     summaries = []
@@ -110,13 +114,21 @@ def list_builtin_templates() -> list[TaxonomyTemplateSummary]:
 def load_builtin_template(name: str) -> TaxonomyManifest:
     """Carga la plantilla empaquetada `name`.
 
+    Un nombre antiguo de `DEPRECATED_BUILTIN_ALIASES` carga la plantilla que lo sustituye, con un aviso en el log.
+
     Raises:
         TaxonomyTemplateError: `name` no es un slug válido, no existe esa plantilla o su front matter no es válido.
 
     Example:
-        >>> load_builtin_template("calidad").folder_axis.entries[0].slug  # catálogo de la plantilla empaquetada "calidad"
-        'procesos'
+        >>> load_builtin_template("calidad-iso9001").folder_axis.entries[0].slug
+        'liderazgo'
+        >>> load_builtin_template("calidad").title  # nombre antiguo, obsoleto desde 2.14.0
+        'Calidad ISO 9001'
     """
+    if name in DEPRECATED_BUILTIN_ALIASES:
+        replacement = DEPRECATED_BUILTIN_ALIASES[name]
+        logger.warning(f"La plantilla de taxonomía '{name}' ahora se llama '{replacement}'; el nombre antiguo se retira en 3.0.")
+        name = replacement
     template_path = template_file(_BUILTIN_TEMPLATES_DIR, name)
     if not template_path.is_file():
         raise TaxonomyTemplateError(f"No existe ninguna plantilla de taxonomía llamada '{name}' en '{_BUILTIN_TEMPLATES_DIR}'.")

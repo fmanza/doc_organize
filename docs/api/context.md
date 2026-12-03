@@ -736,7 +736,7 @@ Biblioteca de plantillas de `TaxonomyManifest` reutilizables entre proyectos —
 mismo formato de fichero que `taxonomy_manifest.md` (front matter YAML + prosa
 libre), pero fuera de cualquier `project.root_path`. `load_template(name)` busca
 primero en `templates_dir` (plantillas de usuario) y, si no encuentra `name` ahí,
-en las plantillas de ejemplo empaquetadas con `doc_organize` (`calidad`,
+en las plantillas de ejemplo empaquetadas con `doc_organize` (`calidad-iso9001`,
 `ens`, `ia-iso42001`, `ia-reglamento-ue`, `sgi-integrado`, `sgi-iso27001`) — una plantilla de usuario con el mismo nombre siempre
 tiene prioridad.
 `list_templates()` combina ambos orígenes sin duplicar nombres, omitiendo del
@@ -773,13 +773,17 @@ Para un consumidor que guarda las plantillas fuera del disco (p. ej. en su base 
 - `render_taxonomy_template` escribe el front matter (y `body` detrás). Ida y vuelta estable:
   `parse_taxonomy_template(render_taxonomy_template(m)) == m`, también con `title`/`description` vacíos y con saltos
   de línea o `---` dentro de los textos (salen escapados entre comillas dobles).
-- `list_builtin_templates`/`load_builtin_template` leen las plantillas empaquetadas (`calidad`, `ens`,
+- `list_builtin_templates`/`load_builtin_template` leen las plantillas empaquetadas (`calidad-iso9001`, `ens`,
   `ia-iso42001`, `ia-reglamento-ue`, `sgi-integrado`, `sgi-iso27001`); son síncronas (ficheros pequeños del paquete).
+- `calidad` es el nombre anterior de `calidad-iso9001` (hasta 2.13.0): `load_builtin_template("calidad")` y
+  `TaxonomyTemplateRegistry.load_template("calidad")` cargan `calidad-iso9001` con un aviso en el log, salvo que haya
+  una plantilla de usuario llamada `calidad`; no sale en los listados y se retira en 3.0
+  (`DEPRECATED_BUILTIN_ALIASES`).
 
 ```python
 from doc_organize import load_builtin_template, parse_taxonomy_template, render_taxonomy_template
 
-manifest = load_builtin_template("calidad")
+manifest = load_builtin_template("calidad-iso9001")
 text = render_taxonomy_template(manifest, "# Notas de la organización\n")
 assert parse_taxonomy_template(text) == manifest
 ```

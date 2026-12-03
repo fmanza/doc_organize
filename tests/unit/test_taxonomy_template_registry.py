@@ -33,7 +33,8 @@ async def test_list_templates_includes_the_three_builtin_templates(tmp_path):
     names = [summary.name for summary in summaries]
     assert names == sorted(names)
     assert "sgi-iso27001" in names
-    assert "calidad" in names
+    assert "calidad-iso9001" in names
+    assert "calidad" not in names  # nombre antiguo (alias obsoleto desde 2.14.0), no se lista
     assert "sgi-integrado" in names
     sgi = next(summary for summary in summaries if summary.name == "sgi-iso27001")
     assert sgi.title == "SGI ISO 27001"
@@ -51,7 +52,7 @@ async def test_list_templates_includes_user_template_alongside_builtin(tmp_path)
     summaries = await registry.list_templates()
 
     names = {summary.name for summary in summaries}
-    assert names == {"calidad", "ens", "ia-iso42001", "ia-reglamento-ue", "sgi-integrado", "sgi-iso27001", "propia"}
+    assert names == {"calidad-iso9001", "ens", "ia-iso42001", "ia-reglamento-ue", "sgi-integrado", "sgi-iso27001", "propia"}
     propia = next(summary for summary in summaries if summary.name == "propia")
     assert propia.title == "Plantilla de Usuario"
     assert propia.description == "Una plantilla creada por el usuario, fuera del paquete."
@@ -59,12 +60,12 @@ async def test_list_templates_includes_user_template_alongside_builtin(tmp_path)
 
 @pytest.mark.asyncio
 async def test_list_templates_user_override_replaces_builtin_of_same_name(tmp_path):
-    (tmp_path / "calidad.md").write_text(_USER_TEMPLATE.replace("Plantilla de Usuario", "Calidad Personalizada"), encoding="utf-8")
+    (tmp_path / "calidad-iso9001.md").write_text(_USER_TEMPLATE.replace("Plantilla de Usuario", "Calidad Personalizada"), encoding="utf-8")
     registry = TaxonomyTemplateRegistry(tmp_path)
 
     summaries = await registry.list_templates()
 
-    calidad = next(summary for summary in summaries if summary.name == "calidad")
+    calidad = next(summary for summary in summaries if summary.name == "calidad-iso9001")
     assert calidad.title == "Calidad Personalizada"
 
 
@@ -256,8 +257,19 @@ async def test_delete_template_never_deletes_a_builtin_template(tmp_path):
     registry = TaxonomyTemplateRegistry(tmp_path)
 
     with pytest.raises(TaxonomyTemplateError, match="No existe ninguna plantilla de usuario"):
-        await registry.delete_template("calidad")
+        await registry.delete_template("calidad-iso9001")
 
     # La empaquetada sigue intacta y cargable.
-    manifest = await registry.load_template("calidad")
-    assert manifest.title == "Calidad"
+    manifest = await registry.load_template("calidad-iso9001")
+    assert manifest.title == "Calidad ISO 9001"
+
+
+@pytest.mark.asyncio
+async def test_load_template_resolves_the_deprecated_builtin_name(tmp_path):
+    """`calidad` (2.14.0: `calidad-iso9001`) sigue cargando la incluida; una plantilla de usuario con ese nombre gana."""
+    registry = TaxonomyTemplateRegistry(tmp_path)
+
+    assert (await registry.load_template("calidad")).title == "Calidad ISO 9001"
+
+    (tmp_path / "calidad.md").write_text(_USER_TEMPLATE, encoding="utf-8")
+    assert (await registry.load_template("calidad")).title == "Plantilla de Usuario"

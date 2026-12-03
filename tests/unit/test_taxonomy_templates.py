@@ -118,9 +118,32 @@ def test_builtin_templates_are_listed_and_loaded_from_the_package() -> None:
 #: Slugs de los ejes que organizan de cada plantilla incluida. Las decisiones y los contextos guardados se refieren a
 #: ellos: cambiar las palabras clave o las descripciones (2.10.0) no puede cambiarlos.
 BUILTIN_SLUGS = {
-    "calidad": {
-        "domains": ["procesos", "mejora-continua", "satisfaccion-cliente", "gestion-proveedores"],
-        "material_types": ["procedimiento", "instruccion-tecnica", "registro", "evidencia"],
+    # 2.14.0: `calidad` pasa a `calidad-iso9001` y conserva todos sus slugs (procesos, mejora-continua,
+    # satisfaccion-cliente, gestion-proveedores; procedimiento, instruccion-tecnica, registro, evidencia).
+    "calidad-iso9001": {
+        "domains": [
+            "liderazgo",
+            "riesgos-oportunidades",
+            "competencia",
+            "procesos",
+            "produccion",
+            "satisfaccion-cliente",
+            "gestion-proveedores",
+            "mejora-continua",
+        ],
+        "material_types": [
+            "normativa-legal",
+            "guia",
+            "manual",
+            "politica",
+            "procedimiento",
+            "instruccion-tecnica",
+            "acuerdo",
+            "plan",
+            "registro",
+            "informe-auditoria",
+            "evidencia",
+        ],
     },
     "sgi-integrado": {
         # 2.11.0 añade personas, proteccion-datos y cumplimiento-legal; acuerdo y guia. Ninguno de 2.10 se quita.
@@ -278,7 +301,7 @@ def test_builtin_templates_keep_the_slugs_of_their_organizing_axes(name: str) ->
 def test_builtin_templates_are_written_for_the_rules_of_their_axes(name: str) -> None:
     """Criterio de las plantillas incluidas desde 2.10.0 (`score_catalog` puntúa aciertos ÷ términos): en los ejes que
     organizan, cada valor tiene palabras clave, como mucho 6 términos (slug y palabras clave; hace falta la mitad) y
-    ninguno compartido con otro valor del eje; el front matter es el de 2.0 sin claves de más. Solo `calidad` trae
+    ninguno compartido con otro valor del eje; el front matter es el de 2.0 sin claves de más. Solo `calidad-iso9001` trae
     perfil: en las SGI, el perfil no pasó la puerta de la IA (Revisiones 20, 21 y 22), y las de 2.13.0 no lo traen."""
     text = (BUILTIN_DIR / f"{name}.md").read_text(encoding="utf-8")
     template = load_builtin_template(name)
@@ -286,7 +309,7 @@ def test_builtin_templates_are_written_for_the_rules_of_their_axes(name: str) ->
     report = doc_organize.inspect_taxonomy_front_matter(text)
     assert report.implicit_axes == []
     assert report.ignored_keys == []
-    if name == "calidad":
+    if name == "calidad-iso9001":
         assert template.profile is not None
         assert template.profile.context
     for axis in (axis for axis in template.axes if axis.organizes is not None):
@@ -297,6 +320,22 @@ def test_builtin_templates_are_written_for_the_rules_of_their_axes(name: str) ->
             for term in {fold(word) for word in entry.slug.split("-")} | {fold(keyword) for keyword in entry.keywords}:
                 owners.setdefault(term, set()).add(entry.slug)
         assert {term: slugs for term, slugs in owners.items() if len(slugs) > 1} == {}, axis.key
+
+
+def test_deprecated_builtin_name_loads_its_replacement_and_is_not_listed() -> None:
+    """`calidad` se llama `calidad-iso9001` desde 2.14.0: el nombre antiguo carga la nueva, que conserva sus slugs."""
+    old_slugs = {
+        "domains": {"procesos", "mejora-continua", "satisfaccion-cliente", "gestion-proveedores"},
+        "material_types": {"procedimiento", "instruccion-tecnica", "registro", "evidencia"},
+    }
+
+    template = load_builtin_template("calidad")
+
+    assert template == load_builtin_template("calidad-iso9001")
+    assert "calidad" not in [summary.name for summary in list_builtin_templates()]
+    for axis in template.axes:
+        if axis.key in old_slugs:
+            assert old_slugs[axis.key] <= {entry.slug for entry in axis.entries}
 
 
 @pytest.mark.parametrize("name", ["../calidad", "Calidad", "no-existe", ""])
@@ -315,7 +354,7 @@ def test_builtin_templates_do_not_need_a_home_directory() -> None:
         "pathlib.Path.home = classmethod(fail)\n"
         "import importlib, doc_organize.context.taxonomy_templates as module\n"
         "importlib.reload(module)\n"
-        "print(len(module.list_builtin_templates()), bool(module.load_builtin_template('calidad').folder_axis.entries))\n"
+        "print(len(module.list_builtin_templates()), bool(module.load_builtin_template('calidad-iso9001').folder_axis.entries))\n"
     )
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120, check=False)
 
