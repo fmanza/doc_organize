@@ -18,6 +18,8 @@ tipo de material, que organizan carpetas, y los que solo etiquetan, como el marc
 quiere, con embeddings e IA a través de un LiteLLM Proxy; reorganiza una copia en carpetas y genera un sitio navegable
 con Zensical, también para verlo sin conexión, y un paquete para subir a un chat o agente de IA.
 
+> **2.14.0**: `calidad` pasa a `calidad-iso9001` (dominios, tipos y marcos nuevos; el nombre antiguo sigue cargándola
+> hasta la 3.0); `sgi-integrado` con marcos ISO/IEC 42001, RIA, ISO/IEC 27002 e ISO 45001.
 > **2.13.0**: plantillas incluidas nuevas `ens` (Esquema Nacional de Seguridad), `ia-iso42001` (ISO/IEC 42001) e
 > `ia-reglamento-ue` (Reglamento (UE) 2024/1689 de IA).
 > **2.12.0**: `sgi-iso27001` con dominios `incidentes`, `proveedores`, `operaciones-tecnologia`, `personas` y
@@ -140,7 +142,7 @@ python scripts/build_docs_zip.py
 **Verificación de integridad:**
 ```bash
 sha256sum -c doc_organize-docs-*.zip.sha256
-# Output: doc_organize-docs-2.13.0.zip: OK
+# Output: doc_organize-docs-2.14.0.zip: OK
 ```
 
 ## Estructura del proyecto

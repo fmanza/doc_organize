@@ -6,6 +6,8 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [2.14.0] - 2026-12-03
+
 ### Changed
 
 - **plantillas incluidas**: `calidad` pasa a llamarse `calidad-iso9001` y se amplía con los dominios `liderazgo`,

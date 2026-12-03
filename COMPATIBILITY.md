@@ -22,7 +22,8 @@ instalables desde fuera.
 
 | Versión | Python | Dependencias clave | Estado |
 |---|---|---|---|
-| 2.13.0 | `>=3.12` | Mismas dependencias y API que 2.12.0. Añade las plantillas incluidas `ens`, `ia-iso42001` e `ia-reglamento-ue`; las existentes no cambian | ✅ Activa |
+| 2.14.0 | `>=3.12` | Mismas dependencias y API que 2.13.0 (más `DEPRECATED_BUILTIN_ALIASES`). **Cambio de comportamiento**: `calidad` pasa a `calidad-iso9001`, con dominios, tipos y marcos nuevos y los mismos slugs de antes; el nombre `calidad` la carga con un aviso hasta la 3.0 y ya no se lista. `sgi-integrado` añade marcos. Un contexto construido con `calidad` clasifica distinto al reconstruirlo | ✅ Activa |
+| 2.13.0 | `>=3.12` | Mismas dependencias y API que 2.12.0. Añade las plantillas incluidas `ens`, `ia-iso42001` e `ia-reglamento-ue`; las existentes no cambian | ❌ EOL |
 | 2.12.0 | `>=3.12` | Mismas dependencias y API que 2.11.0. **Cambio de comportamiento**: `sgi-iso27001` añade dominios (`incidentes`, `proveedores`, `operaciones-tecnologia`, `personas`, `proteccion-datos`), tipos y marcos, y cambia palabras clave; no quita ni renombra slugs. Un contexto construido con ella tiene carpetas nuevas al reconstruirlo. Añade `deploy/litellm/docker-compose.override.yml` | ❌ EOL |
 | 2.11.0 | `>=3.12` | Mismas dependencias y API que 2.10.1. **Cambio de comportamiento**: `sgi-integrado` añade dominios (`personas`, `proteccion-datos`, `cumplimiento-legal`), tipos (`acuerdo`, `guia`) y marcos, y cambia palabras clave y orden; no quita ni renombra slugs. Un contexto construido con ella tiene carpetas nuevas al reconstruirlo | ❌ EOL |
 | 2.10.1 | `>=3.12` | Igual que 2.10.0: mismas dependencias, API y plantillas. Solo corrige el despliegue de la documentación en GitHub Pages (CI) | ❌ EOL |
