@@ -255,7 +255,8 @@ marcos, sin quitar ni renombrar slugs; `evidencia` queda para certificados y acr
 - `ia-reglamento-ue`: cumplimiento del Reglamento (UE) 2024/1689 de Inteligencia Artificial, con dominios por bloques de
   obligaciones y los ejes de etiqueta `nivel_riesgo`, `rol` y `marcos`.
 
-Las dos de IA no se han medido con una colección real de documentos.
+En una colección real de 91 documentos de IA, las dos aciertan con la IA el tipo de todos y el dominio de unos 6 de
+cada 10; por reglas clasifican el dominio de pocos.
 
 Un proyecto usa una plantilla por nombre al construir el contexto, sin necesidad de copiar el fichero: el
 consumidor la carga (`TaxonomyTemplateRegistry.load_template(nombre)`) y la pasa como manifiesto, con
