@@ -6,6 +6,10 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [2.10.1] - 2026-12-03
+
+Solo CI: el paquete es el mismo que el de la 2.10.0.
+
 ### Fixed
 
 - **ci**: despliegue de la documentación en GitHub Pages. El job `deploy` de `docs.yml` instalaba las dependencias
