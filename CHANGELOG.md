@@ -6,6 +6,21 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Changed
+
+- **plantillas incluidas**: `calidad` pasa a llamarse `calidad-iso9001` y se amplía con los dominios `liderazgo`,
+  `riesgos-oportunidades`, `competencia` y `produccion`, los tipos `normativa-legal`, `guia`, `manual`, `politica`,
+  `acuerdo`, `plan` e `informe-auditoria` (`evidencia` queda para certificados) y los marcos `iso-14001`, `iso-45001`
+  e `iso-33000`. Conserva todos los slugs de `calidad`. Medido en una colección real de 2595 documentos: con la IA, tipo
+  0,31 → 0,85 y dominio 0,45 → 0,91; por reglas, tipos coherentes con el nombre del 4,2 al 61,8 % (Revisión 24).
+- **plantillas incluidas** (`sgi-integrado`): marcos nuevos `iso-27002`, `iso-45001`, `iso-42001` y `ria`; dominios y
+  tipos sin cambios (ampliarlos empeoraba la IA).
+
+### Deprecated
+
+- **plantillas incluidas**: el nombre `calidad` carga `calidad-iso9001` con un aviso en el log y ya no sale en los
+  listados; se retira en 3.0 (`DEPRECATED_BUILTIN_ALIASES`).
+
 ## [2.13.0] - 2026-12-03
 
 ### Added

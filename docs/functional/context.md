@@ -224,7 +224,7 @@ Además del `taxonomy_manifest.md` propio de un proyecto, `doc_organize` mantien
 (front matter YAML + prosa libre), pero fuera de cualquier `project.root_path`:
 `~/.doc_organize/taxonomy_templates/<nombre>.md` (gestionada por el usuario; ruta
 alternativa con `TaxonomyTemplateRegistry(templates_dir)`), más seis plantillas de
-ejemplo empaquetadas con la propia librería ("calidad", "ens", "ia-iso42001", "ia-reglamento-ue",
+ejemplo empaquetadas con la propia librería ("calidad-iso9001", "ens", "ia-iso42001", "ia-reglamento-ue",
 "sgi-integrado" y "sgi-iso27001") que sirven de
 fallback de solo lectura cuando no hay una plantilla de usuario con ese nombre.
 
@@ -257,6 +257,12 @@ marcos, sin quitar ni renombrar slugs; `evidencia` queda para certificados y acr
 
 En una colección real de 91 documentos de IA, las dos aciertan con la IA el tipo de todos y el dominio de unos 6 de
 cada 10; por reglas clasifican el dominio de pocos.
+
+En 2.14.0 `calidad` pasa a llamarse `calidad-iso9001` y añade dominios por bloques de ISO 9001 (contexto y liderazgo,
+riesgos y oportunidades, recursos y competencia, operación), los tipos de las SGI y tres marcos, sin quitar slugs. El
+nombre `calidad` sigue cargándola, con un aviso, hasta la 3.0. `sgi-integrado` añade los marcos ISO/IEC 27002,
+ISO 45001, ISO/IEC 42001 y RIA. Para un sistema solo de calidad, `calidad-iso9001`; para varios referenciales a la
+vez, `sgi-integrado`.
 
 Un proyecto usa una plantilla por nombre al construir el contexto, sin necesidad de copiar el fichero: el
 consumidor la carga (`TaxonomyTemplateRegistry.load_template(nombre)`) y la pasa como manifiesto, con

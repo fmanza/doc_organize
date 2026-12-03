@@ -449,3 +449,23 @@ dominio 27/44 (0,61) y 12/20 (0,60); por reglas, dominio en el 29 % y el 13 %, t
 coinciden con cómo se escriben estos documentos. Queda para una revisión; la referencia de dominio por nombre es
 discutible (fichas como ciclo de vida, cursos como competencias).
 **Impacto actual**: ninguno sobre los contextos existentes; son plantillas nuevas.
+
+## Revisión 24 — `calidad` pasa a `calidad-iso9001`; marcos nuevos en `sgi-integrado` (2.14.0) (2026-12-03)
+
+**Decisión**: `calidad` y `sgi-integrado` se solapaban (las dos cubrían ISO 9001). Se mantienen las dos con papeles
+distintos: `calidad-iso9001` para un sistema solo de calidad y `sgi-integrado` para varios referenciales a la vez.
+**`calidad-iso9001`**: sustituye a `calidad`, con los dominios por bloques de ISO 9001 (contexto y liderazgo, riesgos y
+oportunidades, recursos y competencia, operación) además de los cuatro de antes, y los tipos de las SGI; conserva
+todos los slugs de `calidad` y su perfil (reglas de desempate y ejemplos ampliados). En una colección real de 2595
+documentos, con la IA (60 documentos, referencia el tipo o el tema que dice el nombre) el tipo pasa de 0,31 a 0,85 y
+el dominio de 0,45 a 0,91; por reglas, los tipos coherentes con el nombre pasan del 4,2 al 61,8 % y los incoherentes
+del 5,4 al 5,9 %. El nombre `calidad` queda como alias obsoleto (`DEPRECATED_BUILTIN_ALIASES`): carga la nueva con un
+aviso, no se lista y se retira en 3.0.
+**`sgi-integrado`**: se probó añadirle lo que aportan las otras plantillas, como dominios nuevos (`procesos`,
+`satisfaccion-cliente`) y, aparte, en las descripciones de los dominios existentes (procesos, clientes, control de
+acceso, seguridad física, IA). Con la IA (60 documentos, pareado) las dos versiones bajan el dominio de 31/34 a 29/34
+(−0,06, IC95 [−0,15, 0,00]) sin cambiar el tipo: ampliar su alcance confunde a la IA en lo que ya clasificaba. Solo se
+adoptan los marcos `iso-27002`, `iso-45001`, `iso-42001` y `ria` (eje de etiqueta), que no cambian la clasificación
+(dominio 31/34 y tipo 26/33, iguales).
+**Impacto actual**: un proyecto que use `calidad` sigue funcionando y clasifica distinto al reconstruirlo (dominios y
+tipos nuevos); `sgi-integrado` solo añade marcos.

@@ -128,6 +128,18 @@ axes:
   - slug: nist-csf
     name: NIST Cybersecurity Framework
     keywords: [NIST, CSF]
+  - slug: iso-27002
+    name: ISO/IEC 27002
+    keywords: ["27002"]
+  - slug: iso-45001
+    name: ISO 45001
+    keywords: ["45001"]
+  - slug: iso-42001
+    name: ISO/IEC 42001
+    keywords: ["42001"]
+  - slug: ria
+    name: RIA - Reglamento (UE) 2024/1689 de Inteligencia Artificial
+    keywords: [2024/1689]
 ---
 
 # Plantilla de taxonomía — SGI Integrado
@@ -140,4 +152,4 @@ o copia su contenido a un `taxonomy_manifest.md` para adaptarla sin tocar la com
 |---|---|
 | Dominio | Gobernanza, Riesgos, Incidencia, Continuidad, Cadena de Suministro, Tecnología, Personas, Protección de Datos, Compromiso y Mejora Continua, Cumplimiento Legal |
 | Tipo de material | Normativa Legal, Guía, Manual, Política, Procedimiento, Acuerdo, Plan y Estrategia, Declaración, Registro y Evidencia, Informe de Auditoría, Certificado |
-| Marcos normativos | ISO/IEC 27001, ISO 22301, ISO/IEC 20000-1, ISO 9001, ENS, RGPD, LOPDGDD, LSSI-CE, ISO 14001, NIST CSF |
+| Marcos normativos | ISO/IEC 27001, ISO 22301, ISO/IEC 20000-1, ISO 9001, ENS, RGPD, LOPDGDD, LSSI-CE, ISO 14001, NIST CSF, ISO/IEC 27002, ISO 45001, ISO/IEC 42001, RIA |
