@@ -13,7 +13,7 @@ Todas las 3 mejoras opcionales han sido implementadas exitosamente.
 - ✅ `mkdocs.yml` — Entrada en nav: `📥 Descargas: downloads.md`
 
 **Ubicación**: Top navbar de la documentación
-**Acceso**: https://fmanza.github.io/doc_organize/downloads/
+**Acceso**: https://fmanza.github.io/doc_organize/guides/downloads/
 
 **Contenido**:
 ```markdown

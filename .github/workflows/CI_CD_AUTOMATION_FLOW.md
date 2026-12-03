@@ -176,7 +176,7 @@ https://github.com/fmanza/doc_organize/releases/download/docs-v0.10.0/doc_organi
 
 ### Opción 3: Página de Descargas (Integrada)
 
-- Página: https://fmanza.github.io/doc_organize/downloads/
+- Página: https://fmanza.github.io/doc_organize/guides/downloads/
 - Se puede actualizar con el enlace posterior a release
 - Muestra SHA256 para validación
 

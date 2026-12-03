@@ -202,7 +202,7 @@ zensical build --strict                     # sitio estático en /site, con vali
 **Util_bbdd** ofrece 3 características integradas para distribución documentación:
 
 1. **Página de descargas** (`docs/downloads.md`)
-   - URL pública: https://fmanza.github.io/doc_organize/downloads/
+   - URL pública: https://fmanza.github.io/doc_organize/guides/downloads/
    - Tabla de versiones descargables
    - Instrucciones SHA256 por plataforma (Linux, Windows, Mac)
    - FAQ y changelog

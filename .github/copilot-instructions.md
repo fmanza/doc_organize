@@ -294,7 +294,7 @@ Util_bbdd proporciona **documentación en ZIP offline** con búsqueda integrada,
 
 ### Funcionalidades
 
-✅ **Página de descargas**: https://fmanza.github.io/doc_organize/downloads/
+✅ **Página de descargas**: https://fmanza.github.io/doc_organize/guides/downloads/
 ✅ **ZIP comprimido**: ~2.5 MB (150+ archivos HTML)
 ✅ **SHA256 Checksum**: Validación de integridad del archivo
 ✅ **Auto-publicar**: GitHub Release automático en cada push a `main`/`develop`
