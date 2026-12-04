@@ -52,7 +52,9 @@ class DocumentConverter:
     `result.confidence.parse_score` siendo `NaN` — señal confirmada
     empiricamente con un spike real (ver `doclink_extractor_plan.md` §2.4):
     un documento sin capa de texto nativa no tiene `parse_score`, tenga o
-    no OCR aplicado en esa misma pasada.
+    no OCR aplicado en esa misma pasada. Como el global descarta las paginas
+    `NaN`, tambien se marca si alguna pagina de `confidence.pages` lo es (PDF
+    mixto con paginas escaneadas).
 
     Los modelos de Docling (layout, tablas, OCR) se descargan la primera vez que se usan, salvo que se indique
     `artifacts_path` (carpeta con los modelos ya descargados, p. ej. con `docling-tools models download`): entonces
@@ -507,11 +509,18 @@ class DocumentConverter:
 
         Solo `StandardPdfPipeline` (PDF/imagen) calcula `parse_score`; en `SimplePipeline`
         (docx, xlsx, pptx, html...) se queda en su valor por defecto (`NaN`) aunque el
-        documento tenga texto, asi que esos formatos nunca requieren OCR (G39, 1.0.1)."""
+        documento tenga texto, asi que esos formatos nunca requieren OCR (G39, 1.0.1).
+
+        Docling agrega el `parse_score` global con `np.nanquantile` sobre
+        `confidence.pages`, descartando las paginas `NaN`: un PDF mixto (paginas
+        nativas + escaneadas) tiene un global numerico. Por eso tambien basta con que
+        una pagina de `confidence.pages` tenga `parse_score` `NaN` (sin texto nativo)."""
         if docling_result.input.format not in (InputFormat.PDF, InputFormat.IMAGE):
             return False
-        parse_score = docling_result.confidence.parse_score
-        return math.isnan(parse_score)
+        confidence = docling_result.confidence
+        if math.isnan(confidence.parse_score):
+            return True
+        return any(math.isnan(page.parse_score) for page in confidence.pages.values())
 
     @staticmethod
     def _root_cause_hint(exc: BaseException, error_message: str) -> str | None:
