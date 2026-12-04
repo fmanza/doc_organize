@@ -6,6 +6,13 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Fixed
+
+- **escaneo / OCR**: los PDF mixtos (páginas con texto nativo y páginas escaneadas) pasan a la segunda pasada con OCR.
+  `DocumentConverter._needs_ocr` solo miraba el `parse_score` global de Docling, que descarta las páginas `NaN`, así
+  que esos PDF quedaban en `success` sin el texto de sus páginas escaneadas. Ahora basta con que una página de
+  `confidence.pages` no tenga texto nativo. Los formatos que no son PDF ni imagen siguen sin pedir OCR (G39).
+
 ## [2.15.0] - 2026-12-04
 
 ### Added
