@@ -6,6 +6,8 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [2.15.0] - 2026-12-04
+
 ### Added
 
 - **exportación**: el Excel de la caché (`write_cache_xlsx`, `export cache-xlsx`) añade al final las columnas Tamaño
