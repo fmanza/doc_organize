@@ -6,6 +6,8 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [2.15.1] - 2026-12-04
+
 ### Fixed
 
 - **escaneo / OCR**: los PDF mixtos (páginas con texto nativo y páginas escaneadas) pasan a la segunda pasada con OCR.
