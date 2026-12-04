@@ -264,6 +264,10 @@ nombre `calidad` sigue cargándola, con un aviso, hasta la 3.0. `sgi-integrado` 
 ISO 45001, ISO/IEC 42001 y RIA. Para un sistema solo de calidad, `calidad-iso9001`; para varios referenciales a la
 vez, `sgi-integrado`.
 
+En 2.15.0 `ia-iso42001` cambia las palabras clave del dominio `impacto` y del tipo `ficha-modelo` por frases que sí
+aparecen en esos documentos («impacto algoritmico», «ficha tecnica»…): por reglas pasan de casi ningún documento a
+reconocer la mayoría, y con la IA el dominio mejora ligeramente.
+
 Un proyecto usa una plantilla por nombre al construir el contexto, sin necesidad de copiar el fichero: el
 consumidor la carga (`TaxonomyTemplateRegistry.load_template(nombre)`) y la pasa como manifiesto, con
 `taxonomy_template_name` para que el contexto recuerde de dónde vino:

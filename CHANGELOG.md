@@ -6,6 +6,20 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Added
+
+- **exportación**: el Excel de la caché (`write_cache_xlsx`, `export cache-xlsx`) añade al final las columnas Tamaño
+  (bytes), Tipo MIME, Fecha de creación (UTC), Permisos y Propietario, que el escaneo ya guardaba desde 1.5.0. Vacías
+  si la entrada no las tiene. Las columnas anteriores no se mueven.
+
+### Changed
+
+- **plantillas incluidas** (`ia-iso42001`): palabras clave nuevas en el dominio `impacto` («impacto algoritmico»,
+  «impacto etico», «implicaciones eticas», «personas y colectivos») y en el tipo `ficha-modelo` («ficha tecnica»,
+  «version y entorno»); sin cambiar slugs. En la colección real de 91 documentos de IA, por reglas `impacto` pasa de 0
+  a 4 documentos, `ficha-modelo` de 3 a 26 y la cobertura de tipos del 26 al 52 %; con la IA, tipo igual (37/37) y
+  dominio 26/44 → 28/44 (Revisión 25).
+
 ## [2.14.0] - 2026-12-03
 
 ### Changed

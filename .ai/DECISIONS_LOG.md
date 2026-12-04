@@ -469,3 +469,24 @@ adoptan los marcos `iso-27002`, `iso-45001`, `iso-42001` y `ria` (eje de etiquet
 (dominio 31/34 y tipo 26/33, iguales).
 **Impacto actual**: un proyecto que use `calidad` sigue funcionando y clasifica distinto al reconstruirlo (dominios y
 tipos nuevos); `sgi-integrado` solo añade marcos.
+
+## Revisión 25 — `ia-iso42001`: `impacto` y `ficha-modelo`; Excel de la caché con metadatos (2.15.0) (2026-12-04)
+
+**Decisión**: en `ia-iso42001` se cambian las palabras clave de `impacto` y `ficha-modelo`, que por reglas no recibían
+casi ningún documento (Revisión 23). Diagnóstico en la colección real de 91 documentos de IA, solo con agregados:
+frases de 2-3 palabras presentes en los documentos que el nombre asocia a cada valor y ausentes en el resto. Para
+`impacto`, «impacto algoritmico», «impacto etico», «implicaciones eticas» y «personas y colectivos» salen en los 4
+documentos de evaluación de impacto y en ninguno de los otros 87; las frases anteriores no salían en ninguno. Para
+`ficha-modelo`, «ficha tecnica» (23 de 23 fichas, 4 del resto) y «version y entorno» (22 y 1); «documentacion tecnica»
+se quita porque no salía en ninguna ficha y sí en 15 documentos que no lo eran. Se descartó el vocabulario propio de
+la organización (nombres de productos, repositorios). Por reglas, `impacto` 0 → 4 documentos, `ficha-modelo` 3 → 26,
+cobertura de tipos 26,4 → 51,6 %, conflictos de dominio 8 → 7 y de tipo 9 → 7. Con la IA (60 documentos, pareado),
+tipo 37/37 en las dos y dominio 26/44 → 28/44 (+0,05, IC95 [0,00, 0,11]); un documento de la plantilla anterior falló
+por tiempo de espera del proxy, y aun contándolo como acierto la nueva no es peor.
+`competencias` no cambia: ninguna frase de formación aparece en los documentos que su nombre asocia a formación o
+cursos, así que no hay base para elegir otras. `ia-reglamento-ue` tampoco: no se diagnosticó en esta revisión.
+**Excel de la caché**: añade al final tamaño, tipo MIME, fecha de creación, permisos y propietario de `CacheEntry`
+(1.5.0). El propietario es un dato personal: doc_organize lo escribe si viene en la entrada y quien exporta para otros
+lo quita (la web lo hace salvo para owners del proyecto y administradores).
+**Impacto actual**: un contexto construido con `ia-iso42001` clasifica distinto al reconstruirlo; el Excel de la caché
+tiene cinco columnas más al final.

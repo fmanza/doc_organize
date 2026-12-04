@@ -61,6 +61,28 @@ def test_cache_xlsx_without_conversion_status_leaves_cell_empty(tmp_path) -> Non
     assert _rows(buffer, "Cache")[1][5] is None
 
 
+def test_cache_xlsx_has_file_metadata_at_the_end(tmp_path) -> None:
+    """2.15.0: tamaño, tipo MIME, fecha de creación, permisos y propietario tras las columnas de antes (que no se mueven);
+    vacíos en una entrada sin esos datos (anterior a 1.5.0 o sin `capture_owner`)."""
+    full = _entry(
+        "/repo/a.pdf",
+        size_bytes=2048,
+        mime_type="application/pdf",
+        created_time=1_600_000_000.0,
+        file_permissions="644",
+        owner_name="=ana",
+    )
+    buffer = io.BytesIO()
+
+    write_cache_xlsx(buffer, [full, _entry("/repo/b.pdf")])
+
+    rows = _rows(buffer, "Cache")
+    assert CACHE_COLUMNS[:7] == ("Archivo", "Carpeta", "Ruta completa", "Hash SHA-256", "Estado", "Conversión", "Última actualización (UTC)")
+    assert CACHE_COLUMNS[7:] == ("Tamaño (bytes)", "Tipo MIME", "Fecha de creación (UTC)", "Permisos", "Propietario")
+    assert rows[1][7:] == (2048, "application/pdf", "2020-09-13T12:26:40+00:00", "644", "'=ana")
+    assert rows[2][7:] == (None, None, None, None, None)
+
+
 @pytest.mark.parametrize("dangerous", ['=HYPERLINK("x")', "=1+2*3", "+1+1", "-2", "@SUM(A1)", "\tTAB", "\rCR"])
 def test_formula_cells_are_escaped_in_every_text_column(tmp_path, dangerous) -> None:
     error_entry = _entry(f"/repo/{dangerous}", conversion_status=ConversionStatus.ERROR, error_message=dangerous)

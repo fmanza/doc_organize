@@ -62,6 +62,14 @@ CACHE_COLUMNS = (
     "Estado",
     "Conversión",
     "Última actualización (UTC)",
+    # 2.15.0: metadatos del fichero que guarda el escaneo (1.5.0), al final para no mover las columnas anteriores. Vacíos
+    # en entradas anteriores a 1.5.0, donde el sistema de ficheros no los da (fecha de creación en Linux, permisos en
+    # Windows) y, el propietario, si no se escaneó con `capture_owner`.
+    "Tamaño (bytes)",
+    "Tipo MIME",
+    "Fecha de creación (UTC)",
+    "Permisos",
+    "Propietario",
 )
 #: Hojas y cabeceras del Excel de errores de escaneo.
 SCAN_ERRORS_CURRENT_SHEET = "Estado actual"
@@ -139,7 +147,9 @@ def write_cache_xlsx(
 ) -> int:
     """Escribe un Excel con todas las entradas de caché (hoja `Cache`), ordenadas por `file_path`.
 
-    Lleva el hash SHA-256 completo. Síncrona: un consumidor async la llama con `asyncio.to_thread`.
+    Lleva el hash SHA-256 completo y, desde 2.15.0, el tamaño, el tipo MIME, la fecha de creación, los permisos y el
+    propietario de cada fichero (vacíos si la entrada no los tiene). El propietario es un dato personal: quien
+    exporta para terceros debe quitarlo de `entries` si no deben verlo. Síncrona: un consumidor async la llama con `asyncio.to_thread`.
 
     Args:
         destination: Ruta del `.xlsx` (se crea o sobrescribe) o fichero binario abierto para escritura.
@@ -491,6 +501,11 @@ def _cache_row(entry: CacheEntry) -> Row:
         entry.status.value,
         entry.conversion_status.value if entry.conversion_status else "",
         datetime.fromtimestamp(entry.timestamp, tz=UTC).isoformat(),
+        entry.size_bytes if entry.size_bytes is not None else "",
+        _excel_safe(entry.mime_type or ""),
+        datetime.fromtimestamp(entry.created_time, tz=UTC).isoformat() if entry.created_time is not None else "",
+        _excel_safe(entry.file_permissions or ""),
+        _excel_safe(entry.owner_name or ""),
     )
 
 

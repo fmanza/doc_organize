@@ -37,7 +37,7 @@ flowchart TD
 | `load_scan_error_history` | `(history_logs: Iterable[str \| Path])` | `list[ScanErrorReport]`, más recientes primero |
 | `preview_project_zip` | `(entries, *, layout=None, conversion_dir=None, dedup_report=None)` | `ExportStats` |
 | `write_project_zip` | `(destination, entries, *, layout=None, conversion_dir=None, dedup_report=None, on_progress=None, cancel_token=None)` | `ExportStats` |
-| `write_cache_xlsx` | `(destination, entries, *, on_progress=None, cancel_token=None)` | filas escritas |
+| `write_cache_xlsx` | `(destination, entries, *, on_progress=None, cancel_token=None)` | filas escritas: hoja `Cache` con archivo, carpeta, ruta, hash, estado, conversión y última actualización y, desde 2.15.0, tamaño, tipo MIME, fecha de creación, permisos y propietario (`CACHE_COLUMNS`) |
 | `write_scan_errors_xlsx` | `(destination, entries, history, *, on_progress=None, cancel_token=None)` | filas escritas |
 | `load_context_history` | `(history_logs: Iterable[str \| Path])` | `list[ContextBuildRecord]`, más recientes primero (1.5.0); con las copias giradas de cada histórico, sin repetir (1.6.0) |
 | `write_context_history_xlsx` | `(destination, history, *, on_progress=None, cancel_token=None)` | filas escritas (1.5.0) |
