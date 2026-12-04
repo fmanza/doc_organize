@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import unicodedata
 
 from datetime import UTC, datetime
 from pathlib import Path
@@ -114,6 +115,34 @@ async def test_proposes_decisions_without_applying_them(tmp_path) -> None:
     assert decision.author == "ana" and decision.reason == "Propuesta del revisor: El comité trata la calidad" and decision.axis == "domains"
     system = llm.proxy.calls("agent")[0].body["messages"][0]["content"]  # type: ignore[attr-defined]
     assert "- calidad: Calidad" in system and "Eje frameworks" in system
+
+
+@pytest.mark.asyncio
+async def test_finds_keys_written_in_another_unicode_form(tmp_path) -> None:
+    """Un nombre creado en macOS llega con las tildes descompuestas (NFD); el modelo las escribe precompuestas (NFC)."""
+    nfd = unicodedata.normalize("NFD", "Otros/acta de revisión.pdf")
+    nfc = unicodedata.normalize("NFC", nfd)
+    assert nfd != nfc
+    documents = make_documents(tmp_path, {nfd: ("Acta de revisión", "Acta de la reunión del comité.")})
+    project = Project(name="Demo", root_path=str(tmp_path), created_at=datetime.now(UTC).isoformat())
+    context = await ContextBuilder().build(project, documents, taxonomy_manifest=base_manifest(), persist=False)
+    results: list[Any] = []
+    llm = fake_llm(
+        agent=agent_script(
+            call_tools(("get_document", {"key": nfc})),
+            _recording(results, call_tools(("propose_decision", {"document_key": nfc, "action": "exclude", "rationale": "x"}))),
+            _recording(results, call_tools((FINISH_TOOL, {"summary": "ok"}))),
+        )
+    )
+
+    review = await ReviewAgent(llm).propose(context, roots=[str(tmp_path / "entrada")])
+
+    assert nfd in {item.document_key for item in review_queue(context, roots=[str(tmp_path / "entrada")])}
+    document, recorded = results
+    assert document["key"] == nfd and document["title"] == "Acta de revisión"
+    assert recorded["recorded"] is True and recorded["document_key"] == nfd
+    [proposal] = review.proposals
+    assert proposal.document_key == nfd  # la clave original: la que usan las decisiones y la cola
 
 
 @pytest.mark.asyncio
