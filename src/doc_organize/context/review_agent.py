@@ -28,6 +28,7 @@ Example:
 
 from __future__ import annotations
 
+import unicodedata
 import uuid
 
 from collections import Counter
@@ -206,6 +207,9 @@ class _ReviewTools:
         self.axes = {axis.key: axis for axis in self.context.taxonomy_axes}
         self.texts = {item.key: item for item in self.corpus.documents} if self.corpus is not None else {}
         self.queue_keys = {item.document_key for item in self.items}
+        # El modelo reescribe las claves con las tildes precompuestas (NFC); un nombre de fichero creado en macOS las
+        # trae descompuestas (NFD) y no coincidiría. Se busca por la forma NFC y se devuelve la clave original.
+        self.canonical = {_nfc(key): key for key in [*self.documents, *self.queue_keys]}
 
     def all(self) -> list[AgentTool]:
         return [
@@ -246,7 +250,7 @@ class _ReviewTools:
         return {"documents": [{"key": key, "reasons": reasons, "proposed": key in proposed} for key, reasons in grouped.items()]}
 
     async def get_document(self, arguments: dict[str, Any]) -> dict[str, Any]:
-        key = str(arguments["key"])
+        key = self._resolve(str(arguments["key"]))
         document = self.documents.get(key)
         if document is None:
             raise KeyError(f"no hay ningún documento clasificado con la clave '{key}' (usa las de list_queue)")
@@ -262,7 +266,7 @@ class _ReviewTools:
         }
 
     def propose_decision(self, arguments: dict[str, Any]) -> dict[str, Any]:
-        key = str(arguments.get("document_key") or "")
+        key = self._resolve(str(arguments.get("document_key") or ""))
         if key not in self.queue_keys:
             raise ValueError(f"'{key}' no está en tu parte de la cola (usa las claves de list_queue)")
         axes = arguments.get("axes") or {}
@@ -288,6 +292,10 @@ class _ReviewTools:
         self.proposals[(key, slot)] = proposal
         return {"recorded": True, "document_key": key, "action": proposal.action, "proposals": len(self.proposals)}
 
+    def _resolve(self, key: str) -> str:
+        """La clave tal como está en el contexto, aunque el modelo la escriba en otra forma Unicode."""
+        return self.canonical.get(_nfc(key), key)
+
     def _check_values(self, axis_key: str, values: list[str]) -> None:
         axis = self.axes.get(axis_key)
         if axis is None:
@@ -303,6 +311,10 @@ class _ReviewTools:
             return self.texts[key].chunks_text[:REVIEW_TEXT_CHARS]
         read = await read_conversion_json(document.json_path)
         return read[0][:REVIEW_TEXT_CHARS] if read is not None else "(no se pudo leer el texto)"
+
+
+def _nfc(key: str) -> str:
+    return unicodedata.normalize("NFC", key)
 
 
 def _catalog_text(axes: Sequence[TaxonomyAxis]) -> str:

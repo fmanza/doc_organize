@@ -6,6 +6,13 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Fixed
+
+- **revisor** (`ReviewAgent`): las herramientas `get_document` y `propose_decision` encuentran el documento aunque el
+  modelo escriba la clave en otra forma Unicode. Un nombre de fichero creado en macOS trae las tildes descompuestas
+  (NFD) y el modelo las escribe precompuestas (NFC), así que esas propuestas se rechazaban con «no está en tu parte de
+  la cola». Ahora se comparan en NFC y la propuesta conserva la clave original, la de las decisiones y la cola.
+
 ## [2.15.1] - 2026-12-04
 
 ### Fixed
