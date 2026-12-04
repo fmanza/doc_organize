@@ -378,7 +378,9 @@ columnas se leen como `None`.
 ### Exportación a Excel
 
 `doc_organize.export.write_cache_xlsx()` (subcomando `export cache-xlsx`, extra `export`) escribe un Excel con
-**todas** las entradas de una o varias `cache.db`, ordenadas por `file_path`. Los valores que empiezan por un carácter
+**todas** las entradas de una o varias `cache.db`, ordenadas por `file_path`. Desde 2.15.0 lleva también, al final,
+el tamaño, el tipo MIME, la fecha de creación, los permisos y el propietario de cada fichero (vacíos si la entrada no
+los tiene); el propietario es un dato personal y quien exporta para otros decide si lo quita de las entradas. Los valores que empiezan por un carácter
 disparador de fórmula (`=`, `+`, `-`, `@`) se neutralizan para evitar inyección de fórmulas al abrir el fichero en
 Excel o LibreOffice. Ver [Exportación](export.md).
 

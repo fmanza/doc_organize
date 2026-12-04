@@ -135,7 +135,7 @@ Vista previa: 4 ficheros
 ZIP: 4 ficheros, mismos bytes que la vista previa: True
   ['Conversión/actas/enero.json', 'Conversión/actas/enero.md', 'cache_export.json', 'duplicados/DEDUP_REPORT.json']
   cache_export.json: ['enero.html', 'escaneo.pdf']
-Excel: 2 filas en la hoja 'Cache'; columnas: ['Archivo', 'Carpeta', 'Ruta completa', 'Hash SHA-256', 'Estado', 'Conversión', 'Última actualización (UTC)']
+Excel: 2 filas en la hoja 'Cache'; columnas: ['Archivo', 'Carpeta', 'Ruta completa', 'Hash SHA-256', 'Estado', 'Conversión', 'Última actualización (UTC)', 'Tamaño (bytes)', 'Tipo MIME', 'Fecha de creación (UTC)', 'Permisos', 'Propietario']
 ```
 
 Sin el extra `export`, la última línea es `Excel no disponible: instala doc_organize[export]`. Validación sintáctica:
