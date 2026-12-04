@@ -6,6 +6,8 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [2.15.2] - 2026-12-04
+
 ### Fixed
 
 - **revisor** (`ReviewAgent`): las herramientas `get_document` y `propose_decision` encuentran el documento aunque el
