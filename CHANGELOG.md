@@ -6,6 +6,8 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [2.17.0] - 2026-12-05
+
 ### Added
 
 - **Conversión / `.json` versionado** (L-23): bloque `conversion` en la raíz con `format_version` (2), las versiones
