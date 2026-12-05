@@ -6,6 +6,8 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [2.16.0] - 2026-12-05
+
 ### Added
 
 - **IA / tarea `answer`** (L-20): nueva tarea para responder preguntas sobre los documentos con citas (el chat de
