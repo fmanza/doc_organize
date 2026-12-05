@@ -7,7 +7,7 @@ Variables de 2.0 (todas con el prefijo `DOC_ORGANIZE_LITELLM_`):
 |---|---|
 | `BASE_URL` | URL del LiteLLM Proxy (la misma que ya usaba `LiteLLMUsageClient`) |
 | `VIRTUAL_KEY` | Clave general |
-| `MODEL_<TAREA>` | Modelo de cada tarea (`CLASSIFY`, `ENRICH`, `TAXONOMY_DESIGN`, `AGENT`, `EMBED`, `DEDUP`); si falta, el alias recomendado `doc-organize-<tarea>`. `DEDUP` (2.2.0) solo se activa con su modelo o su clave propios |
+| `MODEL_<TAREA>` | Modelo de cada tarea (`CLASSIFY`, `ENRICH`, `TAXONOMY_DESIGN`, `AGENT`, `EMBED`, `DEDUP`, `ANSWER`); si falta, el alias recomendado `doc-organize-<tarea>`. `DEDUP` (2.2.0) solo se activa con su modelo o su clave propios; `ANSWER` (2.16.0) es la de las respuestas del chat de doc_organize_web |
 | `VIRTUAL_KEY_<TAREA>` | Clave propia de una tarea (opcional, D12) |
 
 Las variables de 1.x (`DOC_ORGANIZE_LITELLM_<CLIENTE>_BASE_URL`, `_VIRTUAL_KEY`, `_MODEL` de clasificación, clasificación
@@ -66,8 +66,8 @@ def settings_from_env(environ: Mapping[str, str] | None = None) -> AiSettings | 
         ...     "DOC_ORGANIZE_LITELLM_VIRTUAL_KEY": "sk-general",
         ...     "DOC_ORGANIZE_LITELLM_MODEL_CLASSIFY": "qwen2.5",
         ... })
-        >>> settings.model_for("classify"), settings.model_for("enrich")
-        ('qwen2.5', 'doc-organize-enrich')
+        >>> settings.model_for("classify"), settings.model_for("enrich"), settings.model_for("answer")
+        ('qwen2.5', 'doc-organize-enrich', 'doc-organize-answer')
     """
     environ = os.environ if environ is None else environ
     legacy = legacy_variables(environ)

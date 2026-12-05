@@ -46,6 +46,9 @@ async with LlmClient(settings) as client:
 (embeddings; `task="dedup"` para los duplicados por contenido, cualquier otra tarea lanza `ValueError`) siguen las
 mismas reglas. `embed_detailed` (2.2.0) devuelve además el modelo pedido y el que contestó (`EmbeddingResult`).
 
+`model_info(task)` (2.16.0) lee las capacidades del modelo de la tarea del proxy (ver
+[Capacidades del modelo](#capacidades-del-modelo-2160)).
+
 ## 2. API Reference
 
 ### Autodoc
@@ -56,6 +59,7 @@ mismas reglas. `embed_detailed` (2.2.0) devuelve además el modelo pedido y el q
       members:
         - LlmClient
         - LlmResult
+        - ModelInfo
 
 ::: doc_organize.ai.settings
     options:
@@ -69,18 +73,19 @@ mismas reglas. `embed_detailed` (2.2.0) devuelve además el modelo pedido y el q
 #### Configuración
 
 `AiSettings`: un LiteLLM Proxy, una clave general y un modelo (y si se quiere una clave propia, D12) por **tarea**:
-`classify`, `enrich`, `taxonomy_design`, `agent`, `embed` y `dedup` (2.2.0, duplicados por contenido; `embed` y `dedup`
-son tareas de embeddings, `EMBEDDING_TASKS`). Una tarea sin configurar usa el alias recomendado `doc-organize-<tarea>`
+`classify`, `enrich`, `taxonomy_design`, `agent`, `embed`, `dedup` (2.2.0, duplicados por contenido; `embed` y `dedup`
+son tareas de embeddings, `EMBEDDING_TASKS`) y `answer` (2.16.0, respuestas fundamentadas: ver
+[Respuestas fundamentadas](grounding.md)). Una tarea sin configurar usa el alias recomendado `doc-organize-<tarea>`
 (con guiones: `doc-organize-taxonomy-design`); los alias se recomiendan pero no se exigen. Cada respuesta tiene un tope de tokens
 (`TaskSettings.max_tokens`; por defecto `DEFAULT_MAX_TOKENS`: 1024 en `classify`, 512 en `enrich`, 4096 en
-`taxonomy_design` y en `agent`) que corta las respuestas que se desbocan; una respuesta cortada no pasa la validación y cuenta como
+`taxonomy_design` y en `agent`, 2048 en `answer`) que corta las respuestas que se desbocan; una respuesta cortada no pasa la validación y cuenta como
 fallo.
 
 | Variable de entorno | Para qué |
 |---|---|
 | `DOC_ORGANIZE_LITELLM_BASE_URL` | URL del proxy |
 | `DOC_ORGANIZE_LITELLM_VIRTUAL_KEY` | Clave general |
-| `DOC_ORGANIZE_LITELLM_MODEL_<TAREA>` | Modelo de la tarea (`CLASSIFY`, `ENRICH`, `TAXONOMY_DESIGN`, `AGENT`, `EMBED`, `DEDUP`) |
+| `DOC_ORGANIZE_LITELLM_MODEL_<TAREA>` | Modelo de la tarea (`CLASSIFY`, `ENRICH`, `TAXONOMY_DESIGN`, `AGENT`, `EMBED`, `DEDUP`, `ANSWER`) |
 | `DOC_ORGANIZE_LITELLM_VIRTUAL_KEY_<TAREA>` | Clave propia de la tarea (opcional) |
 
 Las variables de 1.x (`DOC_ORGANIZE_LITELLM_CLASSIFICATION_*`, `_TAXONOMY_CLASSIFICATION_*`, `_ENRICHMENT_*`,
@@ -110,6 +115,52 @@ settings = AiSettings(
         "taxonomy_design": TaskSettings(model="grande", timeout_s=600, retries=1),
     },
 )
+```
+
+#### La tarea `answer` (2.16.0)
+
+Para responder preguntas sobre los documentos con citas (el chat de doc_organize_web). Tiene su propio modelo
+(`doc-organize-answer` por defecto), clave, `max_tokens` y timeout: no reutiliza `agent`, para que la configuración y el
+presupuesto vayan aparte. `DEFAULT_MAX_TOKENS["answer"]` es 2048: una cita de 300 caracteres son unos 75–90 tokens, así
+que caben unas 8 afirmaciones con dos citas cada una sin reservar media ventana de un modelo de 8k (como haría 4096).
+Si hace falta más, se sube con `TaskSettings(max_tokens=)`.
+
+La librería **no trae prompt** para `answer`: lo compone quien llama, que además lo versiona. `PromptRegistry().get("answer")`
+lanza `AiConfigurationError` y lo explica (salvo que el proyecto tenga `.doc_organize/prompts/answer.md`). La llamada es
+`complete_json("answer", mensajes, schema=grounded_answer_schema(), parse=GroundedAnswer.model_validate)` y la
+comprobación de las citas, `validate_citations` (ver [Respuestas fundamentadas](grounding.md)). `check_environment`
+comprueba `answer` solo si tiene modelo o clave propios.
+
+#### Capacidades del modelo (2.16.0)
+
+`await client.model_info(task)` devuelve un `ModelInfo` con la ventana de entrada (`max_input_tokens`), la salida
+máxima (`max_output_tokens`), si admite herramientas (`supports_function_calling`) y si admite salida estructurada
+(`supports_response_schema`) del modelo de la tarea. Cada campo es `None` si el proxy no lo dice.
+
+Lo verificado en el código de LiteLLM (1.112.2, `litellm/proxy/proxy_server.py`, `model_info_v1`):
+
+- `GET /model/info` (también `/v1/model/info`) exige la clave (`user_api_key_auth`), que va en la cabecera
+  `Authorization`, nunca en la URL.
+- Responde `{"data": [{"model_name", "litellm_params", "model_info"}, ...]}` con los modelos que puede usar esa clave.
+  Con un proxy de un solo modelo (`litellm --model`), `data` es un objeto, no una lista.
+- **No filtra por nombre**: solo admite `litellm_model_id`, el id de un despliegue. `model_info` pide la lista y se queda
+  con las entradas cuyo `model_name` es el modelo configurado para la tarea (`model_for`).
+- En `model_info` están `max_input_tokens`, `max_output_tokens`, `supports_function_calling` y
+  `supports_response_schema` (`ModelInfoBase` y `ProviderSpecificModelInfo` en `litellm/types/utils.py`). Lo que diga el
+  `model_info` del `config.yaml` del proxy prevalece sobre su mapa de modelos. No se usa `max_tokens`, que en LiteLLM
+  unas veces es la salida y otras la ventana.
+
+Si el alias tiene varios despliegues, un campo solo se da si lo dicen todos: el menor de los números, y `True` solo si
+todos lo admiten. `ModelInfo.deployments` dice cuántos hay. Con `0` (`found` es `False`), el proxy no lista el modelo
+para esa clave.
+
+Son datos de configuración, no una medida: Ollama corta en silencio con un `num_ctx` pequeño aunque el modelo admita
+más. Compara `LlmResult.usage.prompt_tokens` con lo estimado tras cada llamada.
+
+```python
+info = await client.model_info("answer")
+if info.max_input_tokens is not None and tokens_estimados > info.max_input_tokens:
+    ...  # recorta las fuentes o avisa
 ```
 
 #### Servicios por tarea

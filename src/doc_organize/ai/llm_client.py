@@ -9,12 +9,13 @@ Sustituye a los cuatro clientes de 1.x. Un solo punto de salida permite aplicar 
   **valida siempre** con el esquema (en Python), también tras la caída.
 - **Reintentos** de transporte y ante 429/503 (`AiHttpClientBase`, D5) y `metadata.tags` para el proxy.
 - **Modelo y clave por tarea** (`AiSettings`).
+- **Capacidades del modelo** de una tarea (`model_info`, 2.16.0), según `GET /model/info` del proxy.
 """
 
 import json
 
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from types import TracebackType
 from typing import Any, Literal, Self
@@ -84,6 +85,45 @@ class EmbeddingResult:
     def dimension(self) -> int | None:
         """Dimensión de los vectores (`None` sin vectores)."""
         return len(self.vectors[0]) if self.vectors else None
+
+
+@dataclass(frozen=True)
+class ModelInfo:
+    """Capacidades del modelo de una tarea según el LiteLLM Proxy (`LlmClient.model_info`, 2.16.0).
+
+    Cada campo es `None` si el proxy no lo dice (o no lo dice para todos los despliegues del alias). Son los datos que
+    el proxy tiene configurados o de su mapa de modelos, no una medida: un modelo local puede tener una ventana efectiva
+    menor (Ollama corta en silencio con un `num_ctx` pequeño), así que conviene comparar `LlmUsage.prompt_tokens` con lo
+    estimado tras cada llamada.
+
+    Attributes:
+        task (AiTask): Tarea consultada.
+        model (str): Alias (o modelo) configurado para la tarea, el que se buscó.
+        deployments (int): Despliegues del proxy con ese nombre que ve la clave de la tarea; `0` = el proxy no lo lista
+            para esa clave (todos los demás campos son `None`).
+        max_input_tokens (int | None): Ventana de entrada, en tokens.
+        max_output_tokens (int | None): Salida máxima, en tokens.
+        supports_function_calling (bool | None): Si admite herramientas (function calling).
+        supports_response_schema (bool | None): Si admite salida estructurada con esquema (`json_schema`).
+
+    Example:
+        >>> info = ModelInfo(task="answer", model="doc-organize-answer", deployments=1, max_input_tokens=128000)
+        >>> info.found, info.supports_function_calling
+        (True, None)
+    """
+
+    task: AiTask
+    model: str
+    deployments: int = 0
+    max_input_tokens: int | None = None
+    max_output_tokens: int | None = None
+    supports_function_calling: bool | None = None
+    supports_response_schema: bool | None = None
+
+    @property
+    def found(self) -> bool:
+        """Si el proxy lista el modelo para la clave de la tarea."""
+        return self.deployments > 0
 
 
 class LlmClient:
@@ -279,6 +319,76 @@ class LlmClient:
             raise AiResponseError(f"Se pidieron {len(texts)} embeddings y llegaron {len(vectors)}")
         return EmbeddingResult(vectors=vectors, model=model, served_model=_served_model(payload))
 
+    async def model_info(self, task: AiTask) -> ModelInfo:
+        """Capacidades del modelo de `task` según `GET /model/info` del LiteLLM Proxy (2.16.0, L-22).
+
+        Busca, entre los modelos que el proxy lista para la clave de la tarea (en la cabecera, nunca en la URL), los de
+        nombre (`model_name`) igual al modelo configurado (`model_for`): `/model/info` no filtra por nombre, solo por id
+        de despliegue. De cada uno lee `model_info.max_input_tokens`, `max_output_tokens`, `supports_function_calling`
+        y `supports_response_schema` (los de `config.yaml` del proxy, si los tiene, o los de su mapa de modelos). Con
+        varios despliegues, un campo solo se da si lo dicen todos: el menor de los números y `True` solo si todos lo
+        admiten. No usa el `max_tokens` del proxy, que en LiteLLM unas veces es la salida y otras la ventana.
+
+        Returns:
+            `ModelInfo`; con `deployments == 0` si el proxy no lista el modelo para esa clave.
+
+        Raises:
+            AiAuthError: Clave rechazada (401/403).
+            AiConnectionError: Red o timeout, tras los reintentos.
+            AiResponseError: La respuesta no es JSON o no trae la lista `data`.
+            AiError: Cualquier otro error del proxy (p. ej. 404 si no tiene `/model/info`).
+
+        Example:
+            >>> import asyncio, httpx
+            >>> from doc_organize.core.models import AiSettings
+            >>> def proxy(request):
+            ...     return httpx.Response(200, json={"data": [{"model_name": "doc-organize-answer", "model_info": {
+            ...         "max_input_tokens": 128000, "max_output_tokens": 16384,
+            ...         "supports_function_calling": True, "supports_response_schema": True}}]})
+            >>> async def main():
+            ...     settings = AiSettings(base_url="https://proxy.test", virtual_key="sk-x")
+            ...     async with LlmClient(settings, transport=httpx.MockTransport(proxy)) as client:
+            ...         return await client.model_info("answer")
+            >>> info = asyncio.run(main())
+            >>> info.max_input_tokens, info.max_output_tokens, info.supports_response_schema
+            (128000, 16384, True)
+        """
+        model = self.model_for(task)
+        response = await self._http._request(
+            "GET",
+            "/model/info",
+            headers={"Authorization": f"Bearer {self.settings.key_for(task)}"},
+            retries=self.settings.retries_for(task),
+            timeout=self.settings.timeout_for(task),
+            timeout_message=f"Timeout consultando /model/info del LiteLLM Proxy para '{task}'",
+            connection_message=f"Error de red consultando /model/info del LiteLLM Proxy para '{task}'",
+            auth_message=f"El LiteLLM Proxy rechazó la clave de '{task}' en /model/info (HTTP {{status_code}})",
+            error_message=f"El LiteLLM Proxy devolvió HTTP {{status_code}} en /model/info para '{task}'",
+        )
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise AiResponseError(f"La respuesta de /model/info para '{task}' no es JSON") from exc
+        entries = payload.get("data") if isinstance(payload, dict) else None
+        if isinstance(entries, Mapping):  # el proxy con un solo modelo (`litellm --model`) devuelve un objeto
+            entries = [entries]
+        if not isinstance(entries, list):
+            raise AiResponseError(f"La respuesta de /model/info para '{task}' no trae la lista 'data'")
+        infos: list[Mapping[str, Any]] = []
+        for entry in entries:
+            if isinstance(entry, Mapping) and entry.get("model_name") == model:
+                info = entry.get("model_info")
+                infos.append(info if isinstance(info, Mapping) else {})
+        return ModelInfo(
+            task=task,
+            model=model,
+            deployments=len(infos),
+            max_input_tokens=_common_limit(infos, "max_input_tokens"),
+            max_output_tokens=_common_limit(infos, "max_output_tokens"),
+            supports_function_calling=_common_flag(infos, "supports_function_calling"),
+            supports_response_schema=_common_flag(infos, "supports_response_schema"),
+        )
+
     # --- Internos ------------------------------------------------------------------------------------------------------
 
     def _redact(self, messages: Sequence[Message]) -> tuple[list[Message], dict[str, int]]:
@@ -356,10 +466,26 @@ def _usage(payload: Any) -> LlmUsage:
     return LlmUsage(prompt_tokens=usage.get("prompt_tokens"), completion_tokens=usage.get("completion_tokens"))
 
 
+def _common_limit(infos: Sequence[Mapping[str, Any]], key: str) -> int | None:
+    """El menor valor entero positivo de `key` si todos los despliegues lo dicen; si no, `None`."""
+    values = [info.get(key) for info in infos]
+    if not values or not all(isinstance(value, int) and not isinstance(value, bool) and value > 0 for value in values):
+        return None
+    return min(int(value) for value in values if isinstance(value, int))
+
+
+def _common_flag(infos: Sequence[Mapping[str, Any]], key: str) -> bool | None:
+    """`True`/`False` si todos los despliegues dicen `key` (`True` solo si todos lo admiten); si no, `None`."""
+    values = [info.get(key) for info in infos]
+    if not values or not all(isinstance(value, bool) for value in values):
+        return None
+    return all(values)
+
+
 def _served_model(payload: Any) -> str | None:
     """El campo `model` de una respuesta del proxy (formato OpenAI), si viene y no está vacío."""
     model = payload.get("model") if isinstance(payload, dict) else None
     return model if isinstance(model, str) and model.strip() else None
 
 
-__all__ = ["EmbeddingResult", "LlmClient", "LlmResult", "LlmUsage", "ResponseFormat"]
+__all__ = ["EmbeddingResult", "LlmClient", "LlmResult", "LlmUsage", "ModelInfo", "ResponseFormat"]

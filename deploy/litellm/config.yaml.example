@@ -50,6 +50,15 @@ model_list:
       api_base: http://host.docker.internal:11434
       num_ctx: 8192
 
+  # Respuestas con citas del chat de doc_organize_web (2.16.0, tarea `answer`):
+  # presupuesto y clave aparte de `agent`. `model_info` es lo que devuelve
+  # `/model/info` (`LlmClient.model_info`); decláralo si el mapa de LiteLLM no
+  # lo sabe o, con Ollama, para que la ventana sea la de `num_ctx`.
+  - model_name: doc-organize-answer
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+
   # --- Alternativa con modelos locales (Ollama) ---------------------------------
   # Ollama recorta en silencio el prompt a 4096 tokens si no se le da otro
   # contexto: fija `num_ctx` en cada modelo (8192 basta para clasificar y
@@ -67,6 +76,15 @@ model_list:
   #     model: ollama_chat/<modelo grande>
   #     api_base: http://host.docker.internal:11434
   #     num_ctx: 32768
+  # - model_name: doc-organize-answer
+  #   litellm_params:
+  #     model: ollama_chat/<modelo grande>
+  #     api_base: http://host.docker.internal:11434
+  #     num_ctx: 32768
+  #   model_info:
+  #     max_input_tokens: 32768
+  #     supports_function_calling: true
+  #     supports_response_schema: true
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY

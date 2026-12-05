@@ -6,6 +6,45 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Added
+
+- **IA / tarea `answer`** (L-20): nueva tarea para responder preguntas sobre los documentos con citas (el chat de
+  doc_organize_web). Tiene su propio modelo (alias `doc-organize-answer`), clave, `max_tokens` (2048 por defecto) y
+  timeout, aparte de `agent`. `settings_from_env` lee `DOC_ORGANIZE_LITELLM_MODEL_ANSWER` y `…_VIRTUAL_KEY_ANSWER`, y
+  `check_environment` la comprueba si tiene modelo o clave propios. No trae prompt empaquetado, porque lo compone quien
+  llama: `PromptRegistry().get("answer")` lanza `AiConfigurationError` y lo explica.
+- **IA / respuestas fundamentadas** (L-21, `doc_organize.ai.grounding`): modelos `GroundedAnswer`, `Claim`, `Citation`
+  y `SourcePassage`, esquema `grounded_answer_schema()` para `LlmClient.complete_json` y
+  `validate_citations(answer, passages) -> CitationReport`, que es pura y determinista (sin IA ni E/S). Comprueba que
+  cada cita se refiere a una fuente del turno y que su texto aparece en ella tras normalizar
+  (`normalize_citation_text`, la misma normalización que la web: NFC, `fold_text` y espacios colapsados). Una afirmación
+  `documented` sin cita válida se retira; apoyada solo en descripciones automáticas pasa a `inference`; apoyada solo en
+  índices o texto repetido se retira. Un número suelto no vale como cita de una tabla. Da por afirmación el motivo de
+  cada cita rechazada y el estado propuesto (`partial` si se retiró alguna). Ver
+  [Respuestas fundamentadas](docs/api/grounding.md).
+- **IA / capacidades del modelo** (L-22): `await LlmClient.model_info(task) -> ModelInfo` lee de `GET /model/info` de
+  LiteLLM la ventana de entrada, la salida máxima y si el modelo de la tarea admite herramientas y salida estructurada
+  (`None` en lo que el proxy no diga). La clave va en la cabecera, nunca en la URL. Como `/model/info` no filtra por
+  nombre (verificado en LiteLLM 1.112.2), busca el alias configurado entre los modelos que ve la clave.
+- `deploy/litellm/config.yaml.example` y la guía del proxy incluyen el alias `doc-organize-answer`.
+
+### Nota para doc_organize_web
+
+Resuelve **G63** (tarea `answer`), **G64** (respuesta fundamentada y validación de citas) y **G65** (capacidades del
+modelo); las tareas son L-20, L-21 y L-22. Nombres públicos nuevos en `doc_organize.__all__`: `ModelInfo`,
+`GroundedAnswer`, `Claim`, `Citation`, `SourcePassage`, `validate_citations`, `CitationReport`, `ClaimCheck`,
+`InvalidCitation`, `grounded_answer_schema`, `normalize_citation_text`, `fold_text`, `MAX_QUOTE_CHARS`,
+`GroundedAnswerStatus`, `SourceKind`, `CitationIssue`, `ClaimIssue` y `ClaimOutcome`. Valor nuevo `"answer"` en
+`AiTask`/`AI_TASKS`. Ninguna firma cambia.
+
+Decisiones que afectan a la web:
+
+- Una cita a una fuente `aggregate` puede llevar `quote` nula o vacía. Esa fuente apoya una afirmación `documented`.
+- La regla de las tablas es provisional: la cita debe tener una palabra de 3 o más letras, sin comprobar todavía que
+  sea de su fila o de la cabecera (eso llegará con L-25).
+- `Citation` no rechaza una `quote` de más de 300 caracteres; la rechaza `validate_citations` (`quote_too_long`), así
+  que una sola cita larga no invalida la respuesta entera.
+
 ## [2.15.2] - 2026-12-04
 
 ### Fixed
