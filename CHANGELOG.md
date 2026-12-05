@@ -48,6 +48,14 @@ releases publicados antes de esa versión).
 
 ### Changed
 
+- **Dependencias**: `docling[rapidocr]>=2.156.0` (antes `>=2.0.0`; también en el extra `av`) y `docling-core>=2.109.0`,
+  que pasa a declararse porque se importa directamente. Con la cota anterior, pip podía instalar docling 2.146 o
+  anterior junto a docling-core 2.106 o posterior. Esa mezcla incumple el contrato de espacios de los grupos en línea y
+  pega palabras con formato en DOCX y HTML («negritatexto»). Además se ganan los títulos con texto rico en el troceado,
+  los arreglos del backend de Excel y el cerrojo de PDFium en los backends de Office.
+  - El Markdown y los fragmentos de un mismo documento pueden cambiar respecto a una conversión anterior: espacios en
+    línea, notas al pie, lenguaje de los bloques de código y sangría de listas.
+  - El esquema de `DoclingDocument` pasa a 1.12. La librería no guarda `DoclingDocument`, solo Markdown y su `.json`.
 - **Descripciones automáticas de imagen fuera del texto** (G57): ya no van en `text` de los fragmentos, ni por tanto
   en `ConversionDocument.text`, que leen las reglas y la clasificación. En el Markdown van como cita rotulada:
   `> [Descripción automática de imagen · <modelo>] …`. Una imagen sin pie conserva su fragmento, con `text` vacío.

@@ -24,7 +24,10 @@ classifiers = [
 ]
 
 dependencies = [
-    "docling[rapidocr]>=2.0.0",
+    # 2.156/2.109: backend y serializador con el mismo contrato de espacios en línea (docling ≤ 2.146 con
+    # docling-core ≥ 2.106 pegaba palabras con formato), y lo que usa el formato de conversión 2 (2.17.0).
+    "docling[rapidocr]>=2.156.0",
+    "docling-core>=2.109.0",  # se importa directamente (troceado y serializadores del formato 2)
     "pydantic>=2.0",
     "aiofiles>=23.0",
     "aiosqlite>=0.19",
@@ -84,7 +87,7 @@ ocr-gpu = [
     "easyocr>=1.7",
 ]
 av = [
-    "docling[asr]>=2.0.0",
+    "docling[asr]>=2.156.0",
 ]
 ai = [
     "httpx>=0.24",

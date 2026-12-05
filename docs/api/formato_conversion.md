@@ -27,8 +27,8 @@ Los `.json` anteriores **no se reescriben**. Para tener el formato nuevo hay que
   "conversion": {
     "format_version": 2,
     "doc_organize": "2.17.0",
-    "docling": "2.145.0",
-    "docling_core": "2.105.0",
+    "docling": "2.156.0",
+    "docling_core": "2.109.0",
     "converted_at": "2026-12-05T10:42:47Z",
     "input_format": "pdf",
     "document_title": "Presupuesto anual 2026",
@@ -121,17 +121,17 @@ Markdown. La librería no activa esa extracción.
 
 **Descripciones automáticas.** El texto que genera el modelo de descripción de imágenes nunca va en `text` (G57). Va
 solo en `image_descriptions` y en `image_description_details`. Una imagen sin pie conserva su fragmento, con `text`
-vacío.
-
-Esto solo se aplica cuando se aplicó la descripción de imágenes (`options.picture_description.enabled`). Sin ella, lo
-que Docling deje en `meta.description` es del documento y se queda en `text`, sin rótulo. Es el caso del texto
-alternativo de una imagen de Excel en Docling 2.156 o posterior. En el Markdown, cada descripción va como cita con su rótulo y el modelo que la generó:
+vacío. En el Markdown, cada descripción va como cita con su rótulo y el modelo que la generó:
 
 ```markdown
 <!-- image -->
 
 > [Descripción automática de imagen · HuggingFaceTB/SmolVLM-256M-Instruct] A bar chart with three bars.
 ```
+
+Esto solo se aplica cuando se aplicó la descripción de imágenes (`options.picture_description.enabled`). Sin ella, lo
+que Docling deje en `meta.description` es del documento y se queda en `text`, sin rótulo. Es el caso del texto
+alternativo de una imagen de Excel, que Docling pone ahí desde 2.156, la versión mínima de la librería.
 
 ## Markdown (L-26)
 
