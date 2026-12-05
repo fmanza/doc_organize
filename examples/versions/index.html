@@ -1,0 +1,2882 @@
+
+
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Sistema de extracción de contenido de documentos en Markdown y JSON documentación y organización.">
+      
+      
+        <meta name="author" content="Paco Manzano">
+      
+      
+      
+      
+      
+        <link rel="prev" href="../evaluation-gold/">
+      
+      
+        <link rel="next" href="../semantic/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.5">
+    
+    
+      
+        <title>Versiones - doc_organize</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Saltar a contenido
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../.." title="doc_organize" class="md-header__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navegación</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            doc_organize
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Versiones
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Buscar</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Buscar">
+  <button type="button" class="md-search__button">
+    Buscar
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Pestañas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/installation/" class="md-tabs__link">
+          
+  
+  Guías
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../functional/" class="md-tabs__link">
+          
+  
+  Funcionalidad
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  API
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../validators-scan/" class="md-tabs__link">
+          
+  
+  Ejemplos
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="doc_organize" class="md-nav__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    doc_organize
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guías
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guías
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instalación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/quick_start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio rápido
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/metadata-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metadatos de fichero
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Resolución de problemas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/downloads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descarga Offline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/litellm_proxy_setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Desplegar un LiteLLM Proxy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/duplicados_por_contenido/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Duplicados por contenido (2.2)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/medir_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Medir la clasificación (2.6)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De la web integrada a doc_organize_web
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_2_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De 1.x a 2.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_3_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hacia 3.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Funcionalidad
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Funcionalidad
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/revision_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Revisión y calidad de la clasificación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/publica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API pública y compatibilidad
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/formato_conversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formato del .json de conversión (2.17)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/llm_client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente único de IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/grounding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Respuestas fundamentadas (2.16)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clasificación semántica (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ai_bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/offline_site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación contra una referencia (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones de personas (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones de un documento (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ejemplos
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Ejemplos
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validators-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scanner-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../converter-convert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dedup-resolve/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cache-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../projects-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scan-command/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../context-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contexto
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnostics-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones y revisión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evaluation-gold/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-contexto-del-ejemplo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Contexto del Ejemplo
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Contexto del Ejemplo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#requisitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Requisitos
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-implementacion-de-referencia" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Implementación de Referencia
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-explicacion-del-codigo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Explicación del Código
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-ejecucion-y-pruebas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Ejecución y Pruebas
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-referencias-relacionadas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Referencias Relacionadas
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semántica
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline-site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gasto de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-contexto-del-ejemplo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Contexto del Ejemplo
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Contexto del Ejemplo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#requisitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Requisitos
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-implementacion-de-referencia" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Implementación de Referencia
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-explicacion-del-codigo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Explicación del Código
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-ejecucion-y-pruebas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Ejecución y Pruebas
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-referencias-relacionadas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Referencias Relacionadas
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="ejemplo-versiones-de-un-documento">Ejemplo: Versiones de un Documento<a class="headerlink" href="#ejemplo-versiones-de-un-documento" title="Permanent link">&para;</a></h1>
+<p><strong>Objetivo</strong>: Demostrar cómo <code>detect_document_versions</code> agrupa las versiones de un mismo documento, cómo la construcción
+del contexto marca o filtra las antiguas y cómo una persona decide cuál es la vigente.</p>
+<h2 id="1-contexto-del-ejemplo">1. Contexto del Ejemplo<a class="headerlink" href="#1-contexto-del-ejemplo" title="Permanent link">&para;</a></h2>
+<p><code>Manual_Calidad_v1.9.docx</code> y <code>Manual_Calidad_v1.10.docx</code> son el mismo documento en dos versiones. Si se tratan como dos
+documentos, la versión antigua se clasifica, se publica y va a la IA como si estuviera vigente. La librería las detecta
+de forma conservadora (solo un marcador explícito de versión en el nombre) y propone como vigente la más alta, pero la
+más alta no siempre es la vigente (un borrador sin aprobar): eso lo decide una persona con una decisión
+<code>set_current_version</code>.</p>
+<p>El ejemplo detecta grupos a partir de nombres y luego construye el contexto sin Docling (original, <code>.md</code> y <code>.json</code>
+escritos a mano, como en <a href="../context-build/">Construir el contexto</a>), sin manifiesto y sin IA.</p>
+<h3 id="requisitos">Requisitos<a class="headerlink" href="#requisitos" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Python 3.11+</li>
+<li><code>doc_organize[context]</code> instalado: aunque el ejemplo no lee ningún manifiesto, el paquete <code>doc_organize.context</code>
+  (de donde salen <code>ContextBuilder</code> y <code>detect_document_versions</code>) importa PyYAML</li>
+</ul>
+<p>Los ficheros se crean en un directorio temporal; no se llama a ningún servicio externo.</p>
+<h2 id="2-implementacion-de-referencia">2. Implementación de Referencia<a class="headerlink" href="#2-implementacion-de-referencia" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">doc_organize</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ClassificationDecision</span><span class="p">,</span>
+    <span class="n">ClassificationDecisionStore</span><span class="p">,</span>
+    <span class="n">ContextBuilder</span><span class="p">,</span>
+    <span class="n">ConversionResult</span><span class="p">,</span>
+    <span class="n">Project</span><span class="p">,</span>
+    <span class="n">detect_document_versions</span><span class="p">,</span>
+    <span class="n">review_queue</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">FILES</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"calidad/Manual_Calidad_v1.2.docx"</span><span class="p">,</span>
+    <span class="s2">"calidad/Manual_Calidad_v1.9.docx"</span><span class="p">,</span>
+    <span class="s2">"calidad/Manual_Calidad_v1.10.docx"</span><span class="p">,</span>  <span class="c1"># borrador sin aprobar: la versión más alta no siempre es la vigente</span>
+    <span class="s2">"calidad/Acta_2023.docx"</span><span class="p">,</span>  <span class="c1"># una fecha no es una versión</span>
+    <span class="s2">"calidad/Acta_2024.docx"</span><span class="p">,</span>
+    <span class="s2">"calidad/ISO_9001_v2015.pdf"</span><span class="p">,</span>  <span class="c1"># un «número de versión» con forma de año tampoco</span>
+    <span class="s2">"calidad/Plan_rev2.pdf"</span><span class="p">,</span>
+    <span class="s2">"calidad/Plan_rev3.docx"</span><span class="p">,</span>  <span class="c1"># otra extensión: otro grupo, salvo across_extensions=True</span>
+    <span class="s2">"compras/Manual_Calidad_v2.docx"</span><span class="p">,</span>  <span class="c1"># otra carpeta: otro documento</span>
+<span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">converted</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">relative</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ConversionResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""El original en `origen/` y su `.md` + `.json` en `Conversión/`, como los deja `DocumentConverter`."""</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"origen"</span> <span class="o">/</span> <span class="n">relative</span>
+    <span class="n">source</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">source</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">relative</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">relative</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span>
+    <span class="n">markdown</span><span class="p">,</span> <span class="n">json_path</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"Conversión"</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.md"</span><span class="p">,</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"Conversión"</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.json"</span>
+    <span class="n">markdown</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">markdown</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"# </span><span class="si">{</span><span class="n">source</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="n">json_path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"title"</span><span class="p">:</span> <span class="n">source</span><span class="o">.</span><span class="n">stem</span><span class="p">,</span> <span class="s2">"chunks"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"text"</span><span class="p">:</span> <span class="n">source</span><span class="o">.</span><span class="n">stem</span><span class="p">}]}),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ConversionResult</span><span class="p">(</span><span class="n">source_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">source</span><span class="p">),</span> <span class="n">markdown_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">markdown</span><span class="p">),</span> <span class="n">json_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">json_path</span><span class="p">),</span> <span class="n">success</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">show_groups</span><span class="p">(</span><span class="n">context</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">context</span><span class="o">.</span><span class="n">version_groups</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">group</span><span class="o">.</span><span class="n">key</span><span class="si">}</span><span class="s2">: versiones=</span><span class="si">{</span><span class="n">group</span><span class="o">.</span><span class="n">versions</span><span class="si">}</span><span class="s2"> vigente=</span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="n">group</span><span class="o">.</span><span class="n">current</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> confirmada=</span><span class="si">{</span><span class="n">group</span><span class="o">.</span><span class="n">confirmed</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="c1"># 1) Detección: solo nombres, no hace falta leer los ficheros</span>
+    <span class="k">for</span> <span class="n">across</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"detect_document_versions(across_extensions=</span><span class="si">{</span><span class="n">across</span><span class="si">}</span><span class="s2">):"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">detect_document_versions</span><span class="p">([</span><span class="sa">f</span><span class="s2">"/entrada/</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">FILES</span><span class="p">],</span> <span class="n">across_extensions</span><span class="o">=</span><span class="n">across</span><span class="p">):</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">group</span><span class="o">.</span><span class="n">key</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="p">[(</span><span class="n">m</span><span class="o">.</span><span class="n">version</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="o">.</span><span class="n">is_current</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">group</span><span class="o">.</span><span class="n">members</span><span class="p">]</span><span class="si">}</span><span class="s2"> → vigente </span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="n">group</span><span class="o">.</span><span class="n">current</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">:</span>
+        <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+        <span class="n">roots</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">"origen"</span><span class="p">)]</span>
+        <span class="n">project</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Demo"</span><span class="p">,</span> <span class="n">root_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">root</span><span class="p">),</span> <span class="n">created_at</span><span class="o">=</span><span class="s2">"2026-01-01T00:00:00+00:00"</span><span class="p">)</span>
+        <span class="n">documents</span> <span class="o">=</span> <span class="p">[</span><span class="n">converted</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">FILES</span><span class="p">]</span>
+        <span class="n">builder</span> <span class="o">=</span> <span class="n">ContextBuilder</span><span class="p">()</span>
+
+        <span class="c1"># 2) Construcción con `current_only`: las versiones antiguas no se clasifican ni se publican</span>
+        <span class="n">context</span> <span class="o">=</span> <span class="k">await</span> <span class="n">builder</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">documents</span><span class="p">,</span> <span class="n">scan_roots</span><span class="o">=</span><span class="n">roots</span><span class="p">,</span> <span class="n">versions</span><span class="o">=</span><span class="s2">"current_only"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">versions=</span><span class="si">{</span><span class="n">context</span><span class="o">.</span><span class="n">versions_mode</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">context</span><span class="o">.</span><span class="n">version_groups</span><span class="p">)</span><span class="si">}</span><span class="s2"> grupos"</span><span class="p">)</span>
+        <span class="n">show_groups</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Superadas: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">context</span><span class="o">.</span><span class="n">superseded_documents</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">review_queue</span><span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="n">roots</span><span class="o">=</span><span class="n">roots</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">reason</span> <span class="o">==</span> <span class="s2">"unconfirmed_version"</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Cola: [</span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">priority</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">reason</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">document_key</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">detail</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="c1"># 3) Una persona decide la vigente (también sin manifiesto: no depende del catálogo)</span>
+        <span class="n">store</span> <span class="o">=</span> <span class="n">ClassificationDecisionStore</span><span class="p">(</span><span class="n">project</span><span class="o">.</span><span class="n">root_path</span><span class="p">)</span>
+        <span class="k">await</span> <span class="n">store</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">ClassificationDecision</span><span class="p">(</span><span class="n">document_key</span><span class="o">=</span><span class="s2">"calidad/Manual_Calidad_v1.9.docx"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"set_current_version"</span><span class="p">,</span>
+                                               <span class="n">author</span><span class="o">=</span><span class="s2">"ana"</span><span class="p">,</span> <span class="n">reason</span><span class="o">=</span><span class="s2">"La 1.10 aún no está aprobada"</span><span class="p">))</span>
+        <span class="k">await</span> <span class="n">store</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">ClassificationDecision</span><span class="p">(</span><span class="n">document_key</span><span class="o">=</span><span class="s2">"calidad/Plan_rev3.docx"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"set_current_version"</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="s2">"ana"</span><span class="p">))</span>
+        <span class="k">await</span> <span class="n">store</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">ClassificationDecision</span><span class="p">(</span><span class="n">document_key</span><span class="o">=</span><span class="s2">"calidad/Acta_2024.docx"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"set_current_version"</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="s2">"ana"</span><span class="p">))</span>
+        <span class="n">context</span> <span class="o">=</span> <span class="k">await</span> <span class="n">builder</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">documents</span><span class="p">,</span> <span class="n">scan_roots</span><span class="o">=</span><span class="n">roots</span><span class="p">,</span> <span class="n">versions</span><span class="o">=</span><span class="s2">"mark"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">versions=</span><span class="si">{</span><span class="n">context</span><span class="o">.</span><span class="n">versions_mode</span><span class="si">}</span><span class="s2">, decisiones aplicadas=</span><span class="si">{</span><span class="n">context</span><span class="o">.</span><span class="n">decisions_applied</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">show_groups</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Desfasadas: </span><span class="si">{</span><span class="p">[(</span><span class="n">d</span><span class="o">.</span><span class="n">document_key</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="o">.</span><span class="n">reason</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">context</span><span class="o">.</span><span class="n">stale_decisions</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">domain</span> <span class="ow">in</span> <span class="n">context</span><span class="o">.</span><span class="n">domains</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">document</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">domain</span><span class="o">.</span><span class="n">documents</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">source_path</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">document</span><span class="o">.</span><span class="n">version_group</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="n">document</span><span class="o">.</span><span class="n">source_path</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: versión=</span><span class="si">{</span><span class="n">document</span><span class="o">.</span><span class="n">version</span><span class="si">}</span><span class="s2"> vigente=</span><span class="si">{</span><span class="n">document</span><span class="o">.</span><span class="n">is_current</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Pendientes en la cola: </span><span class="si">{</span><span class="p">[</span><span class="n">i</span><span class="o">.</span><span class="n">document_key</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">review_queue</span><span class="p">(</span><span class="n">context</span><span class="p">,</span><span class="w"> </span><span class="n">roots</span><span class="o">=</span><span class="n">roots</span><span class="p">)</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">i</span><span class="o">.</span><span class="n">reason</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s1">'unconfirmed_version'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">context</span> <span class="o">=</span> <span class="k">await</span> <span class="n">builder</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">documents</span><span class="p">,</span> <span class="n">scan_roots</span><span class="o">=</span><span class="n">roots</span><span class="p">,</span> <span class="n">versions</span><span class="o">=</span><span class="s2">"current_only"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Con current_only, superadas: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">context</span><span class="o">.</span><span class="n">superseded_documents</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="c1"># 4) Entre formatos (2.5.0): Plan_rev2.pdf y Plan_rev3.docx forman grupo; la rev3 también existe en PDF</span>
+        <span class="n">documents</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">converted</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="s2">"calidad/Plan_rev3.pdf"</span><span class="p">))</span>
+        <span class="n">context</span> <span class="o">=</span> <span class="k">await</span> <span class="n">builder</span><span class="o">.</span><span class="n">build</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">documents</span><span class="p">,</span> <span class="n">scan_roots</span><span class="o">=</span><span class="n">roots</span><span class="p">,</span> <span class="n">versions</span><span class="o">=</span><span class="s2">"current_only"</span><span class="p">,</span> <span class="n">version_across_extensions</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">version_across_extensions=</span><span class="si">{</span><span class="n">context</span><span class="o">.</span><span class="n">versions_across_extensions</span><span class="si">}</span><span class="s2">, decisiones aplicadas=</span><span class="si">{</span><span class="n">context</span><span class="o">.</span><span class="n">decisions_applied</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">show_groups</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Superadas: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">p</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">context</span><span class="o">.</span><span class="n">superseded_documents</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  Desfasadas: </span><span class="si">{</span><span class="p">[(</span><span class="n">d</span><span class="o">.</span><span class="n">document_key</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="o">.</span><span class="n">reason</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">context</span><span class="o">.</span><span class="n">stale_decisions</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">planes</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">source_path</span><span class="p">)</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">domain</span> <span class="ow">in</span> <span class="n">context</span><span class="o">.</span><span class="n">domains</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">domain</span><span class="o">.</span><span class="n">documents</span> <span class="k">if</span> <span class="s2">"Plan"</span> <span class="ow">in</span> <span class="n">d</span><span class="o">.</span><span class="n">source_path</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  En el contexto: </span><span class="si">{</span><span class="n">planes</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+</code></pre></div>
+<h2 id="3-explicacion-del-codigo">3. Explicación del Código<a class="headerlink" href="#3-explicacion-del-codigo" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Detección conservadora</strong>: solo cuenta un marcador explícito (<code>v1.2</code>, <code>rev2</code>, <code>ver 3</code>, <code>ed. 2</code>...). <code>Acta_2023</code> y
+   <code>Acta_2024</code> son documentos distintos (una fecha no es una versión) e <code>ISO_9001_v2015</code> no tiene versión (el número
+   tiene forma de año). El manual de <code>compras/</code> está en otra carpeta: es otro documento</li>
+<li><strong>Orden numérico</strong>: <code>1.10</code> es mayor que <code>1.9</code>, así que la vigente propuesta es <code>Manual_Calidad_v1.10.docx</code>
+   (<code>VersionGroup.current</code>, <code>VersionMember.is_current</code>). La clave del grupo es la carpeta y el nombre sin el marcador,
+   normalizados, más la extensión</li>
+<li><strong>Extensiones</strong>: <code>Plan_rev2.pdf</code> y <code>Plan_rev3.docx</code> solo se agrupan con <code>across_extensions=True</code>; en la
+   construcción, con <code>version_across_extensions=True</code> (2.5.0, paso 7)</li>
+<li><strong><code>versions="current_only"</code></strong>: solo la vigente se clasifica y se publica; las demás quedan en
+   <code>Context.superseded_documents</code>. En <code>Context.version_groups</code> la clave del grupo es relativa a la raíz de escaneo y el
+   grupo sale <code>confirmada=False</code>, así que la cola de revisión lo pide (<code>unconfirmed_version</code>, prioridad 5)</li>
+<li><strong>La vigente la decide una persona</strong>: <code>set_current_version</code> sobre <code>Manual_Calidad_v1.9.docx</code> la hace vigente; el
+   grupo pasa a <code>confirmada=True</code> y sale de la cola. Se aplica sin manifiesto (no depende del catálogo). Sobre un
+   documento que no está en ningún grupo (<code>Acta_2024.docx</code>, y <code>Plan_rev3.docx</code> por la extensión) la decisión queda en
+   <code>stale_decisions</code> con <code>not_versioned</code></li>
+<li><strong><code>versions="mark"</code></strong>: todas las versiones se clasifican y cada documento del grupo lleva <code>version</code>,
+   <code>version_group</code> e <code>is_current</code>. Con <code>current_only</code>, tras la decisión, la superada es la <code>1.10</code> y no la <code>1.9</code></li>
+<li><strong>Entre formatos (2.5.0)</strong>: con <code>version_across_extensions=True</code> el plan forma grupo aunque cambie el formato, así
+   que la decisión sobre <code>Plan_rev3.docx</code> ya se aplica y deja de estar desfasada. La <code>rev3</code> existe también en PDF: la
+   misma versión en varios formatos es vigente entera, así que con <code>current_only</code> solo sale <code>Plan_rev2.pdf</code> y los dos
+   formatos de la <code>rev3</code> siguen en el contexto</li>
+</ol>
+<h2 id="4-ejecucion-y-pruebas">4. Ejecución y Pruebas<a class="headerlink" href="#4-ejecucion-y-pruebas" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>python<span class="w"> </span>versions_example.py
+detect_document_versions<span class="o">(</span><span class="nv">across_extensions</span><span class="o">=</span>False<span class="o">)</span>:
+<span class="w">  </span>/entrada/calidad/manual<span class="w"> </span>calidad.docx:<span class="w"> </span><span class="o">[(</span><span class="s1">'1.2'</span>,<span class="w"> </span>False<span class="o">)</span>,<span class="w"> </span><span class="o">(</span><span class="s1">'1.9'</span>,<span class="w"> </span>False<span class="o">)</span>,<span class="w"> </span><span class="o">(</span><span class="s1">'1.10'</span>,<span class="w"> </span>True<span class="o">)]</span><span class="w"> </span>→<span class="w"> </span>vigente<span class="w"> </span>Manual_Calidad_v1.10.docx
+detect_document_versions<span class="o">(</span><span class="nv">across_extensions</span><span class="o">=</span>True<span class="o">)</span>:
+<span class="w">  </span>/entrada/calidad/manual<span class="w"> </span>calidad:<span class="w"> </span><span class="o">[(</span><span class="s1">'1.2'</span>,<span class="w"> </span>False<span class="o">)</span>,<span class="w"> </span><span class="o">(</span><span class="s1">'1.9'</span>,<span class="w"> </span>False<span class="o">)</span>,<span class="w"> </span><span class="o">(</span><span class="s1">'1.10'</span>,<span class="w"> </span>True<span class="o">)]</span><span class="w"> </span>→<span class="w"> </span>vigente<span class="w"> </span>Manual_Calidad_v1.10.docx
+<span class="w">  </span>/entrada/calidad/plan:<span class="w"> </span><span class="o">[(</span><span class="s1">'2'</span>,<span class="w"> </span>False<span class="o">)</span>,<span class="w"> </span><span class="o">(</span><span class="s1">'3'</span>,<span class="w"> </span>True<span class="o">)]</span><span class="w"> </span>→<span class="w"> </span>vigente<span class="w"> </span>Plan_rev3.docx
+
+<span class="nv">versions</span><span class="o">=</span>current_only:<span class="w"> </span><span class="m">1</span><span class="w"> </span>grupos
+<span class="w">  </span>calidad/manual<span class="w"> </span>calidad.docx:<span class="w"> </span><span class="nv">versiones</span><span class="o">=[</span><span class="s1">'1.2'</span>,<span class="w"> </span><span class="s1">'1.9'</span>,<span class="w"> </span><span class="s1">'1.10'</span><span class="o">]</span><span class="w"> </span><span class="nv">vigente</span><span class="o">=</span>Manual_Calidad_v1.10.docx<span class="w"> </span><span class="nv">confirmada</span><span class="o">=</span>False
+<span class="w">  </span>Superadas:<span class="w"> </span><span class="o">[</span><span class="s1">'Manual_Calidad_v1.2.docx'</span>,<span class="w"> </span><span class="s1">'Manual_Calidad_v1.9.docx'</span><span class="o">]</span>
+<span class="w">  </span>Cola:<span class="w"> </span><span class="o">[</span><span class="m">5</span><span class="o">]</span><span class="w"> </span>unconfirmed_version<span class="w"> </span>calidad/Manual_Calidad_v1.10.docx:<span class="w"> </span>Versiones<span class="w"> </span><span class="m">1</span>.2,<span class="w"> </span><span class="m">1</span>.9,<span class="w"> </span><span class="m">1</span>.10<span class="p">;</span><span class="w"> </span>vigente<span class="w"> </span>propuesta:<span class="w"> </span>la<span class="w"> </span>más<span class="w"> </span>alta
+
+<span class="nv">versions</span><span class="o">=</span>mark,<span class="w"> </span>decisiones<span class="w"> </span><span class="nv">aplicadas</span><span class="o">=</span><span class="m">1</span>
+<span class="w">  </span>calidad/manual<span class="w"> </span>calidad.docx:<span class="w"> </span><span class="nv">versiones</span><span class="o">=[</span><span class="s1">'1.2'</span>,<span class="w"> </span><span class="s1">'1.9'</span>,<span class="w"> </span><span class="s1">'1.10'</span><span class="o">]</span><span class="w"> </span><span class="nv">vigente</span><span class="o">=</span>Manual_Calidad_v1.9.docx<span class="w"> </span><span class="nv">confirmada</span><span class="o">=</span>True
+<span class="w">  </span>Desfasadas:<span class="w"> </span><span class="o">[(</span><span class="s1">'calidad/Plan_rev3.docx'</span>,<span class="w"> </span><span class="s1">'not_versioned'</span><span class="o">)</span>,<span class="w"> </span><span class="o">(</span><span class="s1">'calidad/Acta_2024.docx'</span>,<span class="w"> </span><span class="s1">'not_versioned'</span><span class="o">)]</span>
+<span class="w">  </span>Manual_Calidad_v1.10.docx:<span class="w"> </span><span class="nv">versión</span><span class="o">=</span><span class="m">1</span>.10<span class="w"> </span><span class="nv">vigente</span><span class="o">=</span>False
+<span class="w">  </span>Manual_Calidad_v1.2.docx:<span class="w"> </span><span class="nv">versión</span><span class="o">=</span><span class="m">1</span>.2<span class="w"> </span><span class="nv">vigente</span><span class="o">=</span>False
+<span class="w">  </span>Manual_Calidad_v1.9.docx:<span class="w"> </span><span class="nv">versión</span><span class="o">=</span><span class="m">1</span>.9<span class="w"> </span><span class="nv">vigente</span><span class="o">=</span>True
+<span class="w">  </span>Pendientes<span class="w"> </span>en<span class="w"> </span>la<span class="w"> </span>cola:<span class="w"> </span><span class="o">[]</span>
+<span class="w">  </span>Con<span class="w"> </span>current_only,<span class="w"> </span>superadas:<span class="w"> </span><span class="o">[</span><span class="s1">'Manual_Calidad_v1.10.docx'</span>,<span class="w"> </span><span class="s1">'Manual_Calidad_v1.2.docx'</span><span class="o">]</span>
+
+<span class="nv">version_across_extensions</span><span class="o">=</span>True,<span class="w"> </span>decisiones<span class="w"> </span><span class="nv">aplicadas</span><span class="o">=</span><span class="m">2</span>
+<span class="w">  </span>calidad/manual<span class="w"> </span>calidad:<span class="w"> </span><span class="nv">versiones</span><span class="o">=[</span><span class="s1">'1.2'</span>,<span class="w"> </span><span class="s1">'1.9'</span>,<span class="w"> </span><span class="s1">'1.10'</span><span class="o">]</span><span class="w"> </span><span class="nv">vigente</span><span class="o">=</span>Manual_Calidad_v1.9.docx<span class="w"> </span><span class="nv">confirmada</span><span class="o">=</span>True
+<span class="w">  </span>calidad/plan:<span class="w"> </span><span class="nv">versiones</span><span class="o">=[</span><span class="s1">'2'</span>,<span class="w"> </span><span class="s1">'3'</span>,<span class="w"> </span><span class="s1">'3'</span><span class="o">]</span><span class="w"> </span><span class="nv">vigente</span><span class="o">=</span>Plan_rev3.docx<span class="w"> </span><span class="nv">confirmada</span><span class="o">=</span>True
+<span class="w">  </span>Superadas:<span class="w"> </span><span class="o">[</span><span class="s1">'Manual_Calidad_v1.10.docx'</span>,<span class="w"> </span><span class="s1">'Manual_Calidad_v1.2.docx'</span>,<span class="w"> </span><span class="s1">'Plan_rev2.pdf'</span><span class="o">]</span>
+<span class="w">  </span>Desfasadas:<span class="w"> </span><span class="o">[(</span><span class="s1">'calidad/Acta_2024.docx'</span>,<span class="w"> </span><span class="s1">'not_versioned'</span><span class="o">)]</span>
+<span class="w">  </span>En<span class="w"> </span>el<span class="w"> </span>contexto:<span class="w"> </span><span class="o">[</span><span class="s1">'Plan_rev3.docx'</span>,<span class="w"> </span><span class="s1">'Plan_rev3.pdf'</span><span class="o">]</span>
+</code></pre></div>
+<p>La salida es determinista: el primer bloque usa rutas ficticias (<code>/entrada/...</code>) y el resto no imprime rutas
+temporales. Validación sintáctica: <code>python -m py_compile versions_example.py</code>.</p>
+<h2 id="5-referencias-relacionadas">5. Referencias Relacionadas<a class="headerlink" href="#5-referencias-relacionadas" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../api/versions/">Referencia técnica: Versiones de un documento</a></li>
+<li><a href="../../functional/context/">Documentación funcional: Contexto</a></li>
+<li><a href="../../functional/revision_clasificacion/">Documentación funcional: Revisión y calidad de la clasificación</a></li>
+<li><a href="../decisions-review/">Ejemplo: Decisiones de personas y cola de revisión</a></li>
+<li><a href="../context-build/">Ejemplo: Construir el contexto</a></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT — doc_organize
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.sections","navigation.top","content.code.copy","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copiado al portapapeles","clipboard.copy":"Copiar al portapapeles","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 más en esta página","search.result.more.other":"# más en esta página","search.result.none":"No se encontraron documentos","search.result.one":"1 documento encontrado","search.result.other":"# documentos encontrados","search.result.placeholder":"Teclee para comenzar búsqueda","search.result.term.missing":"Falta","select.version":"Seleccionar versión"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+    
+  </body>
+</html>
