@@ -48,6 +48,9 @@ releases publicados antes de esa versión).
 
 ### Changed
 
+- **IA / `validate_citations`**: la regla de tablas deja de ser provisional. En un pasaje `table` en Markdown, la cita
+  debe llevar una palabra de la cabecera o de la primera celda de una fila citada; si no, motivo
+  `table_without_header_or_row` (nuevo valor de `CitationIssue`).
 - **Dependencias**: `docling[rapidocr]>=2.156.0` (antes `>=2.0.0`; también en el extra `av`) y `docling-core>=2.109.0`,
   que pasa a declararse porque se importa directamente. Con la cota anterior, pip podía instalar docling 2.146 o
   anterior junto a docling-core 2.106 o posterior. Esa mezcla incumple el contrato de espacios de los grupos en línea y
@@ -92,8 +95,10 @@ POSIX), **G62** (pasajes con localizador), **G67** (`count_pages` con el cerrojo
   `iter_passages` cuando `format_version >= 2`.
 - **`count_pages`** sustituye a `integrations/doc_organize/pages.py`. Ya no hace falta importar
   `docling.utils.locks`.
-- **Validación de citas en tablas.** `validate_citations` mantiene la regla provisional de tablas de 2.16.0. Ahora que
-  los pasajes de tabla traen su cabecera, la web puede exigir que la cita incluya la cabecera o la fila (§9.2.6).
+- **Validación de citas en tablas** (§9.2.6). En un pasaje `table` en Markdown, `validate_citations` exige además que la
+  cita lleve una palabra de la cabecera o de la primera celda de una fila que abarca; si no, la descarta con el motivo
+  nuevo `table_without_header_or_row` (nuevo valor de `CitationIssue`). Los pasajes de tabla en tripletas siguen con
+  la regla de 2.16.0. Si la web compara los motivos con una lista cerrada, debe añadir el nuevo.
 - **Coste**, medido sobre el conjunto sintético: PDF nativo, escaneado y mixto, DOCX con tabla, XLSX con dos hojas,
   PPTX e imagen; 11 conversiones, con y sin OCR, mediana de 3 repeticiones tras calentar los modelos.
   - Tiempo: 41,7 s → 36,4 s. No sube; la diferencia es ruido.

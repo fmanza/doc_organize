@@ -160,6 +160,57 @@ def test_table_quote_needs_a_word_besides_the_number() -> None:
     assert with_row.claims[0].outcome == "valid"
 
 
+#: Tabla en Markdown como la escribe el conversor en el formato 2 (2.17.0): pie, cabecera, separador y filas.
+_MD_TABLE = (
+    "Tabla 3. Gasto por partida\n\n"
+    "| Partida | Importe | Variación |\n"
+    "| - | - | - |\n"
+    "| Personal | 1.003,50 EUR | -2 % |\n"
+    "| Viajes de empresa | 240,00 EUR | 5 % |"
+)
+
+
+def _table_check(quote: str, text: str = _MD_TABLE) -> list[str]:
+    passages = [SourcePassage(source_id="S1", text=text, kind="table")]
+    report = validate_citations(GroundedAnswer(status="complete", claims=[_documented(Citation(source_id="S1", quote=quote))]), passages)
+    return [invalid.reason for invalid in report.claims[0].invalid_citations]
+
+
+@pytest.mark.parametrize(
+    "quote",
+    [
+        "Personal | 1.003,50 EUR",  # primera celda de su fila
+        "viajes de empresa | 240,00",  # sin tildes ni mayúsculas
+        "| Partida | Importe |",  # cabecera
+        "Importe | Variación | | - | - | - | | Personal | 1.003,50",  # de la cabecera a la fila, varias líneas
+        "1.003,50 EUR | -2 % | | Viajes de empresa",  # la fila siguiente da su primera celda
+    ],
+)
+def test_markdown_table_quote_with_header_or_row_label_is_valid(quote: str) -> None:
+    assert _table_check(quote) == []
+
+
+@pytest.mark.parametrize(
+    ("quote", "reason"),
+    [
+        ("1.003,50 EUR", "table_without_header_or_row"),  # «EUR» es la unidad, no dice qué es el valor
+        ("240,00 EUR | 5 %", "table_without_header_or_row"),
+        ("Gasto por partida", "table_without_header_or_row"),  # el pie no es cabecera ni fila
+        ("1.003,50", "table_number_only"),
+    ],
+)
+def test_markdown_table_quote_without_header_or_row_label_is_rejected(quote: str, reason: str) -> None:
+    assert _table_check(quote) == [reason]
+
+
+def test_table_without_markdown_keeps_the_word_rule() -> None:
+    """Tripletas de los `.json` anteriores a 2.17.0: basta una palabra de tres o más letras."""
+    triplets = "Personal, Importe = 1.003,50 EUR. Viajes, Importe = 240,00 EUR."
+
+    assert _table_check("1.003,50 EUR", triplets) == []
+    assert _table_check("1.003,50", triplets) == ["table_number_only"]
+
+
 def test_number_only_is_fine_outside_tables() -> None:
     passages = [SourcePassage(source_id="S1", text="Importe: 8,2 millones", kind="text")]
     answer = GroundedAnswer(status="complete", claims=[_documented(Citation(source_id="S1", quote="8,2"))])
