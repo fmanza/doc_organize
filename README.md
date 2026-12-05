@@ -18,6 +18,8 @@ tipo de material, que organizan carpetas, y los que solo etiquetan, como el marc
 quiere, con embeddings e IA a través de un LiteLLM Proxy; reorganiza una copia en carpetas y genera un sitio navegable
 con Zensical, también para verlo sin conexión, y un paquete para subir a un chat o agente de IA.
 
+> **2.16.0**: API para el chat documental de doc_organize_web: tarea de IA `answer`, respuestas con citas validadas
+> de forma determinista y capacidades del modelo leídas del LiteLLM Proxy.
 > **2.15.2**: el revisor propone también para ficheros con nombres creados en macOS (tildes descompuestas).
 > **2.15.1**: los PDF mixtos (páginas con texto y páginas escaneadas) pasan por OCR y no pierden el texto
 > escaneado.
@@ -147,7 +149,7 @@ python scripts/build_docs_zip.py
 **Verificación de integridad:**
 ```bash
 sha256sum -c doc_organize-docs-*.zip.sha256
-# Output: doc_organize-docs-2.15.2.zip: OK
+# Output: doc_organize-docs-2.16.0.zip: OK
 ```
 
 ## Estructura del proyecto
