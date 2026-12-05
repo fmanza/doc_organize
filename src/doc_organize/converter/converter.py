@@ -9,6 +9,7 @@ import shutil
 import time
 
 from collections.abc import Sequence
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any, Literal, Self, cast
 
@@ -20,8 +21,29 @@ from docling_core.transforms.chunker.doc_chunk import DocChunk
 from docling_core.transforms.chunker.hierarchical_chunker import HierarchicalChunker
 from docling_core.types.doc.base import ImageRefMode
 from docling_core.types.doc.items.node import DocItem
-from docling_core.types.doc.items.picture.picture import PictureDescriptionData, PictureItem
+from docling_core.types.doc.items.picture.picture import PictureItem
+from docling_core.types.doc.items.table.table import TableItem
 
+from doc_organize import __version__
+from doc_organize.converter.conversion_format import (
+    FORMAT_VERSION,
+    ChunkSerializerProvider,
+    PictureDescription,
+    clean_chunk_text,
+    confidence_block,
+    document_title,
+    mark_descriptions_for_markdown,
+    package_version,
+    page_inventory,
+    picture_descriptions,
+    posix_image_links,
+    sha256_hex,
+    sheet_name,
+    split_markdown_table,
+    table_ordinals,
+    unique_labels,
+    utc_now_iso,
+)
 from doc_organize.core.exceptions import ConversionError, ModelsNotAvailableError
 from doc_organize.core.models import ConversionResult, DocumentMetadata
 from doc_organize.projects.layout import relative_source_path, resolve_images_dir, resolve_output_paths
@@ -90,17 +112,23 @@ class DocumentConverter:
         self.allow_model_downloads = allow_model_downloads
         self._docling_by_mode: dict[tuple[bool, bool, bool, bool], DoclingConverter] | None = None
         self._initialized_modes: set[tuple[bool, bool, bool, bool]] = set()
+        self._pipeline_options: dict[tuple[bool, bool, bool, bool], PdfPipelineOptions] = {}
         self._chunker: HierarchicalChunker | None = None
+        self._plain_chunker: HierarchicalChunker | None = None
 
     async def __aenter__(self) -> Self:
         self._docling_by_mode = {}
-        self._chunker = HierarchicalChunker()
+        # Tablas en Markdown con cabecera y sin descripciones automáticas en el texto (formato 2, L-24/L-25); el
+        # segundo, para cuando no se aplicó la descripción de imágenes (`meta.description` es entonces del documento).
+        self._chunker = HierarchicalChunker(serializer_provider=ChunkSerializerProvider())
+        self._plain_chunker = HierarchicalChunker(serializer_provider=ChunkSerializerProvider(separate_descriptions=False))
         return self
 
     async def __aexit__(self, *exc_info: object) -> None:
         self._docling_by_mode = None
         self._initialized_modes = set()
         self._chunker = None
+        self._plain_chunker = None
 
     def _get_docling(
         self,
@@ -140,6 +168,7 @@ class DocumentConverter:
             # ImageFormatOption (no PdfFormatOption) para IMAGE: comparte pipeline_cls
             # (StandardPdfPipeline) pero su backend por defecto es ImageDocumentBackend,
             # no el de PDF — reutilizar PdfFormatOption ahi esta deprecado en docling.
+            self._pipeline_options[key] = options
             self._docling_by_mode[key] = DoclingConverter(
                 format_options={
                     InputFormat.PDF: PdfFormatOption(pipeline_options=options),
@@ -181,6 +210,7 @@ class DocumentConverter:
         include_root_name: bool = False,
         json_source_path: Literal["relative", "absolute"] = "relative",
         timeout_s: float | None = None,
+        ocr_trigger: Literal["requested", "ocr_required"] = "requested",
     ) -> ConversionResult:
         """Convierte `source_doc` a Markdown + JSON bajo `output_dir`.
 
@@ -225,6 +255,9 @@ class DocumentConverter:
                 el convertidor de ese modo se descarta tambien, para que el
                 siguiente documento no comparta instancia con ese hilo (vuelve a
                 cargar los modelos). `None` (por defecto): sin limite.
+            ocr_trigger: Por qué se pide el OCR, para el bloque `conversion` del `.json` (2.17.0, L-23):
+                `"requested"` (por defecto, lo pidió quien llama) u `"ocr_required"` (segundo pase automático porque
+                la primera conversión dio `ocr_required`, lo que hace `OCRScheduler`). No cambia la conversión.
 
         Returns:
             ConversionResult con las rutas de salida, si tuvo exito, y si el
@@ -283,6 +316,8 @@ class DocumentConverter:
                 scan_roots,
                 include_root_name=include_root_name,
                 json_source_path=json_source_path,
+                mode=(use_ocr, use_gpu, extract_images, use_picture_description),
+                ocr_trigger=ocr_trigger,
             )
         # Excepcion amplia deliberada: cualquier fallo de conversion o de escritura de
         # salida (incluida la limpieza de img/<stem>/, AUDIT_CODE) se reporta en
@@ -390,9 +425,15 @@ class DocumentConverter:
         *,
         include_root_name: bool = False,
         json_source_path: Literal["relative", "absolute"] = "relative",
+        mode: tuple[bool, bool, bool, bool] = (False, False, False, False),
+        ocr_trigger: Literal["requested", "ocr_required"] = "requested",
     ) -> tuple[Path, Path, Path | None]:
         markdown_path, json_path = resolve_output_paths(source_doc.full_path, output_dir, scan_roots, include_root_name=include_root_name)
         await asyncio.to_thread(markdown_path.parent.mkdir, parents=True, exist_ok=True)
+        document = docling_result.document
+        description_model = self._picture_description_model() if picture_description_applied else None
+        # Los fragmentos se construyen antes de escribir el Markdown, que rotula temporalmente las descripciones.
+        chunks = await asyncio.to_thread(self._build_chunks, document, picture_description_applied, description_model)
 
         images_dir: Path | None = None
         if extract_images:
@@ -417,16 +458,11 @@ class DocumentConverter:
             # limpiar en silencio.
             if await asyncio.to_thread(absolute_images_dir.exists):
                 await asyncio.to_thread(shutil.rmtree, absolute_images_dir)
-            await asyncio.to_thread(
-                docling_result.document.save_as_markdown,
-                markdown_path,
-                artifacts_dir=relative_images_dir,
-                image_mode=ImageRefMode.REFERENCED,
-            )
+            await asyncio.to_thread(self._save_referenced_markdown, document, markdown_path, relative_images_dir, description_model)
             images_dir = await asyncio.to_thread(self._finalize_images_dir, absolute_images_dir)
         else:
-            markdown_text = docling_result.document.export_to_markdown()
-            await asyncio.to_thread(markdown_path.write_text, markdown_text, encoding="utf-8")
+            await asyncio.to_thread(self._save_markdown, document, markdown_path, description_model)
+        markdown_sha256 = sha256_hex(await asyncio.to_thread(markdown_path.read_bytes))
 
         document_json = {
             "source_path": (source_doc.full_path if json_source_path == "absolute" else relative_source_path(source_doc.full_path, scan_roots)),
@@ -435,11 +471,85 @@ class DocumentConverter:
             "sha256_hash": source_doc.sha256_hash,
             "modified_time": source_doc.modified_time,
             "ocr_required": ocr_required,
-            "chunks": await asyncio.to_thread(self._build_chunks, docling_result.document, picture_description_applied),
+            "conversion": self._conversion_block(
+                docling_result,
+                mode=mode,
+                ocr_trigger=ocr_trigger,
+                picture_description_applied=picture_description_applied,
+                description_model=description_model,
+                markdown_sha256=markdown_sha256,
+            ),
+            "chunks": chunks,
         }
 
         await asyncio.to_thread(json_path.write_text, json.dumps(document_json, indent=2, ensure_ascii=False), encoding="utf-8")
         return markdown_path, json_path, images_dir
+
+    @staticmethod
+    def _save_markdown(document: Any, markdown_path: Path, description_model: str | None) -> None:
+        """Markdown con placeholders de imagen y, si se describieron las imágenes (`description_model`), las
+        descripciones automáticas rotuladas (G57)."""
+        with mark_descriptions_for_markdown(document, description_model) if description_model else nullcontext():
+            markdown_text = document.export_to_markdown()
+        markdown_path.write_text(markdown_text, encoding="utf-8")
+
+    @staticmethod
+    def _save_referenced_markdown(document: Any, markdown_path: Path, relative_images_dir: Path, description_model: str | None) -> None:
+        """Markdown con las imágenes guardadas en `relative_images_dir`, referencias con `/` (G59) y descripciones rotuladas."""
+        with mark_descriptions_for_markdown(document, description_model) if description_model else nullcontext():
+            document.save_as_markdown(markdown_path, artifacts_dir=relative_images_dir, image_mode=ImageRefMode.REFERENCED)
+        # docling-core < 2.94 escribía en Windows `img\<stem>\…`; el resolvedor de la web solo admite `/`.
+        markdown_text = markdown_path.read_text(encoding="utf-8")
+        posix_text = posix_image_links(markdown_text)
+        if posix_text != markdown_text:
+            markdown_path.write_text(posix_text, encoding="utf-8")
+
+    def _picture_description_model(self) -> str | None:
+        """Modelo configurado para describir imágenes (el de `_get_docling`)."""
+        return getattr(smolvlm_picture_description, "repo_id", None)
+
+    def _conversion_block(
+        self,
+        docling_result: Any,
+        *,
+        mode: tuple[bool, bool, bool, bool],
+        ocr_trigger: Literal["requested", "ocr_required"],
+        picture_description_applied: bool,
+        description_model: str | None,
+        markdown_sha256: str,
+    ) -> dict[str, Any]:
+        """Bloque `conversion` del `.json` (formato 2, L-23): versiones, opciones efectivas, calidad y páginas.
+
+        Todo sale de la conversión o de las opciones con que se hizo; lo que no aplica al formato es `None`. Sin
+        rutas ni datos personales. Solo `converted_at` cambia entre dos conversiones iguales.
+        """
+        use_ocr, _use_gpu, extract_images, _use_picture_description = mode
+        input_format = docling_result.input.format
+        model_pipeline = input_format in (InputFormat.PDF, InputFormat.IMAGE)
+        options = self._pipeline_options.get(mode) if model_pipeline else None
+        ocr_enabled = bool(use_ocr and model_pipeline)
+        ocr_engine = str(getattr(options.ocr_options, "kind", "")) or None if ocr_enabled and options is not None else None
+        table_options = getattr(options, "table_structure_options", None) if options is not None else None
+        table_mode = getattr(getattr(table_options, "mode", None), "value", None) if getattr(options, "do_table_structure", False) else None
+        confidence = docling_result.confidence if model_pipeline else None
+        return {
+            "format_version": FORMAT_VERSION,
+            "doc_organize": __version__,
+            "docling": package_version("docling"),
+            "docling_core": package_version("docling-core"),
+            "converted_at": utc_now_iso(),
+            "input_format": getattr(input_format, "value", str(input_format)),
+            "document_title": document_title(docling_result.document),
+            "markdown_sha256": markdown_sha256,
+            "options": {
+                "ocr": {"enabled": ocr_enabled, "engine": ocr_engine, "automatic": ocr_enabled and ocr_trigger == "ocr_required"},
+                "picture_description": {"enabled": picture_description_applied, "model": description_model},
+                "extract_images": extract_images,
+                "table_mode": table_mode,
+            },
+            "confidence": confidence_block(confidence) if confidence is not None else None,
+            "pages": page_inventory(confidence, int(docling_result.input.page_count or 0)) if confidence is not None else None,
+        }
 
     @staticmethod
     def _finalize_images_dir(candidate_dir: Path) -> Path | None:
@@ -456,48 +566,77 @@ class DocumentConverter:
     # `document: Any` -- objeto real de Docling (DoclingDocument), mismo motivo
     # que `docling_result: Any` en `_write_outputs` (`follow_imports = "skip"`
     # para `docling.*`).
-    def _build_chunks(self, document: Any, include_picture_descriptions: bool = False) -> list[dict[str, Any]]:
-        """Trocea `document` en chunks por seccion, sin geometria (REQ-003).
+    def _build_chunks(self, document: Any, include_picture_descriptions: bool = False, description_model: str | None = None) -> list[dict[str, Any]]:
+        """Trocea `document` en chunks por seccion, sin geometria (REQ-003), en el formato 2 (2.17.0).
 
         Usa `HierarchicalChunker` en vez de `HybridChunker`: no necesita un
         tokenizer (ni su descarga inicial de HuggingFace), suficiente para
         chunks alineados con la estructura del documento sin acotar por
         limite de tokens (ver AUDIT_PLAN, sesion JSON-para-IA).
+
+        Por fragmento (L-24, L-25): `id` (el `self_ref` de su primer elemento; `<ref>:<n>` en cada parte de una tabla
+        partida), `labels` de Docling, tablas en Markdown con cabecera (partidas por filas si pasan de
+        `TABLE_PART_MAX_CHARS`, con `table_ordinal`, `table_part`/`table_parts` y `sheet`) y las descripciones
+        automáticas solo en `image_descriptions` (cadenas, como antes) e `image_description_details` (texto, modelo e
+        imagen), nunca en `text`.
         """
-        if self._chunker is None:
+        chunker = self._chunker if include_picture_descriptions else self._plain_chunker
+        if chunker is None:
             raise ConversionError("DocumentConverter debe usarse como context manager async ('async with').")
 
-        chunks = []
-        for base_chunk in self._chunker.chunk(document):
+        ordinals = table_ordinals(document)
+        chunks: list[dict[str, Any]] = []
+        used_ids: set[str] = set()
+        for base_chunk in chunker.chunk(document):
             # HierarchicalChunker siempre produce DocChunk (meta: DocMeta); el tipo
             # declarado del iterador es la base generica BaseChunk (meta: BaseMeta).
             chunk = cast(DocChunk, base_chunk)
-            page_numbers = sorted({prov.page_no for item in chunk.meta.doc_items for prov in item.prov})
-            entry: dict[str, Any] = {
-                "text": chunk.text,
-                "headings": chunk.meta.headings or [],
-                "page_numbers": page_numbers,
-            }
+            doc_items = chunk.meta.doc_items
+            page_numbers = sorted({prov.page_no for item in doc_items for prov in item.prov})
+            base_id = doc_items[0].self_ref if doc_items else f"#/chunks/{len(chunks)}"
+            extra: dict[str, Any] = {"labels": unique_labels(doc_items)}
             if chunk.meta.captions:
-                entry["captions"] = chunk.meta.captions
+                extra["captions"] = chunk.meta.captions
             if include_picture_descriptions:
-                descriptions = self._collect_picture_descriptions(chunk.meta.doc_items)
+                descriptions = self._collect_picture_descriptions(doc_items, description_model)
                 if descriptions:
-                    entry["image_descriptions"] = descriptions
-            chunks.append(entry)
+                    extra["image_descriptions"] = [description.text for description in descriptions]
+                    extra["image_description_details"] = [
+                        {"text": description.text, "model": description.model, "picture": description.picture_ref} for description in descriptions
+                    ]
+            table = next((item for item in doc_items if isinstance(item, TableItem)), None)
+            text = clean_chunk_text(chunk.text)
+            parts = [text]
+            if table is not None:
+                if table.self_ref in ordinals:
+                    extra["table_ordinal"] = ordinals[table.self_ref]
+                sheet = sheet_name(table, document)
+                if sheet:
+                    extra["sheet"] = sheet
+                parts = split_markdown_table(text)
+            for number, part in enumerate(parts, start=1):
+                chunk_id = base_id if len(parts) == 1 else f"{base_id}:{number}"
+                while chunk_id in used_ids:  # no debería pasar: cada elemento solo entra en un fragmento
+                    chunk_id = f"{chunk_id}+"
+                used_ids.add(chunk_id)
+                entry: dict[str, Any] = {"text": part, "headings": chunk.meta.headings or [], "page_numbers": page_numbers, "id": chunk_id, **extra}
+                if len(parts) > 1:
+                    entry["table_part"] = number
+                    entry["table_parts"] = len(parts)
+                    if number > 1:
+                        entry.pop("image_descriptions", None)
+                        entry.pop("image_description_details", None)
+                chunks.append(entry)
         return chunks
 
     @staticmethod
-    def _collect_picture_descriptions(doc_items: list[DocItem]) -> list[str]:
-        """Extrae el texto de `PictureDescriptionData` de las `PictureItem` de
-        `doc_items` (generadas por `do_picture_description`, ver `_get_docling`)."""
-        descriptions = []
+    def _collect_picture_descriptions(doc_items: list[DocItem], default_model: str | None = None) -> list[PictureDescription]:
+        """Descripciones automáticas de las `PictureItem` de `doc_items` (generadas por `do_picture_description`, ver
+        `_get_docling`), con su modelo: `meta.description` en Docling reciente, las anotaciones antiguas si no."""
+        descriptions: list[PictureDescription] = []
         for item in doc_items:
-            if not isinstance(item, PictureItem):
-                continue
-            for annotation in item.annotations:
-                if isinstance(annotation, PictureDescriptionData):
-                    descriptions.append(annotation.text)
+            if isinstance(item, PictureItem):
+                descriptions.extend(picture_descriptions(item, default_model))
         return descriptions
 
     # `docling_result: Any` -- mismo motivo que en `_write_outputs`/`_build_chunks`

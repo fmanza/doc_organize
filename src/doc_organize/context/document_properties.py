@@ -108,6 +108,41 @@ def _read_pdf(path: Path) -> DocumentProperties:
     )
 
 
+def count_pages(path: str | Path) -> int | None:
+    """Número de páginas del PDF `path`, o `None` si no es un PDF o no se puede abrir (2.17.0, L-23, G67).
+
+    Usa pypdfium2 bajo el cerrojo de PDFium del proceso (el de Docling, ver el docstring del módulo), así que se puede
+    llamar mientras otro hilo convierte. Los bytes se leen antes, fuera del cerrojo. No sigue enlaces simbólicos ni
+    lanza por un fichero concreto (dañado, cifrado, borrado o sin permisos): lo registra en `debug`.
+
+    Example:
+        >>> count_pages("no-existe.pdf") is None
+        True
+    """
+    path = Path(path)
+    if path.suffix.lower() != ".pdf":
+        return None
+    try:
+        if path.is_symlink() or not path.is_file():
+            return None
+        source = _pdf_bytes_or_path(path)
+    except OSError as exc:
+        _logger.debug(f"No se pudo leer '{path}' para contar sus páginas: {exc}")
+        return None
+    import pypdfium2 as pdfium
+
+    with _pdfium_lock():
+        try:
+            pdf = pdfium.PdfDocument(source)
+        except pdfium.PdfiumError as exc:  # dañado o cifrado
+            _logger.debug(f"PDFium no pudo abrir '{path}' para contar sus páginas: {exc}")
+            return None
+        try:
+            return len(pdf)
+        finally:
+            pdf.close()
+
+
 def _pdf_bytes_or_path(path: Path) -> bytes | Path:
     """El PDF entero si cabe en `_MAX_PDF_BYTES_IN_MEMORY`; si no, la ruta (PDFium leerá solo lo que necesite)."""
     with path.open("rb") as handle:
@@ -135,4 +170,4 @@ def _read_ooxml(path: Path) -> DocumentProperties:
     )
 
 
-__all__ = ["DocumentProperties", "read_document_properties"]
+__all__ = ["DocumentProperties", "count_pages", "read_document_properties"]

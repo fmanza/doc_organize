@@ -63,6 +63,7 @@ class DocumentConverter:
         include_root_name: bool = False,
         json_source_path: Literal["relative", "absolute"] = "relative",
         timeout_s: float | None = None,  # 1.1.0
+        ocr_trigger: Literal["requested", "ocr_required"] = "requested",  # 2.17.0
     ) -> ConversionResult
     
     # Alias de doc_organize.projects.layout (desde 0.12.0, sin Docling)
@@ -92,6 +93,7 @@ fallo de un documento). Word, Excel, HTML… no usan modelos y no se comprueban.
 | `include_root_name` | `bool` | Antepone el nombre de la raíz a la ruta de salida (`2024/x/a.md`), para que varias raíces no colisionen (0.12.0). Por defecto `False` |
 | `json_source_path` | `"relative" \| "absolute"` | `source_path` del `.json`: relativo a la raíz escaneada, en POSIX (por defecto desde 0.12.0), o la ruta absoluta (lo de antes) |
 | `timeout_s` | `float \| None` | 1.1.0. Segundos máximos de Docling para este documento. Si se superan, el resultado es `success=False` con esa causa y no se escribe salida. El hilo de Docling sigue hasta terminar en segundo plano (no se puede interrumpir) y su resultado se descarta; el convertidor de ese modo se descarta también y el siguiente documento vuelve a cargar los modelos. `None`: sin límite |
+| `ocr_trigger` | `"requested" \| "ocr_required"` | 2.17.0. Por qué se pide el OCR, para `conversion.options.ocr.automatic` del `.json`: `"requested"` (lo pidió quien llama) u `"ocr_required"` (segundo pase automático; lo pasa `OCRScheduler`). No cambia la conversión |
 
 | Retorno | Tipo | Descripción |
 |---|---|---|
@@ -105,6 +107,11 @@ fallo de un documento). Word, Excel, HTML… no usan modelos y no se comprueban.
 | `source_sha256` | `str \| None` | 2.0.0. SHA-256 del original según la caché, para `check_context_freshness`; no lo rellena `convert_document` |
 | `images_dir` | `str \| None` | Carpeta con las imágenes extraídas (`img/<stem>/`), si `extract_images=True` y el documento tenía alguna |
 | `picture_description_applied` | `bool` | `True` si `use_picture_description=True` tuvo efecto real (solo PDF/imagen) |
+
+**Salida (formato 2, 2.17.0)**: el `.json` lleva el bloque `conversion` (versión del formato y de las librerías,
+opciones efectivas, calidad de Docling, inventario de páginas, título del documento y huella del Markdown) y, por
+fragmento, `id`, `labels`, tablas en Markdown con cabecera (`table_ordinal`, `sheet`) y las descripciones automáticas
+fuera de `text`. Ver [Formato del `.json` de conversión](formato_conversion.md).
 
 **Excepciones**:
 - No relanza los fallos de un documento; devuelve resultado con `success=False`
@@ -207,7 +214,8 @@ class ConversionResult(BaseModel):  # doc_organize.core.models
 | `docling` | Conversión principal (DocumentConverter) | Sí | — |
 | `docling.InputFormat`, `EasyOcrOptions`, `PdfPipelineOptions`, `smolvlm_picture_description` | Configuración de Docling | Sí | — |
 | `docling_core.types.doc.base.ImageRefMode` | Modo de referencia de imágenes al exportar Markdown | Sí | — |
-| `docling_core.types.doc.document.PictureItem`, `PictureDescriptionData` | Extracción de descripciones de imagen para el `.json` | Sí | — |
+| `docling_core.types.doc.items.picture.picture.PictureItem` | Descripciones de imagen para el `.json` (`meta.description` o, en Docling antiguo, las anotaciones) | Sí | — |
+| `docling_core.transforms.serializer.markdown` (`MarkdownTableSerializer`, `MarkdownPictureSerializer`) | Serializador de los fragmentos del formato 2 (`converter/conversion_format.py`): tablas en Markdown, sin descripciones en el texto | Sí | — |
 | `core.models.ConversionResult`, `DocumentMetadata` | Modelos | Sí | — |
 | `core.exceptions.ConversionError`, `ModelsNotAvailableError` | Excepciones | Sí | — |
 | `utils.logging` | Logging | Sí | — |

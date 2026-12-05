@@ -4,7 +4,7 @@ Deteccion y procesamiento de OCR en dos fases (REQ-004).
 
 from collections.abc import Awaitable, Callable, Sequence
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from doc_organize.converter.converter import DocumentConverter
 from doc_organize.core.models import ConversionResult, DocumentMetadata
@@ -102,7 +102,8 @@ class OCRScheduler:
         """
         results: list[ConversionResult] = []
         total = len(docs)
-        extra: dict[str, float] = {"timeout_s": timeout_s} if timeout_s is not None else {}
+        # Como antes de 2.17.0, `timeout_s` solo se pasa si se indica (quien sustituye `convert_document` no se rompe).
+        extra: dict[str, Any] = {"timeout_s": timeout_s} if timeout_s is not None else {}
         releaser = MemoryReleaser()  # G38: los ciclos que deja cada documento se liberan cada pocos documentos
         async with DocumentConverter(artifacts_path=self._artifacts_path, allow_model_downloads=self._allow_model_downloads) as converter:
             for index, doc in enumerate(docs, start=1):
@@ -123,6 +124,7 @@ class OCRScheduler:
                     scan_roots=scan_roots,
                     include_root_name=include_root_name,
                     json_source_path=json_source_path,
+                    ocr_trigger="ocr_required",  # segundo pase automático: el bloque `conversion` lo registra (L-23)
                     **extra,
                 )
                 results.append(result)

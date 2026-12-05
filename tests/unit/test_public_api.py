@@ -68,6 +68,19 @@ def test_output_layout_and_read_only_cache_do_not_load_docling() -> None:
     assert result.stdout.strip() == "[]"
 
 
+def test_conversion_format_and_passages_do_not_load_docling() -> None:
+    """2.17.0 (L-23…L-27): la web lee el `.json`, saca los pasajes y cuenta páginas sin cargar Docling al importar."""
+    code = (
+        "import sys; "
+        "from doc_organize import ConversionChunk, ConversionDocument, ConversionInfo, ImageDescription, PageInventory, "
+        "parse_conversion_document, read_conversion_document, iter_passages, Passage, PassageKind, PassageLocator, count_pages; "
+        "print(sorted(m for m in ('docling', 'docling_core', 'torch') if m in sys.modules))"
+    )
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True, timeout=120)
+
+    assert result.stdout.strip() == "[]"
+
+
 def test_type_checking_imports_match_the_public_api() -> None:
     """El bloque `TYPE_CHECKING` de `__init__` (para mypy y los IDE) importa exactamente `_EXPORTS`, cada nombre desde su
     módulo. Si sobra uno, el IDE lo ofrece pero `from doc_organize import X` falla (pasó en M4.1 con `AiSettings`); si
