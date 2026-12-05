@@ -6,6 +6,8 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-05
+
 ### Added
 
 - **IA / recuento de tokens** (G70): `LlmClient.count_tokens(task, messages, *, tools=None, schema=None,
