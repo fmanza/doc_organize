@@ -23,6 +23,14 @@ releases publicados antes de esa versión).
 - **Mantenimiento** (sin cambios funcionales ni de API): fuera 7 `type: ignore` que ya no silenciaban nada (`review_agent`,
   `context_builder`, `scan_command`) y `dict` tipado en `litellm_usage_client`. mypy activa `warn_unused_ignores`.
 
+### Removed
+
+- **GitHub Copilot** (incompatible, obsoleto desde 2.1.0): se retiran `GitHubCopilotUsageClient` y
+  `github_copilot_usage_config_from_env()` (`doc_organize.ai`), `GitHubCopilotUsageConfig` (`doc_organize.core.models`)
+  y el valor `UsageSourceName.GITHUB_COPILOT`; `DOC_ORGANIZE_GITHUB_USERNAME` y `DOC_ORGANIZE_GITHUB_PAT` dejan de
+  leerse. Ninguno estaba en `doc_organize.__all__`. El uso y el coste de IA se consultan en LiteLLM
+  (`LiteLLMUsageClient`). **Migración**: [Hacia 3.0](docs/guides/migracion_3_0.md).
+
 ## [2.17.0] - 2026-12-05
 
 ### Added

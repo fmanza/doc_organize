@@ -12,8 +12,6 @@ Modelos Pydantic v2 usados en todos los módulos:
 - ScanRunReport: duración de una ejecución de escaneo (histórico de tiempos)
 """
 
-import warnings
-
 from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
@@ -141,7 +139,6 @@ class UsageSourceName(str, Enum):
     """Fuente que produjo un `UsageSnapshot` (monitorización de uso/coste de IA, fase 2)."""
 
     LITELLM = "litellm"
-    GITHUB_COPILOT = "github_copilot"
 
 
 class DomainStatus(str, Enum):
@@ -827,28 +824,19 @@ class OfficeStatus(BaseModel):
 # ===== Modelos de monitorización de uso/coste de IA (fase 2, `doc_organize.ai`) =====
 
 
-#: Aviso de obsolescencia de GitHub Copilot (2.1.0): todo el uso de IA pasa por LiteLLM; se retira en 3.0.
-COPILOT_DEPRECATION_MESSAGE: Final = (
-    "El soporte de GitHub Copilot (GitHubCopilotUsageClient, GitHubCopilotUsageConfig, "
-    "github_copilot_usage_config_from_env) está obsoleto desde doc_organize 2.1.0 y se retirará en 3.0: "
-    "consulta el uso y el coste de IA en LiteLLM (LiteLLMUsageClient)."
-)
-
-
 class UsageLineItem(BaseModel):
     """Una línea de consumo dentro de un `UsageSnapshot`.
 
-    Normaliza tanto `usageItems[]` de la API de Billing Usage de GitHub
-    (`quantity`, `unitType`, `netAmount`) como la respuesta de spend de un
-    LiteLLM Proxy, para que ambas fuentes se listen de forma uniforme.
+    Normaliza la respuesta de spend de un LiteLLM Proxy para listarla de forma
+    uniforme, con independencia de la fuente (`UsageSnapshot.source`).
     """
 
     date: str = Field(..., description="Fecha (ISO 8601) de la línea de consumo")
-    product: str = Field(..., description="Producto facturado: 'litellm' (2.5.0) o 'copilot'")
+    product: str = Field(..., description="Producto facturado, p.ej. 'litellm' (2.5.0)")
     sku: str | None = Field(default=None, description="SKU/identificador de tarifa, si la fuente lo reporta")
-    quantity: float = Field(..., description="Cantidad consumida (tokens, requests o premium requests, según `unit_type`)")
-    unit_type: str = Field(..., description="Unidad de `quantity`, p.ej. 'tokens', 'requests', 'premium_requests', 'usd'")
-    cost_usd: float | None = Field(default=None, description="Coste en USD, o `None` si la fuente no lo reporta (p.ej. Copilot Pro sin overage)")
+    quantity: float = Field(..., description="Cantidad consumida (tokens o requests, según `unit_type`)")
+    unit_type: str = Field(..., description="Unidad de `quantity`, p.ej. 'tokens', 'requests', 'usd'")
+    cost_usd: float | None = Field(default=None, description="Coste en USD, o `None` si la fuente no lo reporta")
 
 
 class UsageSnapshot(BaseModel):
@@ -880,35 +868,6 @@ class LiteLLMUsageConfig(BaseModel):
     retry_backoff_s: float = Field(default=0.5, ge=0.0, description=_HTTP_RETRY_BACKOFF_DESC)
     rate_limit_retries: int = Field(default=3, ge=0, description=_HTTP_RATE_LIMIT_RETRIES_DESC)
     max_retry_wait_s: float = Field(default=60.0, ge=0.0, description=_HTTP_MAX_RETRY_WAIT_DESC)
-
-
-class GitHubCopilotUsageConfig(BaseModel):
-    """Configuración de acceso a la API de Billing Usage de GitHub para Copilot Pro.
-
-    Igual criterio que `LiteLLMUsageConfig`: usa
-    `github_copilot_usage_config_from_env()` (`doc_organize.ai`) para resolver
-    `DOC_ORGANIZE_GITHUB_USERNAME`/`DOC_ORGANIZE_GITHUB_PAT` explícitamente.
-
-    Deprecated:
-        Obsoleto desde 2.1.0 y se retira en 3.0: el uso y el coste de IA se consultan en LiteLLM
-        (`LiteLLMUsageClient`). Crear una instancia emite `DeprecationWarning`.
-    """
-
-    username: str = Field(..., description="Usuario personal de GitHub cuyo consumo de Copilot se consulta")
-    personal_access_token: str = Field(
-        ...,
-        repr=False,  # 2.4.2: fuera de logs y trazas
-        description="PAT con permiso de lectura de facturación personal (scope exacto sin confirmar, ver AUDIT_PLAN)",
-    )
-    timeout_s: float = Field(default=30.0, description=_HTTP_TIMEOUT_DESC)
-    retries: int = Field(default=0, ge=0, description=_HTTP_RETRIES_DESC)
-    retry_backoff_s: float = Field(default=0.5, ge=0.0, description=_HTTP_RETRY_BACKOFF_DESC)
-    rate_limit_retries: int = Field(default=3, ge=0, description=_HTTP_RATE_LIMIT_RETRIES_DESC)
-    max_retry_wait_s: float = Field(default=60.0, ge=0.0, description=_HTTP_MAX_RETRY_WAIT_DESC)
-
-    def model_post_init(self, context: Any, /) -> None:
-        """Avisa de que la clase está obsoleta (2.1.0; se retira en 3.0)."""
-        warnings.warn(COPILOT_DEPRECATION_MESSAGE, DeprecationWarning, stacklevel=3)
 
 
 # ===== Modelos de contexto y dominios (organización documental, `doc_organize.context`) =====
@@ -2187,7 +2146,6 @@ __all__ = [
     "EnvironmentCheckStatus",
     "EnvironmentReport",
     "FreshnessReport",
-    "GitHubCopilotUsageConfig",
     "GpuStatus",
     "LiteLLMUsageConfig",
     "OcrMode",

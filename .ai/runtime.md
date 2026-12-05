@@ -88,9 +88,9 @@ Ninguna es obligatoria para el uso local.
 | `DOC_ORGANIZE_LITELLM_VIRTUAL_KEY_<TAREA>` | Clave propia de una tarea (opcional) |
 | `DOC_ORGANIZE_LOG_LEVEL`, `DOC_ORGANIZE_LOG_DIR`, `DOC_ORGANIZE_ENV` | Logging (`utils/logging.py`) |
 | `DOC_ORGANIZE_DATE_FORMAT`, `DOC_ORGANIZE_TIMEZONE` | Formato de fecha mostrado (`utils/date_format.py`) |
-| `DOC_ORGANIZE_GITHUB_USERNAME`, `DOC_ORGANIZE_GITHUB_PAT` | Obsoletas desde 2.1.0 (`GitHubCopilotUsageClient`, se retira en 3.0) |
 
 Las variables de IA de 1.x (`DOC_ORGANIZE_LITELLM_<CLIENTE>_BASE_URL`, `..._ENRICHMENT_MODEL`…) ya no se leen: si
 alguna tiene valor, `settings_from_env()` lanza `AiConfigurationError` con la equivalencia
-(`docs/guides/migracion_2_0.md`). Ya no existen `DOC_ORGANIZE_API_TOKEN` ni `DOC_ORGANIZE_SECRETS_KEY` (eran de la web
-integrada, retirada en 1.0.0).
+(`docs/guides/migracion_2_0.md`). `DOC_ORGANIZE_GITHUB_USERNAME` y `DOC_ORGANIZE_GITHUB_PAT` (GitHub Copilot) ya no se
+leen desde 3.0.0. Ya no existen `DOC_ORGANIZE_API_TOKEN` ni `DOC_ORGANIZE_SECRETS_KEY` (eran de la web integrada,
+retirada en 1.0.0).

@@ -78,8 +78,8 @@ y asistentes de IA.
 - Prompts versionados (`PromptRegistry`), caché de resultados (`AiResultCache`), respuestas con `json_schema` y cita
   verificada, índice de embeddings, `AgentRunner`. Las credenciales se redactan antes de enviar nada
   (`security/`).
-- Uso y coste: `LiteLLMUsageClient`. `GitHubCopilotUsageClient` y compañía están **obsoletos desde 2.1.0**
-  (`DeprecationWarning`, se retiran en 3.0; `docs/guides/migracion_3_0.md`).
+- Uso y coste: `LiteLLMUsageClient`. `GitHubCopilotUsageClient` y compañía (obsoletos desde 2.1.0) se retiran en
+  3.0.0 (`docs/guides/migracion_3_0.md`).
 
 ### Seguridad, exportación y diagnóstico
 - `security/`: `redact_credentials`, `scan_credentials`, `neutralize_untrusted_markdown`.
@@ -199,8 +199,6 @@ Detalle: `CHANGELOG.md`.
 
 ## Pendiente
 
-- Retirada de `GitHubCopilotUsageClient`, `GitHubCopilotUsageConfig`, `github_copilot_usage_config_from_env()` y
-  `UsageSourceName.GITHUB_COPILOT` en 3.0.
 - Sin verificar en esta revisión: si `.github/prompts/doclink_extractor_plan.md` sigue siendo la fuente de verdad de
   algo vigente o es solo histórico.
 

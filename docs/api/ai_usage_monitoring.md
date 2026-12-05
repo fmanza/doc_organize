@@ -3,8 +3,8 @@
 API Reference del paquete `doc_organize.ai` (extra `ai`, requiere `httpx`).
 
 Desde 2.1.0 el uso y el coste de IA se consultan en **LiteLLM** (`LiteLLMUsageClient`), que enruta todas las tareas de
-IA desde la 2.0. El cliente de GitHub Copilot sigue disponible pero está obsoleto y se retira en 3.0 (ver
-[GitHubCopilotUsageClient](#githubcopilotusageclient)).
+IA desde la 2.0. El cliente de GitHub Copilot (obsoleto desde 2.1.0) se retiró en 3.0.0: ver
+[Hacia 3.0](../guides/migracion_3_0.md).
 
 ## 1. Arquitectura y Diseño
 
@@ -17,10 +17,6 @@ classDiagram
     class LiteLLMUsageClient {
         -config: LiteLLMUsageConfig
         +get_usage(key: str) UsageSnapshot
-    }
-    class GitHubCopilotUsageClient {
-        -config: GitHubCopilotUsageConfig
-        +get_usage(year: int, month: int) UsageSnapshot
     }
     class UsageSnapshot {
         +source: UsageSourceName
@@ -39,19 +35,18 @@ classDiagram
     }
 
     UsageSource <|.. LiteLLMUsageClient
-    UsageSource <|.. GitHubCopilotUsageClient
     LiteLLMUsageClient --> UsageSnapshot
-    GitHubCopilotUsageClient --> UsageSnapshot
     UsageSnapshot --> UsageLineItem
 ```
 
-`UsageSource` es un `typing.Protocol` (`@runtime_checkable`): ninguno de los dos
-clientes hereda de él, lo cumplen estructuralmente (ISP) — cada uno añade solo los
-parámetros opcionales propios de su fuente sobre la firma común `get_usage()`.
+`UsageSource` es un `typing.Protocol` (`@runtime_checkable`): `LiteLLMUsageClient` no
+hereda de él, lo cumple estructuralmente (ISP) — cada cliente añade solo los parámetros
+opcionales propios de su fuente sobre la firma común `get_usage()`. Desde 3.0.0 LiteLLM es
+la única fuente incluida.
 
 ### Notas Internas
 
-- **Testing sin red real**: ambos constructores aceptan `transport: httpx.AsyncBaseTransport | None` para inyectar `httpx.MockTransport` en tests (`tests/unit/test_litellm_usage_client.py`, `tests/unit/test_github_copilot_usage_client.py`) — sin dependencias externas, mismo criterio que el resto de la suite.
+- **Testing sin red real**: el constructor acepta `transport: httpx.AsyncBaseTransport | None` para inyectar `httpx.MockTransport` en tests (`tests/unit/test_litellm_usage_client.py`) — sin dependencias externas, mismo criterio que el resto de la suite.
 - **`UsageSource` es estructural, no por herencia**: cualquier tercer cliente futuro (Bedrock, Vertex, ...) solo necesita implementar `get_usage()` invocable sin argumentos; campos específicos de una fuente van en `UsageSnapshot.raw`, nunca como campo top-level nuevo no opcional (evita romper `UsageSnapshot` para consumidores existentes).
 - **Sin proxying de inferencia**: deliberado — ver PLAN/AUDIT_PLAN de la sesión 2026-09-07. Si en el futuro se añade `chat_completion()`, debe ir en una clase/módulo aparte para no violar ISP sobre los consumidores que solo necesitan `get_usage()`.
 
@@ -68,10 +63,9 @@ parámetros opcionales propios de su fuente sobre la firma común `get_usage()`.
 | Config | Campos | Impacto si falta |
 |---|---|---|
 | `LiteLLMUsageConfig` | `base_url`, `virtual_key` (obligatorios); `timeout_s` (30.0), `retries`, `retry_backoff_s`, `rate_limit_retries`, `max_retry_wait_s` | `ValidationError` de Pydantic al construir |
-| `GitHubCopilotUsageConfig` (obsoleto) | `username`, `personal_access_token` (obligatorios); `timeout_s` (30.0), `retries`, `retry_backoff_s`, `rate_limit_retries`, `max_retry_wait_s` | `ValidationError` de Pydantic al construir |
 
-**Credenciales (2.4.2)**: `virtual_key` y `personal_access_token` no aparecen en `repr()` ni en `str()` (antes sí, y
-acababan en logs y trazas), como en `AiSettings`. `model_dump()` las sigue incluyendo: no registres su resultado.
+**Credenciales (2.4.2)**: `virtual_key` no aparece en `repr()` ni en `str()` (antes sí, y acababa en logs y trazas),
+como en `AiSettings`. `model_dump()` la sigue incluyendo: no registres su resultado.
 
 **Reintentos (0.14.0, L-3b)**: todas las `*Config` de `doc_organize.ai` tienen `retries` (`int >= 0`, por defecto `0`:
 sin reintentos, como hasta 0.13.0) y `retry_backoff_s` (`float >= 0`, por defecto `0.5`). Solo se reintenta un timeout
@@ -86,16 +80,15 @@ por todas las llamadas del mismo cliente: con `ContextBuilder(ai_concurrency=4)`
 agotarlos se lanza el `*Error` de siempre. `rate_limit_retries=0` deja el comportamiento de 1.x. Ninguna otra respuesta
 HTTP se reintenta (ni 401/403, ni 500).
 
-Ninguna config lee variables de entorno en su constructor. Usa las factories:
+Ninguna config lee variables de entorno en su constructor. Usa la factory:
 
 ```python
-from doc_organize.ai import litellm_usage_config_from_env, github_copilot_usage_config_from_env
+from doc_organize.ai import litellm_usage_config_from_env
 
-litellm_config = litellm_usage_config_from_env()          # DOC_ORGANIZE_LITELLM_BASE_URL / _VIRTUAL_KEY
-copilot_config = github_copilot_usage_config_from_env()   # DOC_ORGANIZE_GITHUB_USERNAME / _PAT (obsoleto: DeprecationWarning)
+litellm_config = litellm_usage_config_from_env()  # DOC_ORGANIZE_LITELLM_BASE_URL / _VIRTUAL_KEY
 ```
 
-Ambas lanzan `ValueError` si falta alguna variable de entorno.
+Lanza `ValueError` si falta alguna variable de entorno.
 
 #### Salida
 
@@ -109,7 +102,7 @@ class UsageLineItem(BaseModel):
     cost_usd: float | None
 
 class UsageSnapshot(BaseModel):
-    source: UsageSourceName  # "litellm" | "github_copilot" (este último, obsoleto: se retira en 3.0)
+    source: UsageSourceName  # "litellm" ("github_copilot" se retiró en 3.0.0)
     period_start: str
     period_end: str
     items: list[UsageLineItem]
@@ -164,50 +157,12 @@ era siempre de hoy a hoy.
 - `UsageSourceConnectionError` — timeout o error de red
 - `UsageSourceError` — cualquier otro HTTP de error
 
----
-
-### GitHubCopilotUsageClient
-
-!!! warning "Obsoleto desde 2.1.0"
-    `GitHubCopilotUsageClient`, `GitHubCopilotUsageConfig` y `github_copilot_usage_config_from_env()` emiten
-    `DeprecationWarning` y se retiran en 3.0, igual que `UsageSourceName.GITHUB_COPILOT`. El uso y el coste de IA se
-    consultan en LiteLLM (`LiteLLMUsageClient`). Ver [Hacia 3.0](../guides/migracion_3_0.md).
-
-```python
-class GitHubCopilotUsageClient:
-    def __init__(self, config: GitHubCopilotUsageConfig, *, transport: httpx.AsyncBaseTransport | None = None) -> None
-
-    async def __aenter__(self) -> "GitHubCopilotUsageClient"
-    async def __aexit__(self, *args) -> None
-
-    async def get_usage(self, *, year: int | None = None, month: int | None = None) -> UsageSnapshot
-```
-
-Context manager async para consultar el consumo de premium requests de Copilot Pro.
-
-#### get_usage (Async)
-
-| Parámetro | Tipo | Descripción |
-|---|---|---|
-| `year` | `int \| None` | Año a consultar. Por defecto, el año actual |
-| `month` | `int \| None` | Mes (1-12) a consultar. `None` devuelve el año completo |
-
-| Retorno | Tipo | Descripción |
-|---|---|---|
-| | `UsageSnapshot` | Una `UsageLineItem` por cada elemento de `usageItems[]` |
-
-**Operación**:
-- `GET https://api.github.com/users/{config.username}/settings/billing/premium_request/usage`
-- Headers: `Authorization: Bearer {config.personal_access_token}`, `Accept: application/vnd.github+json`, `X-GitHub-Api-Version: 2022-11-28`
-
-**Excepciones**: igual que `LiteLLMUsageClient.get_usage()`.
-
 ## 4. Dependencias y Requisitos
 
 | Dependencia | Propósito | Requerida | Comportamiento sin ella |
 |---|---|---|---|
-| `httpx` (extra `ai`) | Cliente HTTP async de ambos clientes | Sí | `doc_organize.ai` no se puede importar |
-| `core.models.UsageLineItem`, `UsageSnapshot`, `UsageSourceName`, `LiteLLMUsageConfig`, `GitHubCopilotUsageConfig` | Modelos Pydantic v2 | Sí (interna) | — |
+| `httpx` (extra `ai`) | Cliente HTTP async de `LiteLLMUsageClient` | Sí | `doc_organize.ai` no se puede importar |
+| `core.models.UsageLineItem`, `UsageSnapshot`, `UsageSourceName`, `LiteLLMUsageConfig` | Modelos Pydantic v2 | Sí (interna) | — |
 | `core.exceptions.UsageSourceError`, `UsageSourceAuthError`, `UsageSourceConnectionError` | Excepciones | Sí (interna) | — |
 | `utils.logging` | Logging | Sí (interna) | — |
 

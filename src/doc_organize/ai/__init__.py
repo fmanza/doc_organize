@@ -3,10 +3,6 @@
 from doc_organize.ai.agents import AgentLimits, AgentRun, AgentRunner, AgentTool
 from doc_organize.ai.cache import AiResultCache, prune_ai_cache
 from doc_organize.ai.embeddings import EmbeddingIndex
-from doc_organize.ai.github_copilot_usage_client import (
-    GitHubCopilotUsageClient,
-    github_copilot_usage_config_from_env,
-)
 from doc_organize.ai.grounding import Citation, CitationReport, Claim, GroundedAnswer, SourcePassage, validate_citations
 from doc_organize.ai.litellm_usage_client import LiteLLMUsageClient, litellm_usage_config_from_env
 from doc_organize.ai.llm_client import EmbeddingResult, LlmClient, LlmResult, LlmUsage, ModelInfo, TokenCount
@@ -37,7 +33,6 @@ __all__ = [
     "ClassificationAnswer",
     "EmbeddingIndex",
     "EmbeddingResult",
-    "GitHubCopilotUsageClient",
     "GroundedAnswer",
     "LiteLLMUsageClient",
     "LlmClient",
@@ -53,7 +48,6 @@ __all__ = [
     "classify_document",
     "draft_taxonomy",
     "enrich_document",
-    "github_copilot_usage_config_from_env",
     "legacy_variables",
     "litellm_usage_config_from_env",
     "prune_ai_cache",

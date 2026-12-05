@@ -108,7 +108,7 @@ ver [Organización documental](context.md). Decisiones, cola de revisión, evalu
 `LlmClient` (2.0.0): cliente único de IA a través de un LiteLLM Proxy, con ajustes por tarea (`classify`, `enrich`,
 `taxonomy_design`, `agent`, `embed` y, desde 2.2.0, `dedup`), prompts versionados, caché de resultados y redacción de
 credenciales antes de enviar nada. `AgentRunner`: agentes con herramientas y topes. `LiteLLMUsageClient`: consulta del
-gasto (GitHub Copilot, obsoleto desde 2.1.0) — ver [Monitorización de uso IA](ai_usage_monitoring.md).
+gasto en LiteLLM (GitHub Copilot, obsoleto desde 2.1.0, se retiró en 3.0.0) — ver [Monitorización de uso IA](ai_usage_monitoring.md).
 
 ### `security/`
 

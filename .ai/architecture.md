@@ -49,7 +49,7 @@ solo de Nivel 1 (salvo excepciones documentadas abajo); Nivel 1 de nada del paqu
 │    cache/        # CacheManager, SQLite+WAL (REQ-006)
 │    projects/     # ProjectRegistry (REQ-008), ProjectLayout, ScannedFoldersStore, ProjectHistoryCleaner
 │    ai/           # LlmClient, settings (settings_from_env), prompts, cache, embeddings, agents (AgentRunner),
-│                  #   services, uso: litellm_usage_client; github_copilot_usage_client (obsoleto desde 2.1.0)
+│                  #   services, uso: litellm_usage_client (GitHub Copilot retirado en 3.0.0)
 │
 └─── NIVEL 3: ORQUESTACIÓN
      context/      # ContextBuilder, ContextRegistry, Reorganizer, SiteGenerator, manifiesto por ejes, decisiones,

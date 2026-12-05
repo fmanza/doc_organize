@@ -65,7 +65,7 @@ src/doc_organize/
   projects/       # Nivel 2: ProjectRegistry, ProjectLayout, ScannedFoldersStore, ProjectHistoryCleaner
   security/       # Nivel 1: redacción de credenciales y neutralización de Markdown no confiable (sin dependencias)
   ai/             # Nivel 2: LlmClient y AiSettings (IA por tarea vía LiteLLM), prompts, caché, embeddings,
-                  #   AgentRunner; clientes de uso y coste (LiteLLM, GitHub Copilot)
+                  #   AgentRunner; cliente de uso y coste (LiteLLM)
   context/        # Nivel 3: ContextBuilder, ContextRegistry, Reorganizer, SiteGenerator, manifiesto por ejes,
                   #   decisiones, cola de revisión, evaluación, versiones, semántica, agentes de taxonomía y revisión
   scan/           # Nivel 3: ScanCommand (escaneo + caché + conversión, deduplicación bajo demanda)

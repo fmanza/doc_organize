@@ -145,3 +145,30 @@ WEB_NAMES = (
 def test_names_used_by_doc_organize_web_are_public(name: str) -> None:
     assert name in doc_organize.__all__
     assert getattr(doc_organize, name) is not None
+
+
+#: Retirado en 3.0.0 (obsoleto desde 2.1.0, docs/guides/migracion_3_0.md): ningún módulo público debe volver a ofrecerlo.
+REMOVED_IN_3_0 = (
+    ("doc_organize", "GitHubCopilotUsageClient"),
+    ("doc_organize", "GitHubCopilotUsageConfig"),
+    ("doc_organize", "github_copilot_usage_config_from_env"),
+    ("doc_organize.ai", "GitHubCopilotUsageClient"),
+    ("doc_organize.ai", "github_copilot_usage_config_from_env"),
+    ("doc_organize.core.models", "GitHubCopilotUsageConfig"),
+)
+
+
+@pytest.mark.parametrize(("module_name", "name"), REMOVED_IN_3_0)
+def test_names_removed_in_3_0_are_gone(module_name: str, name: str) -> None:
+    import importlib
+
+    module = importlib.import_module(module_name)
+
+    assert name not in getattr(module, "__all__", ())
+    assert not hasattr(module, name)
+
+
+def test_github_copilot_usage_source_is_gone() -> None:
+    from doc_organize.core.models import UsageSourceName
+
+    assert [member.value for member in UsageSourceName] == ["litellm"]
