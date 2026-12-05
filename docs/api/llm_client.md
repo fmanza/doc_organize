@@ -49,6 +49,9 @@ mismas reglas. `embed_detailed` (2.2.0) devuelve además el modelo pedido y el q
 `model_info(task)` (2.16.0) lee las capacidades del modelo de la tarea del proxy (ver
 [Capacidades del modelo](#capacidades-del-modelo-2160)).
 
+`count_tokens(task, messages)` (3.0.0) cuenta los tokens de entrada de una petición antes de enviarla (ver
+[Recuento de tokens](#recuento-de-tokens-300)).
+
 ## 2. API Reference
 
 ### Autodoc
@@ -60,6 +63,7 @@ mismas reglas. `embed_detailed` (2.2.0) devuelve además el modelo pedido y el q
         - LlmClient
         - LlmResult
         - ModelInfo
+        - TokenCount
 
 ::: doc_organize.ai.settings
     options:
@@ -160,6 +164,39 @@ más. Compara `LlmResult.usage.prompt_tokens` con lo estimado tras cada llamada.
 ```python
 info = await client.model_info("answer")
 if info.max_input_tokens is not None and tokens_estimados > info.max_input_tokens:
+    ...  # recorta las fuentes o avisa
+```
+
+#### Recuento de tokens (3.0.0)
+
+`await client.count_tokens(task, messages, *, tools=None, schema=None, schema_name=None, call_endpoint=False)` devuelve
+un `TokenCount` con los tokens de entrada (`total_tokens`) de la petición que se enviaría, sin llamar al modelo ni gastar
+tokens. Los mensajes se redactan igual que en `complete_json` (`TokenCount.redacted`). Con `tools` o `schema` se envían
+las mismas herramientas o el mismo `response_format` que la llamada real. El `response_format` es `json_schema`
+estricto, o `json_object` si el modelo ya lo rechazó en la sesión.
+
+Lo verificado en el código de LiteLLM (rama `main`, 2026-12, `litellm/proxy/proxy_server.py`, `token_counter`):
+
+- `POST /utils/token_counter` exige la clave (`user_api_key_auth`), que va en la cabecera `Authorization`, nunca en la
+  URL. El cuerpo es `TokenCountRequest`: `model` obligatorio, `messages`, `tools`, `response_format` y otros opcionales.
+- El proxy resuelve el alias con su router. Cuenta con el modelo del despliegue (`litellm_params.model` sin el prefijo
+  del proveedor), que devuelve en `model_used`, y suma las herramientas y el formato de chat que sabe añadir.
+- Por defecto cuenta en local (`count_source = "local_estimate"`) con el tokenizador que elige `select_tokenizer`:
+  `huggingface_tokenizer` para los modelos que conoce o con `custom_tokenizer` en su `model_info`, y
+  `openai_tokenizer` para los de OpenAI y como respaldo para todos los demás (cl100k, una aproximación).
+- Con `?call_endpoint=true` (`call_endpoint=True`) usa la API de recuento del proveedor si la tiene (Anthropic, Google,
+  etc.): `count_source = "provider"` (`TokenCount.from_provider`), exacto. Si no la tiene, estima en local.
+- Un contenido que no sabe contar es un 400 (`AiError`). Las versiones antiguas de LiteLLM sin `count_source` dan
+  `None` en ese campo.
+
+Uso en el chat: antes de llamar, comparar con la ventana (`ModelInfo.max_input_tokens`). Después de llamar, comparar con
+`LlmResult.usage.prompt_tokens`: si el modelo ha recibido claramente menos, hubo truncado. Ollama corta en silencio con
+un `num_ctx` pequeño. Con un tokenizador de respaldo el recuento es aproximado, así que conviene dejar margen.
+
+```python
+count = await client.count_tokens("answer", mensajes, schema=grounded_answer_schema())
+info = await client.model_info("answer")
+if info.max_input_tokens is not None and count.total_tokens > info.max_input_tokens:
     ...  # recorta las fuentes o avisa
 ```
 

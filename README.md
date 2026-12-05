@@ -18,6 +18,9 @@ tipo de material, que organizan carpetas, y los que solo etiquetan, como el marc
 quiere, con embeddings e IA a través de un LiteLLM Proxy; reorganiza una copia en carpetas y genera un sitio navegable
 con Zensical, también para verlo sin conexión, y un paquete para subir a un chat o agente de IA.
 
+> **3.0.0** (MAJOR): se retira el soporte de GitHub Copilot, obsoleto desde 2.1.0 (ver
+> [Hacia 3.0](docs/guides/migracion_3_0.md)); `LlmClient.count_tokens` cuenta los tokens de una petición en el LiteLLM
+> Proxy antes de enviarla.
 > **2.17.0**: formato de conversión 2, apto para citar: versión y opciones de la conversión, inventario de páginas,
 > fragmentos con identidad, tablas en Markdown con cabecera, descripciones automáticas aparte y `iter_passages`.
 > **2.16.0**: API para el chat documental de doc_organize_web: tarea de IA `answer`, respuestas con citas validadas
@@ -151,7 +154,7 @@ python scripts/build_docs_zip.py
 **Verificación de integridad:**
 ```bash
 sha256sum -c doc_organize-docs-*.zip.sha256
-# Output: doc_organize-docs-2.17.0.zip: OK
+# Output: doc_organize-docs-3.0.0.zip: OK
 ```
 
 ## Estructura del proyecto

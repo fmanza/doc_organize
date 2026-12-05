@@ -1,7 +1,7 @@
 """
-Base compartida de los clientes HTTP de `ai/` (LiteLLM Proxy / GitHub Billing).
+Base compartida de los clientes HTTP de `ai/` (LiteLLM Proxy).
 
-Los clientes de este paquete (`LlmClient`, `LiteLLMUsageClient`, `GitHubCopilotUsageClient`; hasta 1.7, también los
+Los clientes de este paquete (`LlmClient`, `LiteLLMUsageClient`; hasta 2.x, el de uso de GitHub Billing; hasta 1.7, también los
 cuatro clientes de clasificación, enriquecimiento y borrador) repetían de forma
 idéntica la construcción de `httpx.AsyncClient`, el ciclo de vida de context manager async, y el
 mapeo try/except de timeout/error de red/401-403/HTTP de error a sus excepciones de dominio
@@ -54,7 +54,7 @@ class AiHttpClientBase:
         """Inicializa el cliente HTTP subyacente y el mapeo de excepciones de la subclase.
 
         Args:
-            base_url: URL base del servicio (LiteLLM Proxy o API de GitHub).
+            base_url: URL base del servicio (p.ej. el LiteLLM Proxy).
             timeout_s: Timeout de la petición, en segundos.
             logger: Logger de la instancia (cada cliente conserva el suyo, por módulo).
             auth_error_cls: Excepción a lanzar ante HTTP 401/403.

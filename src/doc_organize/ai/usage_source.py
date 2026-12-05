@@ -13,12 +13,12 @@ from doc_organize.core.models import UsageSnapshot
 class UsageSource(Protocol):
     """Cualquier cliente capaz de reportar un `UsageSnapshot` sin argumentos obligatorios.
 
-    Cumplido estructuralmente por `LiteLLMUsageClient` y
-    `GitHubCopilotUsageClient` sin herencia compartida (ISP): cada cliente
-    solo expone los parámetros adicionales opcionales que le aplican a su
-    propia fuente, pero ambos son invocables como `await fuente.get_usage()`
+    Cumplido estructuralmente por `LiteLLMUsageClient` sin herencia (ISP): cada
+    cliente solo expone los parámetros adicionales opcionales que le aplican a su
+    propia fuente, pero todos son invocables como `await fuente.get_usage()`
     sin argumentos — así un futuro agregador puede tratar `list[UsageSource]`
-    de forma uniforme sin conocer la fuente concreta.
+    de forma uniforme sin conocer la fuente concreta. Desde 3.0.0 LiteLLM es la
+    única fuente incluida (la de GitHub Billing se retiró).
     """
 
     async def get_usage(self) -> UsageSnapshot: ...

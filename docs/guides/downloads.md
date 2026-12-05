@@ -40,7 +40,7 @@ Cada release incluye un archivo SHA256 para validar que el ZIP no fue alterado:
 # Descargar ambos archivos (ZIP + .sha256)
 # Verificar integridad
 sha256sum -c doc_organize-docs-*.zip.sha256
-# Salida esperada: doc_organize-docs-2.17.0.zip: OK
+# Salida esperada: doc_organize-docs-3.0.0.zip: OK
 ```
 
 ### En Windows

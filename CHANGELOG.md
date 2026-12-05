@@ -6,10 +6,32 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-05
+
+### Added
+
+- **IA / recuento de tokens** (G70): `LlmClient.count_tokens(task, messages, *, tools=None, schema=None,
+  schema_name=None, call_endpoint=False)` devuelve un `TokenCount` (nuevo en `__all__`) con los tokens de entrada de la
+  petición según `POST /utils/token_counter` del LiteLLM Proxy. Lleva el modelo con el que contó el proxy
+  (`model_used`), el tokenizador (`tokenizer_type`), de dónde sale el recuento (`count_source`, `from_provider`) y lo
+  redactado. No llama al modelo ni gasta tokens. Los mensajes se redactan como en `complete_json`, y la clave va en la
+  cabecera. Con `call_endpoint=True` usa la API de recuento del proveedor si la tiene. **Nota para la web**: sustituye
+  la estimación por caracteres (3,5 por token) de la fase 13. Para comparar con la ventana (`model_info`) y detectar
+  truncados (`LlmUsage.prompt_tokens`) usa el recuento del proxy. Con un tokenizador de respaldo (un modelo local que el
+  proxy no conoce) el recuento sigue siendo aproximado.
+
 ### Changed
 
 - **Mantenimiento** (sin cambios funcionales ni de API): fuera 7 `type: ignore` que ya no silenciaban nada (`review_agent`,
   `context_builder`, `scan_command`) y `dict` tipado en `litellm_usage_client`. mypy activa `warn_unused_ignores`.
+
+### Removed
+
+- **GitHub Copilot** (incompatible, obsoleto desde 2.1.0): se retiran `GitHubCopilotUsageClient` y
+  `github_copilot_usage_config_from_env()` (`doc_organize.ai`), `GitHubCopilotUsageConfig` (`doc_organize.core.models`)
+  y el valor `UsageSourceName.GITHUB_COPILOT`; `DOC_ORGANIZE_GITHUB_USERNAME` y `DOC_ORGANIZE_GITHUB_PAT` dejan de
+  leerse. Ninguno estaba en `doc_organize.__all__`. El uso y el coste de IA se consultan en LiteLLM
+  (`LiteLLMUsageClient`). **Migración**: [Hacia 3.0](docs/guides/migracion_3_0.md).
 
 ## [2.17.0] - 2026-12-05
 

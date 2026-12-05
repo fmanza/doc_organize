@@ -67,16 +67,6 @@ def test_the_key_is_not_in_the_repr(value: object) -> None:
     assert SECRET not in str(value)
 
 
-def test_github_copilot_token_is_not_in_the_repr() -> None:
-    from doc_organize.core.models import GitHubCopilotUsageConfig
-
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", DeprecationWarning)
-        config = GitHubCopilotUsageConfig(username="u", personal_access_token=SECRET)
-
-    assert SECRET not in repr(config)
-
-
 def test_model_dump_still_carries_the_key() -> None:
     """Igual que `AiSettings`: ocultarla del `repr` no la quita de lo que el consumidor guarda."""
     assert LiteLLMUsageConfig(base_url="http://proxy:4000", virtual_key=SECRET).model_dump()["virtual_key"] == SECRET

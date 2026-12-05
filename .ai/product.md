@@ -18,7 +18,7 @@ vuelve a importar FastAPI/Starlette/uvicorn/Jinja2/`python-multipart` o si reapa
 estructura de carpetas original ni duplicar trabajo entre ejecuciones, y dejarlos organizados y listos para personas
 y asistentes de IA.
 
-**Versión**: 2.17.0 (`pyproject.toml`) | **Python**: ≥3.12 (`requires-python`; classifiers 3.12–3.14) |
+**Versión**: 3.0.0 (`pyproject.toml`) | **Python**: ≥3.12 (`requires-python`; classifiers 3.12–3.14) |
 **API pública (SemVer)**: los nombres de `doc_organize.__all__` (= claves de `_EXPORTS` en
 `src/doc_organize/__init__.py`, importadas bajo demanda, PEP 562); ver `docs/api/publica.md`.
 
@@ -78,8 +78,8 @@ y asistentes de IA.
 - Prompts versionados (`PromptRegistry`), caché de resultados (`AiResultCache`), respuestas con `json_schema` y cita
   verificada, índice de embeddings, `AgentRunner`. Las credenciales se redactan antes de enviar nada
   (`security/`).
-- Uso y coste: `LiteLLMUsageClient`. `GitHubCopilotUsageClient` y compañía están **obsoletos desde 2.1.0**
-  (`DeprecationWarning`, se retiran en 3.0; `docs/guides/migracion_3_0.md`).
+- Uso y coste: `LiteLLMUsageClient`. `GitHubCopilotUsageClient` y compañía (obsoletos desde 2.1.0) se retiran en
+  3.0.0 (`docs/guides/migracion_3_0.md`).
 
 ### Seguridad, exportación y diagnóstico
 - `security/`: `redact_credentials`, `scan_credentials`, `neutralize_untrusted_markdown`.
@@ -178,6 +178,7 @@ reflejar 2.x).
 - **2.4.0**: API pública para lo que doc_organize_web importaba de submódulos.
 - **2.4.1**: progreso final del escaneo con unidades; canónico de la deduplicación estable ante empates de fecha.
 - **2.4.2**: claves fuera de `repr()`; decisiones huérfanas en la cola de revisión; bloqueo del historial con más margen.
+- **3.0.0**: se retira GitHub Copilot (obsoleto desde 2.1.0); `LlmClient.count_tokens` (`TokenCount`, `/utils/token_counter` de LiteLLM).
 - **2.17.0**: formato de conversión 2 (bloque `conversion`, fragmentos con `id` y `labels`, tablas en Markdown, descripciones automáticas aparte), `iter_passages`, `count_pages`; docling ≥2.156.
 - **2.16.0**: tarea de IA `answer`, respuestas fundamentadas con validación de citas y capacidades del modelo (chat de doc_organize_web).
 - **2.15.2**: el revisor acepta claves con tildes en otra forma Unicode (nombres de macOS).
@@ -199,8 +200,6 @@ Detalle: `CHANGELOG.md`.
 
 ## Pendiente
 
-- Retirada de `GitHubCopilotUsageClient`, `GitHubCopilotUsageConfig`, `github_copilot_usage_config_from_env()` y
-  `UsageSourceName.GITHUB_COPILOT` en 3.0.
 - Sin verificar en esta revisión: si `.github/prompts/doclink_extractor_plan.md` sigue siendo la fuente de verdad de
   algo vigente o es solo histórico.
 

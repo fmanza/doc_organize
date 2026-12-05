@@ -10,6 +10,7 @@ Sustituye a los cuatro clientes de 1.x. Un solo punto de salida permite aplicar 
 - **Reintentos** de transporte y ante 429/503 (`AiHttpClientBase`, D5) y `metadata.tags` para el proxy.
 - **Modelo y clave por tarea** (`AiSettings`).
 - **Capacidades del modelo** de una tarea (`model_info`, 2.16.0), según `GET /model/info` del proxy.
+- **Recuento de tokens** de una petición antes de enviarla (`count_tokens`, 3.0.0), según `POST /utils/token_counter`.
 """
 
 import json
@@ -124,6 +125,48 @@ class ModelInfo:
     def found(self) -> bool:
         """Si el proxy lista el modelo para la clave de la tarea."""
         return self.deployments > 0
+
+
+@dataclass(frozen=True)
+class TokenCount:
+    """Tokens de entrada de una petición según el LiteLLM Proxy (`LlmClient.count_tokens`, 3.0.0, G70).
+
+    Es el recuento del proxy, no una llamada al modelo: no gasta tokens. Cuánto fiarse lo dicen `count_source` y
+    `tokenizer_type`. `"provider"` es la API de recuento del proveedor (con `call_endpoint=True`) y es exacto. Con
+    `"local_estimate"` el proxy cuenta en local: con el tokenizador del modelo si lo conoce (`huggingface_tokenizer`, o
+    `openai_tokenizer` para modelos de OpenAI) y, si no, con el de OpenAI (cl100k) como aproximación. Un modelo local
+    (Ollama) suele caer en esa aproximación, así que conviene seguir comparando con `LlmUsage.prompt_tokens`.
+
+    Attributes:
+        task (AiTask): Tarea contada.
+        model (str): Alias (o modelo) configurado para la tarea, el que se envió.
+        total_tokens (int): Tokens de entrada (mensajes, herramientas y el formato de chat que el proxy sepa añadir).
+        model_used (str | None): Modelo para el que contó el proxy (el del despliegue detrás del alias, sin el prefijo
+            del proveedor), si lo dice.
+        tokenizer_type (str | None): Tokenizador usado según el proxy (p. ej. `openai_tokenizer`,
+            `huggingface_tokenizer`), si lo dice.
+        count_source (str | None): De dónde sale el recuento según el proxy (`provider`, `token_count_model` o
+            `local_estimate`); `None` si el proxy no lo dice (versiones anteriores de LiteLLM).
+        redacted (dict[str, int]): Credenciales redactadas por regla en lo enviado (sin valores), como en `LlmResult`.
+
+    Example:
+        >>> count = TokenCount(task="answer", model="doc-organize-answer", total_tokens=1830, count_source="provider")
+        >>> count.from_provider, count.total_tokens
+        (True, 1830)
+    """
+
+    task: AiTask
+    model: str
+    total_tokens: int
+    model_used: str | None = None
+    tokenizer_type: str | None = None
+    count_source: str | None = None
+    redacted: dict[str, int] = field(default_factory=dict)
+
+    @property
+    def from_provider(self) -> bool:
+        """Si lo contó la API de recuento del proveedor (exacto) y no una estimación local del proxy."""
+        return self.count_source == "provider"
 
 
 class LlmClient:
@@ -389,6 +432,105 @@ class LlmClient:
             supports_response_schema=_common_flag(infos, "supports_response_schema"),
         )
 
+    async def count_tokens(
+        self,
+        task: AiTask,
+        messages: Sequence[Message],
+        *,
+        tools: Sequence[dict[str, Any]] | None = None,
+        schema: dict[str, Any] | None = None,
+        schema_name: str | None = None,
+        call_endpoint: bool = False,
+    ) -> TokenCount:
+        """Tokens de entrada de una petición de `task` según `POST /utils/token_counter` del LiteLLM Proxy (3.0.0, G70).
+
+        Cuenta lo que se enviaría: los mensajes redactados igual que en `complete_json` y `complete_with_tools`, con el
+        modelo configurado (`model_for`) y la clave de la tarea en la cabecera, nunca en la URL. No llama al modelo ni
+        gasta tokens. Sirve para saber, antes de llamar, si el contexto cabe en la ventana (`model_info`) y, después,
+        para detectar un truncado comparando con `LlmUsage.prompt_tokens`.
+
+        Args:
+            task: Tarea (elige modelo y clave).
+            messages: Mensajes, como en `complete_json`; no puede estar vacío.
+            tools: Herramientas, como en `complete_with_tools`, si la llamada las lleva.
+            schema: Esquema de `complete_json`, si la llamada lo lleva: se envía el mismo `response_format` que
+                enviaría `complete_json` (`json_schema` estricto, o `json_object` si el modelo ya lo rechazó en esta
+                sesión). El proxy decide si lo cuenta.
+            schema_name: Nombre del esquema, como en `complete_json` (por defecto, la tarea).
+            call_endpoint: Pedir al proxy la API de recuento del proveedor (Anthropic, Google, etc.) en vez de su
+                tokenizador local; si el proveedor no la tiene, el proxy estima en local. `TokenCount.count_source`
+                dice qué hizo.
+
+        Returns:
+            `TokenCount` con el total y lo que el proxy diga del tokenizador.
+
+        Raises:
+            ValueError: `messages` está vacío.
+            AiAuthError: Clave rechazada (401/403).
+            AiConnectionError: Red o timeout, tras los reintentos.
+            AiResponseError: La respuesta no es JSON, no trae `total_tokens` entero o el proxy marca el recuento como
+                fallido (`error`).
+            AiError: Cualquier otro error del proxy (p. ej. 400 si no puede contar ese contenido, o 404 si no tiene
+                `/utils/token_counter`).
+
+        Example:
+            >>> import asyncio, httpx
+            >>> from doc_organize.core.models import AiSettings
+            >>> def proxy(request):
+            ...     return httpx.Response(200, json={"total_tokens": 42, "request_model": "doc-organize-answer",
+            ...         "model_used": "qwen2.5", "tokenizer_type": "openai_tokenizer", "count_source": "local_estimate"})
+            >>> async def main():
+            ...     settings = AiSettings(base_url="https://proxy.test", virtual_key="sk-x")
+            ...     async with LlmClient(settings, transport=httpx.MockTransport(proxy)) as client:
+            ...         return await client.count_tokens("answer", [{"role": "user", "content": "Hola"}])
+            >>> count = asyncio.run(main())
+            >>> count.total_tokens, count.tokenizer_type, count.from_provider
+            (42, 'openai_tokenizer', False)
+        """
+        if not messages:
+            raise ValueError("count_tokens necesita al menos un mensaje")
+        model = self.model_for(task)
+        sent, redacted = self._redact(messages)
+        body: dict[str, Any] = {"model": model, "messages": sent}
+        if tools is not None:
+            body["tools"] = list(tools)
+        if schema is not None:
+            response_format: ResponseFormat = "json_object" if model in self._no_schema else "json_schema"
+            body["response_format"] = self._format(response_format, schema, schema_name or task)
+        response = await self._http._request(
+            "POST",
+            "/utils/token_counter",
+            json=body,
+            params={"call_endpoint": "true"} if call_endpoint else None,
+            headers={"Authorization": f"Bearer {self.settings.key_for(task)}"},
+            retries=self.settings.retries_for(task),
+            timeout=self.settings.timeout_for(task),
+            timeout_message=f"Timeout consultando /utils/token_counter del LiteLLM Proxy para '{task}'",
+            connection_message=f"Error de red consultando /utils/token_counter del LiteLLM Proxy para '{task}'",
+            auth_message=f"El LiteLLM Proxy rechazó la clave de '{task}' en /utils/token_counter (HTTP {{status_code}})",
+            error_message=f"El LiteLLM Proxy devolvió HTTP {{status_code}} en /utils/token_counter para '{task}'",
+        )
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise AiResponseError(f"La respuesta de /utils/token_counter para '{task}' no es JSON") from exc
+        if not isinstance(payload, Mapping):
+            raise AiResponseError(f"La respuesta de /utils/token_counter para '{task}' no es un objeto JSON")
+        if payload.get("error") is True:
+            raise AiResponseError(f"El LiteLLM Proxy no pudo contar los tokens de '{task}' (HTTP {payload.get('status_code')})")
+        total = payload.get("total_tokens")
+        if not isinstance(total, int) or isinstance(total, bool) or total < 0:
+            raise AiResponseError(f"La respuesta de /utils/token_counter para '{task}' no trae 'total_tokens' entero")
+        return TokenCount(
+            task=task,
+            model=model,
+            total_tokens=total,
+            model_used=_text_field(payload, "model_used"),
+            tokenizer_type=_text_field(payload, "tokenizer_type"),
+            count_source=_text_field(payload, "count_source"),
+            redacted=redacted,
+        )
+
     # --- Internos ------------------------------------------------------------------------------------------------------
 
     def _redact(self, messages: Sequence[Message]) -> tuple[list[Message], dict[str, int]]:
@@ -488,4 +630,10 @@ def _served_model(payload: Any) -> str | None:
     return model if isinstance(model, str) and model.strip() else None
 
 
-__all__ = ["EmbeddingResult", "LlmClient", "LlmResult", "LlmUsage", "ModelInfo", "ResponseFormat"]
+def _text_field(payload: Mapping[str, Any], key: str) -> str | None:
+    """El texto de `key` en una respuesta del proxy, si viene y no está vacío."""
+    value = payload.get(key)
+    return value if isinstance(value, str) and value.strip() else None
+
+
+__all__ = ["EmbeddingResult", "LlmClient", "LlmResult", "LlmUsage", "ModelInfo", "ResponseFormat", "TokenCount"]
