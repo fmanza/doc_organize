@@ -1,0 +1,3336 @@
+
+
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Sistema de extracción de contenido de documentos en Markdown y JSON documentación y organización.">
+      
+      
+        <meta name="author" content="Paco Manzano">
+      
+      
+      
+      
+      
+        <link rel="prev" href="../validators/">
+      
+      
+        <link rel="next" href="../scanner/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.5">
+    
+    
+      
+        <title>Escaneo (ScanCommand) - doc_organize</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Saltar a contenido
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../.." title="doc_organize" class="md-header__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navegación</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            doc_organize
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Escaneo (ScanCommand)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Buscar</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Buscar">
+  <button type="button" class="md-search__button">
+    Buscar
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Pestañas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/installation/" class="md-tabs__link">
+          
+  
+  Guías
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../functional/" class="md-tabs__link">
+          
+  
+  Funcionalidad
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  API
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/validators-scan/" class="md-tabs__link">
+          
+  
+  Ejemplos
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="doc_organize" class="md-nav__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    doc_organize
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guías
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guías
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instalación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/quick_start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio rápido
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/metadata-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metadatos de fichero
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Resolución de problemas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/downloads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descarga Offline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/litellm_proxy_setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Desplegar un LiteLLM Proxy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/duplicados_por_contenido/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Duplicados por contenido (2.2)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/medir_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Medir la clasificación (2.6)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De la web integrada a doc_organize_web
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_2_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De 1.x a 2.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_3_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hacia 3.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Funcionalidad
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Funcionalidad
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/revision_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Revisión y calidad de la clasificación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../publica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API pública y compatibilidad
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-arquitectura-y-diseno" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Arquitectura y Diseño
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-api-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. API Reference
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. API Reference">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#autodoc" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Autodoc
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#contratos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Contratos
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Contratos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scancommand" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ScanCommand
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scanoptions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ScanOptions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#escaneos-por-tramos-max_documents-g38" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Escaneos por tramos (<code>max_documents</code>, G38)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cancelacion-cancel_token" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cancelación (<code>cancel_token</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#carpetas-de-red-io_retries-document_timeout_s-reuse_unchanged_hashes-g11" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Carpetas de red (<code>io_retries</code>, <code>document_timeout_s</code>, <code>reuse_unchanged_hashes</code>, G11)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exclusiones-exclude_paths-ignore_patterns-g41" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Exclusiones (<code>exclude_paths</code>, <code>ignore_patterns</code>, G41)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scansummary" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ScanSummary
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deduplicationsummary" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DeduplicationSummary
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-componentes-y-clases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Componentes y Clases
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-dependencias-y-requisitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Dependencias y Requisitos
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-ejemplos-relacionados" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Ejemplos Relacionados
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../formato_conversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formato del .json de conversión (2.17)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm_client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente único de IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../grounding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Respuestas fundamentadas (2.16)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clasificación semántica (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai_bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline_site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación contra una referencia (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones de personas (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones de un documento (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ejemplos
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Ejemplos
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/validators-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/scanner-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/converter-convert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/dedup-resolve/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/cache-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/projects-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/scan-command/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/context-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contexto
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/export-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/ai-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/llm-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/diagnostics-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/decisions-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones y revisión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/evaluation-gold/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semántica
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/offline-site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/ai-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gasto de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-arquitectura-y-diseno" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Arquitectura y Diseño
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-api-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. API Reference
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. API Reference">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#autodoc" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Autodoc
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#contratos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Contratos
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Contratos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scancommand" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ScanCommand
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scanoptions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ScanOptions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#escaneos-por-tramos-max_documents-g38" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Escaneos por tramos (<code>max_documents</code>, G38)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cancelacion-cancel_token" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cancelación (<code>cancel_token</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#carpetas-de-red-io_retries-document_timeout_s-reuse_unchanged_hashes-g11" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Carpetas de red (<code>io_retries</code>, <code>document_timeout_s</code>, <code>reuse_unchanged_hashes</code>, G11)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#exclusiones-exclude_paths-ignore_patterns-g41" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Exclusiones (<code>exclude_paths</code>, <code>ignore_patterns</code>, G41)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scansummary" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ScanSummary
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deduplicationsummary" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DeduplicationSummary
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-componentes-y-clases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Componentes y Clases
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-dependencias-y-requisitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Dependencias y Requisitos
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-ejemplos-relacionados" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Ejemplos Relacionados
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="escaneo-referencia-tecnica">Escaneo — Referencia Técnica<a class="headerlink" href="#escaneo-referencia-tecnica" title="Permanent link">&para;</a></h1>
+<p><code>ScanCommand</code> orquesta escaneo, caché y conversión (Nivel 3). Lo comparten el CLI y
+<a href="https://github.com/fmanza/doc_organize_web">doc_organize_web</a>. Las opciones van en <code>ScanOptions</code>.</p>
+<h2 id="1-arquitectura-y-diseno">1. Arquitectura y Diseño<a class="headerlink" href="#1-arquitectura-y-diseno" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    Caller["CLI / doc_organize_web"] --&gt; SC[ScanCommand]
+    SC --&gt; FV[FolderValidator]
+    SC --&gt; DS[DocumentScanner]
+    SC --&gt; CM[CacheManager]
+    SC --&gt; DC[DocumentConverter]
+    SC --&gt; OCR[OCRScheduler]
+    SC --&gt;|deduplicate_streaming| DM[DeduplicationManager]
+    SC --&gt; EV["ScanEvent / DedupEvent"]
+    EV --&gt; SUM["ScanSummary / DeduplicationSummary"]</code></pre>
+<h2 id="2-api-reference">2. API Reference<a class="headerlink" href="#2-api-reference" title="Permanent link">&para;</a></h2>
+<h3 id="autodoc">Autodoc<a class="headerlink" href="#autodoc" title="Permanent link">&para;</a></h3>
+<p><em>No aplica para este módulo.</em></p>
+<h3 id="contratos">Contratos<a class="headerlink" href="#contratos" title="Permanent link">&para;</a></h3>
+<h4 id="scancommand">ScanCommand<a class="headerlink" href="#scancommand" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ScanCommand</span><span class="p">:</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">paths</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+        <span class="n">output_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">cache_db</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">folders_json</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">use_ocr</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">use_gpu</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">force</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">include_audio_video</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">extract_images</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">use_picture_description</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">error_log_path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">history_log_path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">options</span><span class="p">:</span> <span class="n">ScanOptions</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">on_progress</span><span class="p">:</span> <span class="n">ProgressCallback</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">cancel_token</span><span class="p">:</span> <span class="n">CancelToken</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ScanSummary</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run_streaming</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>  <span class="c1"># mismos argumentos que run</span>
+        <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">ScanEvent</span><span class="p">]</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">deduplicate_streaming</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">paths</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+        <span class="n">duplicates_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">folders_json</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">report_dir</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">mode</span><span class="p">:</span> <span class="n">DedupMode</span> <span class="o">=</span> <span class="s2">"move"</span><span class="p">,</span>
+        <span class="n">relative_to</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">on_progress</span><span class="p">:</span> <span class="n">ProgressCallback</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">cancel_token</span><span class="p">:</span> <span class="n">CancelToken</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">io_retries</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>              <span class="c1"># 1.1.0</span>
+        <span class="n">io_retry_backoff_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>  <span class="c1"># 1.1.0</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">DedupEvent</span><span class="p">]</span>
+</code></pre></div>
+<p><code>run</code> consume <code>run_streaming</code> y devuelve el resumen del evento <code>COMPLETED</code>. Si el escaneo se cancela, lanza
+<code>OperationCancelledError</code>. Los indicadores sueltos (<code>use_ocr</code>, <code>use_gpu</code>…) y <code>options</code> son excluyentes: pasa uno u
+otro. Mezclarlos, o no pasar <code>options</code> ni <code>use_ocr</code> y <code>use_gpu</code>, lanza <code>TypeError</code>.</p>
+<p><code>run_streaming</code> emite <code>STARTED</code>, <code>SCANNED</code>, un <code>FILE_STARTED</code>/<code>FILE_CONVERTED</code> por documento y, con OCR,
+<code>OCR_STARTED</code> y un <code>OCR_FILE_STARTED</code>/<code>OCR_PROCESSED</code> por documento. Termina con <code>COMPLETED</code> (resumen) o con
+<code>CANCELLED</code>.</p>
+<p><code>on_progress</code> recibe un <code>ProgressEvent(operation="scan")</code> por evento: fases <code>started</code>, <code>conversion</code> y, con OCR, <code>ocr</code>,
+con <code>processed</code>/<code>total</code> en documentos y <code>current</code> = la ruta en curso. Cierra con <code>done</code>, que lleva las unidades de la
+última fase con <code>processed == total</code> (<code>0/0</code> si no había nada que convertir), como al terminar una exportación. Hasta
+2.4.0, <code>done</code> llegaba como <code>0/None</code>. Un fallo del callback se registra y no para el escaneo.</p>
+<p><code>deduplicate_streaming</code> emite <code>STARTED</code>, <code>DUPLICATES_FOUND</code> (<code>groups_found</code>, <code>warnings</code>), un
+<code>GROUP_STARTED</code>/<code>GROUP_RESOLVED</code> por grupo y termina con <code>COMPLETED</code> (los campos de <code>DeduplicationSummary</code>) o con
+<code>CANCELLED</code> (para entre grupos; los ya movidos quedan en <code>DEDUP_REPORT.json</code>).</p>
+<h4 id="scanoptions">ScanOptions<a class="headerlink" href="#scanoptions" title="Permanent link">&para;</a></h4>
+<p>Modelo inmutable (<code>frozen</code>, <code>extra="forbid"</code>). Con los valores por defecto, un escaneo de 1.1.0 se comporta como uno
+de 1.0.</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Defecto</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>use_ocr</code></td>
+<td><code>bool</code></td>
+<td><code>True</code></td>
+<td>Aplicar OCR a imágenes y PDF escaneados (segunda pasada)</td>
+</tr>
+<tr>
+<td><code>use_gpu</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td>Motor de OCR con GPU (EasyOCR) si está disponible</td>
+</tr>
+<tr>
+<td><code>force</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td>Ignorar la caché y reconvertirlo todo</td>
+</tr>
+<tr>
+<td><code>include_audio_video</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td>Incluir audio y vídeo (extra <code>av</code>)</td>
+</tr>
+<tr>
+<td><code>extract_images</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td>Extraer las imágenes de los documentos</td>
+</tr>
+<tr>
+<td><code>use_picture_description</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td>Describir las imágenes con un modelo de visión</td>
+</tr>
+<tr>
+<td><code>cache_save_every</code></td>
+<td><code>int ≥ 0</code></td>
+<td><code>20</code></td>
+<td>Guardar la caché cada N documentos convertidos (0: no)</td>
+</tr>
+<tr>
+<td><code>cache_save_seconds</code></td>
+<td><code>float ≥ 0</code></td>
+<td><code>30.0</code></td>
+<td>Guardar la caché cada X segundos de conversión (0: no)</td>
+</tr>
+<tr>
+<td><code>artifacts_path</code></td>
+<td><code>Path \| None</code></td>
+<td><code>None</code></td>
+<td>Carpeta de modelos de Docling</td>
+</tr>
+<tr>
+<td><code>allow_model_downloads</code></td>
+<td><code>bool</code></td>
+<td><code>True</code></td>
+<td>Permitir que Docling descargue modelos</td>
+</tr>
+<tr>
+<td><code>root_name_in_output</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td>Incluir el nombre de la carpeta escaneada en la ruta de salida</td>
+</tr>
+<tr>
+<td><code>json_source_path</code></td>
+<td><code>"relative" \| "absolute"</code></td>
+<td><code>"relative"</code></td>
+<td><code>source_path</code> del JSON de cada documento</td>
+</tr>
+<tr>
+<td><code>max_documents</code></td>
+<td><code>int ≥ 1 \| None</code></td>
+<td><code>None</code></td>
+<td><strong>1.1.0.</strong> Parar de forma ordenada tras N conversiones de Docling</td>
+</tr>
+<tr>
+<td><code>document_timeout_s</code></td>
+<td><code>float &gt; 0 \| None</code></td>
+<td><code>None</code></td>
+<td><strong>1.1.0.</strong> Segundos máximos por documento y pasada</td>
+</tr>
+<tr>
+<td><code>io_retries</code></td>
+<td><code>int ≥ 0</code></td>
+<td><code>0</code></td>
+<td><strong>1.1.0.</strong> Reintentos ante errores de E/S transitorios</td>
+</tr>
+<tr>
+<td><code>io_retry_backoff_s</code></td>
+<td><code>float ≥ 0</code></td>
+<td><code>1.0</code></td>
+<td><strong>1.1.0.</strong> Espera antes del primer reintento; se duplica en cada uno</td>
+</tr>
+<tr>
+<td><code>reuse_unchanged_hashes</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><strong>1.1.0.</strong> Reutilizar el hash de la caché si coinciden tamaño y fecha</td>
+</tr>
+<tr>
+<td><code>exclude_paths</code></td>
+<td><code>list[str]</code></td>
+<td><code>[]</code></td>
+<td><strong>1.3.0.</strong> Carpetas o ficheros (rutas absolutas) que no se recorren, ni ellos ni su contenido</td>
+</tr>
+<tr>
+<td><code>ignore_patterns</code></td>
+<td><code>list[str]</code></td>
+<td><code>[]</code></td>
+<td><strong>1.3.0.</strong> Patrones <code>fnmatch</code> de nombre (fichero o carpeta) que no se recorren, sin distinguir mayúsculas</td>
+</tr>
+<tr>
+<td><code>capture_owner</code></td>
+<td><code>bool</code></td>
+<td><code>False</code></td>
+<td><strong>1.5.0.</strong> Guardar la cuenta propietaria de cada documento (<code>owner_name</code>); ver <a href="../scanner/#metadatos-de-fichero-150">Metadatos de fichero</a></td>
+</tr>
+</tbody>
+</table>
+<h4 id="escaneos-por-tramos-max_documents-g38">Escaneos por tramos (<code>max_documents</code>, G38)<a class="headerlink" href="#escaneos-por-tramos-max_documents-g38" title="Permanent link">&para;</a></h4>
+<p>Cada conversión de Docling cuenta una vez: la primera pasada de un documento y su pasada de OCR cuentan por separado.
+Al llegar al límite, el escaneo:</p>
+<ol>
+<li>no empieza el siguiente documento (el que está en curso termina);</li>
+<li>guarda la caché y el informe de errores;</li>
+<li>termina con <code>COMPLETED</code>, con <code>stopped_reason="max_documents"</code> y <code>remaining</code> en el resumen.</li>
+</ol>
+<p><code>remaining</code> son las conversiones pendientes: documentos sin convertir más candidatos de OCR sin procesar. Lo
+convertido queda en la caché y los candidatos de OCR quedan <code>ocr_pending</code>, así que la llamada siguiente, con los mismos
+argumentos, solo hace lo que falta. El escaneo se ha completado cuando <code>stopped_reason</code> es <code>None</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="n">options</span> <span class="o">=</span> <span class="n">ScanOptions</span><span class="p">(</span><span class="n">use_ocr</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">max_documents</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">summary</span> <span class="o">=</span> <span class="k">await</span> <span class="n">ScanCommand</span><span class="p">()</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">paths</span><span class="p">,</span> <span class="n">output_dir</span><span class="p">,</span> <span class="n">cache_db</span><span class="p">,</span> <span class="n">folders_json</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="n">options</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">summary</span><span class="o">.</span><span class="n">stopped_reason</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">break</span>
+</code></pre></div>
+<p>Si cada tramo se lanza en un proceso nuevo (como el worker de doc_organize_web), la memoria de cada tramo se devuelve
+al sistema al terminar ese proceso. Ver <a href="../../guides/troubleshooting/#memoria-en-escaneos-largos">Memoria en escaneos largos</a>.</p>
+<h4 id="cancelacion-cancel_token">Cancelación (<code>cancel_token</code>)<a class="headerlink" href="#cancelacion-cancel_token" title="Permanent link">&para;</a></h4>
+<p>El escaneo para <strong>entre documentos</strong>, también en la fase de OCR desde 1.1.0. El documento en curso termina. Lo ya
+convertido, y lo ya procesado con OCR, se guarda en la caché; el resto de candidatos de OCR sigue <code>ocr_pending</code>. El
+último evento es <code>CANCELLED</code>. Hasta 1.0.1, cancelar durante el OCR descartaba los documentos ya procesados en ese lote.</p>
+<h4 id="carpetas-de-red-io_retries-document_timeout_s-reuse_unchanged_hashes-g11">Carpetas de red (<code>io_retries</code>, <code>document_timeout_s</code>, <code>reuse_unchanged_hashes</code>, G11)<a class="headerlink" href="#carpetas-de-red-io_retries-document_timeout_s-reuse_unchanged_hashes-g11" title="Permanent link">&para;</a></h4>
+<ul>
+<li><strong>Reintentos</strong>: listar una carpeta, leer los metadatos de un fichero y calcular su hash se repiten hasta
+  <code>io_retries</code> veces ante un <code>OSError</code> transitorio. Se espera <code>io_retry_backoff_s</code>, luego el doble, y así
+  sucesivamente. No se reintentan los errores que no cambian al repetir: <code>FileNotFoundError</code>, <code>NotADirectoryError</code>,
+  <code>IsADirectoryError</code> y <code>FileExistsError</code>. Un fichero que agota los reintentos:<ul>
+<li>no aborta la carpeta: queda fuera de este escaneo;</li>
+<li>aparece en el aviso del evento <code>SCANNED</code>, en <code>ScanSummary.io_errors</code> y en el <code>ScanErrorReport</code> (<code>error_log_path</code>);</li>
+<li>no se da por eliminado: con <code>force</code>, ni se borra su salida ni se pierde su entrada de caché.</li>
+</ul>
+</li>
+</ul>
+<p>Un fichero que desaparece durante el escaneo se omite sin más, como en 1.0.
+- <strong>Timeout por documento</strong>: el documento que tarda más de <code>document_timeout_s</code> queda en <code>ERROR</code> con la causa
+  («Superado el tiempo máximo de conversión por documento») y el escaneo sigue con el siguiente. El hilo de Docling no
+  se puede interrumpir: sigue hasta terminar en segundo plano y su resultado se descarta. El convertidor de ese modo se
+  descarta también y el siguiente documento vuelve a cargar los modelos, así que hay un pico de memoria temporal.
+- <strong>Sin rehashear lo que no cambia</strong>: con <code>reuse_unchanged_hashes=True</code>, un fichero cuya caché tiene el mismo
+  <code>size_bytes</code> y la misma fecha de modificación (<code>timestamp</code>) reutiliza su hash sin leerlo. No detecta un cambio que
+  conserve tamaño y fecha. Las entradas anteriores a 1.1.0 no tienen tamaño y se rehashean una vez. Con <code>force</code> se
+  rehashea todo.
+- <strong>Enlaces</strong>: los enlaces simbólicos, y desde 1.1.0 las <em>junctions</em> de Windows, no se siguen. Solo se resuelve la
+  carpeta raíz indicada.</p>
+<h4 id="exclusiones-exclude_paths-ignore_patterns-g41">Exclusiones (<code>exclude_paths</code>, <code>ignore_patterns</code>, G41)<a class="headerlink" href="#exclusiones-exclude_paths-ignore_patterns-g41" title="Permanent link">&para;</a></h4>
+<p>Desde 1.3.0, un escaneo puede dejar fuera subcarpetas o ficheros concretos y nombres que encajan con un patrón:</p>
+<div class="highlight"><pre><span></span><code><span class="n">options</span> <span class="o">=</span> <span class="n">ScanOptions</span><span class="p">(</span>
+    <span class="n">exclude_paths</span><span class="o">=</span><span class="p">[</span><span class="s2">"/mnt/origen/expedientes/borradores"</span><span class="p">,</span> <span class="s2">"/mnt/origen/expedientes/old/2023"</span><span class="p">],</span>
+    <span class="n">ignore_patterns</span><span class="o">=</span><span class="p">[</span><span class="s2">"~$*"</span><span class="p">,</span> <span class="s2">"@eaDir"</span><span class="p">,</span> <span class="s2">"#recycle"</span><span class="p">,</span> <span class="s2">"$RECYCLE.BIN"</span><span class="p">,</span> <span class="s2">"System Volume Information"</span><span class="p">],</span>
+<span class="p">)</span>
+</code></pre></div>
+<ul>
+<li><strong><code>exclude_paths</code></strong>: rutas absolutas (una relativa se resuelve contra el directorio actual, como las carpetas
+  escaneadas). Se resuelve su carpeta padre y se conserva el último tramo, así que excluir un enlace o una <em>junction</em>
+  lo quita del árbol sin seguirlo. Se comparan con <code>os.path.normcase</code>: sin distinguir mayúsculas en Windows, exactas
+  en POSIX. Una exclusión que no existe no es un error; una que es la carpeta escaneada, o la contiene, deja esa raíz
+  vacía.</li>
+<li><strong><code>ignore_patterns</code></strong>: patrones <code>fnmatch</code> (<code>*</code>, <code>?</code>, <code>[…]</code>) sobre el <strong>nombre</strong> de cada fichero o carpeta, nunca
+  sobre la ruta, y sin distinguir mayúsculas en ningún sistema. Una carpeta que encaja no se recorre. No se aplican a
+  las carpetas escaneadas. Se suman a los nombres que se ignoran siempre (<code>.git</code>, <code>__pycache__</code>, <code>.DS_Store</code>). Cada
+  patrón: no vacío, sin <code>/</code> ni <code>\</code> y de hasta 64 caracteres (<code>ValidationError</code> si no).</li>
+<li><strong>No es un error</strong>: lo excluido no aparece en <code>ScanResult.unreadable_dirs</code>/<code>unreadable_files</code>, ni en
+  <code>ScanSummary.io_errors</code>, ni en los avisos.</li>
+</ul>
+<p>Qué pasa con lo que ya estaba convertido:</p>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>Sin <code>force</code></th>
+<th>Con <code>force</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pasa a estar excluido o a encajar con un patrón</td>
+<td>Se conservan su salida y su entrada de caché; no se procesa</td>
+<td>Cuenta como eliminado, igual que un fichero borrado: se borran su salida y su entrada de caché</td>
+</tr>
+<tr>
+<td>Se quita la exclusión o el patrón</td>
+<td>Vuelve al recorrido como <code>unchanged</code>: no se reconvierte</td>
+<td>Igual</td>
+</tr>
+<tr>
+<td>Se quita después de un <code>force</code> que lo borró</td>
+<td>Vuelve como <code>new</code> y se reconvierte</td>
+<td>Igual</td>
+</tr>
+</tbody>
+</table>
+<p>Con <code>force</code> siguen protegidos los documentos de carpetas o ficheros que no se pudieron leer (L-10d, G11).
+<code>ScanSummary.excluded_cached</code> cuenta cuántas entradas de la caché anterior al escaneo quedan bajo una exclusión o
+encajan con un patrón (en algún tramo de su ruta bajo la carpeta escaneada); se calcula desde la caché, sin recorrer
+el disco. Con <code>force</code>, son las que se han borrado por estar excluidas.</p>
+<h4 id="scansummary">ScanSummary<a class="headerlink" href="#scansummary" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ScanSummary</span><span class="p">:</span>
+    <span class="n">scanned</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">new</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">modified</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">unchanged</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">converted</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">conversion_errors</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">ocr_required</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">ocr_processed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">error_retries</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">error_retries_capped</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">duration_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">discovery_duration_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">total_conversion_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">io_errors</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>                <span class="c1"># 1.1.0: ficheros que no se pudieron leer (G11)</span>
+    <span class="n">remaining</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>                <span class="c1"># 1.1.0: conversiones pendientes por max_documents (G38)</span>
+    <span class="n">stopped_reason</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span> <span class="c1"># 1.1.0: "max_documents" o None</span>
+    <span class="n">excluded_cached</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>          <span class="c1"># 1.3.0: entradas de la caché bajo exclusiones o patrones (G41)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>           <span class="c1"># resumen legible, el que imprime el CLI</span>
+</code></pre></div>
+<p>El evento <code>COMPLETED</code> lleva estos campos en <code>data</code> (<code>dataclasses.asdict</code>). Los campos nuevos se añaden siempre,
+con sus valores por defecto si no aplican.</p>
+<h4 id="deduplicationsummary">DeduplicationSummary<a class="headerlink" href="#deduplicationsummary" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DeduplicationSummary</span><span class="p">:</span>
+    <span class="n">groups_found</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">moved</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">duration_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">warnings</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">failed_paths</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">render</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span>
+</code></pre></div>
+<p>Resumen del evento <code>COMPLETED</code> de <code>deduplicate_streaming</code> (mismos campos que su <code>data</code>):
+<code>DeduplicationSummary(**event.data)</code>.</p>
+<h2 id="3-componentes-y-clases">3. Componentes y Clases<a class="headerlink" href="#3-componentes-y-clases" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Clase</th>
+<th>Responsabilidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ScanCommand</code></td>
+<td>Orquesta escaneo, caché y conversión (<code>run</code>, <code>run_streaming</code>) y la deduplicación por grupos (<code>deduplicate_streaming</code>).</td>
+</tr>
+<tr>
+<td><code>ScanOptions</code></td>
+<td>Opciones del escaneo: modelo inmutable que sustituye a los indicadores sueltos de <code>run</code>.</td>
+</tr>
+<tr>
+<td><code>ScanSummary</code></td>
+<td>Resumen del escaneo; viaja en <code>data</code> del evento <code>COMPLETED</code> y <code>render()</code> da el texto que imprime el CLI.</td>
+</tr>
+<tr>
+<td><code>DeduplicationSummary</code></td>
+<td>Resumen del evento <code>COMPLETED</code> de <code>deduplicate_streaming</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-dependencias-y-requisitos">4. Dependencias y Requisitos<a class="headerlink" href="#4-dependencias-y-requisitos" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Dependencia</th>
+<th>Propósito</th>
+<th>Requerida</th>
+<th>Comportamiento sin ella</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>validators.FolderValidator</code></td>
+<td>Valida las carpetas y las guarda en <code>folders_json</code></td>
+<td>Sí</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>scanner.DocumentScanner</code></td>
+<td>Recorrido y hash de los documentos</td>
+<td>Sí</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>cache.CacheManager</code></td>
+<td>Caché del escaneo (<code>cache_db</code>)</td>
+<td>Sí</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>converter.DocumentConverter</code>, <code>OCRScheduler</code></td>
+<td>Conversión y segunda pasada de OCR</td>
+<td>Sí</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>dedup.DeduplicationManager</code></td>
+<td>Grupos de duplicados de <code>deduplicate_streaming</code></td>
+<td>Sí</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>core.progress</code> (<code>CancelToken</code>, <code>ProgressCallback</code>)</td>
+<td>Cancelación y progreso</td>
+<td>Sí</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>core.exceptions.OperationCancelledError</code></td>
+<td>Cancelación en <code>run</code></td>
+<td>Sí</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-ejemplos-relacionados">5. Ejemplos Relacionados<a class="headerlink" href="#5-ejemplos-relacionados" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../examples/scan-command/">Escanear y convertir con ScanCommand</a>: escaneo con <code>ScanOptions</code>, progreso con <code>ProgressEvent</code> y <code>ScanSummary</code> en tres pasadas (nuevos, sin cambios y modificado)</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT — doc_organize
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.sections","navigation.top","content.code.copy","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copiado al portapapeles","clipboard.copy":"Copiar al portapapeles","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 más en esta página","search.result.more.other":"# más en esta página","search.result.none":"No se encontraron documentos","search.result.one":"1 documento encontrado","search.result.other":"# documentos encontrados","search.result.placeholder":"Teclee para comenzar búsqueda","search.result.term.missing":"Falta","select.version":"Seleccionar versión"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+    
+  </body>
+</html>

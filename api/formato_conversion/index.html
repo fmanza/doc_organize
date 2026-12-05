@@ -1,0 +1,3003 @@
+
+
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Sistema de extracción de contenido de documentos en Markdown y JSON documentación y organización.">
+      
+      
+        <meta name="author" content="Paco Manzano">
+      
+      
+      
+      
+      
+        <link rel="prev" href="../converter/">
+      
+      
+        <link rel="next" href="../dedup/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.5">
+    
+    
+      
+        <title>Formato del .json de conversión (2.17) - doc_organize</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Saltar a contenido
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../.." title="doc_organize" class="md-header__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navegación</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            doc_organize
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Formato del .json de conversión (2.17)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Buscar</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Buscar">
+  <button type="button" class="md-search__button">
+    Buscar
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Pestañas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/installation/" class="md-tabs__link">
+          
+  
+  Guías
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../functional/" class="md-tabs__link">
+          
+  
+  Funcionalidad
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  API
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/validators-scan/" class="md-tabs__link">
+          
+  
+  Ejemplos
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="doc_organize" class="md-nav__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    doc_organize
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guías
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guías
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instalación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/quick_start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio rápido
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/metadata-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metadatos de fichero
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Resolución de problemas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/downloads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descarga Offline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/litellm_proxy_setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Desplegar un LiteLLM Proxy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/duplicados_por_contenido/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Duplicados por contenido (2.2)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/medir_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Medir la clasificación (2.6)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De la web integrada a doc_organize_web
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_2_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De 1.x a 2.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_3_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hacia 3.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Funcionalidad
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Funcionalidad
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/revision_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Revisión y calidad de la clasificación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../publica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API pública y compatibilidad
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formato del .json de conversión (2.17)
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formato del .json de conversión (2.17)
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#ejemplo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Ejemplo
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bloque-conversion-l-23" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bloque <code>conversion</code> (L-23)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Bloque conversion (L-23)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#inventario-de-paginas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Inventario de páginas
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fragmentos-l-24-l-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fragmentos (L-24, L-25)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#markdown-l-26" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Markdown (L-26)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lectura-parse_conversion_document" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lectura: <code>parse_conversion_document</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pasajes-iter_passages-l-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pasajes: <code>iter_passages</code> (L-27)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paginas-de-un-pdf-count_pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Páginas de un PDF: <code>count_pages</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm_client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente único de IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../grounding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Respuestas fundamentadas (2.16)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clasificación semántica (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai_bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline_site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación contra una referencia (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones de personas (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones de un documento (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ejemplos
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Ejemplos
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/validators-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/scanner-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/converter-convert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/dedup-resolve/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/cache-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/projects-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/scan-command/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/context-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contexto
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/export-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/ai-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/llm-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/diagnostics-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/decisions-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones y revisión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/evaluation-gold/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semántica
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/offline-site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/ai-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gasto de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#ejemplo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Ejemplo
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bloque-conversion-l-23" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Bloque <code>conversion</code> (L-23)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Bloque conversion (L-23)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#inventario-de-paginas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Inventario de páginas
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fragmentos-l-24-l-25" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Fragmentos (L-24, L-25)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#markdown-l-26" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Markdown (L-26)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lectura-parse_conversion_document" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lectura: <code>parse_conversion_document</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pasajes-iter_passages-l-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Pasajes: <code>iter_passages</code> (L-27)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#paginas-de-un-pdf-count_pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Páginas de un PDF: <code>count_pages</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="formato-del-json-de-conversion-y-pasajes-citables-217">Formato del <code>.json</code> de conversión y pasajes citables (2.17)<a class="headerlink" href="#formato-del-json-de-conversion-y-pasajes-citables-217" title="Permanent link">&para;</a></h1>
+<p><code>DocumentConverter.convert_document</code> escribe dos ficheros por documento: el Markdown, que es para leer, y el <code>.json</code>,
+que es para la IA y las búsquedas. Desde la 2.17.0 el <code>.json</code> tiene <strong>formato 2</strong>: es versionado y sirve para citar.
+<code>parse_conversion_document</code> y <code>read_conversion_document</code> lo leen, y <code>iter_passages</code> saca de él los pasajes con su
+localizador. Ninguno de los tres carga Docling.</p>
+<p>El formato 2 es <strong>aditivo</strong>. No quita ninguna clave del formato anterior ni cambia su tipo, así que un lector de 2.16.0
+lo sigue leyendo. Lo que cambia es el <strong>contenido</strong> de algunas claves que ya existían:</p>
+<ul>
+<li><code>text</code> de una tabla: ahora es una tabla en Markdown con su cabecera, antes eran tripletas <code>fila, columna = valor</code>;</li>
+<li><code>text</code> de un fragmento con imagen: ya no incluye la descripción automática;</li>
+<li><code>chunks</code>: una tabla enorme sale ahora en varios fragmentos.</li>
+</ul>
+<p>Los <code>.json</code> anteriores <strong>no se reescriben</strong>. Para tener el formato nuevo hay que reconvertir, y eso lo decide el usuario.</p>
+<h2 id="ejemplo">Ejemplo<a class="headerlink" href="#ejemplo" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"source_path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Informes/presupuesto.pdf"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"presupuesto"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"size_bytes"</span><span class="p">:</span><span class="w"> </span><span class="mi">48211</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"sha256_hash"</span><span class="p">:</span><span class="w"> </span><span class="s2">"9f2c…"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"modified_time"</span><span class="p">:</span><span class="w"> </span><span class="mf">1764928800.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"ocr_required"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"conversion"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"format_version"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"doc_organize"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.17.0"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"docling"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.156.0"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"docling_core"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.109.0"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"converted_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-05T10:42:47Z"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"input_format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"pdf"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"document_title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Presupuesto anual 2026"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"markdown_sha256"</span><span class="p">:</span><span class="w"> </span><span class="s2">"3397f62a…"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"options"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"ocr"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"engine"</span><span class="p">:</span><span class="w"> </span><span class="s2">"auto"</span><span class="p">,</span><span class="w"> </span><span class="nt">"automatic"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"picture_description"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"extract_images"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"table_mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"accurate"</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"confidence"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"mean_grade"</span><span class="p">:</span><span class="w"> </span><span class="s2">"good"</span><span class="p">,</span><span class="w"> </span><span class="nt">"low_grade"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fair"</span><span class="p">,</span><span class="w"> </span><span class="nt">"mean_score"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.87</span><span class="p">,</span><span class="w"> </span><span class="nt">"low_score"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.71</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"parse_score"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.95</span><span class="p">,</span><span class="w"> </span><span class="nt">"layout_score"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.88</span><span class="p">,</span><span class="w"> </span><span class="nt">"table_score"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"ocr_score"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.84</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"pages"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"1"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"…"</span><span class="p">:</span><span class="w"> </span><span class="s2">"las mismas notas, por página"</span><span class="p">}}</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"pages"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"native_text"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">],</span><span class="w"> </span><span class="nt">"ocr"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="nt">"without_text"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span><span class="w"> </span><span class="nt">"unknown"</span><span class="p">:</span><span class="w"> </span><span class="p">[]}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"chunks"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Resumen del presupuesto."</span><span class="p">,</span><span class="w"> </span><span class="nt">"headings"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"1. Presupuesto"</span><span class="p">],</span><span class="w"> </span><span class="nt">"page_numbers"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+<span class="w">     </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#/texts/2"</span><span class="p">,</span><span class="w"> </span><span class="nt">"labels"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"paragraph"</span><span class="p">]},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"| Partida | Importe |\n| - | - |\n| Personal | 1.234,56 |"</span><span class="p">,</span><span class="w"> </span><span class="nt">"headings"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"1. Presupuesto"</span><span class="p">],</span>
+<span class="w">     </span><span class="nt">"page_numbers"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#/tables/0"</span><span class="p">,</span><span class="w"> </span><span class="nt">"labels"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"table"</span><span class="p">],</span><span class="w"> </span><span class="nt">"table_ordinal"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Figura 1. Gasto por año"</span><span class="p">,</span><span class="w"> </span><span class="nt">"headings"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"1. Presupuesto"</span><span class="p">],</span><span class="w"> </span><span class="nt">"page_numbers"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">2</span><span class="p">],</span>
+<span class="w">     </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#/pictures/0"</span><span class="p">,</span><span class="w"> </span><span class="nt">"labels"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"picture"</span><span class="p">,</span><span class="w"> </span><span class="s2">"caption"</span><span class="p">],</span><span class="w"> </span><span class="nt">"captions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Figura 1. Gasto por año"</span><span class="p">],</span>
+<span class="w">     </span><span class="nt">"image_descriptions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"A bar chart with three bars."</span><span class="p">],</span>
+<span class="w">     </span><span class="nt">"image_description_details"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"A bar chart with three bars."</span><span class="p">,</span>
+<span class="w">       </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"HuggingFaceTB/SmolVLM-256M-Instruct"</span><span class="p">,</span><span class="w"> </span><span class="nt">"picture"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#/pictures/0"</span><span class="p">}]}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="bloque-conversion-l-23">Bloque <code>conversion</code> (L-23)<a class="headerlink" href="#bloque-conversion-l-23" title="Permanent link">&para;</a></h2>
+<p>Va en la raíz del <code>.json</code>. Si no está, el <code>.json</code> es del formato 1, es decir, anterior a 2.17.0.</p>
+<table>
+<thead>
+<tr>
+<th>Clave</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>format_version</code></td>
+<td>Entero. Vale <code>2</code> desde 2.17.0 y sube cuando cambia lo que significa una clave o cómo se trocea el documento. No sube cuando se añade una clave opcional</td>
+</tr>
+<tr>
+<td><code>doc_organize</code>, <code>docling</code>, <code>docling_core</code></td>
+<td>Versiones instaladas al convertir</td>
+</tr>
+<tr>
+<td><code>converted_at</code></td>
+<td>Fecha y hora UTC en ISO 8601 (<code>2026-12-05T10:42:47Z</code>). Es lo único que cambia entre dos conversiones iguales</td>
+</tr>
+<tr>
+<td><code>input_format</code></td>
+<td>Formato según Docling: <code>pdf</code>, <code>docx</code>, <code>xlsx</code>, <code>pptx</code>, <code>image</code>, <code>html</code>…</td>
+</tr>
+<tr>
+<td><code>document_title</code></td>
+<td>Primer título o encabezado de sección del documento, en orden de lectura y con 300 caracteres como máximo. Es el primer <code>#</code> del Markdown. Vale <code>null</code> si el documento no tiene títulos, y entonces se usa el nombre del fichero. <code>title</code>, en la raíz, sigue siendo el nombre del fichero</td>
+</tr>
+<tr>
+<td><code>markdown_sha256</code></td>
+<td>SHA-256 de los bytes del Markdown hermano tal como se escribió. Sirve para saber si el <code>.md</code> y el <code>.json</code> son de la misma conversión</td>
+</tr>
+<tr>
+<td><code>options.ocr</code></td>
+<td><code>enabled</code> indica si se aplicó OCR: solo se aplica a PDF e imágenes y solo si se pidió. <code>engine</code> es el <code>kind</code> del motor configurado en Docling (<code>auto</code>, <code>rapidocr</code>, <code>easyocr</code>…): con <code>auto</code>, Docling elige el motor al convertir. <code>automatic</code> vale <code>true</code> si fue el segundo pase automático porque la primera conversión dio <code>ocr_required</code>. Ese segundo pase lo hace <code>OCRScheduler</code>, al que <code>convert_document(ocr_trigger="ocr_required")</code> deja indicarlo</td>
+</tr>
+<tr>
+<td><code>options.picture_description</code></td>
+<td>Indica si se generaron descripciones automáticas de imágenes y con qué modelo</td>
+</tr>
+<tr>
+<td><code>options.extract_images</code></td>
+<td>Si se pidió extraer las imágenes a <code>img/&lt;stem&gt;/</code></td>
+</tr>
+<tr>
+<td><code>options.table_mode</code></td>
+<td>Modo de TableFormer (<code>accurate</code> o <code>fast</code>) en PDF e imágenes. En el resto de formatos vale <code>null</code></td>
+</tr>
+<tr>
+<td><code>confidence</code></td>
+<td>Notas de calidad de Docling: global y por página (<code>pages</code>, con las claves contadas desde 1). Vale <code>null</code> fuera de PDF e imágenes. Una nota que Docling no calcula (NaN) se escribe como <code>null</code>, nunca como NaN. Las notas van redondeadas a 6 decimales</td>
+</tr>
+<tr>
+<td><code>pages</code></td>
+<td>Inventario de páginas en PDF e imágenes. Vale <code>null</code> en el resto de formatos. Ver abajo</td>
+</tr>
+</tbody>
+</table>
+<h3 id="inventario-de-paginas">Inventario de páginas<a class="headerlink" href="#inventario-de-paginas" title="Permanent link">&para;</a></h3>
+<p>Sale de las notas por página de la misma conversión que escribe el <code>.json</code>. Cuando hubo OCR, esa conversión es la del
+pase con OCR. <code>parse_score</code> mide la capa de texto del PDF, haya o no OCR, así que no hace falta conservar el primer
+pase.</p>
+<table>
+<thead>
+<tr>
+<th>Lista</th>
+<th>Regla</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>native_text</code></td>
+<td>La página tiene capa de texto: <code>parse_score</code> es un número mayor que 0</td>
+</tr>
+<tr>
+<td><code>ocr</code></td>
+<td>El texto lo dio el OCR: <code>ocr_score</code> es un número, y la capa de texto falta o Docling la dio por rota (<code>parse_score</code> 0)</td>
+</tr>
+<tr>
+<td><code>without_text</code></td>
+<td>No hay capa de texto ni texto de OCR, por ejemplo una página escaneada convertida sin OCR</td>
+</tr>
+<tr>
+<td><code>unknown</code></td>
+<td>Páginas del fichero sin notas en la conversión</td>
+</tr>
+</tbody>
+</table>
+<p>Límites: una capa de texto invisible o basura cuenta como nativa. Una página con capa de texto que además tiene texto
+de OCR en sus imágenes cuenta como nativa. <code>PageInventory.complete</code> en el tipo público vale <code>True</code> si todas las páginas
+tienen texto.</p>
+<h2 id="fragmentos-l-24-l-25">Fragmentos (L-24, L-25)<a class="headerlink" href="#fragmentos-l-24-l-25" title="Permanent link">&para;</a></h2>
+<p>Las claves <code>text</code>, <code>headings</code> y <code>page_numbers</code> y, cuando hay, <code>captions</code> e <code>image_descriptions</code> son las del formato 1.
+<code>image_descriptions</code> sigue siendo una lista de cadenas. Las claves nuevas son estas:</p>
+<table>
+<thead>
+<tr>
+<th>Clave</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>Identificador estable dentro de la conversión: el <code>self_ref</code> de Docling de su primer elemento (<code>#/texts/12</code>, <code>#/tables/0</code>). Cada parte de una tabla partida lleva <code>&lt;ref&gt;:&lt;n&gt;</code>. Convertir otra vez con las mismas opciones da los mismos <code>id</code>, pero cambiar las opciones (por ejemplo, el OCR) puede cambiarlos</td>
+</tr>
+<tr>
+<td><code>labels</code></td>
+<td>Etiquetas de Docling de sus elementos, sin repetir y en orden: <code>paragraph</code>, <code>text</code>, <code>table</code>, <code>list_item</code>, <code>title</code>, <code>section_header</code>, <code>picture</code>, <code>caption</code>, <code>formula</code>, <code>code</code>, <code>footnote</code>, <code>document_index</code>… Las cabeceras y los pies de página de Docling no llegan a los fragmentos</td>
+</tr>
+<tr>
+<td><code>table_ordinal</code></td>
+<td>Solo en las tablas: posición de la tabla, desde 1, entre las tablas del Markdown del documento</td>
+</tr>
+<tr>
+<td><code>table_part</code>, <code>table_parts</code></td>
+<td>Solo en una tabla partida: número de la parte y total de partes</td>
+</tr>
+<tr>
+<td><code>sheet</code></td>
+<td>Solo en una tabla de una hoja de cálculo: el nombre de la hoja. <code>page_numbers</code> da su número</td>
+</tr>
+<tr>
+<td><code>image_description_details</code></td>
+<td>Las descripciones automáticas con su modelo y la imagen: <code>[{"text", "model", "picture"}]</code>. Acompaña a <code>image_descriptions</code>, que sigue siendo una lista de cadenas por compatibilidad</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tablas.</strong> El <code>text</code> de una tabla se genera <strong>desde la estructura de Docling</strong>, no reinterpretando el Markdown: es
+Markdown compacto con la fila de cabecera (<code>| Partida | Importe |</code> y <code>| - | - |</code>). En el <code>.md</code> la misma tabla va con
+relleno de columnas, y las dos coinciden si se colapsan los espacios. Una tabla de más de 3072 caracteres (768
+tokens × 4) se parte por filas y cada parte repite la cabecera. El pie de la tabla va en la primera parte y las notas
+en la última.</p>
+<p>Límite de <code>table_ordinal</code>: una imagen con datos de gráfico (<code>PictureTabularChartData</code>) también escribe una tabla en el
+Markdown. La librería no activa esa extracción.</p>
+<p><strong>Descripciones automáticas.</strong> El texto que genera el modelo de descripción de imágenes nunca va en <code>text</code> (G57). Va
+solo en <code>image_descriptions</code> y en <code>image_description_details</code>. Una imagen sin pie conserva su fragmento, con <code>text</code>
+vacío. En el Markdown, cada descripción va como cita con su rótulo y el modelo que la generó:</p>
+<div class="highlight"><pre><span></span><code>&lt;!-- image --&gt;
+
+<span class="k">&gt; </span><span class="ge">[Descripción automática de imagen · HuggingFaceTB/SmolVLM-256M-Instruct] A bar chart with three bars.</span>
+</code></pre></div>
+<p>Esto solo se aplica cuando se aplicó la descripción de imágenes (<code>options.picture_description.enabled</code>). Sin ella, lo
+que Docling deje en <code>meta.description</code> es del documento y se queda en <code>text</code>, sin rótulo. Es el caso del texto
+alternativo de una imagen de Excel, que Docling pone ahí desde 2.156, la versión mínima de la librería.</p>
+<h2 id="markdown-l-26">Markdown (L-26)<a class="headerlink" href="#markdown-l-26" title="Permanent link">&para;</a></h2>
+<p>Las referencias a las imágenes extraídas usan siempre <code>/</code> (<code>![Image](img/informe/image_000000_….png)</code>), también en
+Windows (G59).</p>
+<h2 id="lectura-parse_conversion_document">Lectura: <code>parse_conversion_document</code><a class="headerlink" href="#lectura-parse_conversion_document" title="Permanent link">&para;</a></h2>
+<p><code>parse_conversion_document(payload)</code> lee el formato 2 y los anteriores. <code>read_conversion_document(path)</code> hace lo mismo
+leyendo el fichero. Lo que un <code>.json</code> no trae queda en <code>None</code> o vacío, nunca se inventa.</p>
+<ul>
+<li><strong><code>ConversionDocument</code></strong>: <code>title</code> (el nombre del fichero), <code>chunks</code>, <code>source_sha256</code>, <code>document_title</code>, <code>conversion</code>
+  (<code>ConversionInfo</code> o <code>None</code>) y <code>format_version</code> (<code>None</code> en el formato 1). <code>text</code> une el texto de los fragmentos. En
+  el formato 2 ya no incluye las descripciones automáticas.</li>
+<li><strong><code>ConversionChunk</code></strong>: <code>text</code>, <code>headings</code>, <code>id</code>, <code>labels</code>, <code>page_numbers</code>, <code>captions</code>, <code>image_descriptions</code> (tupla
+  de <code>ImageDescription(text, model, picture)</code>), <code>table_ordinal</code>, <code>sheet</code> e <code>is_table</code>. Los campos nuevos van después
+  de <code>text</code> y <code>headings</code> y tienen valor por defecto, así que <code>ConversionChunk("texto", ("Título",))</code> sigue valiendo.</li>
+<li><strong><code>ConversionInfo</code></strong>: <code>format_version</code>, <code>doc_organize</code>, <code>docling</code>, <code>converted_at</code>, <code>markdown_sha256</code>, <code>pages</code>
+  (<code>PageInventory</code>), <code>options</code> y <code>confidence</code>. Las dos últimas son diccionarios de solo lectura.</li>
+</ul>
+<h2 id="pasajes-iter_passages-l-27">Pasajes: <code>iter_passages</code> (L-27)<a class="headerlink" href="#pasajes-iter_passages-l-27" title="Permanent link">&para;</a></h2>
+<p><code>iter_passages(document, *, max_chars=3072, repeated_min_chars=30, repeated_min_count=5)</code> devuelve los <code>Passage</code> del
+documento en orden. Cada uno tiene <code>kind</code>, <code>text</code>, <code>model</code> (solo en <code>generated</code>) y <code>locator</code>, un <code>PassageLocator</code> con
+<code>section</code>, <code>ordinal</code>, <code>page_numbers</code>, <code>chunk_ids</code>, <code>table_ordinal</code> y <code>sheet</code>. Es puro y determinista. Es un iterador:
+quien lo llama puede parar cuando llegue a su tope de texto.</p>
+<p>Aplica las reglas del §8.1 del chat documental de doc_organize_web que dependen solo del documento, en este orden:</p>
+<ol>
+<li><strong><code>generated</code></strong>: un pasaje por descripción automática, con su modelo. Va antes del texto de su fragmento. En los
+   <code>.json</code> del formato 1, donde la descripción también estaba en <code>text</code>, se quita de ahí.</li>
+<li><strong><code>repeated</code></strong>: un texto de más de <code>repeated_min_chars</code> caracteres que aparece <code>repeated_min_count</code> veces o más
+   (marcas de agua, avisos, cabeceras no detectadas) se queda en un solo pasaje, el de su primera aparición.</li>
+<li><strong><code>index</code></strong>: un fragmento con la etiqueta <code>document_index</code>. En un <code>.json</code> sin <code>labels</code>, también un fragmento con 3
+   o más entradas terminadas en un número de página que no decrece (puntos guía, tabuladores o espacios).</li>
+<li><strong><code>table</code></strong>: cada fragmento de tabla es un pasaje propio. Si pasa de <code>max_chars</code>, se parte por filas y cada parte
+   repite la cabecera.</li>
+<li><strong><code>text</code></strong>: los fragmentos consecutivos de la misma sección se unen hasta <code>max_chars</code>. Uno más largo se parte por
+   párrafos.</li>
+</ol>
+<p>La <strong>sección</strong> es la racha de fragmentos con la misma ruta de títulos, unida con « › ». Sin títulos, la sección es
+«Inicio del documento». <code>page_numbers</code> es la posición en el fichero (página del PDF, diapositiva u hoja), nunca el
+número impreso en el documento. Los valores por defecto son los umbrales de la web: <code>WINDOW_CHARS</code>,
+<code>REPEATED_MIN_CHARS</code> y <code>REPEATED_MIN_COUNT</code> de <code>backend/app/domain/passages/build.py</code>.</p>
+<p>Con un <code>.json</code> del formato 1 no hay <code>labels</code> ni <code>id</code>. Sus tablas en tripletas salen como pasajes <code>text</code> y el
+localizador no lleva <code>chunk_ids</code>. La web mantiene su rodeo para esos <code>.json</code> y usa <code>iter_passages</code> cuando
+<code>format_version</code> es 2 o mayor. Lo que depende del índice de la web no está aquí: la normalización NFC, la redacción,
+el truncado por documento y las generaciones.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">doc_organize</span><span class="w"> </span><span class="kn">import</span> <span class="n">iter_passages</span><span class="p">,</span> <span class="n">read_conversion_document</span>
+
+<span class="n">document</span> <span class="o">=</span> <span class="k">await</span> <span class="n">read_conversion_document</span><span class="p">(</span><span class="s2">"Conversión/Informes/presupuesto.json"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">passage</span> <span class="ow">in</span> <span class="n">iter_passages</span><span class="p">(</span><span class="n">document</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">passage</span><span class="o">.</span><span class="n">kind</span><span class="p">,</span> <span class="n">passage</span><span class="o">.</span><span class="n">locator</span><span class="o">.</span><span class="n">section</span><span class="p">,</span> <span class="n">passage</span><span class="o">.</span><span class="n">locator</span><span class="o">.</span><span class="n">page_numbers</span><span class="p">,</span> <span class="n">passage</span><span class="o">.</span><span class="n">locator</span><span class="o">.</span><span class="n">chunk_ids</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="paginas-de-un-pdf-count_pages">Páginas de un PDF: <code>count_pages</code><a class="headerlink" href="#paginas-de-un-pdf-count_pages" title="Permanent link">&para;</a></h2>
+<p><code>count_pages(path) -&gt; int | None</code> cuenta las páginas de un PDF con pypdfium2. Lo hace bajo el cerrojo de PDFium del
+proceso, el mismo que usa Docling, así que se puede llamar mientras otro hilo convierte (G67). Devuelve <code>None</code> en
+estos casos, sin lanzar excepción:</p>
+<ul>
+<li>el fichero no es un PDF;</li>
+<li>no existe, es un enlace simbólico o está dañado;</li>
+<li>está cifrado.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT — doc_organize
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.sections","navigation.top","content.code.copy","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copiado al portapapeles","clipboard.copy":"Copiar al portapapeles","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 más en esta página","search.result.more.other":"# más en esta página","search.result.none":"No se encontraron documentos","search.result.one":"1 documento encontrado","search.result.other":"# documentos encontrados","search.result.placeholder":"Teclee para comenzar búsqueda","search.result.term.missing":"Falta","select.version":"Seleccionar versión"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+    
+  </body>
+</html>

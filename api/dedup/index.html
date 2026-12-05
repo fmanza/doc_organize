@@ -1,0 +1,5021 @@
+
+
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Sistema de extracción de contenido de documentos en Markdown y JSON documentación y organización.">
+      
+      
+        <meta name="author" content="Paco Manzano">
+      
+      
+      
+      
+      
+        <link rel="prev" href="../formato_conversion/">
+      
+      
+        <link rel="next" href="../cache/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.5">
+    
+    
+      
+        <title>Deduplicación - doc_organize</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Saltar a contenido
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../.." title="doc_organize" class="md-header__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navegación</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            doc_organize
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Deduplicación
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Buscar</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Buscar">
+  <button type="button" class="md-search__button">
+    Buscar
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Pestañas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/installation/" class="md-tabs__link">
+          
+  
+  Guías
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../functional/" class="md-tabs__link">
+          
+  
+  Funcionalidad
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  API
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/validators-scan/" class="md-tabs__link">
+          
+  
+  Ejemplos
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="doc_organize" class="md-nav__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    doc_organize
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guías
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guías
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instalación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/quick_start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio rápido
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/metadata-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metadatos de fichero
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Resolución de problemas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/downloads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descarga Offline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/litellm_proxy_setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Desplegar un LiteLLM Proxy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/duplicados_por_contenido/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Duplicados por contenido (2.2)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/medir_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Medir la clasificación (2.6)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De la web integrada a doc_organize_web
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_2_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De 1.x a 2.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_3_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hacia 3.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Funcionalidad
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Funcionalidad
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/revision_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Revisión y calidad de la clasificación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../publica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API pública y compatibilidad
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../formato_conversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formato del .json de conversión (2.17)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-arquitectura-y-diseno" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Arquitectura y Diseño
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-api-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. API Reference
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. API Reference">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#autodoc" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Autodoc
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Autodoc">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#duplicados-por-contenido-220" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Duplicados por contenido (2.2.0)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.dedup.content" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        content
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.dedup.content.ContentDuplicateFinder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ContentDuplicateFinder
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ContentDuplicateFinder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#doc_organize.dedup.content.ContentDuplicateFinder.__init__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        __init__
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#doc_organize.dedup.content.ContentDuplicateFinder.find" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        find
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.dedup.content.ContentDocument" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ContentDocument
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.dedup.content.ContentDuplicateReport" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ContentDuplicateReport
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.dedup.content.exclude_from_context" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        exclude_from_context
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="exclude_from_context">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#contratos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Contratos
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Contratos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#deduplicationmanager" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DeduplicationManager
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="DeduplicationManager">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#find_duplicates-sincrono" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        find_duplicates (Síncrono)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resolve_duplicates-async" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        resolve_duplicates (Async)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#entrada" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Entrada
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#salida" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Salida
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-componentes-y-clases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Componentes y Clases
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Componentes y Clases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#notas-internas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Notas Internas
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-dependencias-y-requisitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Dependencias y Requisitos
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-ejemplos-relacionados" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Ejemplos Relacionados
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm_client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente único de IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../grounding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Respuestas fundamentadas (2.16)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clasificación semántica (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai_bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline_site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación contra una referencia (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones de personas (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones de un documento (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ejemplos
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Ejemplos
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/validators-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/scanner-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/converter-convert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/dedup-resolve/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/cache-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/projects-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/scan-command/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/context-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contexto
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/export-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/ai-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/llm-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/diagnostics-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/decisions-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones y revisión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/evaluation-gold/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semántica
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/offline-site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/ai-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gasto de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-arquitectura-y-diseno" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Arquitectura y Diseño
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-api-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. API Reference
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. API Reference">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#autodoc" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Autodoc
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Autodoc">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#duplicados-por-contenido-220" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Duplicados por contenido (2.2.0)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.dedup.content" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        content
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.dedup.content.ContentDuplicateFinder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ContentDuplicateFinder
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ContentDuplicateFinder">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#doc_organize.dedup.content.ContentDuplicateFinder.__init__" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        __init__
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#doc_organize.dedup.content.ContentDuplicateFinder.find" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        find
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.dedup.content.ContentDocument" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ContentDocument
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.dedup.content.ContentDuplicateReport" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ContentDuplicateReport
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.dedup.content.exclude_from_context" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        exclude_from_context
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="exclude_from_context">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#contratos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Contratos
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Contratos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#deduplicationmanager" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        DeduplicationManager
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="DeduplicationManager">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#find_duplicates-sincrono" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        find_duplicates (Síncrono)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resolve_duplicates-async" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        resolve_duplicates (Async)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#entrada" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Entrada
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#salida" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Salida
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-componentes-y-clases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Componentes y Clases
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Componentes y Clases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#notas-internas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Notas Internas
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-dependencias-y-requisitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Dependencias y Requisitos
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-ejemplos-relacionados" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Ejemplos Relacionados
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="deduplicacion-referencia-tecnica">Deduplicación — Referencia Técnica<a class="headerlink" href="#deduplicacion-referencia-tecnica" title="Permanent link">&para;</a></h1>
+<p>API Reference para detección y resolución de duplicados.</p>
+<h2 id="1-arquitectura-y-diseno">1. Arquitectura y Diseño<a class="headerlink" href="#1-arquitectura-y-diseno" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>classDiagram
+    class DeduplicationManager {
+        +logger: Logger
+        +find_duplicates(docs: list[DocumentMetadata], fuzzy_threshold: int | None) list[DuplicateGroup]
+        +move_group(group: DuplicateGroup, duplicates_dir: Path) tuple[int, int, list[str]]
+        +finalize_report(groups, duplicates_dir, exact_moved, version_resolved) DeduplicationReport
+        +resolve_duplicates(groups: list[DuplicateGroup], duplicates_dir: Path) DeduplicationReport
+    }
+
+    class DuplicateGroup {
+        +group_id: str
+        +canonical_doc: DocumentMetadata
+        +duplicates: list[DocumentMetadata]
+        +reason: DuplicateReason
+        +user_choice: DocumentMetadata | None
+        +similarity: float | None
+        +lexical_similarity: float | None
+        +contained: bool
+    }
+
+    class DeduplicationReport {
+        +timestamp: str
+        +mode: DedupMode
+        +total_exact_duplicates: int
+        +total_version_conflicts: int
+        +duplicates_folder_path: str
+        +audit_json_path: str
+        +groups: list[DuplicateGroup]
+        +failed_paths: list[str]
+    }
+
+    DeduplicationManager --&gt; DuplicateGroup
+    DeduplicationManager --&gt; DeduplicationReport</code></pre>
+<h2 id="2-api-reference">2. API Reference<a class="headerlink" href="#2-api-reference" title="Permanent link">&para;</a></h2>
+<h3 id="autodoc">Autodoc<a class="headerlink" href="#autodoc" title="Permanent link">&para;</a></h3>
+<h4 id="duplicados-por-contenido-220">Duplicados por contenido (2.2.0)<a class="headerlink" href="#duplicados-por-contenido-220" title="Permanent link">&para;</a></h4>
+<p><code>ContentDuplicateFinder</code> busca duplicados sobre el texto convertido: el mismo contenido en ficheros distintos
+(<code>same_content</code>, sin IA) y, con la tarea de IA <code>dedup</code>, contenido parecido (<code>semantic_content_match</code>). Sus grupos llevan
+<code>similarity</code>, <code>lexical_similarity</code> y <code>contained</code>, y se resuelven con <code>move_group</code>/<code>resolve_duplicates</code> pasando
+<code>conversions</code> (y <code>conversion_dir</code>): en modo <code>move</code>, la conversión del descartado se mueve con él a
+<code>duplicados/Conversión/</code>. Guía: <a href="../../guides/duplicados_por_contenido/">Duplicados por contenido</a>.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="doc_organize.dedup.content"></a>
+    <div class="doc doc-contents first">
+
+        <p>Duplicados por contenido (2.2.0): sobre el texto ya convertido (<code>Conversión/</code>), no sobre el fichero.</p>
+<p><code>DeduplicationManager.find_duplicates</code> compara metadatos (hash, nombre); esto compara lo que dicen los documentos, en dos
+pasadas sobre el Markdown de cada uno:</p>
+<ol>
+<li><strong>Mismo contenido</strong> (<code>DuplicateReason.SAME_CONTENT</code>, sin IA): el mismo texto normalizado (sin formato, mayúsculas
+   ni puntuación) en ficheros distintos, p. ej. un <code>.docx</code> y el <code>.pdf</code> que se generó de él.</li>
+<li><strong>Contenido parecido</strong> (<code>DuplicateReason.SEMANTIC_CONTENT_MATCH</code>, opt-in, con la tarea de IA <code>dedup</code>): embeddings
+   por bloques de texto. Primero un vector por documento (la media de sus bloques) elige los vecinos más cercanos de
+   cada uno; después, solo para esos candidatos, se comparan bloque a bloque y la similitud del par es la mejor de las
+   dos direcciones (cuánto de A está en B y cuánto de B en A): así también sale un documento contenido en otro.</li>
+</ol>
+<p>De cada par parecido se calcula además la similitud de texto (Jaccard de trozos de 5 palabras): alta, es casi el mismo
+texto; baja con la semántica alta, es un texto reescrito o la misma plantilla con otros datos. Una persona decide con
+las dos.</p>
+<p>Los grupos se forman de forma voraz y determinista: un documento entra en un grupo solo si llega al umbral con <strong>todos</strong>
+sus miembros (sin las cadenas A~B~C de las componentes conexas, que con el contenido juntan documentos que no se
+parecen). Nunca se resuelven solos: como <code>FUZZY_NAME_MATCH</code>, solo con una persona eligiendo qué conservar
+(<code>DeduplicationManager.move_group(..., conversions=...)</code> mueve también la conversión del descartado).</p>
+<p>Los vectores se guardan en el índice de embeddings del proyecto (<code>EmbeddingIndex</code>): repetir una búsqueda no los vuelve a
+pedir. Salen de <code>LlmClient.embed</code>, que redacta las credenciales antes de enviar (D7); aun así, a la tarea <code>dedup</code> va el
+texto <strong>completo</strong> de cada documento (al contexto semántico solo va un extracto): usa un modelo local.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="doc_organize.dedup.content.ContentDuplicateFinder" class="doc doc-heading">
+            <code>ContentDuplicateFinder</code>
+
+
+<a href="#doc_organize.dedup.content.ContentDuplicateFinder" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Busca duplicados por contenido entre documentos ya convertidos.</p>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <blockquote>
+<blockquote>
+<blockquote>
+<p>import asyncio, tempfile
+from pathlib import Path
+from doc_organize.core.models import ConversionResult, DocumentMetadata
+root = Path(tempfile.mkdtemp())
+def document(name, text):
+...     (root / f"{name}.md").write_text(text, encoding="utf-8")
+...     metadata = DocumentMetadata(full_path=str(root / name), display_name=name, extension=name.split(".")[-1],
+...                                 size_bytes=1, modified_time=1.0, sha256_hash=name.encode().hex().ljust(64, "0"))
+...     return ContentDocument(metadata, ConversionResult(source_path=str(root / name), markdown_path=str(root / f"{name}.md"),
+...                                                       json_path=None, success=True))
+text = "Procedimiento de alta de proveedores con los pasos de revisión y aprobación del contrato. " * 5
+report = asyncio.run(ContentDuplicateFinder(root).find([document("a.docx", text), document("a.pdf", "# " + text)]))
+[group.reason.value for group in report.groups], report.compared
+(['same_content'], 2)</p>
+</blockquote>
+</blockquote>
+</blockquote>
+</details>
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/doc_organize/dedup/content.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">191</span>
+<span class="normal">192</span>
+<span class="normal">193</span>
+<span class="normal">194</span>
+<span class="normal">195</span>
+<span class="normal">196</span>
+<span class="normal">197</span>
+<span class="normal">198</span>
+<span class="normal">199</span>
+<span class="normal">200</span>
+<span class="normal">201</span>
+<span class="normal">202</span>
+<span class="normal">203</span>
+<span class="normal">204</span>
+<span class="normal">205</span>
+<span class="normal">206</span>
+<span class="normal">207</span>
+<span class="normal">208</span>
+<span class="normal">209</span>
+<span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span>
+<span class="normal">213</span>
+<span class="normal">214</span>
+<span class="normal">215</span>
+<span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span>
+<span class="normal">221</span>
+<span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span>
+<span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span>
+<span class="normal">243</span>
+<span class="normal">244</span>
+<span class="normal">245</span>
+<span class="normal">246</span>
+<span class="normal">247</span>
+<span class="normal">248</span>
+<span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span>
+<span class="normal">293</span>
+<span class="normal">294</span>
+<span class="normal">295</span>
+<span class="normal">296</span>
+<span class="normal">297</span>
+<span class="normal">298</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span>
+<span class="normal">302</span>
+<span class="normal">303</span>
+<span class="normal">304</span>
+<span class="normal">305</span>
+<span class="normal">306</span>
+<span class="normal">307</span>
+<span class="normal">308</span>
+<span class="normal">309</span>
+<span class="normal">310</span>
+<span class="normal">311</span>
+<span class="normal">312</span>
+<span class="normal">313</span>
+<span class="normal">314</span>
+<span class="normal">315</span>
+<span class="normal">316</span>
+<span class="normal">317</span>
+<span class="normal">318</span>
+<span class="normal">319</span>
+<span class="normal">320</span>
+<span class="normal">321</span>
+<span class="normal">322</span>
+<span class="normal">323</span>
+<span class="normal">324</span>
+<span class="normal">325</span>
+<span class="normal">326</span>
+<span class="normal">327</span>
+<span class="normal">328</span>
+<span class="normal">329</span>
+<span class="normal">330</span>
+<span class="normal">331</span>
+<span class="normal">332</span>
+<span class="normal">333</span>
+<span class="normal">334</span>
+<span class="normal">335</span>
+<span class="normal">336</span>
+<span class="normal">337</span>
+<span class="normal">338</span>
+<span class="normal">339</span>
+<span class="normal">340</span>
+<span class="normal">341</span>
+<span class="normal">342</span>
+<span class="normal">343</span>
+<span class="normal">344</span>
+<span class="normal">345</span>
+<span class="normal">346</span>
+<span class="normal">347</span>
+<span class="normal">348</span>
+<span class="normal">349</span>
+<span class="normal">350</span>
+<span class="normal">351</span>
+<span class="normal">352</span>
+<span class="normal">353</span>
+<span class="normal">354</span>
+<span class="normal">355</span>
+<span class="normal">356</span>
+<span class="normal">357</span>
+<span class="normal">358</span>
+<span class="normal">359</span>
+<span class="normal">360</span>
+<span class="normal">361</span>
+<span class="normal">362</span>
+<span class="normal">363</span>
+<span class="normal">364</span>
+<span class="normal">365</span>
+<span class="normal">366</span>
+<span class="normal">367</span>
+<span class="normal">368</span>
+<span class="normal">369</span>
+<span class="normal">370</span>
+<span class="normal">371</span>
+<span class="normal">372</span>
+<span class="normal">373</span>
+<span class="normal">374</span>
+<span class="normal">375</span>
+<span class="normal">376</span>
+<span class="normal">377</span>
+<span class="normal">378</span>
+<span class="normal">379</span>
+<span class="normal">380</span>
+<span class="normal">381</span>
+<span class="normal">382</span>
+<span class="normal">383</span>
+<span class="normal">384</span>
+<span class="normal">385</span>
+<span class="normal">386</span>
+<span class="normal">387</span>
+<span class="normal">388</span>
+<span class="normal">389</span>
+<span class="normal">390</span>
+<span class="normal">391</span>
+<span class="normal">392</span>
+<span class="normal">393</span>
+<span class="normal">394</span>
+<span class="normal">395</span>
+<span class="normal">396</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ContentDuplicateFinder</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Busca duplicados por contenido entre documentos ya convertidos.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; import asyncio, tempfile</span>
+<span class="sd">        &gt;&gt;&gt; from pathlib import Path</span>
+<span class="sd">        &gt;&gt;&gt; from doc_organize.core.models import ConversionResult, DocumentMetadata</span>
+<span class="sd">        &gt;&gt;&gt; root = Path(tempfile.mkdtemp())</span>
+<span class="sd">        &gt;&gt;&gt; def document(name, text):</span>
+<span class="sd">        ...     (root / f"{name}.md").write_text(text, encoding="utf-8")</span>
+<span class="sd">        ...     metadata = DocumentMetadata(full_path=str(root / name), display_name=name, extension=name.split(".")[-1],</span>
+<span class="sd">        ...                                 size_bytes=1, modified_time=1.0, sha256_hash=name.encode().hex().ljust(64, "0"))</span>
+<span class="sd">        ...     return ContentDocument(metadata, ConversionResult(source_path=str(root / name), markdown_path=str(root / f"{name}.md"),</span>
+<span class="sd">        ...                                                       json_path=None, success=True))</span>
+<span class="sd">        &gt;&gt;&gt; text = "Procedimiento de alta de proveedores con los pasos de revisión y aprobación del contrato. " * 5</span>
+<span class="sd">        &gt;&gt;&gt; report = asyncio.run(ContentDuplicateFinder(root).find([document("a.docx", text), document("a.pdf", "# " + text)]))</span>
+<span class="sd">        &gt;&gt;&gt; [group.reason.value for group in report.groups], report.compared</span>
+<span class="sd">        (['same_content'], 2)</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">project_root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">llm</span><span class="p">:</span> <span class="n">LlmClient</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">semantic_threshold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_SEMANTIC_THRESHOLD</span><span class="p">,</span>
+        <span class="n">chunk_words</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DEFAULT_CHUNK_WORDS</span><span class="p">,</span>
+        <span class="n">chunk_overlap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DEFAULT_CHUNK_OVERLAP</span><span class="p">,</span>
+        <span class="n">neighbours</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DEFAULT_NEIGHBOURS</span><span class="p">,</span>
+        <span class="n">min_words</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DEFAULT_MIN_WORDS</span><span class="p">,</span>
+        <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DEFAULT_BATCH_SIZE</span><span class="p">,</span>
+        <span class="n">read_concurrency</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Args:</span>
+<span class="sd">            project_root: Raíz del proyecto (el índice de embeddings vive en `.doc_organize/embeddings/`).</span>
+<span class="sd">            llm: Cliente de IA para la pasada semántica (tarea `dedup`, con modelo propio); sin él solo «mismo</span>
+<span class="sd">                contenido».</span>
+<span class="sd">            semantic_threshold: Similitud mínima (0-1] para «contenido parecido».</span>
+<span class="sd">            chunk_words: Palabras de cada bloque que va al modelo.</span>
+<span class="sd">            chunk_overlap: Palabras que se solapan entre bloques consecutivos.</span>
+<span class="sd">            neighbours: Vecinos de cada documento que se comparan bloque a bloque.</span>
+<span class="sd">            min_words: Palabras mínimas para comparar un documento.</span>
+<span class="sd">            batch_size: Bloques por llamada a `/embeddings`.</span>
+<span class="sd">            read_concurrency: `.md` que se leen a la vez.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            ValueError: Algún parámetro fuera de rango.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;</span> <span class="n">semantic_threshold</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"semantic_threshold tiene que estar en (0, 1]"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">chunk_words</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">chunk_overlap</span> <span class="o">&lt;</span> <span class="n">chunk_words</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Hace falta chunk_words &gt; 0 y 0 &lt;= chunk_overlap &lt; chunk_words"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">neighbours</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">min_words</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">batch_size</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">read_concurrency</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"neighbours, min_words, batch_size y read_concurrency tienen que ser &gt;= 1"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">project_root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">project_root</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">llm</span> <span class="o">=</span> <span class="n">llm</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">semantic_threshold</span> <span class="o">=</span> <span class="n">semantic_threshold</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">chunk_words</span> <span class="o">=</span> <span class="n">chunk_words</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">chunk_overlap</span> <span class="o">=</span> <span class="n">chunk_overlap</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">neighbours</span> <span class="o">=</span> <span class="n">neighbours</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">min_words</span> <span class="o">=</span> <span class="n">min_words</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span> <span class="o">=</span> <span class="n">batch_size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">read_concurrency</span> <span class="o">=</span> <span class="n">read_concurrency</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">find</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">documents</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">ContentDocument</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">semantic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ContentDuplicateReport</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Agrupa `documents` por contenido.</span>
+
+<span class="sd">        Los duplicados exactos (mismo `sha256_hash`) cuentan una sola vez, con el primero por ruta: esos los agrupa</span>
+<span class="sd">        `DeduplicationManager.find_duplicates`. Los miembros de un grupo «mismo contenido» no pasan a la semántica.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            documents: Originales con su conversión.</span>
+<span class="sd">            semantic: Hacer también la pasada semántica (necesita `llm` con modelo propio para `dedup`).</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            AiConfigurationError: `semantic` sin `llm` o sin modelo propio para la tarea `dedup` (es independiente de los</span>
+<span class="sd">                embeddings del contexto: no se usa el de `embed`).</span>
+<span class="sd">            AiError: Ver `LlmClient.embed` (red, clave, respuesta).</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">semantic</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_check_llm</span><span class="p">()</span>
+        <span class="n">report</span> <span class="o">=</span> <span class="n">ContentDuplicateReport</span><span class="p">(</span><span class="n">semantic</span><span class="o">=</span><span class="n">semantic</span><span class="p">)</span>
+        <span class="n">unique</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_one_per_hash</span><span class="p">(</span><span class="n">documents</span><span class="p">)</span>
+        <span class="n">texts</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_all</span><span class="p">(</span><span class="n">unique</span><span class="p">,</span> <span class="n">report</span><span class="p">)</span>
+        <span class="n">report</span><span class="o">.</span><span class="n">compared</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">texts</span><span class="p">)</span>
+
+        <span class="n">by_fingerprint</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Text</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">texts</span><span class="p">:</span>
+            <span class="n">by_fingerprint</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">fingerprint</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+        <span class="n">grouped</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">members</span> <span class="ow">in</span> <span class="n">by_fingerprint</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">members</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">report</span><span class="o">.</span><span class="n">groups</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                    <span class="n">_group</span><span class="p">([</span><span class="n">text</span><span class="o">.</span><span class="n">document</span><span class="o">.</span><span class="n">metadata</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">members</span><span class="p">],</span> <span class="n">DuplicateReason</span><span class="o">.</span><span class="n">SAME_CONTENT</span><span class="p">,</span> <span class="n">similarity</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">lexical</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">contained</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+                <span class="p">)</span>
+                <span class="n">grouped</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">document</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">full_path</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">members</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">semantic</span><span class="p">:</span>
+            <span class="n">remaining</span> <span class="o">=</span> <span class="p">[</span><span class="n">text</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">texts</span> <span class="k">if</span> <span class="n">text</span><span class="o">.</span><span class="n">document</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">full_path</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">grouped</span><span class="p">]</span>
+            <span class="n">report</span><span class="o">.</span><span class="n">groups</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_semantic_groups</span><span class="p">(</span><span class="n">remaining</span><span class="p">,</span> <span class="n">report</span><span class="p">))</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Duplicados por contenido: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">groups</span><span class="p">)</span><span class="si">}</span><span class="s2"> grupo(s) entre </span><span class="si">{</span><span class="n">report</span><span class="o">.</span><span class="n">compared</span><span class="si">}</span><span class="s2"> documento(s)"</span>
+            <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">", </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">not_compared</span><span class="p">)</span><span class="si">}</span><span class="s2"> sin comparar"</span> <span class="k">if</span> <span class="n">report</span><span class="o">.</span><span class="n">not_compared</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="n">report</span>
+
+    <span class="c1"># --- Internos ------------------------------------------------------------------------------------------------------</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_llm</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">AiConfigurationError</span><span class="p">(</span><span class="s2">"La búsqueda de duplicados por contenido parecido necesita un cliente de IA."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="s2">"dedup"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">tasks</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">AiConfigurationError</span><span class="p">(</span>
+                <span class="s2">"La búsqueda de duplicados por contenido parecido necesita un modelo de embeddings propio para la tarea "</span>
+                <span class="s2">"'dedup' (DOC_ORGANIZE_LITELLM_MODEL_DEDUP); no usa el de 'embed'."</span>
+            <span class="p">)</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_one_per_hash</span><span class="p">(</span><span class="n">documents</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">ContentDocument</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ContentDocument</span><span class="p">]:</span>
+        <span class="n">seen</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="n">unique</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">document</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">documents</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">item</span><span class="p">:</span> <span class="n">item</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">full_path</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">document</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">sha256_hash</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">document</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">sha256_hash</span><span class="p">)</span>
+            <span class="n">unique</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">document</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">unique</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_read_all</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">documents</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ContentDocument</span><span class="p">],</span> <span class="n">report</span><span class="p">:</span> <span class="n">ContentDuplicateReport</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Text</span><span class="p">]:</span>
+        <span class="n">semaphore</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Semaphore</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">read_concurrency</span><span class="p">)</span>
+
+        <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="n">document</span><span class="p">:</span> <span class="n">ContentDocument</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">_Text</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="n">document</span><span class="o">.</span><span class="n">conversion</span><span class="o">.</span><span class="n">markdown_path</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">document</span><span class="o">.</span><span class="n">conversion</span><span class="o">.</span><span class="n">success</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">path</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="k">async</span> <span class="k">with</span> <span class="n">semaphore</span><span class="p">:</span>
+                <span class="k">try</span><span class="p">:</span>
+                    <span class="n">markdown</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">to_thread</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+                <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">UnicodeDecodeError</span><span class="p">):</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No se pudo leer la conversión de '</span><span class="si">{</span><span class="n">document</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">display_name</span><span class="si">}</span><span class="s2">': no se compara"</span><span class="p">)</span>
+                    <span class="k">return</span> <span class="kc">None</span>
+            <span class="n">plain</span> <span class="o">=</span> <span class="n">plain_text</span><span class="p">(</span><span class="n">markdown</span><span class="p">)</span>
+            <span class="n">words</span> <span class="o">=</span> <span class="n">normalized_words</span><span class="p">(</span><span class="n">plain</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">words</span><span class="p">)</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">min_words</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="k">return</span> <span class="n">_Text</span><span class="p">(</span><span class="n">document</span><span class="o">=</span><span class="n">document</span><span class="p">,</span> <span class="n">tokens</span><span class="o">=</span><span class="n">plain</span><span class="o">.</span><span class="n">split</span><span class="p">(),</span> <span class="n">words</span><span class="o">=</span><span class="n">words</span><span class="p">)</span>
+
+        <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">read</span><span class="p">(</span><span class="n">document</span><span class="p">)</span> <span class="k">for</span> <span class="n">document</span> <span class="ow">in</span> <span class="n">documents</span><span class="p">))</span>
+        <span class="n">texts</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">document</span><span class="p">,</span> <span class="n">text</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">documents</span><span class="p">,</span> <span class="n">results</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">text</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">report</span><span class="o">.</span><span class="n">not_compared</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">document</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">full_path</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">texts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">texts</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_semantic_groups</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">texts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Text</span><span class="p">],</span> <span class="n">report</span><span class="p">:</span> <span class="n">ContentDuplicateReport</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">DuplicateGroup</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">texts</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[]</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">doc_organize.ai.embeddings</span><span class="w"> </span><span class="kn">import</span> <span class="n">EmbeddingIndex</span>
+
+        <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>  <span class="c1"># `_check_llm`</span>
+        <span class="n">owners</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">pieces</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">position</span><span class="p">,</span> <span class="n">text</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">texts</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">piece</span> <span class="ow">in</span> <span class="n">chunks</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">tokens</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">chunk_words</span><span class="p">,</span> <span class="n">overlap</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">chunk_overlap</span><span class="p">):</span>
+                <span class="n">owners</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">position</span><span class="p">)</span>
+                <span class="n">pieces</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">piece</span><span class="p">)</span>
+        <span class="n">index</span> <span class="o">=</span> <span class="n">EmbeddingIndex</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">project_root</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">llm</span><span class="o">.</span><span class="n">model_for</span><span class="p">(</span><span class="s2">"dedup"</span><span class="p">),</span> <span class="n">redacted</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">llm</span><span class="o">.</span><span class="n">settings</span><span class="o">.</span><span class="n">redact_credentials</span><span class="p">)</span>
+        <span class="n">matrix</span> <span class="o">=</span> <span class="k">await</span> <span class="n">index</span><span class="o">.</span><span class="n">matrix</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">llm</span><span class="p">,</span> <span class="n">pieces</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span><span class="p">,</span> <span class="n">task</span><span class="o">=</span><span class="s2">"dedup"</span><span class="p">)</span>
+        <span class="n">report</span><span class="o">.</span><span class="n">embedded</span><span class="p">,</span> <span class="n">report</span><span class="o">.</span><span class="n">reused</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">embedded</span><span class="p">,</span> <span class="n">index</span><span class="o">.</span><span class="n">reused</span>
+        <span class="n">blocks</span> <span class="o">=</span> <span class="n">_blocks_by_document</span><span class="p">(</span><span class="n">_normalize</span><span class="p">(</span><span class="n">matrix</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">owners</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">texts</span><span class="p">))</span>
+
+        <span class="n">scores</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_candidates</span><span class="p">(</span><span class="n">blocks</span><span class="p">):</span>
+            <span class="n">forward</span><span class="p">,</span> <span class="n">backward</span> <span class="o">=</span> <span class="n">pair_similarity</span><span class="p">(</span><span class="n">blocks</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">blocks</span><span class="p">[</span><span class="n">j</span><span class="p">])</span>
+            <span class="n">score</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">forward</span><span class="p">,</span> <span class="n">backward</span><span class="p">)</span>
+            <span class="n">scores</span><span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)]</span> <span class="o">=</span> <span class="p">(</span><span class="n">score</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">forward</span><span class="p">,</span> <span class="n">backward</span><span class="p">)</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">semantic_threshold</span> <span class="o">&lt;=</span> <span class="n">score</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="n">_group</span><span class="p">(</span>
+                <span class="p">[</span><span class="n">texts</span><span class="p">[</span><span class="n">member</span><span class="p">]</span><span class="o">.</span><span class="n">document</span><span class="o">.</span><span class="n">metadata</span> <span class="k">for</span> <span class="n">member</span> <span class="ow">in</span> <span class="n">members</span><span class="p">],</span>
+                <span class="n">DuplicateReason</span><span class="o">.</span><span class="n">SEMANTIC_CONTENT_MATCH</span><span class="p">,</span>
+                <span class="n">similarity</span><span class="o">=</span><span class="nb">round</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">scores</span><span class="p">[</span><span class="n">pair</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">pair</span> <span class="ow">in</span> <span class="n">_pairs</span><span class="p">(</span><span class="n">members</span><span class="p">)),</span> <span class="mi">4</span><span class="p">),</span>
+                <span class="n">lexical</span><span class="o">=</span><span class="nb">round</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">jaccard</span><span class="p">(</span><span class="n">texts</span><span class="p">[</span><span class="n">a</span><span class="p">]</span><span class="o">.</span><span class="n">shingles</span><span class="p">(),</span> <span class="n">texts</span><span class="p">[</span><span class="n">b</span><span class="p">]</span><span class="o">.</span><span class="n">shingles</span><span class="p">())</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">_pairs</span><span class="p">(</span><span class="n">members</span><span class="p">)),</span> <span class="mi">4</span><span class="p">),</span>
+                <span class="n">contained</span><span class="o">=</span><span class="nb">any</span><span class="p">(</span><span class="n">scores</span><span class="p">[</span><span class="n">pair</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">pair</span> <span class="ow">in</span> <span class="n">_pairs</span><span class="p">(</span><span class="n">members</span><span class="p">)),</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">members</span> <span class="ow">in</span> <span class="n">_greedy_groups</span><span class="p">(</span><span class="n">scores</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">semantic_threshold</span><span class="p">)</span>
+        <span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_candidates</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">blocks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""Pares `(i, j)` con `i &lt; j` que se comparan bloque a bloque: los `neighbours` más parecidos de cada documento</span>
+<span class="sd">        (por su vector medio) que llegan al umbral menos `PREFILTER_MARGIN`. Por tramos de filas para no crear la</span>
+<span class="sd">        matriz completa de documentos."""</span>
+        <span class="n">means</span> <span class="o">=</span> <span class="n">_normalize</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">block</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">blocks</span><span class="p">]))</span>
+        <span class="n">floor</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">semantic_threshold</span> <span class="o">-</span> <span class="n">PREFILTER_MARGIN</span>
+        <span class="n">pairs</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="n">step</span> <span class="o">=</span> <span class="mi">512</span>
+        <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">means</span><span class="p">),</span> <span class="n">step</span><span class="p">):</span>
+            <span class="n">similarity</span> <span class="o">=</span> <span class="n">means</span><span class="p">[</span><span class="n">start</span> <span class="p">:</span> <span class="n">start</span> <span class="o">+</span> <span class="n">step</span><span class="p">]</span> <span class="o">@</span> <span class="n">means</span><span class="o">.</span><span class="n">T</span>
+            <span class="k">for</span> <span class="n">offset</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">similarity</span><span class="p">):</span>
+                <span class="n">i</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">offset</span>
+                <span class="n">row</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>
+                <span class="n">nearest</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">row</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"stable"</span><span class="p">)[:</span> <span class="bp">self</span><span class="o">.</span><span class="n">neighbours</span><span class="p">]</span>
+                <span class="n">pairs</span><span class="o">.</span><span class="n">update</span><span class="p">((</span><span class="nb">min</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">j</span><span class="p">)),</span> <span class="nb">max</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">j</span><span class="p">)))</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">nearest</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">floor</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="doc_organize.dedup.content.ContentDuplicateFinder.__init__" class="doc doc-heading">
+            <code class="highlight language-python"><span class="fm">__init__</span><span class="p">(</span><span class="n">project_root</span><span class="p">,</span> <span class="n">llm</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">semantic_threshold</span><span class="o">=</span><span class="n">DEFAULT_SEMANTIC_THRESHOLD</span><span class="p">,</span> <span class="n">chunk_words</span><span class="o">=</span><span class="n">DEFAULT_CHUNK_WORDS</span><span class="p">,</span> <span class="n">chunk_overlap</span><span class="o">=</span><span class="n">DEFAULT_CHUNK_OVERLAP</span><span class="p">,</span> <span class="n">neighbours</span><span class="o">=</span><span class="n">DEFAULT_NEIGHBOURS</span><span class="p">,</span> <span class="n">min_words</span><span class="o">=</span><span class="n">DEFAULT_MIN_WORDS</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="n">DEFAULT_BATCH_SIZE</span><span class="p">,</span> <span class="n">read_concurrency</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span></code>
+
+<a href="#doc_organize.dedup.content.ContentDuplicateFinder.__init__" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>project_root</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | <span title="pathlib.Path">Path</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Raíz del proyecto (el índice de embeddings vive en <code>.doc_organize/embeddings/</code>).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>llm</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="LlmClient (doc_organize.ai.llm_client.LlmClient)" href="../llm_client/#doc_organize.ai.llm_client.LlmClient">LlmClient</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Cliente de IA para la pasada semántica (tarea <code>dedup</code>, con modelo propio); sin él solo «mismo
+contenido».</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>semantic_threshold</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Similitud mínima (0-1] para «contenido parecido».</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="doc_organize.dedup.content.DEFAULT_SEMANTIC_THRESHOLD">DEFAULT_SEMANTIC_THRESHOLD</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>chunk_words</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Palabras de cada bloque que va al modelo.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="doc_organize.dedup.content.DEFAULT_CHUNK_WORDS">DEFAULT_CHUNK_WORDS</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>chunk_overlap</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Palabras que se solapan entre bloques consecutivos.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="doc_organize.dedup.content.DEFAULT_CHUNK_OVERLAP">DEFAULT_CHUNK_OVERLAP</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>neighbours</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Vecinos de cada documento que se comparan bloque a bloque.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="doc_organize.dedup.content.DEFAULT_NEIGHBOURS">DEFAULT_NEIGHBOURS</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>min_words</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Palabras mínimas para comparar un documento.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="doc_organize.dedup.content.DEFAULT_MIN_WORDS">DEFAULT_MIN_WORDS</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>batch_size</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Bloques por llamada a <code>/embeddings</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="doc_organize.dedup.content.DEFAULT_BATCH_SIZE">DEFAULT_BATCH_SIZE</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>read_concurrency</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>.md</code> que se leen a la vez.</p>
+              </div>
+            </td>
+            <td>
+                  <code>8</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Algún parámetro fuera de rango.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/doc_organize/dedup/content.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">211</span>
+<span class="normal">212</span>
+<span class="normal">213</span>
+<span class="normal">214</span>
+<span class="normal">215</span>
+<span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span>
+<span class="normal">221</span>
+<span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span>
+<span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span>
+<span class="normal">243</span>
+<span class="normal">244</span>
+<span class="normal">245</span>
+<span class="normal">246</span>
+<span class="normal">247</span>
+<span class="normal">248</span>
+<span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+    <span class="bp">self</span><span class="p">,</span>
+    <span class="n">project_root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">llm</span><span class="p">:</span> <span class="n">LlmClient</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">semantic_threshold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_SEMANTIC_THRESHOLD</span><span class="p">,</span>
+    <span class="n">chunk_words</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DEFAULT_CHUNK_WORDS</span><span class="p">,</span>
+    <span class="n">chunk_overlap</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DEFAULT_CHUNK_OVERLAP</span><span class="p">,</span>
+    <span class="n">neighbours</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DEFAULT_NEIGHBOURS</span><span class="p">,</span>
+    <span class="n">min_words</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DEFAULT_MIN_WORDS</span><span class="p">,</span>
+    <span class="n">batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DEFAULT_BATCH_SIZE</span><span class="p">,</span>
+    <span class="n">read_concurrency</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Args:</span>
+<span class="sd">        project_root: Raíz del proyecto (el índice de embeddings vive en `.doc_organize/embeddings/`).</span>
+<span class="sd">        llm: Cliente de IA para la pasada semántica (tarea `dedup`, con modelo propio); sin él solo «mismo</span>
+<span class="sd">            contenido».</span>
+<span class="sd">        semantic_threshold: Similitud mínima (0-1] para «contenido parecido».</span>
+<span class="sd">        chunk_words: Palabras de cada bloque que va al modelo.</span>
+<span class="sd">        chunk_overlap: Palabras que se solapan entre bloques consecutivos.</span>
+<span class="sd">        neighbours: Vecinos de cada documento que se comparan bloque a bloque.</span>
+<span class="sd">        min_words: Palabras mínimas para comparar un documento.</span>
+<span class="sd">        batch_size: Bloques por llamada a `/embeddings`.</span>
+<span class="sd">        read_concurrency: `.md` que se leen a la vez.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: Algún parámetro fuera de rango.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mf">0.0</span> <span class="o">&lt;</span> <span class="n">semantic_threshold</span> <span class="o">&lt;=</span> <span class="mf">1.0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"semantic_threshold tiene que estar en (0, 1]"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">chunk_words</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">chunk_overlap</span> <span class="o">&lt;</span> <span class="n">chunk_words</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Hace falta chunk_words &gt; 0 y 0 &lt;= chunk_overlap &lt; chunk_words"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">neighbours</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">min_words</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">batch_size</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">read_concurrency</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"neighbours, min_words, batch_size y read_concurrency tienen que ser &gt;= 1"</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">project_root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">project_root</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">llm</span> <span class="o">=</span> <span class="n">llm</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">semantic_threshold</span> <span class="o">=</span> <span class="n">semantic_threshold</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">chunk_words</span> <span class="o">=</span> <span class="n">chunk_words</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">chunk_overlap</span> <span class="o">=</span> <span class="n">chunk_overlap</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">neighbours</span> <span class="o">=</span> <span class="n">neighbours</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">min_words</span> <span class="o">=</span> <span class="n">min_words</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span> <span class="o">=</span> <span class="n">batch_size</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">read_concurrency</span> <span class="o">=</span> <span class="n">read_concurrency</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="doc_organize.dedup.content.ContentDuplicateFinder.find" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">find</span><span class="p">(</span><span class="n">documents</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">semantic</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#doc_organize.dedup.content.ContentDuplicateFinder.find" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Agrupa <code>documents</code> por contenido.</p>
+<p>Los duplicados exactos (mismo <code>sha256_hash</code>) cuentan una sola vez, con el primero por ruta: esos los agrupa
+<code>DeduplicationManager.find_duplicates</code>. Los miembros de un grupo «mismo contenido» no pasan a la semántica.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>documents</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<a class="autorefs autorefs-internal" title="ContentDocument
+
+
+  
+      dataclass
+   (doc_organize.dedup.content.ContentDocument)" href="./#doc_organize.dedup.content.ContentDocument">ContentDocument</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Originales con su conversión.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>semantic</code>
+            </td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Hacer también la pasada semántica (necesita <code>llm</code> con modelo propio para <code>dedup</code>).</p>
+              </div>
+            </td>
+            <td>
+                  <code>False</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="AiConfigurationError (doc_organize.core.exceptions.AiConfigurationError)" href="../#doc_organize.core.exceptions.AiConfigurationError">AiConfigurationError</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>semantic</code> sin <code>llm</code> o sin modelo propio para la tarea <code>dedup</code> (es independiente de los
+embeddings del contexto: no se usa el de <code>embed</code>).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="AiError (doc_organize.core.exceptions.AiError)" href="../#doc_organize.core.exceptions.AiError">AiError</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Ver <code>LlmClient.embed</code> (red, clave, respuesta).</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/doc_organize/dedup/content.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span>
+<span class="normal">293</span>
+<span class="normal">294</span>
+<span class="normal">295</span>
+<span class="normal">296</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">find</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">documents</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">ContentDocument</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">semantic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ContentDuplicateReport</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Agrupa `documents` por contenido.</span>
+
+<span class="sd">    Los duplicados exactos (mismo `sha256_hash`) cuentan una sola vez, con el primero por ruta: esos los agrupa</span>
+<span class="sd">    `DeduplicationManager.find_duplicates`. Los miembros de un grupo «mismo contenido» no pasan a la semántica.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        documents: Originales con su conversión.</span>
+<span class="sd">        semantic: Hacer también la pasada semántica (necesita `llm` con modelo propio para `dedup`).</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        AiConfigurationError: `semantic` sin `llm` o sin modelo propio para la tarea `dedup` (es independiente de los</span>
+<span class="sd">            embeddings del contexto: no se usa el de `embed`).</span>
+<span class="sd">        AiError: Ver `LlmClient.embed` (red, clave, respuesta).</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">semantic</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_check_llm</span><span class="p">()</span>
+    <span class="n">report</span> <span class="o">=</span> <span class="n">ContentDuplicateReport</span><span class="p">(</span><span class="n">semantic</span><span class="o">=</span><span class="n">semantic</span><span class="p">)</span>
+    <span class="n">unique</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_one_per_hash</span><span class="p">(</span><span class="n">documents</span><span class="p">)</span>
+    <span class="n">texts</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_read_all</span><span class="p">(</span><span class="n">unique</span><span class="p">,</span> <span class="n">report</span><span class="p">)</span>
+    <span class="n">report</span><span class="o">.</span><span class="n">compared</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">texts</span><span class="p">)</span>
+
+    <span class="n">by_fingerprint</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="n">_Text</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">texts</span><span class="p">:</span>
+        <span class="n">by_fingerprint</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">fingerprint</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">grouped</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">members</span> <span class="ow">in</span> <span class="n">by_fingerprint</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">members</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">report</span><span class="o">.</span><span class="n">groups</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                <span class="n">_group</span><span class="p">([</span><span class="n">text</span><span class="o">.</span><span class="n">document</span><span class="o">.</span><span class="n">metadata</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">members</span><span class="p">],</span> <span class="n">DuplicateReason</span><span class="o">.</span><span class="n">SAME_CONTENT</span><span class="p">,</span> <span class="n">similarity</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">lexical</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">contained</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="n">grouped</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">document</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">full_path</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">members</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">semantic</span><span class="p">:</span>
+        <span class="n">remaining</span> <span class="o">=</span> <span class="p">[</span><span class="n">text</span> <span class="k">for</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">texts</span> <span class="k">if</span> <span class="n">text</span><span class="o">.</span><span class="n">document</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">full_path</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">grouped</span><span class="p">]</span>
+        <span class="n">report</span><span class="o">.</span><span class="n">groups</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_semantic_groups</span><span class="p">(</span><span class="n">remaining</span><span class="p">,</span> <span class="n">report</span><span class="p">))</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Duplicados por contenido: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">groups</span><span class="p">)</span><span class="si">}</span><span class="s2"> grupo(s) entre </span><span class="si">{</span><span class="n">report</span><span class="o">.</span><span class="n">compared</span><span class="si">}</span><span class="s2"> documento(s)"</span>
+        <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">", </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">not_compared</span><span class="p">)</span><span class="si">}</span><span class="s2"> sin comparar"</span> <span class="k">if</span> <span class="n">report</span><span class="o">.</span><span class="n">not_compared</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">report</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="doc_organize.dedup.content.ContentDocument" class="doc doc-heading">
+            <code>ContentDocument</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#doc_organize.dedup.content.ContentDocument" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Un documento para comparar por contenido: su original y su conversión.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.dedup.content.ContentDocument.metadata">metadata</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="DocumentMetadata (doc_organize.core.models.DocumentMetadata)" href="../#doc_organize.core.models.DocumentMetadata">DocumentMetadata</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>El original (el que se conserva o se mueve).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.dedup.content.ContentDocument.conversion">conversion</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="ConversionResult (doc_organize.core.models.ConversionResult)" href="../#doc_organize.core.models.ConversionResult">ConversionResult</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Su conversión; se lee <code>markdown_path</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/doc_organize/dedup/content.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">76</span>
+<span class="normal">77</span>
+<span class="normal">78</span>
+<span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span>
+<span class="normal">82</span>
+<span class="normal">83</span>
+<span class="normal">84</span>
+<span class="normal">85</span>
+<span class="normal">86</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ContentDocument</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Un documento para comparar por contenido: su original y su conversión.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        metadata (DocumentMetadata): El original (el que se conserva o se mueve).</span>
+<span class="sd">        conversion (ConversionResult): Su conversión; se lee `markdown_path`.</span>
+<span class="sd">    """</span>
+
+    <span class="n">metadata</span><span class="p">:</span> <span class="n">DocumentMetadata</span>
+    <span class="n">conversion</span><span class="p">:</span> <span class="n">ConversionResult</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="doc_organize.dedup.content.ContentDuplicateReport" class="doc doc-heading">
+            <code>ContentDuplicateReport</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#doc_organize.dedup.content.ContentDuplicateReport" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Resultado de <code>ContentDuplicateFinder.find</code>.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.dedup.content.ContentDuplicateReport.groups">groups</span></code></td>
+            <td>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-internal" title="DuplicateGroup (doc_organize.core.models.DuplicateGroup)" href="../#doc_organize.core.models.DuplicateGroup">DuplicateGroup</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Grupos por contenido (<code>SAME_CONTENT</code> primero, después <code>SEMANTIC_CONTENT_MATCH</code>
+de más a menos parecidos).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.dedup.content.ContentDuplicateReport.not_compared">not_compared</span></code></td>
+            <td>
+                  <code><span title="list">list</span>[<span title="str">str</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>full_path</code> de los que no se pudieron comparar (sin conversión, <code>.md</code> ilegible o con
+menos de <code>min_words</code> palabras).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.dedup.content.ContentDuplicateReport.compared">compared</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Documentos comparados (uno por huella: los duplicados exactos los agrupa <code>find_duplicates</code>).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.dedup.content.ContentDuplicateReport.semantic">semantic</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Se hizo la pasada semántica.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.dedup.content.ContentDuplicateReport.embedded">embedded</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Bloques cuyos vectores se pidieron al modelo.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.dedup.content.ContentDuplicateReport.reused">reused</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Bloques cuyos vectores salieron del índice.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/doc_organize/dedup/content.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ContentDuplicateReport</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Resultado de `ContentDuplicateFinder.find`.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        groups (list[DuplicateGroup]): Grupos por contenido (`SAME_CONTENT` primero, después `SEMANTIC_CONTENT_MATCH`</span>
+<span class="sd">            de más a menos parecidos).</span>
+<span class="sd">        not_compared (list[str]): `full_path` de los que no se pudieron comparar (sin conversión, `.md` ilegible o con</span>
+<span class="sd">            menos de `min_words` palabras).</span>
+<span class="sd">        compared (int): Documentos comparados (uno por huella: los duplicados exactos los agrupa `find_duplicates`).</span>
+<span class="sd">        semantic (bool): Se hizo la pasada semántica.</span>
+<span class="sd">        embedded (int): Bloques cuyos vectores se pidieron al modelo.</span>
+<span class="sd">        reused (int): Bloques cuyos vectores salieron del índice.</span>
+<span class="sd">    """</span>
+
+    <span class="n">groups</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">DuplicateGroup</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">not_compared</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">compared</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">semantic</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">embedded</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">reused</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="doc_organize.dedup.content.exclude_from_context" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">exclude_from_context</span><span class="p">(</span><span class="n">project_root</span><span class="p">,</span> <span class="n">groups</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">roots</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">author</span><span class="o">=</span><span class="s1">'dedup'</span><span class="p">)</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-async"><code>async</code></small>
+  </span>
+
+<a href="#doc_organize.dedup.content.exclude_from_context" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Excluye del contexto los descartados de <code>groups</code> con una decisión <code>exclude</code> por documento (2.2.0).</p>
+<p>Para el modo <code>copy</code> de la resolución, en el que el original se queda donde está y la siguiente construcción del
+contexto lo volvería a incluir. Con <code>move</code> no hace falta: el original y su conversión salen de su sitio. Las decisiones
+llevan la huella del original (si cambia, dejan de aplicarse) y se pueden revocar como cualquier otra.</p>
+<p>Como todas las decisiones de clasificación, solo se aplican al construir <strong>con manifiesto de taxonomía</strong>; sin él
+quedan en <code>Context.stale_decisions</code> con <code>no_manifest</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>project_root</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | <span title="pathlib.Path">Path</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Raíz del proyecto (<code>.doc_organize/decisions.json</code>).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>groups</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<a class="autorefs autorefs-internal" title="DuplicateGroup (doc_organize.core.models.DuplicateGroup)" href="../#doc_organize.core.models.DuplicateGroup">DuplicateGroup</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Grupos resueltos; se excluyen todos menos el que se conserva (<code>user_choice</code> o <code>canonical_doc</code>).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>roots</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<span title="str">str</span>] | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Las mismas raíces de escaneo que se pasan a <code>ContextBuilder.build(scan_roots=)</code> (la clave de cada
+documento es su ruta relativa a ellas).</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>author</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Quién figura como autor de las decisiones.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;dedup&#39;</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Decisiones guardadas.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/doc_organize/dedup/content.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">455</span>
+<span class="normal">456</span>
+<span class="normal">457</span>
+<span class="normal">458</span>
+<span class="normal">459</span>
+<span class="normal">460</span>
+<span class="normal">461</span>
+<span class="normal">462</span>
+<span class="normal">463</span>
+<span class="normal">464</span>
+<span class="normal">465</span>
+<span class="normal">466</span>
+<span class="normal">467</span>
+<span class="normal">468</span>
+<span class="normal">469</span>
+<span class="normal">470</span>
+<span class="normal">471</span>
+<span class="normal">472</span>
+<span class="normal">473</span>
+<span class="normal">474</span>
+<span class="normal">475</span>
+<span class="normal">476</span>
+<span class="normal">477</span>
+<span class="normal">478</span>
+<span class="normal">479</span>
+<span class="normal">480</span>
+<span class="normal">481</span>
+<span class="normal">482</span>
+<span class="normal">483</span>
+<span class="normal">484</span>
+<span class="normal">485</span>
+<span class="normal">486</span>
+<span class="normal">487</span>
+<span class="normal">488</span>
+<span class="normal">489</span>
+<span class="normal">490</span>
+<span class="normal">491</span>
+<span class="normal">492</span>
+<span class="normal">493</span>
+<span class="normal">494</span>
+<span class="normal">495</span>
+<span class="normal">496</span>
+<span class="normal">497</span>
+<span class="normal">498</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">exclude_from_context</span><span class="p">(</span>
+    <span class="n">project_root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span> <span class="n">groups</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">DuplicateGroup</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">roots</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">author</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"dedup"</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Excluye del contexto los descartados de `groups` con una decisión `exclude` por documento (2.2.0).</span>
+
+<span class="sd">    Para el modo `copy` de la resolución, en el que el original se queda donde está y la siguiente construcción del</span>
+<span class="sd">    contexto lo volvería a incluir. Con `move` no hace falta: el original y su conversión salen de su sitio. Las decisiones</span>
+<span class="sd">    llevan la huella del original (si cambia, dejan de aplicarse) y se pueden revocar como cualquier otra.</span>
+
+<span class="sd">    Como todas las decisiones de clasificación, solo se aplican al construir **con manifiesto de taxonomía**; sin él</span>
+<span class="sd">    quedan en `Context.stale_decisions` con `no_manifest`.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        project_root: Raíz del proyecto (`.doc_organize/decisions.json`).</span>
+<span class="sd">        groups: Grupos resueltos; se excluyen todos menos el que se conserva (`user_choice` o `canonical_doc`).</span>
+<span class="sd">        roots: Las mismas raíces de escaneo que se pasan a `ContextBuilder.build(scan_roots=)` (la clave de cada</span>
+<span class="sd">            documento es su ruta relativa a ellas).</span>
+<span class="sd">        author: Quién figura como autor de las decisiones.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        Decisiones guardadas.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">doc_organize.context.decisions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClassificationDecisionStore</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">doc_organize.context.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">document_keys</span>
+
+    <span class="n">discarded</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">DocumentMetadata</span><span class="p">,</span> <span class="n">DocumentMetadata</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">groups</span><span class="p">:</span>
+        <span class="n">keep</span> <span class="o">=</span> <span class="n">group</span><span class="o">.</span><span class="n">user_choice</span> <span class="ow">or</span> <span class="n">group</span><span class="o">.</span><span class="n">canonical_doc</span>
+        <span class="n">discarded</span><span class="o">.</span><span class="n">extend</span><span class="p">((</span><span class="n">doc</span><span class="p">,</span> <span class="n">keep</span><span class="p">)</span> <span class="k">for</span> <span class="n">doc</span> <span class="ow">in</span> <span class="p">[</span><span class="n">group</span><span class="o">.</span><span class="n">canonical_doc</span><span class="p">,</span> <span class="o">*</span><span class="n">group</span><span class="o">.</span><span class="n">duplicates</span><span class="p">]</span> <span class="k">if</span> <span class="n">doc</span><span class="o">.</span><span class="n">full_path</span> <span class="o">!=</span> <span class="n">keep</span><span class="o">.</span><span class="n">full_path</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">discarded</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="n">document_keys</span><span class="p">([</span><span class="n">path</span> <span class="k">for</span> <span class="n">doc</span><span class="p">,</span> <span class="n">keep</span> <span class="ow">in</span> <span class="n">discarded</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">full_path</span><span class="p">,</span> <span class="n">keep</span><span class="o">.</span><span class="n">full_path</span><span class="p">)],</span> <span class="n">roots</span><span class="p">)</span>
+    <span class="n">store</span> <span class="o">=</span> <span class="n">ClassificationDecisionStore</span><span class="p">(</span><span class="n">project_root</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">doc</span><span class="p">,</span> <span class="n">keep</span> <span class="ow">in</span> <span class="n">discarded</span><span class="p">:</span>
+        <span class="k">await</span> <span class="n">store</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+            <span class="n">ClassificationDecision</span><span class="p">(</span>
+                <span class="n">document_key</span><span class="o">=</span><span class="n">keys</span><span class="p">[</span><span class="n">doc</span><span class="o">.</span><span class="n">full_path</span><span class="p">],</span>
+                <span class="n">source_sha256</span><span class="o">=</span><span class="n">doc</span><span class="o">.</span><span class="n">sha256_hash</span><span class="p">,</span>
+                <span class="n">action</span><span class="o">=</span><span class="s2">"exclude"</span><span class="p">,</span>
+                <span class="n">author</span><span class="o">=</span><span class="n">author</span><span class="p">,</span>
+                <span class="n">reason</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Duplicado por contenido de «</span><span class="si">{</span><span class="n">keys</span><span class="p">[</span><span class="n">keep</span><span class="o">.</span><span class="n">full_path</span><span class="p">]</span><span class="si">}</span><span class="s2">»"</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">discarded</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h3 id="contratos">Contratos<a class="headerlink" href="#contratos" title="Permanent link">&para;</a></h3>
+<h4 id="deduplicationmanager">DeduplicationManager<a class="headerlink" href="#deduplicationmanager" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DeduplicationManager</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">io_retries</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">io_retry_backoff_s</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>  <span class="c1"># 1.1.0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">find_duplicates</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">DocumentMetadata</span><span class="p">],</span>
+        <span class="n">fuzzy_threshold</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">DuplicateGroup</span><span class="p">]</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">resolve_duplicates</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">groups</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">DuplicateGroup</span><span class="p">],</span>
+        <span class="n">duplicates_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">started_at</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">report_dir</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">mode</span><span class="p">:</span> <span class="n">DedupMode</span> <span class="o">=</span> <span class="s2">"move"</span><span class="p">,</span>
+        <span class="n">relative_to</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">conversions</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ConversionResult</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>  <span class="c1"># 2.2.0</span>
+        <span class="n">conversion_dir</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>  <span class="c1"># 2.2.0</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DeduplicationReport</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">move_group</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">group</span><span class="p">:</span> <span class="n">DuplicateGroup</span><span class="p">,</span>
+        <span class="n">duplicates_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">mode</span><span class="p">:</span> <span class="n">DedupMode</span> <span class="o">=</span> <span class="s2">"move"</span><span class="p">,</span>
+        <span class="n">relative_to</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">conversions</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ConversionResult</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>  <span class="c1"># 2.2.0</span>
+        <span class="n">conversion_dir</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>  <span class="c1"># 2.2.0</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">finalize_report</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">groups</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">DuplicateGroup</span><span class="p">],</span>
+        <span class="n">duplicates_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+        <span class="n">exact_moved</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">version_resolved</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">started_at</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">failed_paths</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">report_dir</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">mode</span><span class="p">:</span> <span class="n">DedupMode</span> <span class="o">=</span> <span class="s2">"move"</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DeduplicationReport</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_duplicates_dir</span><span class="p">(</span><span class="n">duplicates_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>  <span class="c1"># InvalidPathError si es o pasa por un enlace</span>
+</code></pre></div>
+<p><code>resolve_duplicates</code> es <code>move_group</code> (un grupo) en bucle más <code>finalize_report</code> (escribe <code>DEDUP_REPORT.json</code> y añade
+una línea a <code>DEDUP_HISTORY.jsonl</code>); <code>ScanCommand.deduplicate_streaming</code> usa las dos primitivas por separado para emitir
+progreso por grupo. <code>move_group</code> devuelve <code>(duplicados_exactos, otros_resueltos, rutas_fallidas)</code>: los grupos de
+nombre parecido y por contenido cuentan en el segundo valor.</p>
+<p>Con <code>io_retries &gt; 0</code> (1.1.0, G11) cada copia de <code>mode="copy"</code> se reintenta ante un <code>OSError</code> transitorio; una copia a
+medias no se queda en <code>duplicados/</code>. Mover no se reintenta: un movimiento a medias entre volúmenes podría dejar el
+fichero en los dos sitios. Lo que agota los reintentos queda en <code>failed_paths</code>.</p>
+<p><code>find_duplicates</code> solo necesita <code>DocumentMetadata</code>; desde 1.1.0 se pueden construir desde la caché sin rehashear el
+origen con <code>DocumentMetadata.from_cache_entry</code> (ver <a href="../scanner/#documentmetadata-desde-la-cache-110-g25">Scanner</a>).</p>
+<h5 id="find_duplicates-sincrono">find_duplicates (Síncrono)<a class="headerlink" href="#find_duplicates-sincrono" title="Permanent link">&para;</a></h5>
+<p>Agrupa documentos por duplicado exacto, conflicto de versión y, opcionalmente, similitud
+aproximada de nombre.</p>
+<table>
+<thead>
+<tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs</code></td>
+<td><code>list[DocumentMetadata]</code></td>
+<td>Documentos escaneados</td>
+</tr>
+<tr>
+<td><code>fuzzy_threshold</code></td>
+<td><code>int \| None</code></td>
+<td>Score mínimo RapidFuzz (0-100) para la 3ª pasada; <code>None</code> (por defecto) la desactiva — retrocompatible</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Retorno</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><code>list[DuplicateGroup]</code></td>
+<td>Grupos de duplicados (incluyendo grupos unitarios)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Agrupación</strong>:
+1. Por SHA-256 exacto → <code>reason=exact_duplicate</code>
+2. Por nombre base (sin extensión, sin versión) → <code>reason=version_conflict</code>
+3. (opcional, si <code>fuzzy_threshold</code> no es <code>None</code>) Por similitud aproximada de <code>display_name</code> entre
+   los documentos que no quedaron agrupados en 1-2, usando <code>rapidfuzz.process.cdist</code> (vectorizado)
+   y componentes conexas del grafo de similitud (score ≥ <code>fuzzy_threshold</code>, sin exigir
+   transitividad estricta par a par) → <code>reason=fuzzy_name_match</code>. Excluido siempre de la
+   resolución automática masiva ("Buscar duplicados"); solo se resuelve desde el formulario
+   interactivo de "Revisar Duplicados" (elección manual del usuario por grupo).</p>
+<p><strong>Selección de canónico</strong>:
+- Documento más antiguo (mínimo <code>modified_time</code>; con la misma fecha, la ruta menor desde 2.4.1, para que no dependa
+  del orden del escaneo) — en grupos <code>fuzzy_name_match</code> es una propuesta,
+  no se aplica sin que el usuario la confirme (o la sobrescriba) explícitamente</p>
+<hr />
+<h5 id="resolve_duplicates-async">resolve_duplicates (Async)<a class="headerlink" href="#resolve_duplicates-async" title="Permanent link">&para;</a></h5>
+<p>Mueve documentos descartados a carpeta de duplicados.</p>
+<table>
+<thead>
+<tr>
+<th>Parámetro</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>groups</code></td>
+<td><code>list[DuplicateGroup]</code></td>
+<td>Grupos de <code>find_duplicates()</code></td>
+</tr>
+<tr>
+<td><code>duplicates_dir</code></td>
+<td><code>Path</code></td>
+<td>Carpeta destino para duplicados</td>
+</tr>
+<tr>
+<td><code>started_at</code></td>
+<td><code>datetime \| None</code></td>
+<td>Inicio de la operación, para <code>duration_seconds</code> del informe</td>
+</tr>
+<tr>
+<td><code>report_dir</code></td>
+<td><code>Path \| None</code></td>
+<td>Carpeta de <code>DEDUP_REPORT.json</code>/<code>DEDUP_HISTORY.jsonl</code> (por defecto, <code>duplicates_dir</code>)</td>
+</tr>
+<tr>
+<td><code>mode</code></td>
+<td><code>"move" \| "copy" \| "report_only"</code></td>
+<td>Mover (por defecto), copiar sin tocar el origen o solo contar</td>
+</tr>
+<tr>
+<td><code>conversions</code></td>
+<td><code>Mapping[str, ConversionResult] \| None</code></td>
+<td>2.2.0. Conversión de cada original por <code>full_path</code>: en modo <code>move</code>, el <code>.md</code>, el <code>.json</code> y las imágenes del descartado se mueven con él a <code>duplicados/Conversión/</code>; en <code>copy</code> y <code>report_only</code> no se tocan</td>
+</tr>
+<tr>
+<td><code>conversion_dir</code></td>
+<td><code>Path \| None</code></td>
+<td>2.2.0. Carpeta de conversión cuya ruta relativa se replica bajo <code>duplicados/Conversión/</code></td>
+</tr>
+<tr>
+<td><code>relative_to</code></td>
+<td><code>Path \| None</code></td>
+<td>Si se indica, se replica la ruta <strong>relativa</strong> a esta carpeta (<code>duplicados/2024/a.pdf</code>) en lugar de la absoluta (<code>duplicados/mnt/origen/2024/a.pdf</code>); un documento que no cuelgue de ella queda en <code>failed_paths</code> (desde 0.12.1)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Retorno</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><code>DeduplicationReport</code></td>
+<td>Reporte de resolución (incluyendo <code>DEDUP_REPORT.json</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Proceso</strong>:
+1. Para cada grupo, determina canónico (o usa <code>user_choice</code> si proporciona)
+2. Mueve documentos no-canónicos a <code>duplicates_dir</code>, preservando estructura original (la ruta absoluta sin la
+   unidad/raíz o, con <code>relative_to</code>, la relativa a esa carpeta); un fallo por fichero va a <code>failed_paths</code>
+3. Escribe <code>DEDUP_REPORT.json</code> con auditoría completa (solo la última ejecución)
+4. Añade una línea a <code>DEDUP_HISTORY.jsonl</code> (histórico acumulado, nunca se sobrescribe)
+5. Retorna <code>DeduplicationReport</code> con resumen</p>
+<p><strong>Excepciones</strong>:
+- <code>InvalidPathError</code> — <code>duplicates_dir</code> es (o pasa por) un enlace simbólico (desde 0.12.1)
+- Un fallo de E/S al mover un fichero no se lanza: la ruta va a <code>failed_paths</code> y el lote sigue</p>
+<h4 id="entrada">Entrada<a class="headerlink" href="#entrada" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Parámetro</th>
+<th>Validación</th>
+<th>Impacto si falla</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Documento con SHA-256</td>
+<td>Validación previa (Scanner)</td>
+<td>Documento no se agrupa</td>
+</tr>
+<tr>
+<td>Carpeta de duplicados sin enlaces</td>
+<td><code>check_duplicates_dir()</code> en <code>resolve_duplicates()</code> (se crea si no existe, salvo <code>report_only</code>)</td>
+<td><code>InvalidPathError</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="salida">Salida<a class="headerlink" href="#salida" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DuplicateGroup</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>  <span class="c1"># doc_organize.core.models</span>
+    <span class="n">group_id</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">canonical_doc</span><span class="p">:</span> <span class="n">DocumentMetadata</span>
+    <span class="n">duplicates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">DocumentMetadata</span><span class="p">]</span>
+    <span class="n">reason</span><span class="p">:</span> <span class="n">DuplicateReason</span>  <span class="c1"># exact_duplicate | version_conflict | fuzzy_name_match | same_content | semantic_content_match</span>
+    <span class="n">user_choice</span><span class="p">:</span> <span class="n">DocumentMetadata</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">similarity</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># 2.2.0, grupos por contenido parecido</span>
+    <span class="n">lexical_similarity</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># 2.2.0</span>
+    <span class="n">contained</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># 2.2.0</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">DeduplicationReport</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>  <span class="c1"># doc_organize.core.models</span>
+    <span class="n">timestamp</span><span class="p">:</span> <span class="nb">str</span>                      <span class="c1"># ISO 8601</span>
+    <span class="n">mode</span><span class="p">:</span> <span class="n">DedupMode</span> <span class="o">=</span> <span class="s2">"move"</span>            <span class="c1"># "move" | "copy" | "report_only"</span>
+    <span class="n">total_exact_duplicates</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">total_version_conflicts</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">duplicates_folder_path</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">audit_json_path</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">groups</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">DuplicateGroup</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">started_at</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">duration_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">failed_paths</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</code></pre></div>
+<h2 id="3-componentes-y-clases">3. Componentes y Clases<a class="headerlink" href="#3-componentes-y-clases" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Clase</th>
+<th>Responsabilidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DeduplicationManager</code></td>
+<td>Detección (<code>find_duplicates</code>) y resolución (<code>move_group</code>, <code>finalize_report</code>, <code>resolve_duplicates</code>) de duplicados.</td>
+</tr>
+<tr>
+<td><code>DuplicateGroup</code></td>
+<td>Un grupo de duplicados con su canónico, su motivo (<code>reason</code>) y la elección del usuario.</td>
+</tr>
+<tr>
+<td><code>DeduplicationReport</code></td>
+<td>Informe de una resolución (<code>DEDUP_REPORT.json</code>).</td>
+</tr>
+<tr>
+<td><code>ContentDuplicateFinder</code></td>
+<td>Duplicados por contenido sobre el texto convertido (2.2.0); ver <a href="#autodoc">Autodoc</a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="notas-internas">Notas Internas<a class="headerlink" href="#notas-internas" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Naming</strong>: <code>_extract_base_name()</code> normaliza nombres (strip extensión, sufijo versión, lowercase)</li>
+<li><strong>Movimiento seguro</strong>: las rutas se normalizan sin resolver enlaces (nunca contienen <code>..</code>) y no se siguen enlaces
+  simbólicos (desde 0.12.1): si algún tramo del origen, de <code>duplicates_dir</code> o de la carpeta destino es un enlace, el
+  fichero falla (<code>failed_paths</code>); <code>resolve_duplicates()</code> y <code>deduplicate_streaming()</code> rechazan de entrada un
+  <code>duplicates_dir</code> enlazado (<code>InvalidPathError</code>). En POSIX el origen y el destino se abren tramo a tramo con
+  <code>O_NOFOLLOW</code> y se mueven con <code>rename</code> relativo a esos descriptores, así que un enlace puesto justo antes de mover
+  tampoco se sigue; en Windows (sin <code>dir_fd</code>) queda la comprobación con <code>lstat</code></li>
+<li><strong>Colisiones</strong>: Si destino existe, añade sufijo con hash de 8 caracteres</li>
+<li><strong>Auditoría completa</strong>: <code>DEDUP_REPORT.json</code> incluye lista de todas las decisiones</li>
+<li><strong>Histórico incremental</strong>: <code>DEDUP_HISTORY.jsonl</code> (una línea JSON por ejecución de
+  <code>resolve_duplicates()</code>, formato JSON Lines) acumula todas las ejecuciones, a
+  diferencia de <code>DEDUP_REPORT.json</code> (que solo refleja la última)</li>
+</ul>
+<h2 id="4-dependencias-y-requisitos">4. Dependencias y Requisitos<a class="headerlink" href="#4-dependencias-y-requisitos" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Dependencia</th>
+<th>Propósito</th>
+<th>Requerida</th>
+<th>Comportamiento sin ella</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core.constants.VERSION_SUFFIX_PATTERN</code></td>
+<td>Detecta sufijos de versión</td>
+<td>Sí</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>core.models.DuplicateGroup</code>, <code>DeduplicationReport</code></td>
+<td>Modelos</td>
+<td>Sí</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>core.exceptions.InvalidPathError</code></td>
+<td><code>duplicates_dir</code> enlazado</td>
+<td>Sí</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>utils.path_utils.ensure_no_symlinks()</code></td>
+<td>Rutas absolutas sin resolver ni seguir enlaces</td>
+<td>Sí</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>utils.logging</code></td>
+<td>Logging</td>
+<td>Sí</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>rapidfuzz.process.cdist</code>, <code>rapidfuzz.fuzz.WRatio</code>, <code>rapidfuzz.utils.default_process</code></td>
+<td>Matriz de scores de similitud de nombre (3ª pasada, vectorizado, con normalización previa)</td>
+<td>Sí</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>numpy</code> (dependencia directa desde 2.2.0)</td>
+<td>Extrae, vectorizado, los pares de la matriz de scores por encima del umbral; similitudes por bloques de <code>ContentDuplicateFinder</code></td>
+<td>Sí</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-ejemplos-relacionados">5. Ejemplos Relacionados<a class="headerlink" href="#5-ejemplos-relacionados" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../examples/dedup-resolve/">Deduplicar documentos</a></li>
+<li><a href="../../examples/dedup-resolve/#duplicados-por-contenido-220">Duplicados por contenido (2.2.0)</a>: ejemplo reproducible sin IA real</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT — doc_organize
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.sections","navigation.top","content.code.copy","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copiado al portapapeles","clipboard.copy":"Copiar al portapapeles","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 más en esta página","search.result.more.other":"# más en esta página","search.result.none":"No se encontraron documentos","search.result.one":"1 documento encontrado","search.result.other":"# documentos encontrados","search.result.placeholder":"Teclee para comenzar búsqueda","search.result.term.missing":"Falta","select.version":"Seleccionar versión"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+    
+  </body>
+</html>

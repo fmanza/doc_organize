@@ -1,0 +1,3025 @@
+
+
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Sistema de extracción de contenido de documentos en Markdown y JSON documentación y organización.">
+      
+      
+        <meta name="author" content="Paco Manzano">
+      
+      
+      
+      
+      
+        <link rel="prev" href="../metadata-schema/">
+      
+      
+        <link rel="next" href="../downloads/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.5">
+    
+    
+      
+        <title>Resolución de problemas - doc_organize</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Saltar a contenido
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../.." title="doc_organize" class="md-header__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navegación</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            doc_organize
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Resolución de problemas
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Buscar</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Buscar">
+  <button type="button" class="md-search__button">
+    Buscar
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Pestañas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../installation/" class="md-tabs__link">
+          
+  
+  Guías
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../functional/" class="md-tabs__link">
+          
+  
+  Funcionalidad
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  API
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/validators-scan/" class="md-tabs__link">
+          
+  
+  Ejemplos
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="doc_organize" class="md-nav__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    doc_organize
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guías
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guías
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instalación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quick_start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio rápido
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metadata-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metadatos de fichero
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Resolución de problemas
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Resolución de problemas
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#libgompso1-no-encontrado-en-linux-minimocontenedores" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>libgomp.so.1</code> no encontrado en Linux mínimo/contenedores
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#un-documento-escaneado-nunca-sale-de-ocr-pendiente" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Un documento escaneado nunca sale de "OCR pendiente"
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ocr-muy-lento-en-documentos-grandes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        OCR muy lento en documentos grandes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#memoria-en-escaneos-largos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Memoria en escaneos largos
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#carpetas-de-red-cortes-ficheros-bloqueados-y-documentos-que-no-terminan" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Carpetas de red: cortes, ficheros bloqueados y documentos que no terminan
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#detect_gpu_status-dice-gpu-no-activa-aunque-ya-la-instale-y-funciona" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>detect_gpu_status()</code> dice "GPU no activa" aunque ya la instalé y funciona
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#importerror-libglso1-al-usar-ocr-gpu-en-linuxdocker" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>ImportError: libGL.so.1</code> al usar <code>ocr-gpu</code> en Linux/Docker
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pip-install-av-falla-por-numballvmlite-en-python-314" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>pip install .[av]</code> falla por <code>numba</code>/<code>llvmlite</code> en Python 3.14
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scan-include-audio-video-falla-antes-de-escanear-nada" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>scan --include-audio-video</code> falla antes de escanear nada
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#un-xls-falla-con-libreoffice-is-required" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Un <code>.xls</code> falla con "LibreOffice is required"
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rutas-de-salida-muy-largas-o-error-de-ruta-en-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rutas de salida muy largas o error de ruta en Windows
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#zensical-build-strict-falla-por-links-rotos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>zensical build --strict</code> falla por links rotos
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../downloads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descarga Offline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../litellm_proxy_setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Desplegar un LiteLLM Proxy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../duplicados_por_contenido/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Duplicados por contenido (2.2)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../medir_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Medir la clasificación (2.6)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migracion_web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De la web integrada a doc_organize_web
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migracion_2_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De 1.x a 2.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../migracion_3_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hacia 3.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Funcionalidad
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Funcionalidad
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/revision_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Revisión y calidad de la clasificación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/publica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API pública y compatibilidad
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/formato_conversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formato del .json de conversión (2.17)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/llm_client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente único de IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/grounding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Respuestas fundamentadas (2.16)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clasificación semántica (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ai_bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/offline_site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación contra una referencia (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones de personas (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones de un documento (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ejemplos
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Ejemplos
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/validators-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/scanner-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/converter-convert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/dedup-resolve/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/cache-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/projects-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/scan-command/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/context-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contexto
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/export-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/ai-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/llm-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/diagnostics-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/decisions-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones y revisión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/evaluation-gold/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semántica
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/offline-site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/ai-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gasto de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#libgompso1-no-encontrado-en-linux-minimocontenedores" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>libgomp.so.1</code> no encontrado en Linux mínimo/contenedores
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#un-documento-escaneado-nunca-sale-de-ocr-pendiente" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Un documento escaneado nunca sale de "OCR pendiente"
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ocr-muy-lento-en-documentos-grandes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        OCR muy lento en documentos grandes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#memoria-en-escaneos-largos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Memoria en escaneos largos
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#carpetas-de-red-cortes-ficheros-bloqueados-y-documentos-que-no-terminan" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Carpetas de red: cortes, ficheros bloqueados y documentos que no terminan
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#detect_gpu_status-dice-gpu-no-activa-aunque-ya-la-instale-y-funciona" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>detect_gpu_status()</code> dice "GPU no activa" aunque ya la instalé y funciona
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#importerror-libglso1-al-usar-ocr-gpu-en-linuxdocker" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>ImportError: libGL.so.1</code> al usar <code>ocr-gpu</code> en Linux/Docker
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pip-install-av-falla-por-numballvmlite-en-python-314" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>pip install .[av]</code> falla por <code>numba</code>/<code>llvmlite</code> en Python 3.14
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scan-include-audio-video-falla-antes-de-escanear-nada" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>scan --include-audio-video</code> falla antes de escanear nada
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#un-xls-falla-con-libreoffice-is-required" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Un <code>.xls</code> falla con "LibreOffice is required"
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rutas-de-salida-muy-largas-o-error-de-ruta-en-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rutas de salida muy largas o error de ruta en Windows
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#zensical-build-strict-falla-por-links-rotos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>zensical build --strict</code> falla por links rotos
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="resolucion-de-problemas">Resolución de problemas<a class="headerlink" href="#resolucion-de-problemas" title="Permanent link">&para;</a></h1>
+<h2 id="libgompso1-no-encontrado-en-linux-minimocontenedores"><code>libgomp.so.1</code> no encontrado en Linux mínimo/contenedores<a class="headerlink" href="#libgompso1-no-encontrado-en-linux-minimocontenedores" title="Permanent link">&para;</a></h2>
+<p>RapidOCR (motor OCR por defecto, incluido en el núcleo) usa ONNX Runtime, que
+enlaza en tiempo de ejecución con <code>libgomp.so.1</code> (OpenMP de GCC). Las imágenes
+completas de Ubuntu/Debian ya lo incluyen, pero variantes <code>slim</code>/<code>alpine</code> o
+distros mínimas no. Instala el paquete del sistema:</p>
+<div class="highlight"><pre><span></span><code>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>libgomp1<span class="w">    </span><span class="c1"># Debian/Ubuntu</span>
+<span class="c1"># equivalente en otras distros: busca el paquete "libgomp" con tu gestor</span>
+</code></pre></div>
+<p>Ver también <a href="../installation/#nucleo-cli-y-libreria">Instalación → Núcleo (CLI)</a>.</p>
+<h2 id="un-documento-escaneado-nunca-sale-de-ocr-pendiente">Un documento escaneado nunca sale de "OCR pendiente"<a class="headerlink" href="#un-documento-escaneado-nunca-sale-de-ocr-pendiente" title="Permanent link">&para;</a></h2>
+<p><code>--use-ocr</code> reprocesa en la misma ejecución los documentos detectados como
+<code>ocr_required</code>. Si escaneaste sin <code>--use-ocr</code>, esos documentos quedan marcados
+<code>OCR_PENDING</code> en el caché — vuelve a ejecutar <code>scan</code> con <code>--use-ocr</code> (no hace
+falta re-escanear las carpetas de origen; el caché ya los tiene identificados).</p>
+<h2 id="ocr-muy-lento-en-documentos-grandes">OCR muy lento en documentos grandes<a class="headerlink" href="#ocr-muy-lento-en-documentos-grandes" title="Permanent link">&para;</a></h2>
+<p>El motor por defecto (RapidOCR) corre en CPU. Si tienes GPU disponible, instala
+el extra <code>ocr-gpu</code> y añade <code>--use-gpu</code> (junto con <code>--use-ocr</code>) para usar EasyOCR
+acelerado por CUDA.</p>
+<h2 id="memoria-en-escaneos-largos">Memoria en escaneos largos<a class="headerlink" href="#memoria-en-escaneos-largos" title="Permanent link">&para;</a></h2>
+<p>Un escaneo con OCR de cientos de documentos puede agotar la memoria de un proceso con límite, como un contenedor de
+6 GiB. Desde 1.1.0:</p>
+<ul>
+<li><strong>Por tramos</strong>: <code>ScanOptions(max_documents=N)</code> para el escaneo de forma ordenada tras N conversiones. Guarda la
+  caché y deja <code>stopped_reason="max_documents"</code> y <code>remaining</code> en el resumen. Lanza cada tramo en un proceso nuevo para
+  que el sistema recupere toda la memoria entre tramos (ver <a href="../../api/scan/#escaneos-por-tramos-max_documents-g38">Escaneo</a>).
+  Es la única medida que acota la memoria pase lo que pase dentro de Docling.</li>
+<li><strong>Liberación periódica</strong>: durante la conversión, cada 10 documentos se recogen los ciclos de referencias
+  (<code>gc.collect()</code>). En Linux con glibc, además, se devuelve al sistema la memoria libre del <em>heap</em> (<code>malloc_trim</code>). No
+  hay que configurarlo. Cuesta unos 40 ms por documento repartidos, porque un <code>gc.collect()</code> con los modelos de Docling
+  cargados tarda unos 0,35 s.</li>
+</ul>
+<p>Medidas de 1.1.0 con <code>tests/integration/test_scan_memory_growth.py</code>. Son documentos sintéticos: una quinta parte cada
+uno de PDF con texto, PDF escaneado, <code>.docx</code>, <code>.xlsx</code> y <code>.html</code>, todos con OCR. El RSS se mide cada 50 conversiones.</p>
+<table>
+<thead>
+<tr>
+<th>Entorno</th>
+<th>Liberación periódica</th>
+<th>RSS a las 50 conversiones</th>
+<th>Al terminar la primera pasada</th>
+<th>Final (tras el OCR)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux (Docker, Python 3.12, 200 documentos)</td>
+<td>no¹</td>
+<td>1 433 MiB</td>
+<td>1 512 MiB</td>
+<td>1 822 MiB</td>
+</tr>
+<tr>
+<td>Linux (Docker, Python 3.12, 200 documentos)</td>
+<td>sí (1.1.0)</td>
+<td>1 035 MiB</td>
+<td>1 037 MiB</td>
+<td>814 MiB</td>
+</tr>
+<tr>
+<td>Windows 11 (Python 3.14, 150 documentos)</td>
+<td>no (1.0.1)</td>
+<td>2 475 MiB</td>
+<td>2 988 MiB</td>
+<td>5 332 MiB</td>
+</tr>
+<tr>
+<td>Windows 11 (Python 3.14, 150 documentos)</td>
+<td>sí (1.1.0)</td>
+<td>2 310 MiB</td>
+<td>2 690 MiB</td>
+<td>3 042 MiB</td>
+</tr>
+</tbody>
+</table>
+<p>¹ El código de 1.1.0 antes de añadir la liberación, que en memoria se comporta como 1.0.1. Con la liberación, el
+escaneo de Linux tardó 91 s en lugar de 128 s; en Windows la primera pasada tardó unos 6 s más (24,7 s frente a 18,2 s).</p>
+<p>Lo que se vio al aislar cada causa:</p>
+<ul>
+<li>Los <code>.docx</code> (python-docx sobre lxml) y las imágenes de página del OCR (PIL/numpy) quedan en ciclos de referencias.
+  El recolector de Python se dispara por número de objetos, no por bytes, así que tarda en liberarlos. En Windows, sin
+  recolección explícita, un <code>.docx</code> dejaba unos 5 MiB y un PDF escaneado unos 40 MiB por documento. En Linux el <code>.docx</code>
+  crece en dientes de sierra y se estabiliza.</li>
+<li>En Windows, el pipeline PDF de Docling (modelo de <em>layout</em>) deja además unos 9 MiB por documento en memoria nativa.
+  No se libera con <code>gc.collect()</code>, ni con un hilo único, ni creando un convertidor nuevo. En Linux no aparece. El
+  remedio en Windows es partir el escaneo en tramos.</li>
+<li>El pico dentro de un documento crece poco con las páginas: un PDF escaneado de 40 páginas con OCR llegó a 2,9 GiB
+  (1 página: 1,6 GiB).</li>
+<li>Cargar los modelos cuesta alrededor de 1 GiB la primera vez (primera pasada y OCR por separado). Los de la primera
+  pasada se sueltan antes de cargar los del OCR.</li>
+</ul>
+<p>Con documentos sintéticos no se ha reproducido el agotamiento de 6 GiB que vio doc_organize_web con 521 documentos
+reales. Si vuelve a pasar, mide con tus documentos (<code>DOC_ORGANIZE_MEMORY_TEST=1</code>, ver el test) y usa <code>max_documents</code>.</p>
+<h2 id="carpetas-de-red-cortes-ficheros-bloqueados-y-documentos-que-no-terminan">Carpetas de red: cortes, ficheros bloqueados y documentos que no terminan<a class="headerlink" href="#carpetas-de-red-cortes-ficheros-bloqueados-y-documentos-que-no-terminan" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>ScanOptions(io_retries=3, io_retry_backoff_s=1.0)</code> repite listar, leer y hashear ante errores de E/S transitorios,
+  esperando 1 s, luego 2 s y luego 4 s. El fichero que agota los reintentos no aborta la carpeta: sale en los avisos
+  del evento <code>SCANNED</code>, en <code>ScanSummary.io_errors</code> y en el informe de errores, y no se da por eliminado.
+  <code>ScanCommand.deduplicate_streaming(io_retries=...)</code> hace lo mismo al buscar duplicados y al copiar (<code>mode="copy"</code>).</li>
+<li><code>ScanOptions(document_timeout_s=600)</code> deja en error el documento que tarde más de 10 minutos y sigue con el
+  siguiente.</li>
+<li><code>ScanOptions(reuse_unchanged_hashes=True)</code> no vuelve a leer los ficheros cuyo tamaño y fecha coinciden con la
+  caché, así que un escaneo incremental de una carpeta de red grande no la lee entera.</li>
+</ul>
+<p>Ver <a href="../../api/scan/#carpetas-de-red-io_retries-document_timeout_s-reuse_unchanged_hashes-g11">Escaneo</a>.</p>
+<h2 id="detect_gpu_status-dice-gpu-no-activa-aunque-ya-la-instale-y-funciona"><code>detect_gpu_status()</code> dice "GPU no activa" aunque ya la instalé y funciona<a class="headerlink" href="#detect_gpu_status-dice-gpu-no-activa-aunque-ya-la-instale-y-funciona" title="Permanent link">&para;</a></h2>
+<p>Primero, comprueba el estado real desde el mismo entorno donde corre
+doc_organize (no desde otra terminal/Python que tengas a mano):</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># reemplaza .venv por el entorno virtual real de tu instalación</span>
+.venv<span class="se">\S</span>cripts<span class="se">\p</span>ython<span class="w"> </span>-c<span class="w"> </span><span class="s2">"from doc_organize.utils.gpu_detector import detect_gpu_status; print(detect_gpu_status())"</span>
+</code></pre></div>
+<p><strong>Causa más común: <code>torch</code> CPU-only en el entorno del servidor.</strong>
+<code>pip install doc_organize[ocr-gpu]</code> (o <code>pip install torch</code> a secas) instala
+por defecto el build <strong>CPU-only</strong> de PyTorch — PyPI no publica los builds con
+CUDA bajo el nombre normal del paquete. Es fácil comprobarlo y confundirse
+porque <code>import torch</code> funciona igual de bien con o sin CUDA: solo
+<code>torch.cuda.is_available()</code> delata la diferencia.</p>
+<div class="highlight"><pre><span></span><code>.venv<span class="se">\S</span>cripts<span class="se">\p</span>ython<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import torch; print(torch.__version__, torch.version.cuda)"</span>
+</code></pre></div>
+<p>Si <code>torch.version.cuda</code> sale <code>None</code> (o la versión no lleva sufijo <code>+cuXXX</code>),
+reinstala <code>torch</code> en <strong>ese mismo entorno</strong> apuntando al índice de PyTorch (ver
+<a href="../installation/#aceleracion-gpu-para-ocr-opcional">Instalación → Aceleración GPU</a>
+para el comando exacto con la etiqueta CUDA correcta). Es habitual tener, sin
+darse cuenta, <code>torch</code> con CUDA instalado en <em>otro</em> Python del sistema (uno
+distinto al que ejecuta <code>doc_organize</code>) — comprobar <code>torch.cuda.is_available()</code>
+ahí no dice nada sobre el entorno real del proceso.</p>
+<p><strong>Causa secundaria: caché por proceso.</strong> <code>detect_gpu_status()</code>
+(<code>utils/gpu_detector.py</code>) cachea su resultado una vez por proceso servidor
+(<code>functools.lru_cache</code>), para no reimportar <code>torch</code> ni reinicializar CUDA en
+cada carga de página. Si acabas de arreglar el build de <code>torch</code> (o instalar
+drivers) con el proceso ya arrancado, reinícialo — el nuevo proceso vuelve a detectar el entorno
+desde cero. Un reinicio <strong>no</strong> soluciona la causa más común de arriba, solo
+esta.</p>
+<h2 id="importerror-libglso1-al-usar-ocr-gpu-en-linuxdocker"><code>ImportError: libGL.so.1</code> al usar <code>ocr-gpu</code> en Linux/Docker<a class="headerlink" href="#importerror-libglso1-al-usar-ocr-gpu-en-linuxdocker" title="Permanent link">&para;</a></h2>
+<p><code>opencv-python</code> (parte del extra <code>ocr-gpu</code>, necesario para EasyOCR) enlaza con
+librerías gráficas del sistema. En servidores o imágenes de contenedor sin
+entorno gráfico, <code>import cv2</code> falla con
+<code>libGL.so.1: cannot open shared object file</code>. Dos soluciones:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Opción 1: instalar la librería del sistema</span>
+apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>libgl1<span class="w">        </span><span class="c1"># Debian/Ubuntu</span>
+
+<span class="c1"># Opción 2: si no necesitas funciones de GUI de OpenCV</span>
+pip<span class="w"> </span>uninstall<span class="w"> </span>opencv-python
+pip<span class="w"> </span>install<span class="w"> </span>opencv-python-headless
+</code></pre></div>
+<p>Ver también <a href="../installation/#aceleracion-gpu-para-ocr-opcional">Instalación → Aceleración GPU</a>.</p>
+<h2 id="pip-install-av-falla-por-numballvmlite-en-python-314"><code>pip install .[av]</code> falla por <code>numba</code>/<code>llvmlite</code> en Python 3.14<a class="headerlink" href="#pip-install-av-falla-por-numballvmlite-en-python-314" title="Permanent link">&para;</a></h2>
+<p>El extra <code>[av]</code> arrastra Whisper (<code>docling[asr]</code>), y Whisper depende de
+<code>numba</code>/<code>llvmlite</code>. A fecha de esta revisión, esas dos librerías todavía no
+publican wheels precompilados para Python 3.14, así que <code>pip</code> falla al
+resolver la instalación en ese intérprete.</p>
+<p><strong>No es un bug de <code>doc_organize</code></strong> — revisa <code>src/doc_organize/utils/av_detector.py</code>:
+no importa ni depende de <code>numba</code> en ningún punto, solo comprueba
+<code>find_spec("whisper")</code> y <code>shutil.which("ffmpeg")</code>. Es un problema de
+resolución de dependencias de <code>pip</code>/Whisper en un intérprete todavía no
+soportado por esas librerías, no de la lógica de <code>doc_organize</code>.</p>
+<p>Soluciones (de entorno, no de código):</p>
+<ol>
+<li>Crea el entorno virtual con <strong>Python 3.12 o 3.13</strong> (doc_organize exige 3.12+) e
+   instala <code>[av]</code> ahí — el resto del proyecto no impone esta restricción, solo este extra.</li>
+<li>Si no necesitas transcribir audio/vídeo, no instales <code>[av]</code> ni actives
+   <code>--include-audio-video</code> (CLI) / la opción equivalente de doc_organize_web. El resto de
+   <code>doc_organize</code> (scan, convert, dedup, cache, OCR) funciona sin restricción
+   en Python 3.14.</li>
+</ol>
+<p>Ver también <a href="../installation/#formato-extendido-audiovideo-opcional">Instalación → Formato extendido: audio/vídeo</a>.</p>
+<h2 id="scan-include-audio-video-falla-antes-de-escanear-nada"><code>scan --include-audio-video</code> falla antes de escanear nada<a class="headerlink" href="#scan-include-audio-video-falla-antes-de-escanear-nada" title="Permanent link">&para;</a></h2>
+<p>Es el pre-check de <code>detect_av_status()</code> (<code>utils/av_detector.py</code>, mismo patrón
+que <code>detect_gpu_status()</code>): sin el backend de transcripción (extra <code>[av]</code>) o
+sin el binario <code>ffmpeg</code> en el <code>PATH</code>, la conversión de audio/vídeo fallaría
+garantizado en cada fichero — así que el CLI rechaza <code>--include-audio-video</code>
+entero, con un mensaje que dice exactamente qué falta, antes de tocar la
+caché. <code>.txt</code> no se ve afectado por este pre-check: se escanea siempre, sin
+depender de este flag ni del extra <code>[av]</code>. Instala lo que falte:</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>doc_organize<span class="o">[</span>av<span class="o">]</span>
+<span class="c1"># y verifica que 'ffmpeg' está en el PATH:</span>
+ffmpeg<span class="w"> </span>-version
+</code></pre></div>
+<p><code>detect_av_status()</code> devuelve el mismo diagnóstico para que una interfaz (p. ej.
+doc_organize_web) deshabilite la opción en vez de fallar al enviar el formulario.</p>
+<h2 id="un-xls-falla-con-libreoffice-is-required">Un <code>.xls</code> falla con "LibreOffice is required"<a class="headerlink" href="#un-xls-falla-con-libreoffice-is-required" title="Permanent link">&para;</a></h2>
+<p>Es el pre-check de <code>detect_office_status()</code> (<code>utils/office_detector.py</code>, mismo
+patrón que <code>detect_av_status()</code>/<code>detect_gpu_status()</code>): Docling necesita
+LibreOffice (binario <code>soffice</code>/<code>libreoffice</code>) en el <code>PATH</code> para convertir
+Excel legado (<code>.xls</code>) a <code>.xlsx</code> antes de parsearlo, y sin él esa conversión
+falla garantizado en cada fichero. A diferencia de audio/vídeo, <code>.xls</code> no es
+opt-in (se escanea siempre), así que <code>doc_organize</code> no bloquea el escaneo
+entero: corta la conversión de ese <code>.xls</code> concreto con el mensaje de qué
+instalar, sin gastar los reintentos automáticos ni llegar a invocar Docling.
+El resto de formatos (<code>.xlsx</code> incluido) no se ve afectado. Instala LibreOffice
+con el gestor de paquetes de tu sistema operativo (ver
+<a href="../installation/#excel-legado-xls-libreoffice-opcional">Instalación → Excel legado: LibreOffice</a>)
+y verifica con:</p>
+<div class="highlight"><pre><span></span><code>soffice<span class="w"> </span>--version
+</code></pre></div>
+<h2 id="rutas-de-salida-muy-largas-o-error-de-ruta-en-windows">Rutas de salida muy largas o error de ruta en Windows<a class="headerlink" href="#rutas-de-salida-muy-largas-o-error-de-ruta-en-windows" title="Permanent link">&para;</a></h2>
+<p><code>DocumentConverter</code> replica bajo <code>Conversión/</code> la jerarquía del documento
+<strong>relativa a la carpeta escaneada</strong> de la que cuelga (<code>resolve_output_paths</code>), no
+la ruta absoluta del disco de origen. Aun así, con carpetas de entrada muy
+anidadas o una carpeta de proyecto ya profunda, la ruta de salida puede acercarse
+al límite clásico de 260 caracteres de Windows. Escanea desde la carpeta más
+cercana a los documentos o crea el proyecto en una ruta corta.</p>
+<h2 id="zensical-build-strict-falla-por-links-rotos"><code>zensical build --strict</code> falla por links rotos<a class="headerlink" href="#zensical-build-strict-falla-por-links-rotos" title="Permanent link">&para;</a></h2>
+<p>Añadiste una página nueva a <code>docs/</code> sin registrarla en <code>nav</code> de <code>zensical.toml</code> (o
+al revés). <code>zensical build --strict</code> valida todos los enlaces internos — corrige el <code>nav</code>
+o la ruta del fichero referenciado.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT — doc_organize
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.sections","navigation.top","content.code.copy","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copiado al portapapeles","clipboard.copy":"Copiar al portapapeles","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 más en esta página","search.result.more.other":"# más en esta página","search.result.none":"No se encontraron documentos","search.result.one":"1 documento encontrado","search.result.other":"# documentos encontrados","search.result.placeholder":"Teclee para comenzar búsqueda","search.result.term.missing":"Falta","select.version":"Seleccionar versión"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+    
+  </body>
+</html>
