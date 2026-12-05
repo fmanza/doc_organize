@@ -304,8 +304,8 @@ class _ProgressTracker:
         try:
             self._callback(
                 ProgressEvent(
-                    operation=self._operation,  # type: ignore[arg-type]
-                    phase=self._phase,  # type: ignore[arg-type]
+                    operation=self._operation,
+                    phase=self._phase,
                     processed=self._processed,
                     total=self._total,
                     current=current if isinstance(current, str) else None,

@@ -697,7 +697,7 @@ class ContextBuilder:
                 DomainDocument(
                     source_path=document.source_path,
                     markdown_path=document.markdown_path,
-                    json_path=document.json_path,  # type: ignore[arg-type]  # leído: no es None
+                    json_path=document.json_path,  # leído: no es None
                     images_dir=document.images_dir,
                     source_sha256=document.source_sha256,
                     title=resolved_title,
@@ -775,8 +775,8 @@ class ContextBuilder:
             resolved_title, document_type = resolve_title_and_type(document, title)
             return domain_slug, DomainDocument(
                 source_path=document.source_path,
-                markdown_path=document.markdown_path,  # type: ignore[arg-type]  # leído: no es None
-                json_path=document.json_path,  # type: ignore[arg-type]
+                markdown_path=document.markdown_path,  # leído: no es None
+                json_path=document.json_path,
                 images_dir=document.images_dir,
                 source_sha256=document.source_sha256,
                 title=resolved_title,
