@@ -89,6 +89,7 @@ _EXPORTS: dict[str, str] = {
     # Cliente único de IA (2.0.0, G1)
     "LlmClient": "doc_organize.ai.llm_client",
     "ModelInfo": "doc_organize.ai.llm_client",  # 2.16.0, L-22
+    "TokenCount": "doc_organize.ai.llm_client",  # 3.0.0, G70
     # Respuestas fundamentadas y validación de citas (2.16.0, L-21)
     "MAX_QUOTE_CHARS": "doc_organize.ai.grounding",
     "Citation": "doc_organize.ai.grounding",
@@ -328,7 +329,7 @@ if TYPE_CHECKING:  # pragma: no cover - solo para analizadores estáticos (mypy,
         validate_citations,
     )
     from doc_organize.ai.litellm_usage_client import LiteLLMUsageClient
-    from doc_organize.ai.llm_client import LlmClient, LlmResult, ModelInfo
+    from doc_organize.ai.llm_client import LlmClient, LlmResult, ModelInfo, TokenCount
     from doc_organize.ai.prompts import PromptRegistry
     from doc_organize.ai.services import draft_taxonomy, render_prompt_preview
     from doc_organize.ai.settings import legacy_variables, settings_from_env

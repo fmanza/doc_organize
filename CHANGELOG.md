@@ -6,6 +6,18 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Added
+
+- **IA / recuento de tokens** (G70): `LlmClient.count_tokens(task, messages, *, tools=None, schema=None,
+  schema_name=None, call_endpoint=False)` devuelve un `TokenCount` (nuevo en `__all__`) con los tokens de entrada de la
+  petición según `POST /utils/token_counter` del LiteLLM Proxy. Lleva el modelo con el que contó el proxy
+  (`model_used`), el tokenizador (`tokenizer_type`), de dónde sale el recuento (`count_source`, `from_provider`) y lo
+  redactado. No llama al modelo ni gasta tokens. Los mensajes se redactan como en `complete_json`, y la clave va en la
+  cabecera. Con `call_endpoint=True` usa la API de recuento del proveedor si la tiene. **Nota para la web**: sustituye
+  la estimación por caracteres (3,5 por token) de la fase 13. Para comparar con la ventana (`model_info`) y detectar
+  truncados (`LlmUsage.prompt_tokens`) usa el recuento del proxy. Con un tokenizador de respaldo (un modelo local que el
+  proxy no conoce) el recuento sigue siendo aproximado.
+
 ### Changed
 
 - **Mantenimiento** (sin cambios funcionales ni de API): fuera 7 `type: ignore` que ya no silenciaban nada (`review_agent`,
