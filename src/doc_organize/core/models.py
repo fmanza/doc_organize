@@ -1934,11 +1934,12 @@ class TaxonomyTemplateSummary(BaseModel):
     )
 
 
-AiTask = Literal["classify", "enrich", "taxonomy_design", "agent", "embed", "dedup"]
+AiTask = Literal["classify", "enrich", "taxonomy_design", "agent", "embed", "dedup", "answer"]
 """Tareas del cliente único de IA (2.0.0, G1): clasificar ejes, enriquecer, diseñar la taxonomía, agentes, embeddings del
-contexto y (2.2.0) embeddings de la búsqueda de duplicados por contenido, con su propio modelo y clave."""
+contexto, (2.2.0) embeddings de la búsqueda de duplicados por contenido y (2.16.0) respuestas fundamentadas a preguntas
+sobre los documentos (`answer`, el chat de doc_organize_web), cada una con su propio modelo y clave."""
 
-AI_TASKS: Final[tuple[AiTask, ...]] = ("classify", "enrich", "taxonomy_design", "agent", "embed", "dedup")
+AI_TASKS: Final[tuple[AiTask, ...]] = ("classify", "enrich", "taxonomy_design", "agent", "embed", "dedup", "answer")
 
 #: Tareas que piden vectores a `/embeddings` (no `/chat/completions`).
 EMBEDDING_TASKS: Final[frozenset[AiTask]] = frozenset({"embed", "dedup"})
@@ -1946,7 +1947,9 @@ EMBEDDING_TASKS: Final[frozenset[AiTask]] = frozenset({"embed", "dedup"})
 
 #: Tope de tokens de la respuesta de cada tarea si no se configura otro (`TaskSettings.max_tokens`). Holgado para la
 #: respuesta normal (en CALIDAD_VD, `classify` da ~350 de mediana) y suficiente para cortar las que se desbocan.
-DEFAULT_MAX_TOKENS: dict[str, int] = {"classify": 1024, "enrich": 512, "taxonomy_design": 4096, "agent": 4096}
+#: `answer` (2.16.0): una cita de 300 caracteres son ~75-90 tokens; 2048 da para unas 8 afirmaciones con dos citas cada
+#: una sin reservar media ventana de un modelo de 8k (como haría 4096); quien necesite más lo sube con `max_tokens`.
+DEFAULT_MAX_TOKENS: dict[str, int] = {"classify": 1024, "enrich": 512, "taxonomy_design": 4096, "agent": 4096, "answer": 2048}
 
 
 def default_model_alias(task: AiTask) -> str:
@@ -1956,6 +1959,8 @@ def default_model_alias(task: AiTask) -> str:
     Example:
         >>> default_model_alias("taxonomy_design")
         'doc-organize-taxonomy-design'
+        >>> default_model_alias("answer")
+        'doc-organize-answer'
     """
     return f"doc-organize-{task.replace('_', '-')}"
 

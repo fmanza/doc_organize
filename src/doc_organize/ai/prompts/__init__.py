@@ -5,6 +5,10 @@ Cada prompt es un `.md` con front matter (`id`, `version`) y dos secciones, `## 
 `$nombre` (`string.Template`). El orden de las secciones da un **prefijo estable** (instrucciones, catálogo y perfil en
 `system`; ejemplos y documento en `user`) que el proveedor puede cachear entre documentos.
 
+`answer` (2.16.0) no trae prompt empaquetado: lo compone quien llama (doc_organize_web versiona el suyo) y
+`get("answer")` lanza `AiConfigurationError`, salvo que el proyecto tenga el suyo. Tampoco lo tienen las tareas de
+embeddings (`embed`, `dedup`), que no usan prompt.
+
 Un proyecto puede sustituir el de una tarea con `<raíz>/.doc_organize/prompts/<tarea>.md`. La procedencia (id, versión,
 origen y SHA-256 del texto) queda en `Context.ai_provenance`, para saber con qué prompt se clasificó cada contexto.
 """
@@ -28,6 +32,11 @@ PROJECT_PROMPTS_DIR = Path(".doc_organize") / "prompts"
 #: Nombre de un prompt: el de su fichero, sin rutas.
 _PROMPT_NAME = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
 _SECTION = re.compile(r"^## (system|user)\s*$", re.MULTILINE)
+#: Tareas sin prompt empaquetado porque lo compone quien llama, con la explicación para el error.
+_CALLER_PROMPTS: dict[str, str] = {
+    "answer": "la tarea 'answer' no trae prompt empaquetado: lo compone quien llama (p. ej. doc_organize_web) y se envía "
+    "con LlmClient.complete_json(schema=grounded_answer_schema(), parse=GroundedAnswer.model_validate)",
+}
 
 PromptSource = Literal["builtin", "project"]
 
@@ -101,8 +110,8 @@ class PromptRegistry:
         `get("agent", "taxonomy_agent")` lee `taxonomy_agent.md`).
 
         Raises:
-            AiConfigurationError: La tarea no existe, el nombre no es válido, no hay prompt o el fichero no tiene el
-                formato esperado.
+            AiConfigurationError: La tarea no existe, el nombre no es válido, no hay prompt (siempre en `answer` sin
+                prompt de proyecto: no hay uno empaquetado) o el fichero no tiene el formato esperado.
         """
         if task not in AI_TASKS:
             raise AiConfigurationError(f"Tarea de IA desconocida: '{task}'")
@@ -120,6 +129,8 @@ class PromptRegistry:
                 return _parse(task, candidate.read_text(encoding="utf-8"), "project")
         builtin = _BUILTIN_DIR / f"{name}.md"
         if not builtin.is_file():
+            if name in _CALLER_PROMPTS:
+                raise AiConfigurationError(f"Sin prompt '{name}': {_CALLER_PROMPTS[name]}")
             raise AiConfigurationError(f"La tarea '{task}' no tiene el prompt '{name}'")
         return _parse(task, builtin.read_text(encoding="utf-8"), "builtin")
 

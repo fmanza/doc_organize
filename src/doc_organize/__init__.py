@@ -88,6 +88,25 @@ _EXPORTS: dict[str, str] = {
     "check_environment": "doc_organize.diagnostics",
     # Cliente único de IA (2.0.0, G1)
     "LlmClient": "doc_organize.ai.llm_client",
+    "ModelInfo": "doc_organize.ai.llm_client",  # 2.16.0, L-22
+    # Respuestas fundamentadas y validación de citas (2.16.0, L-21)
+    "MAX_QUOTE_CHARS": "doc_organize.ai.grounding",
+    "Citation": "doc_organize.ai.grounding",
+    "CitationIssue": "doc_organize.ai.grounding",
+    "CitationReport": "doc_organize.ai.grounding",
+    "Claim": "doc_organize.ai.grounding",
+    "ClaimCheck": "doc_organize.ai.grounding",
+    "ClaimIssue": "doc_organize.ai.grounding",
+    "ClaimOutcome": "doc_organize.ai.grounding",
+    "GroundedAnswer": "doc_organize.ai.grounding",
+    "GroundedAnswerStatus": "doc_organize.ai.grounding",
+    "InvalidCitation": "doc_organize.ai.grounding",
+    "SourceKind": "doc_organize.ai.grounding",
+    "SourcePassage": "doc_organize.ai.grounding",
+    "fold_text": "doc_organize.ai.grounding",
+    "grounded_answer_schema": "doc_organize.ai.grounding",
+    "normalize_citation_text": "doc_organize.ai.grounding",
+    "validate_citations": "doc_organize.ai.grounding",
     # Agentes (2.0.0, G5)
     "AgentRunner": "doc_organize.ai.agents",
     "AgentTool": "doc_organize.ai.agents",
@@ -276,8 +295,27 @@ if TYPE_CHECKING:  # pragma: no cover - solo para analizadores estáticos (mypy,
     from doc_organize.ai.agents import AgentLimits, AgentRun, AgentRunner, AgentStep, AgentTool, AgentToolCall
     from doc_organize.ai.cache import AiResultCache, prune_ai_cache
     from doc_organize.ai.embeddings import EmbeddingIndexInfo, clear_embedding_index, embedding_index_info
+    from doc_organize.ai.grounding import (
+        MAX_QUOTE_CHARS,
+        Citation,
+        CitationIssue,
+        CitationReport,
+        Claim,
+        ClaimCheck,
+        ClaimIssue,
+        ClaimOutcome,
+        GroundedAnswer,
+        GroundedAnswerStatus,
+        InvalidCitation,
+        SourceKind,
+        SourcePassage,
+        fold_text,
+        grounded_answer_schema,
+        normalize_citation_text,
+        validate_citations,
+    )
     from doc_organize.ai.litellm_usage_client import LiteLLMUsageClient
-    from doc_organize.ai.llm_client import LlmClient, LlmResult
+    from doc_organize.ai.llm_client import LlmClient, LlmResult, ModelInfo
     from doc_organize.ai.prompts import PromptRegistry
     from doc_organize.ai.services import draft_taxonomy, render_prompt_preview
     from doc_organize.ai.settings import legacy_variables, settings_from_env

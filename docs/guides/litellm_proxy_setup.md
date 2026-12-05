@@ -118,11 +118,15 @@ Genera una virtual key con permiso de `chat/completions`:
 curl -X POST http://localhost:4000/key/generate \
   -H "Authorization: Bearer <tu LITELLM_MASTER_KEY>" \
   -H "Content-Type: application/json" \
-  -d '{"models": ["doc-organize-classify", "doc-organize-enrich", "doc-organize-taxonomy-design", "doc-organize-agent", "doc-organize-embed", "doc-organize-dedup"]}'
+  -d '{"models": ["doc-organize-classify", "doc-organize-enrich", "doc-organize-taxonomy-design", "doc-organize-agent", "doc-organize-embed", "doc-organize-dedup", "doc-organize-answer"]}'
 ```
 
 Incluye solo los alias de las tareas que vayas a usar. Si quieres atribuir presupuesto aparte por tarea, genera una
 key por tarea con su alias (`DOC_ORGANIZE_LITELLM_VIRTUAL_KEY_<TAREA>`, opcional).
+
+`LlmClient.model_info` (2.16.0) lee `GET /model/info` con la key de la tarea. Una virtual key puede llamarlo y solo ve
+los modelos que tiene permitidos. Si limitas sus rutas (`allowed_routes`), incluye `/model/info`: si no, el proxy
+responde 403 (`AiAuthError`).
 
 La respuesta incluye `"key": "sk-..."` — esa es la virtual key.
 
@@ -144,7 +148,7 @@ DOC_ORGANIZE_LITELLM_VIRTUAL_KEY=sk-...                        # la virtual key 
 ```
 
 Una tarea sin `MODEL_<TAREA>` usa el alias `doc-organize-<tarea>` (`doc-organize-classify`, `doc-organize-enrich`,
-`doc-organize-taxonomy-design`, `doc-organize-agent`, `doc-organize-embed`), que es lo que define
+`doc-organize-taxonomy-design`, `doc-organize-agent`, `doc-organize-embed`, `doc-organize-answer`), que es lo que define
 `config.yaml.example`: así el modelo se cambia en el proxy sin tocar doc_organize. Sin `BASE_URL`, `settings_from_env()` devuelve `None` (sin IA); con `BASE_URL` y sin
 `VIRTUAL_KEY`, `AiConfigurationError`.
 
@@ -152,6 +156,10 @@ La tarea `dedup` (2.2.0) es la excepción: solo se activa si defines `DOC_ORGANI
 `DOC_ORGANIZE_LITELLM_VIRTUAL_KEY_DEDUP`, y entonces usa el alias `doc-organize-dedup`). Sin ninguna de las dos,
 la búsqueda de [duplicados por contenido](duplicados_por_contenido.md) parecido lanza `AiConfigurationError`; no
 reutiliza el modelo de `embed`.
+
+La tarea `answer` (2.16.0) es la de las respuestas con citas del chat de doc_organize_web (`MODEL_ANSWER`,
+`VIRTUAL_KEY_ANSWER`). Tiene alias, `max_tokens` (2048) y timeout propios y no reutiliza `agent`. Ver
+[Respuestas fundamentadas](../api/grounding.md).
 
 Las variables de 1.x (`DOC_ORGANIZE_LITELLM_CLASSIFICATION_*`, `_TAXONOMY_CLASSIFICATION_*`, `_ENRICHMENT_*`,
 `_TAXONOMY_MANIFEST_DRAFT_*`) ya no se leen: si alguna está definida, `settings_from_env()` lanza

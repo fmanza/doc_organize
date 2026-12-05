@@ -263,9 +263,10 @@ def _check_av() -> EnvironmentCheck:
 
 
 #: Tareas de texto que se comprueban siempre que la IA esté configurada (con su alias recomendado si no tienen modelo);
-#: `agent`, `embed` y `dedup` (2.2.0) solo si tienen modelo propio (las de embeddings, con una petición a `/embeddings`).
+#: `agent`, `embed`, `dedup` (2.2.0) y `answer` (2.16.0) solo si tienen modelo propio (las de embeddings, con una
+#: petición a `/embeddings`).
 _CHECKED_TASKS: tuple[AiTask, ...] = ("classify", "enrich", "taxonomy_design")
-_OPTIONAL_TASKS: tuple[AiTask, ...] = ("agent", "embed", "dedup")
+_OPTIONAL_TASKS: tuple[AiTask, ...] = ("agent", "embed", "dedup", "answer")
 
 #: Prueba de corte del texto de `dedup` (2.2.0): dos textos con el mismo relleno largo y un final distinto. Si los
 #: vectores salen iguales, el modelo (o el proxy) no llegó al final: corta antes de unas `_PROBE_WORDS` palabras.
