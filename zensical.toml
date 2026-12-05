@@ -51,6 +51,7 @@ nav = [
     { "Escaneo (ScanCommand)" = "api/scan.md" },
     { "Scanner" = "api/scanner.md" },
     { "Converter" = "api/converter.md" },
+    { "Formato del .json de conversión (2.17)" = "api/formato_conversion.md" },
     { "Deduplicación" = "api/dedup.md" },
     { "Cache" = "api/cache.md" },
     { "Projects" = "api/projects.md" },

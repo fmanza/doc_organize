@@ -202,6 +202,19 @@ _EXPORTS: dict[str, str] = {
     "LiteLLMUsageConfig": "doc_organize.core.models",
     "DocumentProperties": "doc_organize.context.document_properties",
     "read_document_properties": "doc_organize.context.document_properties",
+    "count_pages": "doc_organize.context.document_properties",
+    # Formato de conversión 2 y pasajes citables (2.17.0, L-23…L-27)
+    "ConversionChunk": "doc_organize.context.conversion_document",
+    "ConversionDocument": "doc_organize.context.conversion_document",
+    "ConversionInfo": "doc_organize.context.conversion_document",
+    "ImageDescription": "doc_organize.context.conversion_document",
+    "PageInventory": "doc_organize.context.conversion_document",
+    "parse_conversion_document": "doc_organize.context.conversion_document",
+    "read_conversion_document": "doc_organize.context.conversion_document",
+    "Passage": "doc_organize.context.passages",
+    "PassageKind": "doc_organize.context.passages",
+    "PassageLocator": "doc_organize.context.passages",
+    "iter_passages": "doc_organize.context.passages",
     "LiteLLMUsageClient": "doc_organize.ai.litellm_usage_client",
     "draft_taxonomy": "doc_organize.ai.services",
     "render_prompt_preview": "doc_organize.ai.services",
@@ -322,8 +335,17 @@ if TYPE_CHECKING:  # pragma: no cover - solo para analizadores estáticos (mypy,
     from doc_organize.cache.cache_manager import CacheManager
     from doc_organize.context.context_builder import ContextBuilder
     from doc_organize.context.context_registry import ContextRegistry
+    from doc_organize.context.conversion_document import (
+        ConversionChunk,
+        ConversionDocument,
+        ConversionInfo,
+        ImageDescription,
+        PageInventory,
+        parse_conversion_document,
+        read_conversion_document,
+    )
     from doc_organize.context.decisions import DECISIONS_FILE, ClassificationDecisionStore, gold_from_decisions
-    from doc_organize.context.document_properties import DocumentProperties, read_document_properties
+    from doc_organize.context.document_properties import DocumentProperties, count_pages, read_document_properties
     from doc_organize.context.dry_run import DocumentChange, DryRunResult, dry_run_classify
     from doc_organize.context.evaluation import (
         AxisComparison,
@@ -345,6 +367,7 @@ if TYPE_CHECKING:  # pragma: no cover - solo para analizadores estáticos (mypy,
     from doc_organize.context.freshness import check_context_freshness
     from doc_organize.context.llms_txt import render_llms_txt
     from doc_organize.context.offline_site import OfflineIssue, OfflineSiteReport, SiteZipResult, check_site_offline, write_site_zip
+    from doc_organize.context.passages import Passage, PassageKind, PassageLocator, iter_passages
     from doc_organize.context.project_profile import PROJECT_PROFILE_FILE, compose_profile, compose_profile_text, parse_profile
     from doc_organize.context.reorganizer import Reorganizer, resolve_organized_paths
     from doc_organize.context.review_agent import (

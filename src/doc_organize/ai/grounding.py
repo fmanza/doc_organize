@@ -18,8 +18,10 @@ Reglas (`CitationIssue` y `ClaimIssue` dan el motivo de cada decisión):
    caracteres (`quote_too_long`) no vale. Excepción: una fuente `aggregate` (recuento, listado) no exige `quote`; si la
    trae, se comprueba igual.
 4. En una fuente `table`, la cita debe contener al menos una palabra de tres o más letras (`table_number_only`): un
-   número suelto («12,5 %», «12 kg») no dice de qué columna es. Provisional: exigir que esa palabra sea de la misma fila
-   o de la cabecera necesita la estructura de la tabla.
+   número suelto («12,5 %», «12 kg») no dice de qué columna es. Si la tabla está en Markdown (formato de conversión 2,
+   2.17.0), esa palabra debe ser de su cabecera o de la primera celda de una fila que abarca la cita
+   (`table_without_header_or_row`): «1.003,50 EUR» no dice qué es; «Personal | 1.003,50» o «Importe» sí. Una tabla que
+   no está en Markdown (tripletas de los `.json` anteriores) se queda con la primera regla.
 5. Una afirmación `documented` se apoya en fuentes `text`, `table` o `aggregate`. Si sus citas válidas son solo de
    `generated` (descripción automática de una imagen), pasa a `inference` (`generated_only`); si son solo de `index` o
    `repeated`, se retira (`index_or_repeated_only`); sin ninguna cita válida, se retira (`no_valid_citation`).
@@ -58,9 +60,12 @@ SourceKind = Literal["text", "table", "generated", "index", "repeated", "aggrega
 `index` (índice o tabla de contenidos), `repeated` (texto que se repite en el documento, como cabeceras y pies) y
 `aggregate` (recuento o listado que calcula quien llama)."""
 
-CitationIssue = Literal["unknown_source", "missing_quote", "empty_quote", "quote_too_long", "quote_not_found", "table_number_only"]
+CitationIssue = Literal[
+    "unknown_source", "missing_quote", "empty_quote", "quote_too_long", "quote_not_found", "table_number_only", "table_without_header_or_row"
+]
 """Por qué no vale una cita: fuente desconocida, sin cita, cita vacía, cita demasiado larga, cita que no está en su
-fuente, o número suelto en una tabla."""
+fuente, número suelto en una tabla, o cita de una tabla en Markdown sin palabras de su cabecera ni de la primera celda
+de su fila (2.17.0)."""
 
 ClaimIssue = Literal["no_valid_citation", "generated_only", "index_or_repeated_only"]
 """Por qué una afirmación `documented` se retira (sin cita válida; solo índice o texto repetido) o pasa a `inference`
@@ -77,6 +82,8 @@ _DOCUMENTED_KINDS: Final[frozenset[str]] = frozenset({"text", "table", "aggregat
 _SPACES: Final = re.compile(r"\s+")
 #: Palabra de tres o más letras (sin dígitos ni `_`): la que da sentido a un número en una tabla.
 _TABLE_WORD: Final = re.compile(r"[^\W\d_]{3,}")
+#: Separador de la cabecera de una tabla en Markdown (`| - | :--: |`).
+_TABLE_SEPARATOR: Final = re.compile(r"^\s*\|(\s*:?-+:?\s*\|)+\s*$")
 
 
 # --- Normalización ----------------------------------------------------------------------------------------------------
@@ -422,9 +429,72 @@ def _check_citation(citation: Citation, by_id: dict[str, SourcePassage], text_of
         return "quote_too_long"
     if folded not in text_of(passage):
         return "quote_not_found"
-    if passage.kind == "table" and _TABLE_WORD.search(folded) is None:
-        return "table_number_only"
+    if passage.kind == "table":
+        return _check_table_quote(folded, passage.text)
     return None
+
+
+def _table_lines(text: str) -> list[tuple[str, frozenset[str]]]:
+    """Líneas no vacías de una tabla, normalizadas, cada una con las palabras que dan sentido a un valor en ella: en
+    una fila de datos, las de su primera celda; en la cabecera, todas. Vacío si `text` no tiene una tabla en Markdown.
+
+    `" ".join` de las líneas normalizadas es exactamente `normalize_citation_text(text)`.
+    """
+    raw = [line for line in text.splitlines() if _SPACES.sub("", line)]
+    if not any(_TABLE_SEPARATOR.match(line) for line in raw):
+        return []
+    lines: list[tuple[str, frozenset[str]]] = []
+    for index, line in enumerate(raw):
+        stripped = line.strip()
+        context = ""
+        if stripped.startswith("|") and not _TABLE_SEPARATOR.match(stripped):
+            after = raw[index + 1 :]
+            block_rest = []
+            for following in after:
+                if not following.strip().startswith("|"):
+                    break
+                block_rest.append(following)
+            is_header = any(_TABLE_SEPARATOR.match(following) for following in block_rest) and not any(
+                _TABLE_SEPARATOR.match(previous) for previous in _block_before(raw, index)
+            )
+            context = stripped if is_header else stripped.strip("|").split("|", 1)[0]
+        lines.append((normalize_citation_text(line), frozenset(_TABLE_WORD.findall(normalize_citation_text(context)))))
+    return lines
+
+
+def _block_before(lines: list[str], index: int) -> list[str]:
+    """Líneas de tabla (`|…`) seguidas que preceden a `lines[index]`."""
+    block: list[str] = []
+    for previous in reversed(lines[:index]):
+        if not previous.strip().startswith("|"):
+            break
+        block.append(previous)
+    return block
+
+
+def _check_table_quote(folded_quote: str, table_text: str) -> CitationIssue | None:
+    """Regla 4: palabra de tres o más letras y, en una tabla en Markdown, de la cabecera o de la primera celda de una
+    fila que abarca la cita (en alguna de sus apariciones)."""
+    words = set(_TABLE_WORD.findall(folded_quote))
+    if not words:
+        return "table_number_only"
+    lines = _table_lines(table_text)
+    if not lines:
+        return None
+    spans: list[tuple[int, int, frozenset[str]]] = []
+    position = 0
+    for normalized, context in lines:
+        spans.append((position, position + len(normalized), context))
+        position += len(normalized) + 1
+    joined = " ".join(normalized for normalized, _ in lines)
+    start = joined.find(folded_quote)
+    while start != -1:
+        end = start + len(folded_quote)
+        allowed = set().union(*(context for line_start, line_end, context in spans if line_start < end and start < line_end))
+        if words & allowed:
+            return None
+        start = joined.find(folded_quote, start + 1)
+    return "table_without_header_or_row"
 
 
 __all__ = [

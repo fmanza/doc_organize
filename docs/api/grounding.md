@@ -78,6 +78,7 @@ cierta: no presentes el resultado como «respuesta verificada».
 | `quote` tiene como mucho `MAX_QUOTE_CHARS` (300) caracteres en NFC | `quote_too_long` |
 | `quote` aparece en el texto de su fuente tras `normalize_citation_text` | `quote_not_found` |
 | En una fuente `table`, la cita contiene al menos una palabra de tres o más letras | `table_number_only` |
+| En una fuente `table` en Markdown, esa palabra es de la cabecera o de la primera celda de una fila citada (2.17.0) | `table_without_header_or_row` |
 
 Por afirmación `documented`, según las fuentes de sus citas **válidas**:
 
@@ -97,9 +98,12 @@ válidas. Si se retira alguna afirmación de una respuesta `complete` o `partial
 - **Agregaciones**: una cita a una fuente `aggregate` (recuento, listado) no exige `quote`: si es `None` o está vacía,
   vale. Si trae una, se comprueba como las demás. Una agregación apoya una afirmación `documented`; si no lo hiciera,
   «hay 12 procedimientos» se retiraría siempre.
-- **Tablas (provisional)**: un número suelto («12,5 %», «12 kg», «| 2024 | 12 |») no dice de qué columna es. La regla
-  exige una palabra de tres o más letras («Total 12,5 %» vale), pero todavía no comprueba que sea de la misma fila o de
-  la cabecera: para eso hace falta la estructura de la tabla, que llegará con las tablas en Markdown de los fragmentos.
+- **Tablas**: un número suelto («12,5 %», «12 kg», «| 2024 | 12 |») no dice de qué columna es. La cita debe llevar
+  una palabra de tres o más letras («Total 12,5 %» vale). Desde 2.17.0, si el texto de la fuente es una tabla en
+  Markdown (línea separadora `| - | - |`, como la escribe el conversor en el formato 2), esa palabra tiene que ser de
+  la cabecera o de la primera celda de alguna fila que la cita abarca: «Personal | 1.003,50 EUR» vale; «1.003,50 EUR»,
+  no, porque «EUR» es la unidad y no dice de qué fila es (`table_without_header_or_row`). Un pasaje de tabla sin
+  Markdown (las tripletas de los `.json` anteriores) sigue con la regla de 2.16.0.
 - **Cita larga**: `Citation` no limita `quote`, para que una sola cita larga no invalide la respuesta entera al
   validarla con `GroundedAnswer`. La descarta `validate_citations`.
 

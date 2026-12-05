@@ -6,6 +6,114 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [2.17.0] - 2026-12-05
+
+### Added
+
+- **Conversión / `.json` versionado** (L-23): bloque `conversion` en la raíz con `format_version` (2), las versiones
+  de doc_organize, Docling y docling-core, `converted_at` (UTC ISO 8601) e `input_format`. Lleva también las opciones
+  efectivas:
+  - OCR: si se aplicó, el motor y si fue el segundo pase automático por `ocr_required`;
+  - descripción de imágenes: si se aplicó y con qué modelo;
+  - extracción de imágenes;
+  - modo de tablas.
+
+  Incluye además las notas de calidad de Docling (`confidence`, global y por página; `null` en vez de NaN), el
+  inventario de páginas en PDF e imágenes (`total`, `native_text`, `ocr`, `without_text`, `unknown`), el título del
+  propio documento (`document_title`; `title` sigue siendo el nombre del fichero) y `markdown_sha256`, la huella del
+  Markdown hermano. Ver [Formato del `.json` de conversión](docs/api/formato_conversion.md).
+- **Conversión / fragmentos con identidad** (L-24): cada fragmento lleva `id` (el `self_ref` de Docling de su primer
+  elemento) y `labels` (las etiquetas de Docling: `paragraph`, `table`, `list_item`, `picture`, `document_index`…).
+  `image_description_details` da cada descripción automática con su modelo y su imagen. `image_descriptions` sigue
+  siendo una lista de cadenas.
+- **Conversión / tablas legibles** (L-25): el texto de una tabla es Markdown con su fila de cabecera, generado desde
+  la estructura de Docling (`serializer_provider` de `HierarchicalChunker`). Una tabla de más de 3072 caracteres se
+  parte por filas y cada parte repite la cabecera (`table_part`/`table_parts`). Cada fragmento de tabla lleva
+  `table_ordinal`, la posición de la tabla en el Markdown del documento, y `sheet`, el nombre de la hoja en las hojas
+  de cálculo.
+- **Pasajes citables** (L-27): `iter_passages(document)` devuelve los `Passage` de un `ConversionDocument`. Cada uno
+  tiene tipo (`text`, `table`, `generated`, `index` o `repeated`), texto y un `PassageLocator` con la sección, el
+  ordinal, `page_numbers`, los `id` de sus fragmentos, la tabla y la hoja. Aplica las reglas del §8.1 del chat
+  documental de doc_organize_web que dependen solo del documento. Los umbrales son parámetros con los valores de la
+  web por defecto: `max_chars=3072`, `repeated_min_chars=30` y `repeated_min_count=5`. No carga Docling.
+- **`count_pages(path)`**: cuenta las páginas de un PDF con pypdfium2 bajo el cerrojo de PDFium del proceso, el mismo
+  que usa Docling. Devuelve `None` si no puede abrirlo. No carga Docling al importarse.
+- `parse_conversion_document` lee el formato 2 y los anteriores. `ConversionChunk` gana `id`, `labels`,
+  `page_numbers`, `captions`, `image_descriptions` (`ImageDescription`), `table_ordinal`, `sheet` e `is_table`.
+  `ConversionDocument` gana `document_title`, `conversion` (`ConversionInfo`, con `PageInventory`) y
+  `format_version`. Todo tiene valor por defecto y lo que un `.json` no trae queda en `None` o vacío.
+- `convert_document(ocr_trigger=)` (*keyword-only*): `OCRScheduler` pasa `"ocr_required"` para que el `.json` registre
+  el pase automático.
+- Nombres nuevos en `doc_organize.__all__`: `ConversionChunk`, `ConversionDocument`, `ConversionInfo`,
+  `ImageDescription`, `PageInventory`, `parse_conversion_document`, `read_conversion_document`, `Passage`,
+  `PassageKind`, `PassageLocator`, `iter_passages` y `count_pages`.
+
+### Changed
+
+- **IA / `validate_citations`**: la regla de tablas deja de ser provisional. En un pasaje `table` en Markdown, la cita
+  debe llevar una palabra de la cabecera o de la primera celda de una fila citada; si no, motivo
+  `table_without_header_or_row` (nuevo valor de `CitationIssue`).
+- **Dependencias**: `docling[rapidocr]>=2.156.0` (antes `>=2.0.0`; también en el extra `av`) y `docling-core>=2.109.0`,
+  que pasa a declararse porque se importa directamente. Con la cota anterior, pip podía instalar docling 2.146 o
+  anterior junto a docling-core 2.106 o posterior. Esa mezcla incumple el contrato de espacios de los grupos en línea y
+  pega palabras con formato en DOCX y HTML («negritatexto»). Además se ganan los títulos con texto rico en el troceado,
+  los arreglos del backend de Excel y el cerrojo de PDFium en los backends de Office.
+  - El Markdown y los fragmentos de un mismo documento pueden cambiar respecto a una conversión anterior: espacios en
+    línea, notas al pie, lenguaje de los bloques de código y sangría de listas.
+  - El esquema de `DoclingDocument` pasa a 1.12. La librería no guarda `DoclingDocument`, solo Markdown y su `.json`.
+- **Descripciones automáticas de imagen fuera del texto** (G57): ya no van en `text` de los fragmentos, ni por tanto
+  en `ConversionDocument.text`, que leen las reglas y la clasificación. En el Markdown van como cita rotulada:
+  `> [Descripción automática de imagen · <modelo>] …`. Una imagen sin pie conserva su fragmento, con `text` vacío.
+- **Tablas en Markdown en vez de tripletas** `fila, columna = valor` en el `text` de los fragmentos. Las tablas
+  enormes salen en varios fragmentos.
+- **Referencias de imagen POSIX** (L-26, G59): el Markdown usa `/` en las referencias a `img/<stem>/…`, también en
+  Windows.
+
+Todo esto afecta solo a lo que se convierta a partir de esta versión. Los `.json` anteriores no se reescriben y se
+siguen leyendo.
+
+### Nota para doc_organize_web
+
+Resuelve **G53** (inventario de páginas), **G54** (`.json` versionado), **G55** (fragmentos con identidad y tipo),
+**G56** (tablas en Markdown con cabecera y nombre de hoja), **G57** (descripciones separadas), **G59** (referencias
+POSIX), **G62** (pasajes con localizador), **G67** (`count_pages` con el cerrojo dentro de la librería) y **G68**
+(`table_ordinal` y `markdown_sha256`). G69, `document_title`, va en el bloque `conversion`. Las tareas son L-23…L-27.
+
+- **`format_version` nuevo.** Un `.json` con `conversion.format_version >= 2` trae todo lo anterior. Sin bloque
+  `conversion` es del formato 1, anterior a 2.17.0, y la web debe mantener sus rodeos para él:
+  - tablas tomadas del Markdown;
+  - ordinal más huella como identificador;
+  - heurísticas de tipo;
+  - `pages.py`.
+
+  `conversion.doc_organize` y `conversion.format_version` mantienen los nombres que ya lee `conversion_json.py`.
+- **La web 3.9.0 lee el formato 2 sin cambios.** Las claves y los tipos que lee no cambian:
+  - `text`, `headings` y `captions` son cadenas, y `page_numbers` son enteros;
+  - `image_descriptions` sigue siendo una lista de cadenas, no de objetos, porque `_strings` descartaría los objetos;
+  - quitar de `text` las descripciones ya no hace nada, porque ya no están ahí.
+
+  Lo que pierde la 3.9.0 hasta que use lo nuevo: una tabla en Markdown no casa con `triplets()`, así que se indexa como
+  pasaje `text` y se puede unir a sus vecinos. Para recuperar el pasaje `table`, la web debe usar `labels` o
+  `iter_passages` cuando `format_version >= 2`.
+- **`count_pages`** sustituye a `integrations/doc_organize/pages.py`. Ya no hace falta importar
+  `docling.utils.locks`.
+- **Validación de citas en tablas** (§9.2.6). En un pasaje `table` en Markdown, `validate_citations` exige además que la
+  cita lleve una palabra de la cabecera o de la primera celda de una fila que abarca; si no, la descarta con el motivo
+  nuevo `table_without_header_or_row` (nuevo valor de `CitationIssue`). Los pasajes de tabla en tripletas siguen con
+  la regla de 2.16.0. Si la web compara los motivos con una lista cerrada, debe añadir el nuevo.
+- **Coste**, medido sobre el conjunto sintético: PDF nativo, escaneado y mixto, DOCX con tabla, XLSX con dos hojas,
+  PPTX e imagen; 11 conversiones, con y sin OCR, mediana de 3 repeticiones tras calentar los modelos.
+  - Tiempo: 41,7 s → 36,4 s. No sube; la diferencia es ruido.
+  - Markdown: 8 018 → 8 018 bytes.
+  - `.json`: 13 211 → 28 339 bytes. Sube un 114 % porque estos documentos son diminutos (entre 0,2 y 3 kB) y el
+    aumento es fijo: unos 0,6 kB del bloque `conversion` por documento, más unos 0,4 kB por página de
+    `confidence.pages` en PDF e imágenes.
+  - En el corpus del §2.5, con unos 130 kB por `.json`, el aumento es de un 1–2 %. Las tablas en Markdown ocupan
+    menos que las tripletas: el `.json` del DOCX con tabla baja de 3 228 a 3 086 bytes aunque lleva el bloque.
+- **Texto alternativo de imágenes.** Docling reciente, desde 2.156 en Excel, pone en `meta.description` texto escrito
+  por el autor. Solo se separa del `text` y se rotula como descripción automática lo que describe el modelo cuando se
+  aplicó la descripción de imágenes (`options.picture_description.enabled`).
+
 ## [2.16.0] - 2026-12-05
 
 ### Added

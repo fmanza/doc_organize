@@ -22,7 +22,8 @@ instalables desde fuera.
 
 | Versión | Python | Dependencias clave | Estado |
 |---|---|---|---|
-| 2.16.0 | `>=3.12` | Mismas dependencias que 2.15.2. API ampliada sin cambios incompatibles: tarea de IA `answer`, `doc_organize.ai.grounding` (`GroundedAnswer`, `validate_citations`…) y `LlmClient.model_info` | ✅ Activa |
+| 2.17.0 | `>=3.12` | `docling[rapidocr]>=2.156.0` (antes `>=2.0.0`) y `docling-core>=2.109.0` (nueva declaración explícita). API ampliada sin cambios incompatibles: formato de conversión 2 (bloque `conversion`, `ConversionChunk`, `iter_passages`, `count_pages`). **Cambio de comportamiento**: en lo que se convierta desde esta versión, las tablas van en Markdown y las descripciones automáticas fuera de `text`; `validate_citations` exige cabecera o fila en citas a tablas en Markdown | ✅ Activa |
+| 2.16.0 | `>=3.12` | Mismas dependencias que 2.15.2. API ampliada sin cambios incompatibles: tarea de IA `answer`, `doc_organize.ai.grounding` (`GroundedAnswer`, `validate_citations`…) y `LlmClient.model_info` | ❌ EOL |
 | 2.15.2 | `>=3.12` | Mismas dependencias y API que 2.15.1. Corrección: el revisor (`ReviewAgent`) acepta claves de documento en otra forma Unicode (NFC/NFD) | ❌ EOL |
 | 2.15.1 | `>=3.12` | Mismas dependencias y API que 2.15.0. **Cambio de comportamiento**: los PDF e imágenes con alguna página sin texto nativo (PDF mixtos) pasan por OCR en el escaneo con OCR; los ya guardados en caché como `success` no se reprocesan hasta que cambien o se fuerce el reescaneo | ❌ EOL |
 | 2.15.0 | `>=3.12` | Mismas dependencias y API que 2.14.0. **Cambio de comportamiento**: el Excel de la caché tiene cinco columnas más al final (tamaño, tipo MIME, fecha de creación, permisos y propietario); `ia-iso42001` cambia palabras clave de `impacto` y `ficha-modelo` sin cambiar slugs, y un contexto construido con ella clasifica distinto al reconstruirlo | ❌ EOL |
