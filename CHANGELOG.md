@@ -6,6 +6,11 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Changed
+
+- **Mantenimiento** (sin cambios funcionales ni de API): fuera 7 `type: ignore` que ya no silenciaban nada (`review_agent`,
+  `context_builder`, `scan_command`) y `dict` tipado en `litellm_usage_client`. mypy activa `warn_unused_ignores`.
+
 ## [2.17.0] - 2026-12-05
 
 ### Added

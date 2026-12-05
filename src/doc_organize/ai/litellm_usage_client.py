@@ -10,6 +10,7 @@ import os
 import re
 
 from datetime import UTC, date, datetime, timedelta
+from typing import Any
 
 import httpx
 
@@ -48,7 +49,7 @@ def _parse_duration(value: object) -> timedelta | None:
     return timedelta(**{_DURATION_UNITS[match.group(2)]: int(match.group(1))})
 
 
-def _period_start(info: dict, today: str) -> str:
+def _period_start(info: dict[str, Any], today: str) -> str:
     """Desde cuándo cuenta el gasto acumulado de `/key/info` (2.5.0): el último reinicio del presupuesto
     (`budget_reset_at - budget_duration`) o, si la clave no lo reinicia o no se entiende su duración, su creación
     (`created_at`); sin fechas, hoy (como hasta 2.4.x)."""

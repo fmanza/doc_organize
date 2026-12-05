@@ -279,7 +279,7 @@ class _ReviewTools:
         try:
             proposal = ReviewProposal(
                 document_key=key,
-                action=arguments.get("action"),  # type: ignore[arg-type]  # lo valida el modelo
+                action=arguments.get("action"),  # lo valida el modelo
                 axes=axes,
                 rationale=str(arguments.get("rationale") or "")[:1000],
                 evidence=str(arguments["evidence"])[:500] if arguments.get("evidence") else None,
@@ -465,7 +465,7 @@ def _axis_findings(axis: TaxonomyAxis, stats: AxisAudit) -> list[AuditFinding]:
         ("unverified_evidence", stats.unverified_evidence, "citas de la IA que no aparecen en el documento"),
     ):
         if count:
-            findings.append(AuditFinding(kind=kind, axis=axis.key, count=count, message=f"Eje {axis.key}: {count} {text} (ver la cola de revisión)"))  # type: ignore[arg-type]
+            findings.append(AuditFinding(kind=kind, axis=axis.key, count=count, message=f"Eje {axis.key}: {count} {text} (ver la cola de revisión)"))
     return findings
 
 
