@@ -6,6 +6,8 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-07
+
 ### Added
 
 - **Conversión / marcadores de página** (G58): `ScanOptions.page_markers: bool = False` y `page_markers: bool = False`
