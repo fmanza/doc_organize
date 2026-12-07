@@ -48,3 +48,17 @@ un PR aparte, como en 2.16.0 y 3.0.0.
 - Contra el proxy local (pendiente, ver AUDIT_CODE): `stream_text` con `doc-organize-classify` (Ollama), dónde llega el
   uso y el valor de `x-litellm-model-name`, con y sin streaming.
 - En doc_organize_web: la fase 15 del chat con `stream_text` y `aclosing`, cancelando a mitad desde el navegador.
+
+## Nota del 2026-12-07: verificación contra el proxy en marcha
+
+Hecha con LiteLLM Proxy 1.110.1, Ollama (`qwen2.5-coder:14b`, `qwen3.5:9b`, alias `doc-organize-enrich`) y GitHub
+Copilot (`bench-answer-copilot` → `github_copilot/gpt-4.1`). Resuelve lo «pendiente de verificar»: los dos aceptan
+`stream_options`, el uso llega en un fragmento aparte al final y `x-litellm-model-name` trae el despliegue con su
+proveedor. Dos hallazgos:
+
+- **Ollama informa `finish_reason: "stop"` aunque corte por `max_tokens`** (Copilot informa `"length"`). Con G71, una
+  respuesta cortada que no es JSON provocaba el reintento y acababa en `AiStructuredOutputUnsupportedError`. Corregido
+  en este mismo PR: cuenta como corte que `completion_tokens` llegue a `max_tokens` (`_finish_reason`), en
+  `complete_json` y en `LlmStreamEnd.finish_reason`. Cuatro tests nuevos.
+- **Razonamiento**: `qwen3.5:9b` emite `delta.reasoning_content`, que `stream_text` no entrega. Documentado como límite;
+  un evento `LlmReasoningDelta` sería una MINOR aparte, solo si la web lo quiere.

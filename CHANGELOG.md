@@ -22,8 +22,12 @@ releases publicados antes de esa versión).
   más de `chunk_timeout_s` sin ninguna línea (`None` = el timeout de la tarea; los `: ping` cuentan) →
   `AiConnectionError`. Cancelar la tarea que itera cierra la respuesta y la conexión; para salir con `break`, iterar
   dentro de `contextlib.aclosing(...)`. `ValueError` con `messages` vacío, `max_tokens < 1` o `chunk_timeout_s` no
-  positivo o no finito. Formato SSE verificado en el código de LiteLLM Proxy 1.110.1; **pendiente de verificar** contra
-  un proxy en marcha si cada proveedor acepta `stream_options` y en qué fragmento llega el uso.
+  positivo o no finito. Formato SSE verificado en el código de LiteLLM Proxy 1.110.1 y contra un proxy en marcha
+  (Ollama y GitHub Copilot): los dos aceptan `stream_options`, el uso llega en un fragmento aparte al final y
+  `x-litellm-model-name` trae el despliegue (`ollama_chat/…`, `github_copilot/…`). Ollama informa `finish_reason:
+  "stop"` aunque corte por `max_tokens`: `finish_reason` es `"length"` también si `completion_tokens` llega a
+  `max_tokens`. Límite: el razonamiento de los modelos que lo emiten (`delta.reasoning_content`, p. ej. `qwen3.5:9b`)
+  no se entrega; con `max_tokens` bajo el stream puede terminar sin texto.
   `AiHttpClientBase._stream` (interno) abre la respuesta sin leer el cuerpo con las mismas esperas y errores que
   `_request`.
 - **IA / salida estructurada ignorada** (G71): si el modelo responde con texto que no es JSON (acepta `json_schema` y lo
@@ -31,8 +35,9 @@ releases publicados antes de esa versión).
   `system` iniciales) y recuerda el modelo para la sesión: sus llamadas siguientes van directas, con una sola petición.
   Si sigue sin ser JSON, lanza `AiStructuredOutputUnsupportedError(message, *, task, model)`, subclase de
   `AiResponseError` y sin el contenido de la respuesta. No se repite si la respuesta se cortó por `max_tokens`
-  (`finish_reason == "length"`), si no tiene formato de chat o si es JSON que no pasa `parse`: siguen siendo
-  `AiResponseError`, como antes. Una respuesta que es entera un bloque de código Markdown (` ```json … ``` `) se acepta
+  (`finish_reason == "length"` o, como Ollama informa `stop` aunque corte, `completion_tokens` igual a
+  `max_tokens`), si no tiene formato de chat o si es JSON que no pasa `parse`: siguen siendo `AiResponseError`, como
+  antes. Una respuesta que es entera un bloque de código Markdown (` ```json … ``` `) se acepta
   como JSON. Campo nuevo `LlmResult.schema_in_prompt: bool = False`. `count_tokens(schema=…)` cuenta el mensaje del
   sistema para los modelos recordados. `AiResponseError` y `AiStructuredOutputUnsupportedError` entran en
   `doc_organize.__all__`.

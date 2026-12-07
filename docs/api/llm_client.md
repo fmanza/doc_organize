@@ -231,8 +231,9 @@ Algunos modelos aceptan `json_schema` sin protestar y responden igualmente en Ma
 
 Cuándo **no** se repite:
 
-- La respuesta se cortó por `max_tokens` (`finish_reason == "length"`): `AiResponseError`, sin repetir ni recordar el
-  modelo. Repetir con el esquema no lo arregla, y un `max_tokens` corto no debe marcar como incompatible a un modelo que
+- La respuesta se cortó por `max_tokens`: `AiResponseError`, sin repetir ni recordar el modelo. Cuenta como corte
+  `finish_reason == "length"` y también que `completion_tokens` llegue a `max_tokens`, porque Ollama informa `stop`
+  aunque corte (ver la verificación de abajo). Repetir con el esquema no lo arregla, y un `max_tokens` corto no debe marcar como incompatible a un modelo que
   sí cumple.
 - La respuesta no tiene el formato de chat (sin `choices`, `message` o `content` de texto): `AiResponseError`, como
   antes.
@@ -313,9 +314,20 @@ Lo verificado en el código de LiteLLM Proxy **1.110.1** (la versión de `deploy
 | L6 | Reescribe el `model` de cada fragmento al alias pedido; el modelo real va en la cabecera `x-litellm-model-name` |
 | L7 | Las cabeceras del stream se resuelven tras esperar el primer fragmento |
 
-**PENDIENTE DE VERIFICAR** contra un proxy en marcha: si cada proveedor acepta `stream_options` (Ollama, otros), en qué
-fragmento llega el uso (con `choices: []` o pegado al último; se toma el último que llegue) y el valor real de
-`x-litellm-model-name`.
+**Verificado contra un proxy en marcha** (LiteLLM Proxy 1.110.1, 2026-12-07) con Ollama (`qwen2.5-coder:14b`,
+`qwen3.5:9b` y el alias `doc-organize-enrich`) y GitHub Copilot (alias `bench-answer-copilot` →
+`github_copilot/gpt-4.1`):
+
+| Punto | Resultado |
+|---|---|
+| `stream_options` | Lo aceptan los dos proveedores (200, sin la repetición sin él) |
+| Fragmento del uso | El último antes de `[DONE]`, aparte: `choices: []` y después del que trae `finish_reason` |
+| `x-litellm-model-name` | El despliegue con su proveedor: `ollama_chat/qwen2.5-coder:14b`, `github_copilot/gpt-4.1`. El campo `model` (`served_model`) trae el alias. Igual con y sin stream |
+| Corte por `max_tokens` | Copilot informa `finish_reason: "length"`; Ollama, `"stop"`. Por eso `stream_text` y `complete_json` cuentan como corte que `completion_tokens` llegue a `max_tokens`: entonces `LlmStreamEnd.finish_reason` es `"length"` |
+| Modelos de razonamiento (Ollama `qwen3.5:9b`) | El razonamiento llega en `delta.reasoning_content`, que `stream_text` no entrega: solo `content`. Con un `max_tokens` bajo, todo se va en razonamiento y el stream termina sin ningún `LlmTextDelta` y con `text` vacío |
+
+Límites que quedan: sin `max_tokens` (el de la tarea es `None` si se configura así) no se puede detectar un corte que
+el proveedor informe como `stop`; y para streaming conviene un modelo sin razonamiento o un `max_tokens` holgado.
 
 #### Modelo del despliegue (3.1.0)
 
