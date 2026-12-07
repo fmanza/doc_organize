@@ -2,11 +2,13 @@
 
 import json
 
+from datetime import UTC, datetime
+
 import pytest
 
 from doc_organize.core.exceptions import InvalidPathError, ScannedFolderInUseError, ScannedFolderNotFoundError
 from doc_organize.core.models import Project
-from doc_organize.projects import ScannedFoldersStore
+from doc_organize.projects import ScannedFoldersStore, scanned_folders_store
 
 
 def _project(tmp_path) -> Project:
@@ -136,3 +138,28 @@ async def test_list_folders_orders_most_recent_first(tmp_path) -> None:
 
     folders = await store.list_folders(project)
     assert [f.path for f in folders] == [str(newer.resolve()), str(older.resolve())]
+
+
+@pytest.mark.asyncio
+async def test_list_folders_breaks_timestamp_ties_by_insertion_order(tmp_path, monkeypatch) -> None:
+    """Dos altas en el mismo tic del reloj (frecuente en Windows) tienen la misma `added_at`: va primero la última."""
+    frozen = datetime(2026, 12, 7, 12, 0, tzinfo=UTC)
+
+    class _FrozenDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return frozen
+
+    monkeypatch.setattr(scanned_folders_store, "datetime", _FrozenDatetime)
+    project = _project(tmp_path)
+    names = ["primera", "segunda", "tercera"]
+    for name in names:
+        (tmp_path / name).mkdir()
+    store = ScannedFoldersStore()
+
+    for name in names:
+        await store.add_folder(project, str(tmp_path / name))
+
+    folders = await store.list_folders(project)
+    assert len({f.added_at for f in folders}) == 1
+    assert [f.path for f in folders] == [str((tmp_path / name).resolve()) for name in reversed(names)]
