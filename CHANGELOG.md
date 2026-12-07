@@ -8,6 +8,18 @@ releases publicados antes de esa versión).
 
 ### Added
 
+- **Caché / exclusiones** (G47): `CacheExclusions` (nuevo en `doc_organize.__all__` y en `doc_organize.cache`), las
+  exclusiones de un escaneo aplicadas a la caché. `CacheExclusions.build(*, roots=(), exclude_paths=(),
+  ignore_patterns=())` resuelve y valida como `ScanOptions`; `covers(file_path) -> bool` sigue exactamente el criterio
+  del escaneo (`EntryFilter.covers_cached`, comprobado con un test); `empty`. **Nota para la web**: `covers` sustituye
+  a `PathFilter` (su copia del criterio). `CacheManager.count_entries`, `load_cache_page`, `list_mime_types` y
+  `list_subfolders` aceptan `exclude: CacheExclusions | None = None` (solo por nombre; también en solo lectura): lo
+  filtra SQLite sin leer la caché entera, con un coste por entrada que no depende de cuántas rutas haya excluidas
+  (100 000 entradas en menos de 1 s). `CacheManager.delete_excluded(exclude) -> list[str]` y
+  `delete_entries(paths) -> list[str]` borran las entradas cubiertas o por ruta exacta, en una transacción, y
+  devuelven las rutas borradas, ordenadas; `CacheError` en solo lectura, y unas exclusiones vacías no borran nada.
+  Solo tocan `cache.db`: las salidas en disco se borran con `resolve_output_paths` y `resolve_images_dir` (receta en
+  la referencia de la caché).
 - **IA / streaming de texto** (G66): `LlmClient.stream_text(task, messages, *, max_tokens=None, temperature=0.0,
   chunk_timeout_s=None, on_redacted=None) -> AsyncGenerator[LlmStreamEvent, None]`. Entrega varios
   `LlmTextDelta(text, kind="delta")` y, al terminar bien, un `LlmStreamEnd(task, model, text, usage, finish_reason,

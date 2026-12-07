@@ -145,6 +145,8 @@ WEB_NAMES = (
     "LlmStreamEnd",
     "LlmStreamEvent",
     "LlmUsage",
+    # 3.2.0: exclusiones en la caché (G47)
+    "CacheExclusions",
 )
 
 

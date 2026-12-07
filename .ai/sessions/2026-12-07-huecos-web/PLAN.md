@@ -249,6 +249,12 @@ class CacheExclusions:
   - El filtro lo hace SQLite con una función `py_excluded(file_path, spec)`. `spec` es el JSON de las exclusiones y va
     como parámetro, sin texto del llamador en el SQL; se analiza una sola vez (`lru_cache`). Va como parámetro y no
     como una función registrada en cada consulta para que dos consultas a la vez en la misma conexión no se pisen.
+
+    > **Nota (2026-12-07, IMPLEMENT de 3.2.0)**: en vez del JSON, el parámetro es una **ficha** corta de las exclusiones,
+    > registradas en el `CacheManager` mientras dura la consulta (con un contador, por si dos consultas usan las mismas).
+    > SQLite convierte el parámetro de texto en cada fila, y el `lru_cache` tendría que calcular su hash también en cada
+    > fila: con muchas rutas excluidas, el coste sería de filas × tamaño de las exclusiones. Se mantiene lo que pedía el
+    > PLAN: sin texto del llamador en el SQL, y dos consultas a la vez no se pisan. Ver AUDIT_CODE_3_2_0.md.
   - `delete_entries(paths: Iterable[str]) -> list[str]` borra por ruta exacta y devuelve, ordenadas, las que existían.
   - `delete_excluded(exclude: CacheExclusions) -> list[str]` borra las entradas cubiertas y las devuelve ordenadas. El
     SELECT y el DELETE van en una sola transacción, sin `RETURNING` (que exige SQLite 3.35).

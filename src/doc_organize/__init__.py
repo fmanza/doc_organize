@@ -21,6 +21,7 @@ except PackageNotFoundError:  # pragma: no cover - solo al ejecutar desde el ár
 _EXPORTS: dict[str, str] = {
     # Puntos de entrada
     "CacheManager": "doc_organize.cache.cache_manager",
+    "CacheExclusions": "doc_organize.cache.exclusions",  # 3.2.0, G47
     "DocumentConverter": "doc_organize.converter.converter",
     "OCRScheduler": "doc_organize.converter.ocr_scheduler",
     "DeduplicationManager": "doc_organize.dedup.deduplication",
@@ -350,6 +351,7 @@ if TYPE_CHECKING:  # pragma: no cover - solo para analizadores estáticos (mypy,
     from doc_organize.ai.services import draft_taxonomy, render_prompt_preview
     from doc_organize.ai.settings import legacy_variables, settings_from_env
     from doc_organize.cache.cache_manager import CacheManager
+    from doc_organize.cache.exclusions import CacheExclusions
     from doc_organize.context.context_builder import ContextBuilder
     from doc_organize.context.context_registry import ContextRegistry
     from doc_organize.context.conversion_document import (
