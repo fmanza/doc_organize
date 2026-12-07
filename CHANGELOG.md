@@ -6,6 +6,13 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Proyectos / `ScannedFoldersStore.list_folders`**: con la misma `added_at` (dos altas en el mismo tic del reloj,
+  frecuente en Windows), la carpeta añadida después va primero, como pide «más recientes primero»; antes salía la más
+  antigua, porque la ordenación es estable. Lo destapaba el test `test_list_folders_orders_most_recent_first`, que
+  fallaba de vez en cuando en Windows; un test nuevo fija el reloj para reproducir el empate.
+
 ## [3.3.0] - 2026-12-07
 
 ### Added

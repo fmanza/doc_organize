@@ -62,10 +62,15 @@ class ScannedFoldersStore:
         self._fixed_path = registry_path
 
     async def list_folders(self, project: Project) -> list[ScannedFolder]:
-        """Lista las carpetas guardadas de `project`, más recientes primero."""
+        """Lista las carpetas guardadas de `project`, más recientes primero.
+
+        Con la misma `added_at` (dos altas en el mismo tic del reloj, frecuente en Windows), va primero la añadida
+        después: la lista se guarda en orden de alta y la posición desempata.
+        """
         async with self._lock:
             folders = await self._load(project)
-        return sorted(folders, key=lambda f: f.added_at, reverse=True)
+        ranked = sorted(enumerate(folders), key=lambda item: (item[1].added_at, item[0]), reverse=True)
+        return [folder for _, folder in ranked]
 
     async def add_folder(self, project: Project, path: str) -> ScannedFolder:
         """Añade `path` a la lista de `project` (o devuelve la entrada ya existente).
