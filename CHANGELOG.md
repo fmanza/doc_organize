@@ -6,6 +6,8 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-07
+
 ### Added
 
 - **Caché / exclusiones** (G47): `CacheExclusions` (nuevo en `doc_organize.__all__` y en `doc_organize.cache`), las
