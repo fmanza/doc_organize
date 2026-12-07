@@ -35,6 +35,7 @@ from doc_organize.converter.conversion_format import (
     mark_descriptions_for_markdown,
     package_version,
     page_inventory,
+    page_marked_markdown,
     picture_descriptions,
     posix_image_links,
     sha256_hex,
@@ -43,15 +44,20 @@ from doc_organize.converter.conversion_format import (
     table_ordinals,
     unique_labels,
     utc_now_iso,
+    with_saved_pictures,
 )
 from doc_organize.core.exceptions import ConversionError, ModelsNotAvailableError
-from doc_organize.core.models import ConversionResult, DocumentMetadata
+from doc_organize.core.models import MAX_IMAGES_SCALE, ConversionResult, DocumentMetadata
 from doc_organize.projects.layout import relative_source_path, resolve_images_dir, resolve_output_paths
 from doc_organize.utils.logging import get_logger
 from doc_organize.utils.office_detector import detect_office_status
 
 #: Extensiones que Docling convierte con el pipeline PDF/imagen, el único que usa modelos (layout, tablas, OCR).
 _MODEL_PIPELINE_EXTENSIONS = frozenset(FormatToExtensions[InputFormat.PDF] + FormatToExtensions[InputFormat.IMAGE])
+
+#: Modo de conversión, clave de los convertidores de Docling y de sus opciones: OCR, GPU, extraer imágenes, describirlas
+#: y escala de las imágenes (G60; 1.0 sin extraer imágenes, donde no cuenta).
+type _Mode = tuple[bool, bool, bool, bool, float]
 
 
 class DocumentConverter:
@@ -110,9 +116,9 @@ class DocumentConverter:
         self.logger = get_logger(__name__)
         self.artifacts_path = Path(artifacts_path).expanduser() if artifacts_path is not None else None
         self.allow_model_downloads = allow_model_downloads
-        self._docling_by_mode: dict[tuple[bool, bool, bool, bool], DoclingConverter] | None = None
-        self._initialized_modes: set[tuple[bool, bool, bool, bool]] = set()
-        self._pipeline_options: dict[tuple[bool, bool, bool, bool], PdfPipelineOptions] = {}
+        self._docling_by_mode: dict[_Mode, DoclingConverter] | None = None
+        self._initialized_modes: set[_Mode] = set()
+        self._pipeline_options: dict[_Mode, PdfPipelineOptions] = {}
         self._chunker: HierarchicalChunker | None = None
         self._plain_chunker: HierarchicalChunker | None = None
 
@@ -136,11 +142,12 @@ class DocumentConverter:
         use_gpu: bool = False,
         extract_images: bool = False,
         use_picture_description: bool = False,
+        images_scale: float = 1.0,
     ) -> DoclingConverter:
         if self._docling_by_mode is None:
             raise ConversionError("DocumentConverter debe usarse como context manager async ('async with').")
 
-        key = (use_ocr, use_gpu, extract_images, use_picture_description)
+        key = self._mode(use_ocr, use_gpu, extract_images, use_picture_description, images_scale)
         if key not in self._docling_by_mode:
             options = PdfPipelineOptions()
             options.do_ocr = use_ocr
@@ -153,6 +160,10 @@ class DocumentConverter:
                 options.ocr_options = EasyOcrOptions(use_gpu=True)
             if extract_images:
                 options.generate_picture_images = True
+                # Solo aquí (G60): el preprocesado renderiza cada página también a esta escala, aunque no se guarde
+                # ninguna imagen, así que fuera de `extract_images` encarecería todos los PDF sin ningún efecto.
+                if key[4] != 1.0:
+                    options.images_scale = key[4]
             if use_picture_description:
                 # smolvlm_picture_description (HuggingFaceTB/SmolVLM-256M-Instruct) en vez
                 # del preset granite: mismo patron que EasyOCR/RapidOCR, se prioriza el
@@ -177,7 +188,12 @@ class DocumentConverter:
             )
         return self._docling_by_mode[key]
 
-    async def _ensure_models(self, docling_converter: DoclingConverter, key: tuple[bool, bool, bool, bool], extension: str) -> None:
+    @staticmethod
+    def _mode(use_ocr: bool, use_gpu: bool, extract_images: bool, use_picture_description: bool, images_scale: float) -> _Mode:
+        """Clave del modo de conversión: sin `extract_images`, la escala de las imágenes no cuenta (G60)."""
+        return (use_ocr, use_gpu, extract_images, use_picture_description, images_scale if extract_images else 1.0)
+
+    async def _ensure_models(self, docling_converter: DoclingConverter, key: _Mode, extension: str) -> None:
         """Con descargas prohibidas, carga los modelos del pipeline PDF/imagen antes del primer documento (L-10b).
 
         Un modelo que falta se detecta aquí, una vez por modo, como `ModelsNotAvailableError` (que se propaga), y no
@@ -211,6 +227,8 @@ class DocumentConverter:
         json_source_path: Literal["relative", "absolute"] = "relative",
         timeout_s: float | None = None,
         ocr_trigger: Literal["requested", "ocr_required"] = "requested",
+        page_markers: bool = False,
+        images_scale: float = 1.0,
     ) -> ConversionResult:
         """Convierte `source_doc` a Markdown + JSON bajo `output_dir`.
 
@@ -258,6 +276,13 @@ class DocumentConverter:
             ocr_trigger: Por qué se pide el OCR, para el bloque `conversion` del `.json` (2.17.0, L-23):
                 `"requested"` (por defecto, lo pidió quien llama) u `"ocr_required"` (segundo pase automático porque
                 la primera conversión dio `ocr_required`, lo que hace `OCRScheduler`). No cambia la conversión.
+            page_markers: Si `True`, el `.md` lleva una línea `<!-- page: N -->` (entre líneas en blanco) delante del
+                primer bloque de cada página N (G58, 3.3.0). Solo en los formatos con páginas: PDF, imágenes,
+                PowerPoint (una por diapositiva) y Excel (una por hoja). Un bloque que cruza de página no se parte, y
+                una página sin contenido no lleva marcador. Por defecto `False`: el `.md` de siempre.
+            images_scale: Escala de las imágenes extraídas de PDF e imágenes (G60, 3.3.0): 1.0 (por defecto) son
+                72 ppp; 2.0, el doble de resolución. Solo cuenta con `extract_images=True`. Entre 0 (excluido) y
+                `MAX_IMAGES_SCALE` (4.0).
 
         Returns:
             ConversionResult con las rutas de salida, si tuvo exito, y si el
@@ -266,7 +291,10 @@ class DocumentConverter:
         Raises:
             ModelsNotAvailableError: `allow_model_downloads=False` y faltan modelos
                 de Docling (se comprueba con el primer PDF/imagen de cada modo).
+            ValueError: `images_scale` fuera de rango.
         """
+        if not 0 < images_scale <= MAX_IMAGES_SCALE:
+            raise ValueError(f"images_scale debe ser mayor que 0 y como mucho {MAX_IMAGES_SCALE:g}: {images_scale!r}")
         start = time.monotonic()
 
         # Corte temprano para .xls: Docling delega en LibreOffice (binario
@@ -294,13 +322,12 @@ class DocumentConverter:
         output_dir = Path(output_dir)
         # _get_docling() valida el uso como context manager; ese error de programacion
         # se propaga (no se atrapa como fallo de conversion de este documento).
-        docling_converter = self._get_docling(use_ocr, use_gpu, extract_images, use_picture_description)
-        await self._ensure_models(docling_converter, (use_ocr, use_gpu, extract_images, use_picture_description), source_doc.extension)
+        mode = self._mode(use_ocr, use_gpu, extract_images, use_picture_description, images_scale)
+        docling_converter = self._get_docling(use_ocr, use_gpu, extract_images, use_picture_description, images_scale)
+        await self._ensure_models(docling_converter, mode, source_doc.extension)
 
         try:
-            docling_result = await self._run_docling(
-                docling_converter, source_doc.full_path, (use_ocr, use_gpu, extract_images, use_picture_description), timeout_s
-            )
+            docling_result = await self._run_docling(docling_converter, source_doc.full_path, mode, timeout_s)
             ocr_required = self._needs_ocr(docling_result)
             # do_picture_description solo se configura para InputFormat.PDF/IMAGE en
             # _get_docling (StandardPdfPipeline) — el resto de formatos usan SimplePipeline,
@@ -316,8 +343,9 @@ class DocumentConverter:
                 scan_roots,
                 include_root_name=include_root_name,
                 json_source_path=json_source_path,
-                mode=(use_ocr, use_gpu, extract_images, use_picture_description),
+                mode=mode,
                 ocr_trigger=ocr_trigger,
+                page_markers=page_markers,
             )
         # Excepcion amplia deliberada: cualquier fallo de conversion o de escritura de
         # salida (incluida la limpieza de img/<stem>/, AUDIT_CODE) se reporta en
@@ -370,9 +398,7 @@ class DocumentConverter:
             picture_description_applied=picture_description_applied,
         )
 
-    async def _run_docling(
-        self, docling_converter: DoclingConverter, full_path: str, key: tuple[bool, bool, bool, bool], timeout_s: float | None
-    ) -> Any:
+    async def _run_docling(self, docling_converter: DoclingConverter, full_path: str, key: _Mode, timeout_s: float | None) -> Any:
         """`docling_converter.convert(full_path)` en un hilo, con limite de tiempo opcional (G11).
 
         `asyncio.wait` en vez de `wait_for` para no confundir un `TimeoutError` lanzado por el propio Docling con el
@@ -425,8 +451,9 @@ class DocumentConverter:
         *,
         include_root_name: bool = False,
         json_source_path: Literal["relative", "absolute"] = "relative",
-        mode: tuple[bool, bool, bool, bool] = (False, False, False, False),
+        mode: _Mode = (False, False, False, False, 1.0),
         ocr_trigger: Literal["requested", "ocr_required"] = "requested",
+        page_markers: bool = False,
     ) -> tuple[Path, Path, Path | None]:
         markdown_path, json_path = resolve_output_paths(source_doc.full_path, output_dir, scan_roots, include_root_name=include_root_name)
         await asyncio.to_thread(markdown_path.parent.mkdir, parents=True, exist_ok=True)
@@ -458,10 +485,10 @@ class DocumentConverter:
             # limpiar en silencio.
             if await asyncio.to_thread(absolute_images_dir.exists):
                 await asyncio.to_thread(shutil.rmtree, absolute_images_dir)
-            await asyncio.to_thread(self._save_referenced_markdown, document, markdown_path, relative_images_dir, description_model)
+            await asyncio.to_thread(self._save_referenced_markdown, document, markdown_path, relative_images_dir, description_model, page_markers)
             images_dir = await asyncio.to_thread(self._finalize_images_dir, absolute_images_dir)
         else:
-            await asyncio.to_thread(self._save_markdown, document, markdown_path, description_model)
+            await asyncio.to_thread(self._save_markdown, document, markdown_path, description_model, page_markers)
         markdown_sha256 = sha256_hex(await asyncio.to_thread(markdown_path.read_bytes))
 
         document_json = {
@@ -475,6 +502,7 @@ class DocumentConverter:
                 docling_result,
                 mode=mode,
                 ocr_trigger=ocr_trigger,
+                page_markers=page_markers,
                 picture_description_applied=picture_description_applied,
                 description_model=description_model,
                 markdown_sha256=markdown_sha256,
@@ -486,18 +514,28 @@ class DocumentConverter:
         return markdown_path, json_path, images_dir
 
     @staticmethod
-    def _save_markdown(document: Any, markdown_path: Path, description_model: str | None) -> None:
+    def _save_markdown(document: Any, markdown_path: Path, description_model: str | None, page_markers: bool = False) -> None:
         """Markdown con placeholders de imagen y, si se describieron las imágenes (`description_model`), las
-        descripciones automáticas rotuladas (G57)."""
+        descripciones automáticas rotuladas (G57). Con `page_markers`, con los marcadores de página (G58)."""
         with mark_descriptions_for_markdown(document, description_model) if description_model else nullcontext():
-            markdown_text = document.export_to_markdown()
+            markdown_text = page_marked_markdown(document) if page_markers else document.export_to_markdown()
         markdown_path.write_text(markdown_text, encoding="utf-8")
 
     @staticmethod
-    def _save_referenced_markdown(document: Any, markdown_path: Path, relative_images_dir: Path, description_model: str | None) -> None:
-        """Markdown con las imágenes guardadas en `relative_images_dir`, referencias con `/` (G59) y descripciones rotuladas."""
+    def _save_referenced_markdown(
+        document: Any, markdown_path: Path, relative_images_dir: Path, description_model: str | None, page_markers: bool = False
+    ) -> None:
+        """Markdown con las imágenes guardadas en `relative_images_dir`, referencias con `/` (G59) y descripciones rotuladas.
+
+        Con `page_markers` (G58), las figuras las guarda `with_saved_pictures` con los mismos nombres y bytes que
+        `save_as_markdown`, y el Markdown lleva los marcadores de página.
+        """
         with mark_descriptions_for_markdown(document, description_model) if description_model else nullcontext():
-            document.save_as_markdown(markdown_path, artifacts_dir=relative_images_dir, image_mode=ImageRefMode.REFERENCED)
+            if page_markers:
+                referenced = with_saved_pictures(document, markdown_path.parent, relative_images_dir)
+                markdown_path.write_text(page_marked_markdown(referenced, image_mode=ImageRefMode.REFERENCED), encoding="utf-8")
+            else:
+                document.save_as_markdown(markdown_path, artifacts_dir=relative_images_dir, image_mode=ImageRefMode.REFERENCED)
         # docling-core < 2.94 escribía en Windows `img\<stem>\…`; el resolvedor de la web solo admite `/`.
         markdown_text = markdown_path.read_text(encoding="utf-8")
         posix_text = posix_image_links(markdown_text)
@@ -512,8 +550,9 @@ class DocumentConverter:
         self,
         docling_result: Any,
         *,
-        mode: tuple[bool, bool, bool, bool],
+        mode: _Mode,
         ocr_trigger: Literal["requested", "ocr_required"],
+        page_markers: bool = False,
         picture_description_applied: bool,
         description_model: str | None,
         markdown_sha256: str,
@@ -523,7 +562,7 @@ class DocumentConverter:
         Todo sale de la conversión o de las opciones con que se hizo; lo que no aplica al formato es `None`. Sin
         rutas ni datos personales. Solo `converted_at` cambia entre dos conversiones iguales.
         """
-        use_ocr, _use_gpu, extract_images, _use_picture_description = mode
+        use_ocr, _use_gpu, extract_images, _use_picture_description, images_scale = mode
         input_format = docling_result.input.format
         model_pipeline = input_format in (InputFormat.PDF, InputFormat.IMAGE)
         options = self._pipeline_options.get(mode) if model_pipeline else None
@@ -546,6 +585,9 @@ class DocumentConverter:
                 "picture_description": {"enabled": picture_description_applied, "model": description_model},
                 "extract_images": extract_images,
                 "table_mode": table_mode,
+                # 3.3.0 (claves opcionales): la opción pedida, y la escala efectiva o `None` si no se aplicó (G58, G60).
+                "page_markers": page_markers,
+                "images_scale": images_scale if extract_images and model_pipeline else None,
             },
             "confidence": confidence_block(confidence) if confidence is not None else None,
             "pages": page_inventory(confidence, int(docling_result.input.page_count or 0)) if confidence is not None else None,

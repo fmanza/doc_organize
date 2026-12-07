@@ -64,6 +64,8 @@ class DocumentConverter:
         json_source_path: Literal["relative", "absolute"] = "relative",
         timeout_s: float | None = None,  # 1.1.0
         ocr_trigger: Literal["requested", "ocr_required"] = "requested",  # 2.17.0
+        page_markers: bool = False,  # 3.3.0
+        images_scale: float = 1.0,   # 3.3.0
     ) -> ConversionResult
     
     # Alias de doc_organize.projects.layout (desde 0.12.0, sin Docling)
@@ -94,6 +96,8 @@ fallo de un documento). Word, Excel, HTML… no usan modelos y no se comprueban.
 | `json_source_path` | `"relative" \| "absolute"` | `source_path` del `.json`: relativo a la raíz escaneada, en POSIX (por defecto desde 0.12.0), o la ruta absoluta (lo de antes) |
 | `timeout_s` | `float \| None` | 1.1.0. Segundos máximos de Docling para este documento. Si se superan, el resultado es `success=False` con esa causa y no se escribe salida. El hilo de Docling sigue hasta terminar en segundo plano (no se puede interrumpir) y su resultado se descarta; el convertidor de ese modo se descarta también y el siguiente documento vuelve a cargar los modelos. `None`: sin límite |
 | `ocr_trigger` | `"requested" \| "ocr_required"` | 2.17.0. Por qué se pide el OCR, para `conversion.options.ocr.automatic` del `.json`: `"requested"` (lo pidió quien llama) u `"ocr_required"` (segundo pase automático; lo pasa `OCRScheduler`). No cambia la conversión |
+| `page_markers` | `bool` | 3.3.0 (G58). Marca en el `.md` el comienzo de cada página con una línea `<!-- page: N -->`, en PDF, imágenes, PowerPoint (una página por diapositiva) y Excel (una por hoja). Contrato en [Marcadores de página](formato_conversion.md#marcadores-de-pagina-g58-330). Por defecto `False`: el `.md` de siempre |
+| `images_scale` | `float` | 3.3.0 (G60). Escala de las imágenes extraídas de PDF e imágenes: 1.0 (por defecto) son 72 ppp. Solo cuenta con `extract_images=True`. Mayor que 0 y como mucho `MAX_IMAGES_SCALE` (4.0); fuera de rango, `ValueError`. Coste medido en [Escala de las imágenes](#escala-de-las-imagenes-g60-330) |
 
 | Retorno | Tipo | Descripción |
 |---|---|---|
@@ -117,6 +121,28 @@ fuera de `text`. Ver [Formato del `.json` de conversión](formato_conversion.md)
 - No relanza los fallos de un documento; devuelve resultado con `success=False`
 - `ConversionError` si se usa fuera de `async with` (error de programación, se propaga)
 - `ModelsNotAvailableError` con `allow_model_downloads=False` si faltan modelos (0.12.0)
+- `ValueError` si `images_scale` está fuera de rango (3.3.0; error de programación, se propaga)
+
+#### Escala de las imágenes (G60, 3.3.0)
+
+`images_scale` es la escala con que Docling recorta cada figura de un PDF o de una imagen: 1.0 son 72 ppp (el tamaño
+de la página en puntos), 2.0 el doble en cada dirección. Solo se aplica con `extract_images=True`: Docling renderiza
+cada página también a esa escala, aunque no guarde ninguna imagen, así que fuera de `extract_images` encarecería
+todos los PDF sin ningún efecto.
+
+Medición con `scripts/measure_conversion_options.py` (corpus sintético de 10 páginas con texto, figuras rasterizadas,
+gráficos y tablas; 3 repeticiones por escala, cada una en un proceso propio y con los modelos ya cargados; Windows 11,
+CPU, sin OCR; docling 2.156.0):
+
+| Escala | Segundos por página (mediana) | `img/` (10 figuras) | Memoria máxima del proceso |
+|---|---|---|---|
+| 1.0 | 0,78 | 0,9 MiB | 1803 MiB |
+| 2.0 | 0,80 (× 1,03) | 2,7 MiB (× 2,87) | 1846 MiB (× 1,02) |
+
+El tiempo y la memoria apenas cambian: los dominan los modelos de maquetación y de tablas, no el renderizado. Lo que
+crece es el disco, casi con el cuadrado de la escala. El valor por defecto sigue en 1.0; 2.0 es razonable cuando las
+imágenes se van a ver ampliadas (un visor, una ficha) y el disco no aprieta. Son documentos sintéticos y una sola
+máquina: en documentos con muchas figuras grandes, el disco y la memoria crecerán más.
 
 ---
 
@@ -141,6 +167,8 @@ class OCRScheduler:
         timeout_s: float | None = None,           # 1.1.0
         cancel_token: CancelToken | None = None,  # 1.1.0
         max_documents: int | None = None,         # 1.1.0
+        page_markers: bool = False,               # 3.3.0
+        images_scale: float = 1.0,                # 3.3.0
     ) -> list[ConversionResult]
 ```
 
@@ -157,6 +185,7 @@ class OCRScheduler:
 | `timeout_s` | `float \| None` | 1.1.0. Límite por documento, igual que en `convert_document` |
 | `cancel_token` | `CancelToken \| None` | 1.1.0. Si se cancela, para **entre documentos** sin lanzar excepción: el documento en curso termina |
 | `max_documents` | `int \| None` | 1.1.0. Procesa como mucho estos documentos |
+| `page_markers`, `images_scale` | | 3.3.0. Igual que en `convert_document`. Solo se pasan a `convert_document` si no son los de por defecto |
 
 | Retorno | Tipo | Descripción |
 |---|---|---|
@@ -196,12 +225,14 @@ class ConversionResult(BaseModel):  # doc_organize.core.models
 
 ### Notas Internas
 
-- **Pool de convertidores**: Cachea por `(use_ocr, use_gpu, extract_images, use_picture_description)` para evitar reinicialización
+- **Pool de convertidores**: Cachea por `(use_ocr, use_gpu, extract_images, use_picture_description, images_scale)` para evitar reinicialización. Sin `extract_images`, la escala no cuenta (vale 1.0 en la clave), así que no separa modos
 - **Non-blocking**: Usa `asyncio.to_thread()` para I/O CPU-intensivo
 - **Detección OCR**: Si el documento es PDF/imagen (`InputFormat.PDF`/`IMAGE`) y `parse_score == NaN`, marca `ocr_required=True`. El resto de formatos (docx, xlsx, pptx, html…) usan `SimplePipeline`, que no calcula `parse_score` (queda `NaN` por defecto): nunca requieren OCR (desde 1.0.1)
 - **Errores capturados**: Nunca relanza en `convert_document()`
 - **`InputFormat.IMAGE`**: configurado explícitamente con las mismas opciones que `InputFormat.PDF` (`StandardPdfPipeline`) — sin esto, docling aplicaba sus valores por defecto (`do_ocr=True`) a imágenes sueltas, ignorando `use_ocr`
 - **`extract_images`**: usa `DoclingDocument.save_as_markdown(artifacts_dir=..., image_mode=ImageRefMode.REFERENCED)` con un `artifacts_dir` relativo `img/<stem>` (namespaced por documento, para que dos documentos en el mismo `output_dir` no compartan imágenes); si el documento no genera ninguna imagen, la carpeta vacía se borra y `images_dir` queda `None`
+- **`page_markers`** (3.3.0): el `.md` lo escribe un serializador propio (`conversion_format.page_marked_markdown`, una subclase de `MarkdownDocSerializer` que solo redefine `serialize_doc`), no `page_break_placeholder` de Docling, que pierde el número de página y coloca mal los saltos en los documentos con grupos (PowerPoint). Con `extract_images`, las figuras las guarda `conversion_format.with_saved_pictures` con los mismos nombres y bytes que `save_as_markdown` (hay un test que lo compara). Sin la opción, las llamadas a Docling son las de siempre
+- **`images_scale`** (3.3.0): se aplica a `PdfPipelineOptions.images_scale` solo con `extract_images`. Docling renderiza cada página también a esa escala, aunque no guarde ninguna imagen, así que fuera de `extract_images` encarecería todos los PDF sin ningún efecto
 - **`use_picture_description`**: solo tiene efecto si el documento resuelve a `InputFormat.PDF`/`InputFormat.IMAGE` (`StandardPdfPipeline`); el resto de formatos usan `SimplePipeline`, que no tiene ese paso — se acepta el flag sin error pero `picture_description_applied` queda en `False`
 - **`scan_roots` / `resolve_output_paths`**: la ruta de salida se calcula relativa a la raíz de escaneo que contiene al documento, nunca replicando la ruta absoluta completa del disco de origen bajo `output_dir` — si ninguna raíz coincide, se aplana a `output_dir/<stem>`. Sin esto, un `output_dir` ubicado en otra rama del árbol de ficheros que la raíz escaneada podía generar una jerarquía duplicada e inexistente al escribir (p.ej. imágenes extraídas de un `.docx`)
 - **Espacios/puntos finales en nombres de origen**: `resolve_output_paths` aplica `rstrip(" .")` a cada segmento de la ruta mirroreada (carpetas intermedias y `stem` final). Windows quita esos caracteres solo del último componente de una ruta al crearla, pero no al referenciarlo después como componente intermedio — un `stem` como `"Anti SPAM correo Virtual Desk "` (con espacio final) generaba una carpeta `img/<stem>/` sin el espacio, y una escritura posterior dentro de ella buscaba el nombre con espacio, inexistente (`[Errno 2] No such file or directory`)
@@ -215,7 +246,7 @@ class ConversionResult(BaseModel):  # doc_organize.core.models
 | `docling.InputFormat`, `EasyOcrOptions`, `PdfPipelineOptions`, `smolvlm_picture_description` | Configuración de Docling | Sí | — |
 | `docling_core.types.doc.base.ImageRefMode` | Modo de referencia de imágenes al exportar Markdown | Sí | — |
 | `docling_core.types.doc.items.picture.picture.PictureItem` | Descripciones de imagen para el `.json` (`meta.description` o, en Docling antiguo, las anotaciones) | Sí | — |
-| `docling_core.transforms.serializer.markdown` (`MarkdownTableSerializer`, `MarkdownPictureSerializer`) | Serializador de los fragmentos del formato 2 (`converter/conversion_format.py`): tablas en Markdown, sin descripciones en el texto | Sí | — |
+| `docling_core.transforms.serializer.markdown` (`MarkdownTableSerializer`, `MarkdownPictureSerializer`, `MarkdownDocSerializer`) | Serializador de los fragmentos del formato 2 (`converter/conversion_format.py`): tablas en Markdown, sin descripciones en el texto; y el de los marcadores de página (3.3.0) | Sí | — |
 | `core.models.ConversionResult`, `DocumentMetadata` | Modelos | Sí | — |
 | `core.exceptions.ConversionError`, `ModelsNotAvailableError` | Excepciones | Sí | — |
 | `utils.logging` | Logging | Sí | — |

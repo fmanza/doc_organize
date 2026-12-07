@@ -120,7 +120,7 @@ class ConversionInfo:
         markdown_sha256 (str | None): Huella del Markdown hermano tal como se escribió.
         pages (PageInventory | None): Inventario de páginas (solo PDF e imágenes).
         options (Mapping[str, Any]): Opciones efectivas (`ocr`, `picture_description`, `extract_images`,
-            `table_mode`), de solo lectura.
+            `table_mode` y, desde 3.3.0, `page_markers` e `images_scale`), de solo lectura.
         confidence (Mapping[str, Any] | None): Notas de calidad de Docling (global y `pages`), de solo lectura;
             `None` fuera de PDF e imágenes.
     """

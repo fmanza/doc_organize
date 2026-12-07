@@ -511,6 +511,10 @@ class VersionedEvent(BaseModel):
 #: Longitud máxima de un patrón de `ScanOptions.ignore_patterns` (G41, 1.3.0).
 MAX_IGNORE_PATTERN_LENGTH: Final = 64
 
+#: Escala máxima de las imágenes extraídas (`ScanOptions.images_scale`, G60, 3.3.0). La pone doc_organize por memoria:
+#: el recorte de cada figura crece con el cuadrado de la escala. Docling no impone ninguna.
+MAX_IMAGES_SCALE: Final = 4.0
+
 
 class ScanOptions(BaseModel):
     """Opciones de un escaneo (G13): sustituyen a los indicadores sueltos de `ScanCommand.run`/`run_streaming`.
@@ -530,6 +534,22 @@ class ScanOptions(BaseModel):
     include_audio_video: bool = Field(default=False, description="Incluir audio y vídeo (requiere el extra `av`)")
     extract_images: bool = Field(default=False, description="Extraer las imágenes de los documentos")
     use_picture_description: bool = Field(default=False, description="Describir las imágenes con un modelo de visión")
+    page_markers: bool = Field(
+        default=False,
+        description=(
+            "Marcar en el Markdown el comienzo de cada página con una línea `<!-- page: N -->` (G58, 3.3.0). "
+            "Solo hay páginas en PDF, imágenes, PowerPoint (una por diapositiva) y Excel (una por hoja)"
+        ),
+    )
+    images_scale: float = Field(
+        default=1.0,
+        gt=0,
+        le=MAX_IMAGES_SCALE,
+        description=(
+            "Escala de las imágenes extraídas de PDF e imágenes (1.0 = 72 ppp; G60, 3.3.0). Solo cuenta con `extract_images`: "
+            f"más escala, más resolución, tiempo y disco. Hasta {MAX_IMAGES_SCALE:g}"
+        ),
+    )
     cache_save_every: int = Field(default=20, ge=0, description="Guardar la caché cada N documentos convertidos (0: no)")
     cache_save_seconds: float = Field(default=30.0, ge=0, description="Guardar la caché cada X segundos de conversión (0: no)")
     artifacts_path: Path | None = Field(default=None, description="Carpeta de modelos de Docling (sin ella, Docling los descarga)")
