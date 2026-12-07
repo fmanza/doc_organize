@@ -173,6 +173,18 @@ async def test_finish_reason_without_done_is_a_complete_stream() -> None:
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(("max_tokens", "expected"), [(4, "length"), (5, "stop")])
+async def test_stop_at_max_tokens_is_reported_as_length(max_tokens: int, expected: str) -> None:
+    """Ollama informa `stop` aunque corte (LiteLLM 1.110.1): si `completion_tokens` llega a `max_tokens`, es `length`."""
+    proxy = _Proxy(_stream(_delta("uno dos", finish_reason="stop"), USAGE, DONE))  # USAGE: 4 tokens de salida
+
+    events = await _collect(_client(proxy), max_tokens=max_tokens)
+
+    assert isinstance(events[-1], LlmStreamEnd)
+    assert events[-1].finish_reason == expected
+
+
+@pytest.mark.asyncio
 async def test_wrapping_transport_sees_one_request_per_stream() -> None:
     class Counting(httpx.AsyncBaseTransport):
         def __init__(self, inner: httpx.AsyncBaseTransport) -> None:

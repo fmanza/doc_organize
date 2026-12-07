@@ -216,6 +216,35 @@ async def test_a_reply_cut_by_max_tokens_is_not_retried_nor_remembered() -> None
 
 
 @pytest.mark.asyncio
+async def test_a_cut_reported_as_stop_is_detected_by_completion_tokens() -> None:
+    """Ollama informa `stop` aunque corte por `max_tokens` (comprobado con LiteLLM 1.110.1): cuenta `completion_tokens`."""
+    cut = httpx.Response(
+        200,
+        json={"choices": [{"message": {"content": '{"ok": tr'}, "finish_reason": "stop"}], "usage": {"completion_tokens": 1024}},
+    )
+    proxy = _Proxy(cut)
+
+    async with _client(proxy) as client:
+        with pytest.raises(AiResponseError, match="max_tokens") as error:
+            await client.complete_json("classify", [{"role": "user", "content": "JSON"}], schema=SCHEMA, parse=lambda data: data["ok"])
+
+    assert not isinstance(error.value, AiStructuredOutputUnsupportedError)
+    assert len(proxy.requests) == 1  # sin el reintento de G71
+
+
+@pytest.mark.asyncio
+async def test_below_max_tokens_a_non_json_stop_reply_still_retries() -> None:
+    prose = httpx.Response(200, json={"choices": [{"message": {"content": "Claro: ok"}, "finish_reason": "stop"}], "usage": {"completion_tokens": 3}})
+    proxy = _Proxy(prose, _reply())
+
+    async with _client(proxy) as client:
+        result = await client.complete_json("classify", [{"role": "user", "content": "JSON"}], schema=SCHEMA, parse=lambda data: data["ok"])
+
+    assert result.schema_in_prompt is True
+    assert len(proxy.requests) == 2
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("content", ['```json\n{"ok": true}\n```', '\n```\n{"ok": true}\n```  \n'])
 async def test_json_in_a_single_code_block_is_accepted_without_retrying(content: str) -> None:
     proxy = _Proxy(_reply(content))

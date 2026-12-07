@@ -436,19 +436,19 @@ class LlmClient:
         """
         if model in self._schema_in_prompt:
             reply = await self._chat_schema_in_prompt(task, model, sent, schema, schema_name)
-            data = self._json_content(task, reply.payload)
+            data = self._json_content(task, reply.payload, self.settings.max_tokens_for(task))
             if isinstance(data, _NotJson):
                 raise _unsupported(task, model)
             return reply, "json_object", data, True
         reply, response_format = await self._chat_with_fallback(task, model, sent, schema, schema_name)
-        data = self._json_content(task, reply.payload)
+        data = self._json_content(task, reply.payload, self.settings.max_tokens_for(task))
         if not isinstance(data, _NotJson):
             return reply, response_format, data, False
         self._schema_in_prompt.add(model)
         # Sin el contenido de la respuesta: puede traer texto de los documentos.
         logger.warning(f"El modelo '{model}' de '{task}' no devolvió JSON con {response_format}: se repite con el esquema en el mensaje del sistema")
         reply = await self._chat_schema_in_prompt(task, model, sent, schema, schema_name)
-        data = self._json_content(task, reply.payload)
+        data = self._json_content(task, reply.payload, self.settings.max_tokens_for(task))
         if isinstance(data, _NotJson):
             raise _unsupported(task, model)
         return reply, "json_object", data, True
@@ -800,7 +800,7 @@ class LlmClient:
             async with self._open_stream(task, {**body, "stream_options": {"include_usage": True}}, gap_s, allow_bad_request=True) as response:
                 if response.status_code != 400:
                     # `aclosing`: si quien itera cierra este generador, el de los eventos se cierra ya, no al recogerlo.
-                    async with aclosing(self._stream_events(task, model, response, gap_s, redacted)) as events:
+                    async with aclosing(self._stream_events(task, model, response, gap_s, redacted, body.get("max_tokens"))) as events:
                         async for event in events:
                             yield event
                     return
@@ -808,7 +808,7 @@ class LlmClient:
             if wants_usage:
                 self._no_stream_usage.add(model)
                 logger.warning(f"El modelo '{model}' no admite stream_options: sus streams de '{task}' van sin el uso final")
-            async with aclosing(self._stream_events(task, model, response, gap_s, redacted)) as events:
+            async with aclosing(self._stream_events(task, model, response, gap_s, redacted, body.get("max_tokens"))) as events:
                 async for event in events:
                     yield event
 
@@ -841,9 +841,9 @@ class LlmClient:
 
     @staticmethod
     async def _stream_events(
-        task: AiTask, model: str, response: httpx.Response, gap_s: float, redacted: dict[str, int]
+        task: AiTask, model: str, response: httpx.Response, gap_s: float, redacted: dict[str, int], limit: int | None = None
     ) -> AsyncGenerator[LlmStreamEvent, None]:
-        """Los eventos de un stream ya abierto (formato SSE de OpenAI, L1–L4)."""
+        """Los eventos de un stream ya abierto (formato SSE de OpenAI, L1–L4); `limit` es el `max_tokens` enviado."""
         state = _StreamState()
         async with aclosing(_sse_data(response, gap_s, task)) as events:
             async for data in events:
@@ -860,7 +860,7 @@ class LlmClient:
             model=model,
             text="".join(state.parts),
             usage=state.usage,
-            finish_reason=state.finish_reason,
+            finish_reason=_finish_reason(state.finish_reason, state.usage, limit),
             served_model=state.served_model,
             deployment_model=_deployment_model(response.headers),
             redacted=redacted,
@@ -941,13 +941,13 @@ class LlmClient:
         return _Reply(payload=payload, deployment_model=_deployment_model(response.headers))
 
     @staticmethod
-    def _json_content(task: AiTask, payload: Any) -> Any:
+    def _json_content(task: AiTask, payload: Any, max_tokens: int | None = None) -> Any:
         """El JSON del mensaje del asistente, o `_NOT_JSON` si trae texto que no lo es (G71).
 
         Raises:
             AiResponseError: La respuesta no tiene el formato de chat (sin `choices`, `message` o `content` de texto), o
-                el texto no es JSON porque se cortó por `max_tokens` (`finish_reason == "length"`): eso no se arregla
-                repitiendo con el esquema.
+                el texto no es JSON porque se cortó por `max_tokens` (`finish_reason == "length"` o, como Ollama dice
+                `stop` aunque corte, `completion_tokens` llegó a `max_tokens`): eso no se arregla repitiendo con el esquema.
         """
         try:
             choice = payload["choices"][0]
@@ -961,7 +961,7 @@ class LlmClient:
                 return json.loads(text)
             except json.JSONDecodeError:
                 continue
-        if isinstance(choice, dict) and choice.get("finish_reason") == "length":
+        if isinstance(choice, dict) and _finish_reason(_text_field(choice, "finish_reason"), _usage(payload), max_tokens) == "length":
             raise AiResponseError(f"La respuesta de '{task}' se cortó por max_tokens antes de terminar el JSON")
         return _NOT_JSON
 
@@ -1081,6 +1081,21 @@ def _safe_token(value: Any) -> str | None:
     if isinstance(value, int) and not isinstance(value, bool):
         value = str(value)
     return value if isinstance(value, str) and _SAFE_ERROR_TOKEN.match(value) else None
+
+
+def _finish_reason(reported: str | None, usage: LlmUsage, limit: int | None) -> str | None:
+    """`"length"` si el proveedor lo dice o si `completion_tokens` llegó a `limit` (el `max_tokens` enviado); si no, lo dicho.
+
+    Ollama (comprobado con LiteLLM Proxy 1.110.1, `qwen2.5-coder:14b` y `qwen3.5:9b`) informa `stop` aunque corte por
+    `max_tokens`; Copilot informa `length`. Sin `limit` o sin el uso, no hay con qué comparar.
+
+    Example:
+        >>> _finish_reason("stop", LlmUsage(completion_tokens=40), 40), _finish_reason("stop", LlmUsage(completion_tokens=7), 40)
+        ('length', 'stop')
+    """
+    if reported != "length" and limit is not None and usage.completion_tokens is not None and usage.completion_tokens >= limit:
+        return "length"
+    return reported
 
 
 def _usage(payload: Any) -> LlmUsage:
