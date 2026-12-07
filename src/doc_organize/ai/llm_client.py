@@ -956,15 +956,17 @@ class LlmClient:
         in_prompt = model in self._schema_in_prompt
         while True:
             end: LlmStreamEnd | None = None
-            async with self._open_json_stream(task, model, sent, schema, name, gap_s, in_prompt=in_prompt) as (response, response_format, limit):
-                async with aclosing(self._json_stream_events(task, model, response, gap_s, redacted, limit)) as events:
-                    async for event in events:
-                        if isinstance(event, _NotJsonStart):
-                            break
-                        if isinstance(event, LlmStreamEnd):
-                            end = event
-                        else:
-                            yield event
+            async with (
+                self._open_json_stream(task, model, sent, schema, name, gap_s, in_prompt=in_prompt) as (response, response_format, limit),
+                aclosing(self._json_stream_events(task, model, response, gap_s, redacted, limit)) as events,
+            ):
+                async for event in events:
+                    if isinstance(event, _NotJsonStart):
+                        break
+                    if isinstance(event, LlmStreamEnd):
+                        end = event
+                    else:
+                        yield event
             data = _NOT_JSON if end is None else _stream_json_content(task, end.text, end.finish_reason)
             if end is not None and not isinstance(data, _NotJson):
                 yield LlmJsonEnd(

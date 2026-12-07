@@ -27,7 +27,7 @@ ANSWER = {"status": "complete", "claims": ["El corte duró dos horas", "Lo repar
 
 def _parse(data: Any) -> dict[str, Any]:
     if not isinstance(data, dict) or not isinstance(data.get("claims"), list):
-        raise ValueError("no es una respuesta")
+        raise TypeError("no es una respuesta")
     return data
 
 
