@@ -65,6 +65,8 @@ class OCRScheduler:
         timeout_s: float | None = None,
         cancel_token: CancelToken | None = None,
         max_documents: int | None = None,
+        page_markers: bool = False,
+        images_scale: float = 1.0,
     ) -> list[ConversionResult]:
         """Reconvierte `docs` con OCR activado y escribe los resultados en `output_dir`.
 
@@ -95,6 +97,8 @@ class OCRScheduler:
             cancel_token: si se cancela, para **entre documentos** sin lanzar excepcion (G38, 1.1.0): el documento en
                 curso termina y se devuelven los resultados de los ya procesados.
             max_documents: procesa como mucho estos documentos (G38, 1.1.0); `None`, todos.
+            page_markers: igual que en `DocumentConverter.convert_document` (G58, 3.3.0).
+            images_scale: igual que en `DocumentConverter.convert_document` (G60, 3.3.0).
 
         Returns:
             Un `ConversionResult` por documento procesado, en el orden de `docs`. Con `cancel_token` o
@@ -102,8 +106,13 @@ class OCRScheduler:
         """
         results: list[ConversionResult] = []
         total = len(docs)
-        # Como antes de 2.17.0, `timeout_s` solo se pasa si se indica (quien sustituye `convert_document` no se rompe).
+        # Como antes de 2.17.0, `timeout_s` solo se pasa si se indica (quien sustituye `convert_document` no se rompe); lo
+        # mismo `page_markers` y `images_scale` (3.3.0) con su valor por defecto.
         extra: dict[str, Any] = {"timeout_s": timeout_s} if timeout_s is not None else {}
+        if page_markers:
+            extra["page_markers"] = True
+        if images_scale != 1.0:
+            extra["images_scale"] = images_scale
         releaser = MemoryReleaser()  # G38: los ciclos que deja cada documento se liberan cada pocos documentos
         async with DocumentConverter(artifacts_path=self._artifacts_path, allow_model_downloads=self._allow_model_downloads) as converter:
             for index, doc in enumerate(docs, start=1):

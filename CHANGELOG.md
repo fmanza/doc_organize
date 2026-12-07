@@ -6,6 +6,46 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Added
+
+- **Conversión / marcadores de página** (G58): `ScanOptions.page_markers: bool = False` y `page_markers: bool = False`
+  (solo por nombre) en `DocumentConverter.convert_document` y `OCRScheduler.process_with_ocr`. Con `True`, el `.md`
+  lleva una línea `<!-- page: N -->`, entre líneas en blanco, delante del primer bloque de cada página N: lo que la
+  sigue empieza en esa página y los números siempre crecen; una página vacía no lleva marcador, y un bloque que cruza
+  de página no se parte. En PDF, imágenes, PowerPoint (una página por diapositiva) y Excel (una por hoja); Word, HTML
+  y Markdown no llevan, porque Docling no conoce sus páginas. Docling escapa `<!--` en el texto del documento, así
+  que un documento no puede colar un marcador fuera de un bloque de código. Lo escribe un serializador propio, no
+  `page_break_placeholder` de Docling, que pierde el número de página y coloca mal los saltos en PowerPoint. Con
+  `extract_images`, las figuras las guarda doc_organize con los mismos nombres y bytes que Docling (hay un test que
+  lo compara). Sin la opción, el Markdown es el de siempre; con ella, quitando los marcadores, también. Clave nueva
+  `conversion.options.page_markers` (la opción pedida; `format_version` sigue en 2). Contrato en «Formato del `.json`
+  de conversión» → «Marcadores de página».
+- **Conversión / escala de las imágenes** (G60): `ScanOptions.images_scale: float = 1.0` (mayor que 0 y como mucho 4,
+  `doc_organize.core.models.MAX_IMAGES_SCALE`) e `images_scale: float = 1.0` (solo por nombre) en
+  `DocumentConverter.convert_document` y `OCRScheduler.process_with_ocr`; fuera de rango, `ValidationError` en
+  `ScanOptions` y `ValueError` en `convert_document`. Se aplica a `PdfPipelineOptions.images_scale` de Docling **solo
+  con `extract_images=True`**: Docling renderiza cada página también a esa escala aunque no guarde ninguna imagen, así
+  que fuera de `extract_images` encarecería todos los PDF sin efecto. `ScanCommand` solo la pasa con `extract_images`
+  y si no es 1.0. Clave nueva `conversion.options.images_scale`: la escala aplicada, o `null` si no se extrajeron
+  imágenes o el formato no es PDF ni imagen. **Medición** (`scripts/measure_conversion_options.py`, corpus sintético
+  de 10 páginas, 3 repeticiones, CPU): con 2.0 frente a 1.0, × 1,03 en segundos por página (0,80 frente a 0,78),
+  × 2,87 en `img/` (2,7 frente a 0,9 MiB) y × 1,02 en memoria máxima. El valor por defecto sigue en 1.0; 2.0 es
+  razonable si las imágenes se van a ver ampliadas y el disco no aprieta.
+
+### Decisiones
+
+- **G61 · `DoclingDocument` sin pérdida: no se hace en 3.3.0.** Puerta aprobada (D-6): mediana con gzip ≤ 2 × lo que
+  ya ocupan `.md` + `.json`, y escribir más leer y volver a trocear ≤ 10 % de la conversión. Medido con
+  `scripts/measure_conversion_options.py` sobre 2 PDF sintéticos (10 páginas), un HTML y un Markdown (CPU, docling
+  2.156.0): **tamaño, pasa** (0,27 × con `save_as_json(PLACEHOLDER)` y gzip; 0,52 × en PDF, 0,13 × en HTML y
+  Markdown); **tiempo, no pasa** (12,2 %). En PDF cuesta un 0,3 % de la conversión (11–14 ms frente a 3,1–4,5 s); en
+  HTML y Markdown, un 24,6 % (13–14 ms frente a 53–56 ms), porque convertirlos es casi gratis. Con 2 documentos de
+  cada tipo, la mediana depende de esa mezcla, así que el resultado no es concluyente. `EMBEDDED` no sirve: duplica
+  las imágenes en base64 (648 KiB con gzip frente a 3 KiB sin ellas en el PDF de figuras). Si se retoma, la puerta
+  tendría sentido por formato (solo PDF e imágenes, donde reconvertir es caro), con `PLACEHOLDER` o referencias a
+  `img/<stem>/`, y en un PLAN propio, porque toca el contrato de salidas (rutas, huérfanos, ZIP, reorganización y la
+  colisión de `<stem>.docling.json`).
+
 ## [3.2.0] - 2026-12-07
 
 ### Added

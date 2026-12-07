@@ -99,6 +99,8 @@ de 1.0.
 | `include_audio_video` | `bool` | `False` | Incluir audio y vídeo (extra `av`) |
 | `extract_images` | `bool` | `False` | Extraer las imágenes de los documentos |
 | `use_picture_description` | `bool` | `False` | Describir las imágenes con un modelo de visión |
+| `page_markers` | `bool` | `False` | **3.3.0.** Marcar en el Markdown el comienzo de cada página con `<!-- page: N -->` (PDF, imágenes, PowerPoint y Excel); ver [Marcadores de página](formato_conversion.md#marcadores-de-pagina-g58-330) |
+| `images_scale` | `0 < float ≤ 4` | `1.0` | **3.3.0.** Escala de las imágenes extraídas de PDF e imágenes (1.0 = 72 ppp). Solo cuenta con `extract_images`; ver [Escala de las imágenes](converter.md#escala-de-las-imagenes-g60-330) |
 | `cache_save_every` | `int ≥ 0` | `20` | Guardar la caché cada N documentos convertidos (0: no) |
 | `cache_save_seconds` | `float ≥ 0` | `30.0` | Guardar la caché cada X segundos de conversión (0: no) |
 | `artifacts_path` | `Path \| None` | `None` | Carpeta de modelos de Docling |

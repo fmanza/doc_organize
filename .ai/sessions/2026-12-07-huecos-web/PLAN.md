@@ -78,6 +78,7 @@ Son las versiones del `.venv`, que coinciden con los mínimos de `pyproject.toml
 | D6 | `save_as_json(filename, artifacts_dir=None, image_mode=EMBEDDED, indent=2, coord_precision=None, confid_precision=None)` y `load_from_json(filename)` | `docling_core/types/doc/document.py` |
 | D7 | En un documento con grupos, Docling coloca el salto **después** del contenido de la página nueva. En PowerPoint (un grupo `chapter` por diapositiva) no hay salto entre la diapositiva 1 y la 2, y sobra uno al final. Numerar a partir de esos saltos hereda el mismo desplazamiento | Probado con un `.pptx` de 3 diapositivas convertido con Docling |
 | D8 | Solo PDF, imágenes y PowerPoint tienen página: en PowerPoint, una por diapositiva. En Word (también con un salto de página explícito), HTML y Markdown, `doc.pages` está vacío y `prov` también | Probado convirtiendo un `.md`, un `.html`, un `.docx` y un `.pptx` sintéticos (pipeline simple, sin modelos) |
+| D12 | **Corrige D8** (IMPLEMENT de 3.3.0): Excel también tiene páginas, una por hoja (un grupo `sheet` por hoja, con `prov` en su página). D8 no probó un `.xlsx` | Probado con un `.xlsx` sintético de dos hojas (pipeline simple); test `test_pptx_and_xlsx_get_one_marker_per_slide_and_sheet` |
 | D9 | `MarkdownDocSerializer(doc=…, params=MarkdownParams())` da el mismo texto que `export_to_markdown()`. `serialize_doc(parts=…)` recibe las partes de primer nivel, y `SerializationResult.get_unique_doc_items()` (público) da los elementos de cada una con su `prov` | `transforms/serializer/markdown.py` y `base.py`; probado con documentos sintéticos y con el `.pptx` |
 | D10 | `save_as_markdown(..., image_mode=REFERENCED)` hace una copia profunda con un método privado, `_with_pictures_refs`. Ese método recorre los `PictureItem` y `TrackItem`, toma la imagen con `get_image(doc=…)` (público) y la guarda como `image_{n:06}_{sha256(img.tobytes())}.png`; el contador avanza en cada figura, tenga imagen o no. Se reproduce con API pública: el Markdown sin marcadores sale **idéntico byte a byte** y las imágenes coinciden en nombre y en bytes | `types/doc/document.py` (`_with_pictures_refs`, `_make_copy_with_refmode`), `items/picture/picture.py` (`_image_to_hexhash`); probado con un documento sintético con figuras con y sin imagen |
 | D11 | Con `escape_html=True` (el valor por defecto), un `<!--` en el texto del documento sale como `&lt;!--`: el documento no puede colar un marcador. La excepción son los bloques de código, que no se escapan | Probado con `export_to_markdown()` |
@@ -314,6 +315,15 @@ serializador propio y, con `extract_images`, las figuras las guarda doc_organize
 - **Con la opción desactivada**, todo es como hoy: las mismas llamadas a `export_to_markdown` y `save_as_markdown`, y el
   Markdown idéntico.
 
+> **Nota de IMPLEMENT (3.3.0).** Tres precisiones sobre lo de arriba:
+> - **Formatos**: además de PDF, imágenes y PowerPoint, Excel lleva un marcador por hoja (D12, que corrige D8).
+> - **`conversion.options.page_markers`** registra la opción **pedida**, como `extract_images`, y no si el Markdown
+>   lleva algún marcador: con la efectiva, un Word convertido con la opción diría `false` y la web lo reconvertiría
+>   una y otra vez buscando unos marcadores que nunca tendrá.
+> - **`images_scale`**: `_conversion_kwargs` solo la pasa con `extract_images` y si no es 1.0 (el PLAN decía solo «si no
+>   es 1.0»). Sin `extract_images` no tiene efecto, así que así se rompe a menos gente de la que sustituye
+>   `convert_document`. `process_with_ocr` la reenvía solo si no es 1.0, como `timeout_s`.
+
 ### Consulta del 2026-12-07: citas por página y `HybridChunker`
 
 - **Citas con página exacta**: ya están resueltas. Cada fragmento del `.json` (formato 2) lleva `page_numbers` con
@@ -363,6 +373,11 @@ serializador propio y, con `extract_images`, las figuras las guarda doc_organize
   - la reorganización;
   - una colisión de nombres: `<stem>.docling.json` coincidiría con el `.json` de un original llamado
     `<stem>.docling.<ext>`, así que tendría que ir en una subcarpeta propia, como `img/`.
+
+> **Resultado (IMPLEMENT de 3.3.0).** La puerta **no pasa**: tamaño 0,27 × (pasa), tiempo 12,2 % (no pasa; en PDF
+> 0,3 %, en HTML y Markdown 24,6 %, porque convertirlos cuesta unos 50 ms). Con 2 documentos de cada tipo, la mediana
+> depende de la mezcla: no es concluyente. Números y decisión en «Decisiones» del CHANGELOG y en
+> `AUDIT_CODE_3_3_0.md`. Si se retoma, la puerta tendría sentido solo para PDF e imágenes.
 
 ## Tipos y firmas públicos nuevos
 

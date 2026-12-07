@@ -176,9 +176,10 @@ def resolve_scan_options(
 
 
 def _conversion_kwargs(options: ScanOptions) -> dict[str, Any]:
-    """Argumentos de `convert_document`/`process_with_ocr` añadidos en 0.12.0, solo si no son los de por defecto.
+    """Argumentos de `convert_document`/`process_with_ocr` añadidos desde 0.12.0, solo si no son los de por defecto.
 
     Con los valores por defecto la llamada es la de antes (compatibilidad con quien sustituye esos métodos).
+    `images_scale` solo se pasa con `extract_images`, que es cuando tiene efecto (G60).
     """
     kwargs: dict[str, Any] = {}
     if options.root_name_in_output:
@@ -187,6 +188,10 @@ def _conversion_kwargs(options: ScanOptions) -> dict[str, Any]:
         kwargs["json_source_path"] = options.json_source_path
     if options.document_timeout_s is not None:
         kwargs["timeout_s"] = options.document_timeout_s
+    if options.page_markers:
+        kwargs["page_markers"] = True
+    if options.extract_images and options.images_scale != 1.0:
+        kwargs["images_scale"] = options.images_scale
     return kwargs
 
 

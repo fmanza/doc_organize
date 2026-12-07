@@ -7,6 +7,7 @@ Módulo interno del conversor: depende de Docling. Lo que lee el `.json` sin Doc
 `doc_organize.context.conversion_document` y `doc_organize.context.passages`.
 """
 
+import copy
 import hashlib
 import math
 import re
@@ -16,17 +17,21 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
-from typing import Any
+from io import BytesIO
+from pathlib import Path
+from typing import Any, Final, override
 
 from docling_core.transforms.chunker.hierarchical_chunker import ChunkingDocSerializer
 from docling_core.transforms.serializer.base import BaseDocSerializer, BaseSerializerProvider, BaseTableSerializer, SerializationResult
 from docling_core.transforms.serializer.common import create_ser_result
 from docling_core.transforms.serializer.markdown import (
     MarkdownAnnotationSerializer,
+    MarkdownDocSerializer,
     MarkdownParams,
     MarkdownPictureSerializer,
     MarkdownTableSerializer,
 )
+from docling_core.types.doc import ImageRef
 from docling_core.types.doc.base import ImageRefMode
 from docling_core.types.doc.document import DoclingDocument
 from docling_core.types.doc.items.group import GroupItem
@@ -34,6 +39,7 @@ from docling_core.types.doc.items.node import DocItem
 from docling_core.types.doc.items.picture.picture import PictureItem
 from docling_core.types.doc.items.table.table import TableItem
 from docling_core.types.doc.items.text import SectionHeaderItem, TitleItem
+from docling_core.types.doc.items.track import TrackItem
 
 #: Versión del formato del `.json`. Ausente en los anteriores a 2.17.0 (formato 1). Cambia cuando cambia lo que
 #: significa una clave o cómo se trocea, no cuando se añade una clave opcional.
@@ -58,6 +64,9 @@ _BACKSLASH_IMAGE_LINK = re.compile(r"(!\[[^\]]*\]\()(img(?:\\|%5C)[^)\s]*)(\))",
 
 #: Rótulo de las descripciones automáticas en el Markdown.
 GENERATED_DESCRIPTION_LABEL = "Descripción automática de imagen"
+
+#: Marcador del comienzo de una página en el Markdown (G58, 3.3.0): una línea propia, entre líneas en blanco.
+PAGE_MARKER_TEMPLATE: Final = "<!-- page: {} -->"
 
 
 @dataclass(frozen=True)
@@ -290,6 +299,81 @@ def posix_image_links(markdown: str) -> str:
     return _BACKSLASH_IMAGE_LINK.sub(
         lambda match: match.group(1) + re.sub(r"\\|%5C", "/", match.group(2), flags=re.IGNORECASE) + match.group(3), markdown
     )
+
+
+def page_marker(page_no: int) -> str:
+    """Marcador del comienzo de una página en el Markdown (G58): `<!-- page: N -->`.
+
+    Example:
+        >>> page_marker(3)
+        '<!-- page: 3 -->'
+    """
+    return PAGE_MARKER_TEMPLATE.format(page_no)
+
+
+def _first_page(part: SerializationResult) -> int | None:
+    """La menor página de los elementos de `part`, o `None` si ninguno tiene página."""
+    pages = [prov.page_no for item in part.get_unique_doc_items() for prov in getattr(item, "prov", None) or ()]
+    return min(pages) if pages else None
+
+
+class _PageMarkedMarkdownSerializer(MarkdownDocSerializer):
+    """`MarkdownDocSerializer` que pone `<!-- page: N -->` delante de la primera parte de cada página (G58).
+
+    Una parte es un elemento de primer nivel del cuerpo (un párrafo, una lista, una tabla, una diapositiva…). Va un
+    marcador delante de la primera parte con página y delante de cada parte cuya primera página sea mayor que la del
+    último marcador. Una parte que cruza de página no se parte, y las partes sin página no cambian nada. Sin
+    marcadores, el texto es el de `MarkdownDocSerializer`.
+    """
+
+    @override
+    def serialize_doc(self, *, parts: list[SerializationResult], **kwargs: Any) -> SerializationResult:
+        marked: list[SerializationResult] = []
+        last_page = 0
+        for part in parts:
+            page = _first_page(part) if part.text else None
+            if page is not None and page > last_page:
+                marked.append(create_ser_result(text=page_marker(page)))
+                last_page = page
+            marked.append(part)
+        return super().serialize_doc(parts=marked, **kwargs)
+
+
+def page_marked_markdown(document: DoclingDocument, *, image_mode: ImageRefMode = ImageRefMode.PLACEHOLDER) -> str:
+    """El Markdown de `document` con un `<!-- page: N -->` al comienzo de cada página (G58).
+
+    Sin los marcadores, es el texto de `export_to_markdown(image_mode=image_mode)`: los demás parámetros son los de
+    Docling por defecto. Un documento sin páginas (Word, HTML, Markdown) sale sin marcadores.
+    """
+    return _PageMarkedMarkdownSerializer(doc=document, params=MarkdownParams(image_mode=image_mode)).serialize().text
+
+
+def with_saved_pictures(document: DoclingDocument, base_dir: Path, relative_dir: Path) -> DoclingDocument:
+    """Copia de `document` con cada figura guardada en `base_dir / relative_dir` y referenciada como `relative_dir/…`.
+
+    Reproduce con API pública lo que hace `save_as_markdown(..., image_mode=REFERENCED)` de docling-core (D10): los
+    mismos nombres (`image_{n:06}_{sha256}.png`, con un contador que avanza en cada figura, tenga imagen o no), los
+    mismos bytes y, a una figura sin `ImageRef`, uno con el dpi calculado de su tamaño. `document` no cambia.
+    """
+    copied = copy.deepcopy(document)
+    images_dir = base_dir / relative_dir
+    images_dir.mkdir(parents=True, exist_ok=True)
+    count = 0
+    for item, _level in copied.iterate_items(with_groups=False):
+        if not isinstance(item, PictureItem | TrackItem):
+            continue
+        image = item.get_image(doc=document)
+        if image is not None:
+            name = f"image_{count:06}_{hashlib.sha256(image.tobytes(), usedforsecurity=False).hexdigest()}.png"
+            buffer = BytesIO()
+            # Lo que hace docling-core al guardar (`_normalize_image_for_png`): Pillow 13 dejó de recortar a 16 bits.
+            (image.convert("I;16") if image.mode == "I" else image).save(buffer, format="PNG")
+            (images_dir / name).write_bytes(buffer.getvalue())
+            if item.image is None:
+                item.image = ImageRef.from_pil(image=image, dpi=round(72 * image.size[0] / item.prov[0].bbox.width))
+            item.image.uri = relative_dir / name
+        count += 1
+    return copied
 
 
 def _score(value: Any) -> float | None:

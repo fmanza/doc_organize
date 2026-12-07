@@ -76,6 +76,8 @@ Va en la raíz del `.json`. Si no está, el `.json` es del formato 1, es decir, 
 | `options.picture_description` | Indica si se generaron descripciones automáticas de imágenes y con qué modelo |
 | `options.extract_images` | Si se pidió extraer las imágenes a `img/<stem>/` |
 | `options.table_mode` | Modo de TableFormer (`accurate` o `fast`) en PDF e imágenes. En el resto de formatos vale `null` |
+| `options.page_markers` | 3.3.0. Si se pidieron los [marcadores de página](#marcadores-de-pagina-g58-330) en el Markdown (G58). Es la opción pedida, como `extract_images`: en un formato sin páginas (Word, HTML, Markdown) vale `true` aunque el Markdown no lleve ninguno, así que sirve para saber si hay que reconvertir. No está en los `.json` anteriores a 3.3.0 |
+| `options.images_scale` | 3.3.0. Escala con que se extrajeron las imágenes (G60): 1.0 son 72 ppp. Vale `null` si no se extrajeron imágenes o si el formato no es PDF ni imagen. No está en los `.json` anteriores a 3.3.0 |
 | `confidence` | Notas de calidad de Docling: global y por página (`pages`, con las claves contadas desde 1). Vale `null` fuera de PDF e imágenes. Una nota que Docling no calcula (NaN) se escribe como `null`, nunca como NaN. Las notas van redondeadas a 6 decimales |
 | `pages` | Inventario de páginas en PDF e imágenes. Vale `null` en el resto de formatos. Ver abajo |
 
@@ -137,6 +139,44 @@ alternativo de una imagen de Excel, que Docling pone ahí desde 2.156, la versi�
 
 Las referencias a las imágenes extraídas usan siempre `/` (`![Image](img/informe/image_000000_….png)`), también en
 Windows (G59).
+
+### Marcadores de página (G58, 3.3.0)
+
+Con `page_markers=True` (`ScanOptions.page_markers`), el Markdown lleva una línea `<!-- page: N -->` delante del
+primer bloque de cada página:
+
+```markdown
+<!-- page: 1 -->
+
+# Memoria anual
+
+Texto de la primera página.
+
+<!-- page: 2 -->
+
+Texto de la segunda página.
+```
+
+El contrato:
+
+- **Forma**: el marcador es una línea entera, `<!-- page: N -->` con N ≥ 1 (`^<!-- page: (\d+) -->$`), con una línea
+  en blanco antes y otra después. Solo cuentan las líneas que están fuera de los bloques de código. Docling escapa
+  `<!--` en el texto del documento (sale `&lt;!--`), así que un documento no puede colar un marcador, salvo dentro de
+  un bloque de código, donde no se escapa.
+- **Orden**: lo que sigue a `<!-- page: N -->` empieza en la página N, y los números siempre crecen. Si un bloque de
+  una página anterior aparece después en el orden de lectura, no se marca de nuevo.
+- **Páginas sin marcador**: una página sin contenido no lleva marcador, pero la siguiente lleva su número correcto.
+  Tampoco se parte un bloque que cruza de página (una lista, una tabla, un párrafo largo): la página siguiente se
+  marca delante del siguiente bloque que empieza en ella y, si no lo hay, queda sin marcar. Para citar, la fuente
+  fiable siguen siendo los `page_numbers` de cada fragmento.
+- **Qué es un bloque**: un elemento de primer nivel del documento de Docling. En PowerPoint es una diapositiva entera
+  y en Excel, una hoja entera, así que hay un marcador por diapositiva o por hoja.
+- **Formatos**: PDF, imágenes, PowerPoint (una página por diapositiva) y Excel (una por hoja). Word, HTML y Markdown no
+  llevan marcadores, porque Docling no conoce sus páginas.
+- **Sin los marcadores**, el Markdown es idéntico al que se escribe sin la opción, con imágenes extraídas o sin ellas.
+
+El visor no muestra los marcadores (son comentarios HTML) y la detección de duplicados por contenido los ignora.
+`markdown_sha256` sí cambia: es la huella del Markdown tal como se escribió.
 
 ## Lectura: `parse_conversion_document`
 
