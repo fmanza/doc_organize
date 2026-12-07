@@ -6,6 +6,8 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-07
+
 ### Added
 
 - **IA / streaming de JSON** (chat de doc_organize_web, fase 15): `LlmClient.stream_json(task, messages, *, schema, parse,
