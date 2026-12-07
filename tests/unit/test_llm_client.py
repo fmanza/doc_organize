@@ -6,7 +6,14 @@ import httpx
 import pytest
 
 from doc_organize.ai import LlmClient, PromptRegistry, _http_client_base, legacy_variables, settings_from_env
-from doc_organize.core.exceptions import AiAuthError, AiConfigurationError, AiConnectionError, AiError, AiResponseError
+from doc_organize.core.exceptions import (
+    AiAuthError,
+    AiConfigurationError,
+    AiConnectionError,
+    AiError,
+    AiResponseError,
+    AiStructuredOutputUnsupportedError,
+)
 from doc_organize.core.models import DEFAULT_MAX_TOKENS, AiSettings, TaskSettings, default_model_alias
 
 SECRET = "Xq7#Secreto-9931"
@@ -124,8 +131,183 @@ async def test_400_also_without_schema_is_an_error() -> None:
 @pytest.mark.asyncio
 @pytest.mark.parametrize("content", ["no es json", '{"otra": 1}', "[1, 2]"])
 async def test_responses_are_always_validated(content: str) -> None:
+    """La misma respuesta también en la repetición de G71 (3.1.0): sigue siendo un error."""
     with pytest.raises(AiResponseError):
-        await _ask(_client(_Proxy(_reply(content))))
+        await _ask(_client(_Proxy(_reply(content), _reply(content))))
+
+
+# --- G71: salida estructurada ignorada (3.1.0) -----------------------------------------------------------------------
+
+
+def _schema_prompt(body: dict) -> str | None:
+    """El mensaje del sistema con el esquema de G71, si la petición lo lleva."""
+    contents = [message["content"] for message in body["messages"] if message["role"] == "system"]
+    return next((content for content in contents if json.dumps(SCHEMA, ensure_ascii=False) in content), None)
+
+
+@pytest.mark.asyncio
+async def test_non_json_reply_is_repeated_once_with_the_schema_in_the_system_message() -> None:
+    proxy = _Proxy(_reply("Claro: **ok** es verdadero."), _reply())
+    messages = [{"role": "system", "content": "Clasifica"}, {"role": "user", "content": "Responde JSON"}]
+
+    async with _client(proxy) as client:
+        result = await client.complete_json("classify", messages, schema=SCHEMA, parse=lambda data: data["ok"])
+
+    first, second = proxy.bodies()
+    assert first["response_format"]["type"] == "json_schema"
+    assert _schema_prompt(first) is None
+    assert second["response_format"] == {"type": "json_object"}
+    assert [message["role"] for message in second["messages"]] == ["system", "system", "user"]
+    assert second["messages"][0]["content"] == "Clasifica"
+    assert _schema_prompt(second) == second["messages"][1]["content"]
+    assert (result.value, result.response_format, result.schema_in_prompt) == (True, "json_object", True)
+
+
+@pytest.mark.asyncio
+async def test_the_model_is_remembered_and_goes_straight_to_the_schema_in_the_prompt(caplog) -> None:
+    proxy = _Proxy(_reply("respuesta-en-prosa"), _reply(), _reply())
+    client = _client(proxy, tasks={"classify": TaskSettings(model="sin-formato")})
+
+    async with client:
+        await client.complete_json("classify", [{"role": "user", "content": "uno"}], schema=SCHEMA, parse=lambda data: data["ok"])
+        second = await client.complete_json("classify", [{"role": "user", "content": "dos"}], schema=SCHEMA, parse=lambda data: data["ok"])
+
+    assert len(proxy.requests) == 3
+    assert second.schema_in_prompt is True
+    assert proxy.bodies()[2]["response_format"] == {"type": "json_object"}
+    assert _schema_prompt(proxy.bodies()[2])
+    assert "sin-formato" in caplog.text
+    assert "respuesta-en-prosa" not in caplog.text  # el aviso, sin el contenido
+
+
+@pytest.mark.asyncio
+async def test_still_not_json_is_unsupported_structured_output_without_the_reply() -> None:
+    leaked = f"La clave es {SECRET}"
+    proxy = _Proxy(_reply(leaked), _reply(leaked), _reply(leaked))
+    client = _client(proxy, tasks={"classify": TaskSettings(model="markdown-siempre")})
+
+    async with client:
+        with pytest.raises(AiStructuredOutputUnsupportedError) as error:
+            await client.complete_json("classify", [{"role": "user", "content": "JSON"}], schema=SCHEMA, parse=lambda data: data["ok"])
+        with pytest.raises(AiStructuredOutputUnsupportedError):  # ya recordado: una sola petición más
+            await client.complete_json("classify", [{"role": "user", "content": "JSON"}], schema=SCHEMA, parse=lambda data: data["ok"])
+
+    assert isinstance(error.value, AiResponseError)
+    assert (error.value.task, error.value.model) == ("classify", "markdown-siempre")
+    assert SECRET not in str(error.value)
+    assert "clave" not in str(error.value)
+    assert len(proxy.requests) == 3
+
+
+@pytest.mark.asyncio
+async def test_a_reply_cut_by_max_tokens_is_not_retried_nor_remembered() -> None:
+    cut = httpx.Response(200, json={"choices": [{"message": {"content": '{"ok": tr'}, "finish_reason": "length"}]})
+    proxy = _Proxy(cut, _reply())
+
+    async with _client(proxy) as client:
+        with pytest.raises(AiResponseError, match="max_tokens") as error:
+            await client.complete_json("classify", [{"role": "user", "content": "JSON"}], schema=SCHEMA, parse=lambda data: data["ok"])
+        result = await client.complete_json("classify", [{"role": "user", "content": "JSON"}], schema=SCHEMA, parse=lambda data: data["ok"])
+
+    assert not isinstance(error.value, AiStructuredOutputUnsupportedError)
+    assert len(proxy.requests) == 2
+    assert result.response_format == "json_schema"
+    assert result.schema_in_prompt is False
+
+
+@pytest.mark.asyncio
+async def test_a_cut_reported_as_stop_is_detected_by_completion_tokens() -> None:
+    """Ollama informa `stop` aunque corte por `max_tokens` (comprobado con LiteLLM 1.110.1): cuenta `completion_tokens`."""
+    cut = httpx.Response(
+        200,
+        json={"choices": [{"message": {"content": '{"ok": tr'}, "finish_reason": "stop"}], "usage": {"completion_tokens": 1024}},
+    )
+    proxy = _Proxy(cut)
+
+    async with _client(proxy) as client:
+        with pytest.raises(AiResponseError, match="max_tokens") as error:
+            await client.complete_json("classify", [{"role": "user", "content": "JSON"}], schema=SCHEMA, parse=lambda data: data["ok"])
+
+    assert not isinstance(error.value, AiStructuredOutputUnsupportedError)
+    assert len(proxy.requests) == 1  # sin el reintento de G71
+
+
+@pytest.mark.asyncio
+async def test_below_max_tokens_a_non_json_stop_reply_still_retries() -> None:
+    prose = httpx.Response(200, json={"choices": [{"message": {"content": "Claro: ok"}, "finish_reason": "stop"}], "usage": {"completion_tokens": 3}})
+    proxy = _Proxy(prose, _reply())
+
+    async with _client(proxy) as client:
+        result = await client.complete_json("classify", [{"role": "user", "content": "JSON"}], schema=SCHEMA, parse=lambda data: data["ok"])
+
+    assert result.schema_in_prompt is True
+    assert len(proxy.requests) == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("content", ['```json\n{"ok": true}\n```', '\n```\n{"ok": true}\n```  \n'])
+async def test_json_in_a_single_code_block_is_accepted_without_retrying(content: str) -> None:
+    proxy = _Proxy(_reply(content))
+
+    result = await _ask(_client(proxy))
+
+    assert (result.value, result.schema_in_prompt, len(proxy.requests)) == (True, False, 1)
+
+
+@pytest.mark.asyncio
+async def test_text_around_a_code_block_is_not_json() -> None:
+    proxy = _Proxy(_reply('Aquí va:\n```json\n{"ok": true}\n```'), _reply())
+
+    result = await _ask(_client(proxy))
+
+    assert result.schema_in_prompt is True
+    assert len(proxy.requests) == 2
+
+
+@pytest.mark.asyncio
+async def test_400_fallback_and_schema_in_prompt_combine() -> None:
+    proxy = _Proxy(httpx.Response(400), _reply("no"), _reply())
+
+    result = await _ask(_client(proxy))
+
+    assert [body["response_format"]["type"] for body in proxy.bodies()] == ["json_schema", "json_object", "json_object"]
+    assert _schema_prompt(proxy.bodies()[1]) is None
+    assert _schema_prompt(proxy.bodies()[2])
+    assert result.schema_in_prompt is True
+
+
+@pytest.mark.asyncio
+async def test_broken_chat_format_is_still_a_plain_response_error() -> None:
+    proxy = _Proxy(httpx.Response(200, json={"choices": []}), _reply())
+
+    with pytest.raises(AiResponseError) as error:
+        await _ask(_client(proxy))
+
+    assert not isinstance(error.value, AiStructuredOutputUnsupportedError)
+    assert len(proxy.requests) == 1
+
+
+# --- deployment_model (3.1.0, H1) ------------------------------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_deployment_model_comes_from_the_litellm_header() -> None:
+    chat = httpx.Response(
+        200,
+        json={"model": "doc-organize-classify", "choices": [{"message": {"content": '{"ok": true}'}}]},
+        headers={"x-litellm-model-name": "qwen2.5:14b"},
+    )
+    vectors = httpx.Response(200, json={"data": [{"index": 0, "embedding": [1.0]}]}, headers={"x-litellm-model-name": "bge-m3"})
+    proxy = _Proxy(chat, vectors, _reply())
+
+    async with _client(proxy) as client:
+        answered = await client.complete_json("classify", [{"role": "user", "content": "JSON"}], schema=SCHEMA, parse=lambda data: data["ok"])
+        embedded = await client.embed_detailed(["uno"])
+        plain = await client.complete_json("classify", [{"role": "user", "content": "JSON"}], schema=SCHEMA, parse=lambda data: data["ok"])
+
+    assert (answered.served_model, answered.deployment_model) == ("doc-organize-classify", "qwen2.5:14b")
+    assert embedded.deployment_model == "bge-m3"
+    assert plain.deployment_model is None
 
 
 @pytest.mark.asyncio
@@ -144,7 +326,8 @@ async def test_rate_limit_is_retried(monkeypatch) -> None:
 
     result = await _ask(_client(proxy, rate_limit_retries=2))
 
-    assert result.value is True and len(proxy.requests) == 2
+    assert result.value is True
+    assert len(proxy.requests) == 2
 
 
 # --- complete_with_tools y embed -------------------------------------------------------------------------------------
@@ -160,7 +343,8 @@ async def test_complete_with_tools_returns_the_assistant_message() -> None:
         message, _ = await client.complete_with_tools("agent", [{"role": "user", "content": f"clave = {SECRET}"}], tools)
 
     assert message["tool_calls"] == [call]
-    assert proxy.bodies()[0]["tools"] == tools and SECRET not in proxy.requests[0].content.decode("utf-8")
+    assert proxy.bodies()[0]["tools"] == tools
+    assert SECRET not in proxy.requests[0].content.decode("utf-8")
 
 
 @pytest.mark.asyncio
@@ -177,7 +361,8 @@ async def test_embed_keeps_order_redacts_and_checks_the_count() -> None:
         assert await client.embed([]) == []
 
     assert vectors == [[1.0, 0.0], [0.0, 1.0]]
-    assert proxy.bodies()[0]["model"] == "doc-organize-embed" and SECRET not in proxy.requests[0].content.decode("utf-8")
+    assert proxy.bodies()[0]["model"] == "doc-organize-embed"
+    assert SECRET not in proxy.requests[0].content.decode("utf-8")
 
 
 # --- settings_from_env -----------------------------------------------------------------------------------------------

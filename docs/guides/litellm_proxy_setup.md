@@ -192,7 +192,93 @@ Con Ollama detrás del proxy (ver el bloque comentado de `config.yaml.example`):
   y los agentes sube el de la tarea (`TaskSettings(timeout_s=600)`). Un timeout corto hace que varias llamadas fallen
   seguidas y la construcción deje de enviar documentos (`ai_stats.stopped = "connection"`).
 - **Modelo**: los que razonan antes de responder pueden agotar `max_tokens` sin llegar al JSON; si una tarea falla
-  con «no es el JSON esperado», prueba otro modelo o sube `TaskSettings.max_tokens`.
+  con «se cortó por max_tokens» (hasta 3.0, «no es el JSON esperado»), prueba otro modelo o sube
+  `TaskSettings.max_tokens`.
+
+## GitHub Copilot como proveedor
+
+LiteLLM puede usar los modelos de una suscripción de GitHub Copilot con el proveedor `github_copilot`. Sirve para
+pruebas y mediciones sin GPU. Es un **destino externo**: los pasajes de los documentos salen de tu red, así que úsalo
+solo con documentos que puedan enviarse fuera y con el consentimiento de quien los custodia.
+
+**Requisitos**: una cuenta de GitHub con Copilot activo y los modelos que vayas a usar habilitados en su
+configuración de Copilot.
+
+### 1. Guardar el token fuera del repositorio
+
+El proveedor obtiene el token con un inicio de sesión por *device code* y lo guarda en disco. Crea una carpeta en tu
+perfil y móntala en el contenedor desde `docker-compose.override.yml`, junto a `docker-compose.yml`:
+
+```yaml
+services:
+  litellm:
+    environment:
+      GITHUB_COPILOT_TOKEN_DIR: /copilot
+    volumes:
+      - ${USERPROFILE}/.litellm-copilot:/copilot   # en Linux/macOS: ${HOME}/.litellm-copilot
+```
+
+```bash
+mkdir "$USERPROFILE/.litellm-copilot"   # en Linux/macOS: mkdir ~/.litellm-copilot
+docker compose up -d                     # recrea el contenedor con el montaje
+```
+
+La carpeta guarda una credencial: no la subas a ningún repositorio ni la compartas.
+
+### 2. Iniciar sesión una vez
+
+El proxy no puede pedir el código por sí solo (no tiene terminal). Lanza el inicio de sesión dentro del contenedor:
+
+```bash
+docker compose exec -it litellm python -c \
+  "from litellm.llms.github_copilot.authenticator import Authenticator; Authenticator().get_access_token()"
+```
+
+Muestra un código y la URL `https://github.com/login/device`. Ábrela, escribe el código y autoriza con la cuenta que
+tiene Copilot. Al terminar, el comando acaba sin error y la carpeta del paso 1 contiene el token. Si caduca o se
+revoca, repite este paso.
+
+### 3. Añadir el modelo a `config.yaml`
+
+```yaml
+  - model_name: bench-answer-copilot
+    litellm_params:
+      model: github_copilot/gpt-4.1
+```
+
+Sin `api_base` ni `api_key`: el proveedor usa el token del paso 2. Reinicia el proxy para cargar el cambio:
+
+```bash
+docker compose restart litellm
+```
+
+### 4. Dar acceso a la virtual key
+
+Añade el alias (`bench-answer-copilot`) a los `"models"` de la virtual key que vaya a usarlo, desde la UI del proxy
+o repitiendo el [paso 3](#3-generar-una-virtual-key-para-doc_organize). Sin ello la llamada falla con
+`key_model_access_denied`.
+
+### 5. Probar
+
+```bash
+curl -s http://127.0.0.1:4000/chat/completions \
+  -H "Authorization: Bearer $LITELLM_KEY" -H "Content-Type: application/json" \
+  -d '{"model":"bench-answer-copilot","messages":[{"role":"user","content":"Responde solo: ok"}]}'
+```
+
+`LITELLM_KEY` es una variable de entorno con la virtual key: no escribas la clave en la línea de órdenes.
+
+### Qué modelo elegir
+
+- **`gpt-4.1`** respeta `response_format` (`json_schema`): sirve para las tareas que piden JSON estructurado, como la
+  respuesta del chat o la clasificación.
+- **Los modelos Claude por Copilot** (p. ej. Claude Haiku 4.5) **ignoran `response_format`** y devuelven Markdown con
+  el JSON dentro. Como la petición no da error 400, el respaldo a `json_object` no se activa. Hasta 3.0, la tarea
+  fallaba con «no es el JSON esperado». Desde 3.1.0, `complete_json` acepta una respuesta que sea entera un bloque de
+  código con el JSON. Si no lo es, repite una vez con el esquema en un mensaje del sistema, y si sigue sin ser JSON
+  lanza `AiStructuredOutputUnsupportedError` (ver
+  [Salida estructurada ignorada](../api/llm_client.md#salida-estructurada-ignorada-310)). Cuesta una petición más la
+  primera vez, así que para tareas con JSON estructurado sigue siendo mejor `gpt-4.1`.
 
 ## Parar el proxy
 

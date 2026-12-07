@@ -3,3 +3,9 @@
 services:
   litellm:
     image: ghcr.io/berriai/litellm:v1.110.1
+    # Token de GitHub Copilot (proveedor github_copilot), fuera del repositorio. Inicio de sesión una vez con
+    # docker exec -it ... Authenticator().get_access_token().
+    environment:
+      GITHUB_COPILOT_TOKEN_DIR: /copilot
+    volumes:
+      - ${USERPROFILE}/.litellm-copilot:/copilot

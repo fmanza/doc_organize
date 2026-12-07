@@ -5,7 +5,17 @@ from doc_organize.ai.cache import AiResultCache, prune_ai_cache
 from doc_organize.ai.embeddings import EmbeddingIndex
 from doc_organize.ai.grounding import Citation, CitationReport, Claim, GroundedAnswer, SourcePassage, validate_citations
 from doc_organize.ai.litellm_usage_client import LiteLLMUsageClient, litellm_usage_config_from_env
-from doc_organize.ai.llm_client import EmbeddingResult, LlmClient, LlmResult, LlmUsage, ModelInfo, TokenCount
+from doc_organize.ai.llm_client import (
+    EmbeddingResult,
+    LlmClient,
+    LlmResult,
+    LlmStreamEnd,
+    LlmStreamEvent,
+    LlmTextDelta,
+    LlmUsage,
+    ModelInfo,
+    TokenCount,
+)
 from doc_organize.ai.prompts import PromptRegistry, PromptTemplate
 from doc_organize.ai.services import (
     AxisAnswer,
@@ -37,6 +47,9 @@ __all__ = [
     "LiteLLMUsageClient",
     "LlmClient",
     "LlmResult",
+    "LlmStreamEnd",
+    "LlmStreamEvent",
+    "LlmTextDelta",
     "LlmUsage",
     "ModelInfo",
     "PromptRegistry",

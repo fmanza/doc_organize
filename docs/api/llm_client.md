@@ -16,8 +16,12 @@ flowchart TD
     K -->|sí| V[Validación con parse]
     K -->|no| P[LiteLLM Proxy: json_schema estricto]
     P -->|HTTP 400| J[Una vez: json_object]
-    P --> V
-    J --> V
+    P --> T{¿Es JSON?}
+    J --> T
+    T -->|sí| V
+    T -->|no, 3.1.0| E[Una vez: esquema en el mensaje del sistema]
+    E -->|JSON| V
+    E -->|sigue sin serlo| X[AiStructuredOutputUnsupportedError]
     V --> L[LlmResult]
 ```
 
@@ -35,12 +39,14 @@ async with LlmClient(settings) as client:
 - **Redacta** las credenciales de cada mensaje antes de enviarlo (`AiSettings.redact_credentials`, por defecto
   activado) y devuelve el recuento por regla en `LlmResult.redacted`.
 - Pide **`json_schema` estricto** con el esquema de la tarea. Si el proxy lo rechaza (HTTP 400), cae **una vez** a
-  `json_object` y lo recuerda para ese modelo. La respuesta se **valida siempre** con `parse`; si no vale,
-  `AiResponseError`.
+  `json_object` y lo recuerda para ese modelo. Si el modelo ignora el formato y responde con algo que no es JSON (3.1.0),
+  repite **una vez** con el esquema en un mensaje del sistema y lo recuerda; si sigue sin serlo,
+  `AiStructuredOutputUnsupportedError` (ver [Salida estructurada ignorada](#salida-estructurada-ignorada-310)). La
+  respuesta se **valida siempre** con `parse`; si no vale, `AiResponseError`.
 - Reintentos de transporte y ante 429/503 con `Retry-After` (D5); `metadata.tags` con `doc_organize`, `task:<tarea>` y
   las de `AiSettings.tags`.
-- Errores: `AiAuthError` (clave rechazada), `AiConnectionError` (red o timeout), `AiResponseError` (respuesta no válida)
-  y `AiError` (cualquier otro).
+- Errores: `AiAuthError` (clave rechazada), `AiConnectionError` (red o timeout), `AiResponseError` (respuesta no válida;
+  su subclase `AiStructuredOutputUnsupportedError` desde 3.1.0) y `AiError` (cualquier otro).
 
 `complete_with_tools` (una vuelta de conversación con herramientas, para los agentes) y `embed(texts, *, task="embed")`
 (embeddings; `task="dedup"` para los duplicados por contenido, cualquier otra tarea lanza `ValueError`) siguen las
@@ -51,6 +57,11 @@ mismas reglas. `embed_detailed` (2.2.0) devuelve además el modelo pedido y el q
 
 `count_tokens(task, messages)` (3.0.0) cuenta los tokens de entrada de una petición antes de enviarla (ver
 [Recuento de tokens](#recuento-de-tokens-300)).
+
+`stream_text(task, messages)` (3.1.0) entrega el texto según llega, con el uso al final (ver
+[Streaming de texto](#streaming-de-texto-310)). `LlmResult`, `EmbeddingResult` y el evento final del streaming dicen
+además el modelo del despliegue que respondió (`deployment_model`, ver
+[Modelo del despliegue](#modelo-del-despliegue-310)).
 
 ## 2. API Reference
 
@@ -64,6 +75,9 @@ mismas reglas. `embed_detailed` (2.2.0) devuelve además el modelo pedido y el q
         - LlmResult
         - ModelInfo
         - TokenCount
+        - LlmTextDelta
+        - LlmStreamEnd
+        - DEPLOYMENT_MODEL_HEADER
 
 ::: doc_organize.ai.settings
     options:
@@ -173,7 +187,8 @@ if info.max_input_tokens is not None and tokens_estimados > info.max_input_token
 un `TokenCount` con los tokens de entrada (`total_tokens`) de la petición que se enviaría, sin llamar al modelo ni gastar
 tokens. Los mensajes se redactan igual que en `complete_json` (`TokenCount.redacted`). Con `tools` o `schema` se envían
 las mismas herramientas o el mismo `response_format` que la llamada real. El `response_format` es `json_schema`
-estricto, o `json_object` si el modelo ya lo rechazó en la sesión.
+estricto, o `json_object` si el modelo ya lo rechazó en la sesión. Si el modelo ya ignoró el formato en la sesión
+(3.1.0), se cuenta también el mensaje del sistema con el esquema, como en la llamada real.
 
 Lo verificado en el código de LiteLLM (rama `main`, 2026-12, `litellm/proxy/proxy_server.py`, `token_counter`):
 
@@ -200,6 +215,128 @@ if info.max_input_tokens is not None and count.total_tokens > info.max_input_tok
     ...  # recorta las fuentes o avisa
 ```
 
+#### Salida estructurada ignorada (3.1.0)
+
+Algunos modelos aceptan `json_schema` sin protestar y responden igualmente en Markdown o en prosa: el proxy no da un
+400, así que la caída a `json_object` no se activa. Desde 3.1.0, `complete_json` sigue esta escalera:
+
+1. `json_schema` estricto, o `json_object` si el modelo ya dio un 400 en la sesión.
+2. Un 400 → `json_object`, una vez, y se recuerda para ese modelo.
+3. La respuesta trae texto que no es JSON → se repite **una vez** con `json_object` y un mensaje del sistema con el
+   esquema (detrás de los mensajes `system` iniciales). Se recuerda el modelo: sus llamadas siguientes de la sesión van
+   directas a este paso, con una sola petición. Queda un aviso en el log, sin el contenido de la respuesta.
+4. Sigue sin ser JSON → `AiStructuredOutputUnsupportedError`: el modelo no sirve para salida estructurada. Es una
+   subclase de `AiResponseError` (quien ya la capturaba sigue funcionando), con `task` y `model`, y su mensaje no lleva
+   el contenido de la respuesta.
+
+Cuándo **no** se repite:
+
+- La respuesta se cortó por `max_tokens`: `AiResponseError`, sin repetir ni recordar el modelo. Cuenta como corte
+  `finish_reason == "length"` y también que `completion_tokens` llegue a `max_tokens`, porque Ollama informa `stop`
+  aunque corte (ver la verificación de abajo). Repetir con el esquema no lo arregla, y un `max_tokens` corto no debe marcar como incompatible a un modelo que
+  sí cumple.
+- La respuesta no tiene el formato de chat (sin `choices`, `message` o `content` de texto): `AiResponseError`, como
+  antes.
+- El JSON es válido pero no pasa `parse`: `AiResponseError`, como antes. El problema no es el formato.
+
+Una respuesta que es **entera** un bloque de código Markdown (` ```json … ``` `) se acepta como JSON en cualquier paso y
+se valida igual. Con texto alrededor del bloque no es JSON.
+
+`LlmResult.schema_in_prompt` dice si el esquema fue en el mensaje del sistema (entonces `response_format` es
+`json_object`).
+
+```python
+from doc_organize import AiStructuredOutputUnsupportedError
+
+try:
+    result = await client.complete_json("answer", mensajes, schema=grounded_answer_schema(), parse=GroundedAnswer.model_validate)
+except AiStructuredOutputUnsupportedError as error:
+    ...  # el modelo de error.task (error.model) no sirve para esta tarea: elegir otro
+```
+
+#### Streaming de texto (3.1.0)
+
+```python
+async def stream_text(
+    task, messages, *, max_tokens=None, temperature=0.0, chunk_timeout_s=None, on_redacted=None
+) -> AsyncGenerator[LlmStreamEvent, None]
+```
+
+Pide texto a la tarea y lo entrega según llega: varios `LlmTextDelta(text)` y, si todo va bien, un `LlmStreamEnd` al
+final con todo el texto (`text`), el uso (`usage`), el motivo de fin (`finish_reason`), el campo `model` de los
+fragmentos (`served_model`), el modelo del despliegue (`deployment_model`) y lo redactado (`redacted`). Si algo falla,
+en vez del evento final hay una excepción. Los dos eventos tienen `kind` (`"delta"` o `"end"`) para distinguirlos sin
+`isinstance`.
+
+- **Petición**: `POST /chat/completions` con `stream: true` y `stream_options: {"include_usage": true}`, el modelo y la
+  clave de la tarea (en la cabecera `Authorization`), los mensajes redactados como en `complete_json` y
+  `metadata.tags`. `max_tokens=None` usa el de la tarea; `temperature` es 0 por defecto. Va por el mismo transporte que
+  el resto de llamadas (el inyectado, si lo hay): una petición por stream.
+- **Antes del stream** se comporta como las demás llamadas: reintentos de transporte, espera compartida ante 429/503 con
+  `Retry-After`, `AiAuthError` ante 401/403 y `AiError` ante cualquier otro error. Si el proxy rechaza `stream_options`
+  (400), se repite una vez sin él y, si funciona, se recuerda para el modelo: su `usage` puede quedar vacío.
+- **Durante el stream** no se reintenta nada (se duplicaría texto). Un error del proxy a mitad (`{"error": …}`) es
+  `AiAuthError` con el código 401/403 y `AiError` con cualquier otro; el mensaje lleva solo el código y el tipo del
+  error, nunca su texto. Un fragmento que no es JSON es `AiResponseError`. Un corte sin `[DONE]` ni `finish_reason`, un
+  fallo de red o más de `chunk_timeout_s` segundos sin ninguna línea (los `: ping` del proxy cuentan) son
+  `AiConnectionError`.
+- **`chunk_timeout_s`**: `None` usa el timeout de la tarea. La espera hasta el primer fragmento la cubre el timeout de la
+  tarea (o este, si es mayor): el proxy no envía las cabeceras hasta tenerlo.
+- **Cierre**: si se cancela la tarea que itera, la respuesta y su conexión se cierran. Para salir antes de tiempo
+  (`break`) y cerrar en el acto, itera dentro de `contextlib.aclosing`; sin él, la conexión queda abierta hasta que el
+  recolector cierre el generador.
+- **Validación**: `ValueError` si `messages` está vacío, si `max_tokens` es menor que 1 o si `chunk_timeout_s` no es un
+  número positivo finito (al empezar a iterar).
+- **Logs**: nunca llevan el texto de los mensajes ni de los fragmentos, la URL ni la clave.
+
+```python
+from contextlib import aclosing
+
+async with LlmClient(settings) as client:
+    async with aclosing(client.stream_text("answer", mensajes, chunk_timeout_s=60)) as eventos:
+        async for evento in eventos:
+            if evento.kind == "delta":
+                await enviar_al_navegador(evento.text)
+            else:
+                registrar_uso(evento.usage, evento.deployment_model)
+```
+
+Lo verificado en el código de LiteLLM Proxy **1.110.1** (la versión de `deploy/litellm`; etiqueta `v1.110.1`,
+`litellm/proxy/proxy_server.py` y `litellm/proxy/common_request_processing.py`):
+
+| # | Hecho |
+|---|---|
+| L1 | Un evento SSE `data: <json>` por fragmento y `data: [DONE]` al final |
+| L2 | Puede intercalar comentarios `: ping` para mantener viva la conexión |
+| L3 | Un error antes del primer fragmento llega como respuesta JSON con su código HTTP, no como SSE |
+| L4 | Un error a mitad de stream llega como `data: {"error": {...}}`, seguido de `data: [DONE]` |
+| L5 | Respeta el `stream_options: {"include_usage": true}` del cliente y no quita el fragmento de uso |
+| L6 | Reescribe el `model` de cada fragmento al alias pedido; el modelo real va en la cabecera `x-litellm-model-name` |
+| L7 | Las cabeceras del stream se resuelven tras esperar el primer fragmento |
+
+**Verificado contra un proxy en marcha** (LiteLLM Proxy 1.110.1, 2026-12-07) con Ollama (`qwen2.5-coder:14b`,
+`qwen3.5:9b` y el alias `doc-organize-enrich`) y GitHub Copilot (alias `bench-answer-copilot` →
+`github_copilot/gpt-4.1`):
+
+| Punto | Resultado |
+|---|---|
+| `stream_options` | Lo aceptan los dos proveedores (200, sin la repetición sin él) |
+| Fragmento del uso | El último antes de `[DONE]`, aparte: `choices: []` y después del que trae `finish_reason` |
+| `x-litellm-model-name` | El despliegue con su proveedor: `ollama_chat/qwen2.5-coder:14b`, `github_copilot/gpt-4.1`. El campo `model` (`served_model`) trae el alias. Igual con y sin stream |
+| Corte por `max_tokens` | Copilot informa `finish_reason: "length"`; Ollama, `"stop"`. Por eso `stream_text` y `complete_json` cuentan como corte que `completion_tokens` llegue a `max_tokens`: entonces `LlmStreamEnd.finish_reason` es `"length"` |
+| Modelos de razonamiento (Ollama `qwen3.5:9b`) | El razonamiento llega en `delta.reasoning_content`, que `stream_text` no entrega: solo `content`. Con un `max_tokens` bajo, todo se va en razonamiento y el stream termina sin ningún `LlmTextDelta` y con `text` vacío |
+
+Límites que quedan: sin `max_tokens` (el de la tarea es `None` si se configura así) no se puede detectar un corte que
+el proveedor informe como `stop`; y para streaming conviene un modelo sin razonamiento o un `max_tokens` holgado.
+
+#### Modelo del despliegue (3.1.0)
+
+LiteLLM reescribe el campo `model` de las respuestas al alias pedido (L6), así que `served_model` (2.2.0) suele dar el
+alias y no el modelo de detrás. Desde 3.1.0, `LlmResult`, `EmbeddingResult` y `LlmStreamEnd` tienen además
+`deployment_model`, leído de la cabecera `x-litellm-model-name` del proxy (`DEPLOYMENT_MODEL_HEADER`): el modelo del
+despliegue que respondió. Es `None` si la cabecera no viene (otro proxy, o una respuesta de la caché de resultados).
+`served_model` no cambia de significado.
+
 #### Servicios por tarea
 
 | Servicio | Tarea | Devuelve |
@@ -208,7 +345,8 @@ if info.max_input_tokens is not None and count.total_tokens > info.max_input_tok
 | `enrich_document(llm, prompts, *, title, content, profile="")` | `enrich` | `DocumentEnrichmentResult` (descripción y hasta 8 palabras clave, limpias), a partir del extracto (hasta `MAX_CONTENT_CHARS`) entre delimitadores |
 | `draft_taxonomy(llm, prompts, documents)` | `taxonomy_design` | `TaxonomyManifestDraftResult` sin slugs repetidos, con descripciones y un perfil inicial (`profile`: contexto, reglas de desempate y glosario); `.to_manifest()` y `render_taxonomy_manifest_markdown` para revisarlo (el perfil va en las secciones del cuerpo) |
 
-Todos devuelven `LlmResult` (`value`, `model`, `response_format`, `usage`, `redacted`, `cached`, `served_model`);
+Todos devuelven `LlmResult` (`value`, `model`, `response_format`, `usage`, `redacted`, `cached`, `served_model` y,
+desde 3.1.0, `schema_in_prompt` y `deployment_model`);
 `classify_document` y `enrich_document` aceptan además `on_redacted` para anotar lo redactado por documento. `ContextBuilder.build(llm=..., ai_scope="unclassified", enrich=True)` los usa por
 dentro. La clasificación envía el catálogo con nombres y descripciones, el perfil del proyecto y el extracto (ver
 abajo); el enriquecimiento, el perfil y un extracto más corto (4000 caracteres, como en 1.x).
