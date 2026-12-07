@@ -180,6 +180,30 @@ class AiResponseError(AiError):
     """La respuesta no es el JSON esperado o no cumple su esquema (también tras la caída a `json_object`)."""
 
 
+class AiStructuredOutputUnsupportedError(AiResponseError):
+    """El modelo no devuelve JSON ni con `json_schema` ni con el esquema en el mensaje del sistema (3.1.0, G71).
+
+    Lo lanza `LlmClient.complete_json` cuando un modelo ignora la salida estructurada en silencio (p. ej. responde en
+    Markdown) también en la repetición con el esquema en el mensaje del sistema: es un modelo incompatible con la tarea,
+    no un fallo puntual. Es un `AiResponseError`, así que quien ya lo capturaba sigue funcionando. El mensaje no lleva
+    el contenido de la respuesta.
+
+    Attributes:
+        task (str): Tarea de la llamada.
+        model (str): Modelo (alias) configurado para la tarea.
+
+    Example:
+        >>> error = AiStructuredOutputUnsupportedError("sin JSON", task="answer", model="doc-organize-answer")
+        >>> isinstance(error, AiResponseError), error.model
+        (True, 'doc-organize-answer')
+    """
+
+    def __init__(self, message: str, *, task: str, model: str) -> None:
+        super().__init__(message)
+        self.task = task
+        self.model = model
+
+
 class AiConfigurationError(DocOrganizeError):
     """La configuración de la IA no es válida o usa variables de entorno de 1.x, que 2.0 ya no lee (D15).
 
@@ -206,6 +230,7 @@ __all__ = [
     "AiConnectionError",
     "AiError",
     "AiResponseError",
+    "AiStructuredOutputUnsupportedError",
     "CacheError",
     "CacheNotFoundError",
     "ContextError",

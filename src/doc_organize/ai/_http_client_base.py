@@ -16,6 +16,8 @@ import asyncio
 import logging
 import time
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from types import TracebackType
@@ -142,28 +144,83 @@ class AiHttpClientBase:
         Returns:
             La respuesta HTTP, garantizada libre de error de transporte, 401/403 e `is_error`.
         """
+        response = await self._send_with_rate_limit(method, url, timeout_message, connection_message, retries=retries, **kwargs)
+        self._raise_for_status(response, auth_message, error_message, allow_statuses)
+        return response
+
+    @asynccontextmanager
+    async def _stream(
+        self,
+        method: str,
+        url: str,
+        *,
+        timeout_message: str,
+        connection_message: str,
+        auth_message: str,
+        error_message: str,
+        allow_statuses: frozenset[int] = frozenset(),
+        retries: int | None = None,
+        **kwargs: Any,
+    ) -> AsyncIterator[httpx.Response]:
+        """Como `_request`, pero deja la respuesta abierta para leer su cuerpo por partes (streaming, 3.1.0, G66).
+
+        Hasta que llega la respuesta se comporta igual que `_request`: espera compartida y reintentos ante 429/503,
+        reintentos de transporte y el mismo mapeo de 401/403 y de los demás errores. Una respuesta de error se cierra
+        sin leer su cuerpo antes de lanzar (el cuerpo nunca pasa a la excepción). Con un código de `allow_statuses`
+        entrega la respuesta igualmente, para que quien llama mire `status_code`.
+
+        La respuesta se cierra siempre al salir del contexto, también si quien la lee se cancela: así no queda la
+        conexión abierta.
+
+        Yields:
+            La respuesta, con las cabeceras leídas y el cuerpo sin leer.
+        """
+        response = await self._send_with_rate_limit(method, url, timeout_message, connection_message, retries=retries, stream=True, **kwargs)
+        try:
+            self._raise_for_status(response, auth_message, error_message, allow_statuses)
+            yield response
+        finally:
+            await response.aclose()
+
+    async def _send_with_rate_limit(
+        self, method: str, url: str, timeout_message: str, connection_message: str, *, retries: int | None, stream: bool = False, **kwargs: Any
+    ) -> httpx.Response:
+        """`_send` con los reintentos ante 429/503 (D5): devuelve la primera respuesta que no pide esperar, o la última."""
         rate_limited = 0
         while True:
-            response = await self._send(method, url, timeout_message, connection_message, retries=retries, **kwargs)
+            response = await self._send(method, url, timeout_message, connection_message, retries=retries, stream=stream, **kwargs)
             if response.status_code not in RATE_LIMIT_STATUSES or rate_limited >= self._rate_limit_retries:
-                break
+                return response
+            if stream:
+                await response.aclose()
             delay = self._rate_limit_delay(response, rate_limited)
             rate_limited += 1
             self._cooldown_until = max(self._cooldown_until, self._now() + delay)
             # Sin la URL: puede llevar parámetros sensibles; el código basta para diagnosticar.
             self.logger.warning(f"HTTP {response.status_code} en {method}; reintento {rate_limited}/{self._rate_limit_retries} en {delay:g} s")
 
+    def _raise_for_status(self, response: httpx.Response, auth_message: str, error_message: str, allow_statuses: frozenset[int]) -> None:
+        """401/403 → `auth_error_cls`; cualquier otro error que no esté en `allow_statuses` → `generic_error_cls`."""
         if response.status_code in (401, 403):
             raise self._auth_error_cls(auth_message.format(status_code=response.status_code))
         if response.is_error and response.status_code not in allow_statuses:
             raise self._generic_error_cls(error_message.format(status_code=response.status_code))
 
-        return response
-
     async def _send(
-        self, method: str, url: str, timeout_message: str, connection_message: str, *, retries: int | None = None, **kwargs: Any
+        self,
+        method: str,
+        url: str,
+        timeout_message: str,
+        connection_message: str,
+        *,
+        retries: int | None = None,
+        stream: bool = False,
+        **kwargs: Any,
     ) -> httpx.Response:
-        """Una petición, tras la espera compartida pendiente, con los reintentos de transporte (L-3b)."""
+        """Una petición, tras la espera compartida pendiente, con los reintentos de transporte (L-3b).
+
+        Con `stream=True` (3.1.0) la respuesta llega con el cuerpo sin leer: quien llama debe cerrarla.
+        """
         attempt = 0
         max_retries = self._retries if retries is None else retries
         while True:
@@ -171,7 +228,7 @@ class AiHttpClientBase:
             if pending > 0:
                 await asyncio.sleep(pending)
             try:
-                return await self._client.request(method, url, **kwargs)
+                return await self._issue(method, url, stream=stream, **kwargs)
             except httpx.TransportError as exc:
                 if attempt < max_retries:
                     delay = self._backoff_s * (2**attempt)
@@ -184,6 +241,12 @@ class AiHttpClientBase:
                 raise self._connection_error_cls(message) from exc
             except httpx.HTTPError as exc:
                 raise self._connection_error_cls(connection_message) from exc
+
+    async def _issue(self, method: str, url: str, *, stream: bool, **kwargs: Any) -> httpx.Response:
+        """La petición en sí: con `stream=True`, sin leer el cuerpo."""
+        if stream:
+            return await self._client.send(self._client.build_request(method, url, **kwargs), stream=True)
+        return await self._client.request(method, url, **kwargs)
 
     def _rate_limit_delay(self, response: httpx.Response, attempt: int) -> float:
         """Segundos que pide `Retry-After` (número o fecha HTTP), o `backoff_s * 2**attempt`; con tope."""

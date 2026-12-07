@@ -138,6 +138,13 @@ WEB_NAMES = (
     "DECISIONS_FILE",
     "DEFAULT_REVIEW_LIMITS",
     "DEFAULT_DESIGN_LIMITS",
+    # 3.1.0: salida estructurada ignorada (G71) y streaming de texto (G66)
+    "AiResponseError",
+    "AiStructuredOutputUnsupportedError",
+    "LlmTextDelta",
+    "LlmStreamEnd",
+    "LlmStreamEvent",
+    "LlmUsage",
 )
 
 

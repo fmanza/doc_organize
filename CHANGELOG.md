@@ -6,6 +6,48 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Added
+
+- **IA / streaming de texto** (G66): `LlmClient.stream_text(task, messages, *, max_tokens=None, temperature=0.0,
+  chunk_timeout_s=None, on_redacted=None) -> AsyncGenerator[LlmStreamEvent, None]`. Entrega varios
+  `LlmTextDelta(text, kind="delta")` y, al terminar bien, un `LlmStreamEnd(task, model, text, usage, finish_reason,
+  served_model, deployment_model, redacted, kind="end")`; `LlmStreamEvent = LlmTextDelta | LlmStreamEnd`. Los cuatro
+  nombres y `LlmUsage` entran en `doc_organize.__all__`. Usa `POST /chat/completions` con `stream: true` y
+  `stream_options.include_usage`, el modelo y la clave de la tarea (en la cabecera), los mensajes redactados como en
+  `complete_json` (`on_redacted` antes de enviar) y el mismo transporte inyectable (una petición por stream). Antes del
+  stream: reintentos de transporte y ante 429/503, `AiAuthError` (401/403) y `AiError`; un 400 con `stream_options` se
+  repite una vez sin él y se recuerda para el modelo (su `usage` puede quedar vacío). Durante el stream no se reintenta:
+  `{"error": …}` del proxy → `AiAuthError` (401/403) o `AiError`, con solo el código y el tipo en el mensaje, nunca el
+  texto del proveedor; un fragmento que no es JSON → `AiResponseError`; corte sin `[DONE]` ni `finish_reason`, red o
+  más de `chunk_timeout_s` sin ninguna línea (`None` = el timeout de la tarea; los `: ping` cuentan) →
+  `AiConnectionError`. Cancelar la tarea que itera cierra la respuesta y la conexión; para salir con `break`, iterar
+  dentro de `contextlib.aclosing(...)`. `ValueError` con `messages` vacío, `max_tokens < 1` o `chunk_timeout_s` no
+  positivo o no finito. Formato SSE verificado en el código de LiteLLM Proxy 1.110.1; **pendiente de verificar** contra
+  un proxy en marcha si cada proveedor acepta `stream_options` y en qué fragmento llega el uso.
+  `AiHttpClientBase._stream` (interno) abre la respuesta sin leer el cuerpo con las mismas esperas y errores que
+  `_request`.
+- **IA / salida estructurada ignorada** (G71): si el modelo responde con texto que no es JSON (acepta `json_schema` y lo
+  ignora), `complete_json` repite **una vez** con `json_object` y el esquema en un mensaje del sistema (detrás de los
+  `system` iniciales) y recuerda el modelo para la sesión: sus llamadas siguientes van directas, con una sola petición.
+  Si sigue sin ser JSON, lanza `AiStructuredOutputUnsupportedError(message, *, task, model)`, subclase de
+  `AiResponseError` y sin el contenido de la respuesta. No se repite si la respuesta se cortó por `max_tokens`
+  (`finish_reason == "length"`), si no tiene formato de chat o si es JSON que no pasa `parse`: siguen siendo
+  `AiResponseError`, como antes. Una respuesta que es entera un bloque de código Markdown (` ```json … ``` `) se acepta
+  como JSON. Campo nuevo `LlmResult.schema_in_prompt: bool = False`. `count_tokens(schema=…)` cuenta el mensaje del
+  sistema para los modelos recordados. `AiResponseError` y `AiStructuredOutputUnsupportedError` entran en
+  `doc_organize.__all__`.
+- **IA / modelo del despliegue** (H1): LiteLLM reescribe el campo `model` de la respuesta al alias pedido, así que
+  `served_model` suele dar el alias. Campos nuevos `deployment_model: str | None = None` en `LlmResult`,
+  `EmbeddingResult` y `LlmStreamEnd`, leídos de la cabecera `x-litellm-model-name` del proxy (constante
+  `doc_organize.ai.llm_client.DEPLOYMENT_MODEL_HEADER`); `None` si no viene o el resultado sale de la caché.
+  `served_model` no cambia.
+
+### Changed
+
+- **IA / `complete_json`** (G71, cambio de comportamiento): una respuesta que no es JSON ya no es `AiResponseError` a la
+  primera: hay una petición más, con el esquema en el mensaje del sistema. Si sigue sin serlo, el error es
+  `AiStructuredOutputUnsupportedError`, que sigue siendo un `AiResponseError`.
+
 ## [3.0.0] - 2026-12-05
 
 ### Added

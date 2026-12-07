@@ -107,6 +107,24 @@ async def test_schema_uses_json_object_once_the_model_rejected_json_schema() -> 
 
 
 @pytest.mark.asyncio
+async def test_schema_goes_in_the_system_message_once_the_model_ignored_it() -> None:
+    """3.1.0, G71: para un modelo recordado se cuenta lo que de verdad se envía (esquema en `system` y `json_object`)."""
+    markdown = httpx.Response(200, json={"choices": [{"message": {"content": "**ok**"}}]})
+    chat_ok = httpx.Response(200, json={"choices": [{"message": {"content": '{"ok": true}'}}]})
+    proxy = _Proxy(markdown, chat_ok, _counted())
+
+    async with LlmClient(_settings(), transport=httpx.MockTransport(proxy)) as client:
+        await client.complete_json("answer", MESSAGES, schema=SCHEMA, parse=lambda data: data["ok"])
+        await client.count_tokens("answer", MESSAGES, schema=SCHEMA)
+
+    chat, counted = proxy.body(1), proxy.body(2)
+    assert counted["response_format"] == {"type": "json_object"}
+    assert counted["messages"] == chat["messages"]
+    assert len(counted["messages"]) == len(MESSAGES) + 1
+    assert json.dumps(SCHEMA, ensure_ascii=False) in counted["messages"][1]["content"]
+
+
+@pytest.mark.asyncio
 async def test_call_endpoint_goes_in_the_query_and_provider_counts_are_exact() -> None:
     proxy = _Proxy(_counted(total=118, count_source="provider", tokenizer_type="anthropic_api"))
 
