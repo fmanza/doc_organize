@@ -96,6 +96,10 @@ _EXPORTS: dict[str, str] = {
     "LlmStreamEnd": "doc_organize.ai.llm_client",
     "LlmStreamEvent": "doc_organize.ai.llm_client",
     "LlmUsage": "doc_organize.ai.llm_client",
+    # Streaming de JSON (3.4.0)
+    "LlmJsonEnd": "doc_organize.ai.llm_client",
+    "LlmJsonStreamEvent": "doc_organize.ai.llm_client",
+    "parse_partial_json": "doc_organize.ai.partial_json",
     # Respuestas fundamentadas y validación de citas (2.16.0, L-21)
     "MAX_QUOTE_CHARS": "doc_organize.ai.grounding",
     "Citation": "doc_organize.ai.grounding",
@@ -339,6 +343,8 @@ if TYPE_CHECKING:  # pragma: no cover - solo para analizadores estáticos (mypy,
     from doc_organize.ai.litellm_usage_client import LiteLLMUsageClient
     from doc_organize.ai.llm_client import (
         LlmClient,
+        LlmJsonEnd,
+        LlmJsonStreamEvent,
         LlmResult,
         LlmStreamEnd,
         LlmStreamEvent,
@@ -347,6 +353,7 @@ if TYPE_CHECKING:  # pragma: no cover - solo para analizadores estáticos (mypy,
         ModelInfo,
         TokenCount,
     )
+    from doc_organize.ai.partial_json import parse_partial_json
     from doc_organize.ai.prompts import PromptRegistry
     from doc_organize.ai.services import draft_taxonomy, render_prompt_preview
     from doc_organize.ai.settings import legacy_variables, settings_from_env

@@ -9,7 +9,9 @@ Sustituye a los cuatro clientes de 1.x. Un solo punto de salida permite aplicar 
   ignora el formato en silencio y responde con algo que no es JSON (3.1.0, G71), se repite **una vez** con el esquema en
   un mensaje del sistema y se recuerda; si sigue sin ser JSON, `AiStructuredOutputUnsupportedError`. La respuesta se
   **valida siempre** con el esquema (en Python), también tras las caídas.
-- **Streaming de texto** (`stream_text`, 3.1.0, G66) con el uso final y cancelación limpia.
+- **Streaming de texto** (`stream_text`, 3.1.0, G66) con el uso final y cancelación limpia, y de **JSON**
+  (`stream_json`, 3.4.0): la escalera de formatos de `complete_json`, con el JSON en bruto según llega y el valor
+  validado al final.
 - **Reintentos** de transporte y ante 429/503 (`AiHttpClientBase`, D5) y `metadata.tags` para el proxy.
 - **Modelo y clave por tarea** (`AiSettings`).
 - **Capacidades del modelo** de una tarea (`model_info`, 2.16.0), según `GET /model/info` del proxy.
@@ -25,7 +27,7 @@ import re
 
 from collections import Counter
 from collections.abc import AsyncGenerator, AsyncIterator, Callable, Mapping, Sequence
-from contextlib import AbstractAsyncContextManager, aclosing
+from contextlib import AbstractAsyncContextManager, aclosing, asynccontextmanager
 from dataclasses import dataclass, field
 from types import TracebackType
 from typing import Any, Final, Literal, Self
@@ -54,6 +56,9 @@ _CHAT_COMPLETIONS: Final = "/chat/completions"
 _SCHEMA_PROMPT: Final = (
     "Responde solo con un objeto JSON válido que cumpla este esquema JSON, sin texto antes ni después y sin bloques de código:\n{schema}"
 )
+
+#: Cómo empieza un texto que puede ser JSON en `stream_json` (objeto, lista o la valla de un bloque de código).
+_JSON_STARTS: Final = frozenset("{[`")
 
 #: Una respuesta que es entera un bloque de código Markdown (```json … ```): se acepta su contenido como JSON (D-2).
 _FENCED_JSON: Final = re.compile(r"\A\s*```[A-Za-z]*[ \t]*\r?\n(?P<body>.*?)\r?\n[ \t]*```\s*\Z", re.DOTALL)
@@ -273,6 +278,59 @@ class LlmStreamEnd:
 
 LlmStreamEvent = LlmTextDelta | LlmStreamEnd
 """Evento de `LlmClient.stream_text` (3.1.0, G66): varios `LlmTextDelta` y, al final, un `LlmStreamEnd`."""
+
+
+@dataclass(frozen=True)
+class LlmJsonEnd[T]:
+    """Último evento de `LlmClient.stream_json` (3.4.0): el valor validado, el texto recibido y lo que se sabe de la llamada.
+
+    Llega siempre al final de un stream que termina bien y con un JSON que pasa `parse`; si no, en su lugar hay una
+    excepción.
+
+    Attributes:
+        task (AiTask): Tarea de la llamada.
+        model (str): Alias (o modelo) configurado para la tarea, el que se envió.
+        value (T): La respuesta validada (lo que devuelve `parse`), como `LlmResult.value`.
+        text (str): El JSON recibido, en bruto (la unión de los `LlmTextDelta`).
+        response_format (str): `json_schema` o `json_object`, como en `LlmResult`.
+        usage (LlmUsage): Tokens de la llamada según el último fragmento de uso del proxy (`None` si no lo dio).
+        finish_reason (str | None): Por qué terminó el modelo, si lo dijo.
+        served_model (str | None): Campo `model` de los fragmentos. LiteLLM (1.110) lo reescribe al alias pedido.
+        deployment_model (str | None): Modelo del despliegue según la cabecera `x-litellm-model-name`, si la trae.
+        redacted (dict[str, int]): Credenciales redactadas por regla en lo enviado (sin valores).
+        schema_in_prompt (bool): Si el esquema fue en un mensaje del sistema porque el modelo ignora `json_schema`
+            (G71), como en `LlmResult`.
+        kind (str): Siempre `"end"`.
+
+    Example:
+        >>> end = LlmJsonEnd(task="answer", model="doc-organize-answer", value={"ok": True}, text='{"ok": true}')
+        >>> end.kind, end.response_format, end.value
+        ('end', 'json_schema', {'ok': True})
+    """
+
+    task: AiTask
+    model: str
+    value: T
+    text: str
+    response_format: ResponseFormat = "json_schema"
+    usage: LlmUsage = field(default_factory=LlmUsage)
+    finish_reason: str | None = None
+    served_model: str | None = None
+    deployment_model: str | None = None
+    redacted: dict[str, int] = field(default_factory=dict)
+    schema_in_prompt: bool = False
+    kind: Literal["end"] = "end"
+
+
+LlmJsonStreamEvent = LlmTextDelta | LlmJsonEnd[Any]
+"""Evento de `LlmClient.stream_json` (3.4.0): varios `LlmTextDelta` con el JSON en bruto y, al final, un `LlmJsonEnd`."""
+
+
+class _NotJsonStart:
+    """Marca de `_json_stream_events`: lo primero que escribe el modelo no es JSON (interno)."""
+
+
+_NOT_JSON_START: Final = _NotJsonStart()
 
 
 @dataclass
@@ -812,6 +870,174 @@ class LlmClient:
                 async for event in events:
                     yield event
 
+    async def stream_json[T](
+        self,
+        task: AiTask,
+        messages: Sequence[Message],
+        *,
+        schema: dict[str, Any],
+        parse: Callable[[Any], T],
+        schema_name: str | None = None,
+        chunk_timeout_s: float | None = None,
+        on_redacted: Callable[[dict[str, int]], None] | None = None,
+    ) -> AsyncGenerator[LlmTextDelta | LlmJsonEnd[T], None]:
+        """Pide una respuesta JSON para `task` y la entrega según llega (3.4.0): `LlmTextDelta` y un `LlmJsonEnd`.
+
+        Es `complete_json` en streaming: la misma petición (mensajes redactados, `json_schema` estricto, temperatura 0 y
+        el `max_tokens` de la tarea) y la misma escalera de formatos, con `stream: true`. Los `LlmTextDelta` traen el
+        JSON **en bruto**, sin validar (para mostrar el avance, `parse_partial_json` sobre lo recibido); el
+        `LlmJsonEnd` final trae el valor ya validado con `parse`. Verificado contra LiteLLM Proxy 1.110.1 con Ollama
+        (`qwen3.5:9b`) y GitHub Copilot (`gpt-4.1`): los dos respetan `json_schema` en streaming.
+
+        Escalera de formatos (como `complete_json`):
+
+        1. `json_schema` estricto (o `json_object`, o el esquema en el mensaje del sistema, si el modelo ya lo pidió en
+           esta sesión).
+        2. HTTP 400 al abrir con `json_schema` → `json_object`, una vez, y se recuerda. Otro 400 con `stream_options`
+           → sin él (el uso puede quedar vacío), y se recuerda, como en `stream_text`.
+        3. Lo primero que escribe el modelo no es JSON (ni `{`, ni `[`, ni la valla de un bloque de código) → se corta
+           ese stream **antes de entregar nada** y se repite una vez con el esquema en un mensaje del sistema, y se
+           recuerda (G71). Así nunca hay que deshacer texto ya entregado.
+        4. Sigue sin empezar como JSON → `AiStructuredOutputUnsupportedError`.
+
+        A diferencia de `complete_json`, un texto que empieza como JSON pero no lo es al terminar no se repite: ya se
+        entregó, así que es un `AiResponseError`. Tampoco hay caché de resultados. Cerrar y cancelar, como en
+        `stream_text`.
+
+        Args:
+            task: Tarea (elige modelo, clave, timeout y `max_tokens`).
+            messages: Mensajes, como en `complete_json`; no puede estar vacío.
+            schema: Esquema JSON de la respuesta, como en `complete_json`.
+            parse: Valida y convierte el JSON recibido al final, como en `complete_json`.
+            schema_name: Nombre del esquema para el proxy (por defecto, la tarea).
+            chunk_timeout_s: Segundos máximos entre dos líneas del stream, como en `stream_text`.
+            on_redacted: Recibe lo redactado antes de enviar, como en `complete_json`.
+
+        Yields:
+            `LlmTextDelta` por cada trozo del JSON y, al terminar bien, un `LlmJsonEnd` con el valor validado.
+
+        Raises:
+            ValueError: `messages` está vacío o `chunk_timeout_s` <= 0 (al empezar a iterar).
+            AiAuthError: Clave rechazada (401/403), antes o durante el stream.
+            AiConnectionError: Red o timeout (también entre fragmentos), o el stream se cortó antes de terminar.
+            AiStructuredOutputUnsupportedError: El modelo no empieza con JSON ni con el esquema en el mensaje del
+                sistema (es un `AiResponseError`).
+            AiResponseError: Un fragmento no es JSON, el texto empezó como JSON pero no lo es, se cortó por
+                `max_tokens` o no pasa `parse`.
+            AiError: Cualquier otro error del proxy, antes o durante el stream (solo su código y su tipo).
+
+        Example:
+            >>> import asyncio, contextlib, httpx
+            >>> from doc_organize.core.models import AiSettings
+            >>> sse = (b'data: {"choices": [{"delta": {"content": "{\\\\"ok\\\\": "}}]}\\n\\n'
+            ...        b'data: {"choices": [{"delta": {"content": "true}"}, "finish_reason": "stop"}]}\\n\\n'
+            ...        b'data: [DONE]\\n\\n')
+            >>> def proxy(request):
+            ...     return httpx.Response(200, content=sse, headers={"content-type": "text/event-stream"})
+            >>> async def main():
+            ...     settings = AiSettings(base_url="https://proxy.test", virtual_key="sk-x")
+            ...     schema = {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]}
+            ...     async with LlmClient(settings, transport=httpx.MockTransport(proxy)) as client:
+            ...         stream = client.stream_json("classify", [{"role": "user", "content": "¿Vale?"}], schema=schema,
+            ...                                     parse=lambda data: data["ok"])
+            ...         async with contextlib.aclosing(stream) as events:
+            ...             return [event async for event in events]
+            >>> events = asyncio.run(main())
+            >>> [event.text for event in events[:-1]], events[-1].value, events[-1].response_format
+            (['{"ok": ', 'true}'], True, 'json_schema')
+        """
+        _check_stream_args(messages, None, chunk_timeout_s)
+        model = self.model_for(task)
+        sent, redacted = self._redact(messages)
+        if redacted and on_redacted is not None:
+            on_redacted(redacted)
+        gap_s = chunk_timeout_s if chunk_timeout_s is not None else self.settings.timeout_for(task)
+        name = schema_name or task
+        in_prompt = model in self._schema_in_prompt
+        while True:
+            end: LlmStreamEnd | None = None
+            async with self._open_json_stream(task, model, sent, schema, name, gap_s, in_prompt=in_prompt) as (response, response_format, limit):
+                async with aclosing(self._json_stream_events(task, model, response, gap_s, redacted, limit)) as events:
+                    async for event in events:
+                        if isinstance(event, _NotJsonStart):
+                            break
+                        if isinstance(event, LlmStreamEnd):
+                            end = event
+                        else:
+                            yield event
+            data = _NOT_JSON if end is None else _stream_json_content(task, end.text, end.finish_reason)
+            if end is not None and not isinstance(data, _NotJson):
+                yield LlmJsonEnd(
+                    task=task,
+                    model=model,
+                    value=self._parse(task, data, parse),
+                    text=end.text,
+                    response_format=response_format,
+                    usage=end.usage,
+                    finish_reason=end.finish_reason,
+                    served_model=end.served_model,
+                    deployment_model=end.deployment_model,
+                    redacted=redacted,
+                    schema_in_prompt=in_prompt,
+                )
+                return
+            if in_prompt:
+                raise _unsupported(task, model)
+            self._schema_in_prompt.add(model)
+            in_prompt = True
+            # Sin el contenido de la respuesta: puede traer texto de los documentos.
+            logger.warning(f"El modelo '{model}' de '{task}' no empezó con JSON en streaming: se repite con el esquema en el mensaje del sistema")
+
+    @asynccontextmanager
+    async def _open_json_stream(
+        self, task: AiTask, model: str, sent: list[Message], schema: dict[str, Any], name: str, gap_s: float, *, in_prompt: bool
+    ) -> AsyncIterator[tuple[httpx.Response, ResponseFormat, int | None]]:
+        """Abre el stream de `stream_json` con la escalera de formatos (pasos 1 y 2): la respuesta, el formato y el
+        `max_tokens` enviado."""
+        messages = _with_schema_prompt(sent, schema) if in_prompt else sent
+        response_format: ResponseFormat = "json_object" if in_prompt or model in self._no_schema else "json_schema"
+        usage = model not in self._no_stream_usage
+        base = self._stream_body(task, model, messages, None, 0.0)
+        while True:
+            body = {**base, "response_format": self._format(response_format, schema, name)}
+            if usage:
+                body["stream_options"] = {"include_usage": True}
+            retry = response_format == "json_schema" or usage
+            async with self._open_stream(task, body, gap_s, allow_bad_request=retry) as response:
+                if response.status_code != 400:
+                    yield response, response_format, base.get("max_tokens")
+                    return
+            if response_format == "json_schema":
+                self._no_schema.add(model)
+                logger.warning(f"El modelo '{model}' no admite la salida json_schema estricta en streaming: se usa json_object con validación")
+                response_format = "json_object"
+            else:
+                self._no_stream_usage.add(model)
+                logger.warning(f"El modelo '{model}' no admite stream_options: sus streams de '{task}' van sin el uso final")
+                usage = False
+
+    @classmethod
+    async def _json_stream_events(
+        cls, task: AiTask, model: str, response: httpx.Response, gap_s: float, redacted: dict[str, int], limit: int | None
+    ) -> AsyncGenerator[LlmTextDelta | LlmStreamEnd | _NotJsonStart, None]:
+        """Los eventos de `_stream_events`, sin entregar nada hasta saber si el texto empieza como JSON (paso 3)."""
+        pending: list[str] = []
+        started = False
+        async with aclosing(cls._stream_events(task, model, response, gap_s, redacted, limit)) as events:
+            async for event in events:
+                if isinstance(event, LlmStreamEnd) or started:
+                    yield event
+                    continue
+                pending.append(event.text)
+                head = "".join(pending).lstrip()
+                if not head:
+                    continue
+                if head[0] not in _JSON_STARTS:
+                    yield _NOT_JSON_START
+                    return
+                started = True
+                yield LlmTextDelta("".join(pending))
+
     def _stream_body(self, task: AiTask, model: str, sent: list[Message], max_tokens: int | None, temperature: float) -> dict[str, Any]:
         """El cuerpo de `stream_text`, sin `stream_options`."""
         body: dict[str, Any] = {"model": model, "messages": sent, "stream": True, "temperature": temperature, "metadata": self._metadata(task)}
@@ -998,6 +1224,25 @@ def _unsupported(task: AiTask, model: str) -> AiStructuredOutputUnsupportedError
     )
 
 
+def _stream_json_content(task: AiTask, text: str, finish_reason: str | None) -> Any:
+    """El JSON del texto de `stream_json`, o `_NOT_JSON` si el modelo no escribió nada (paso 3).
+
+    Raises:
+        AiResponseError: Se cortó por `max_tokens` (`finish_reason`, ya corregido con el uso) o el texto empezó como
+            JSON pero no lo es.
+    """
+    for candidate in (text, *_fenced_body(text)):
+        try:
+            return json.loads(candidate)
+        except json.JSONDecodeError:
+            continue
+    if finish_reason == "length":
+        raise AiResponseError(f"La respuesta de '{task}' se cortó por max_tokens antes de terminar el JSON")
+    if not text.strip():
+        return _NOT_JSON
+    raise AiResponseError(f"La respuesta en streaming de '{task}' empezó como JSON pero no lo es")
+
+
 def _deployment_model(headers: httpx.Headers) -> str | None:
     """El modelo del despliegue según la cabecera `x-litellm-model-name` del LiteLLM Proxy (H1), si viene y no está vacía."""
     value = headers.get(DEPLOYMENT_MODEL_HEADER, "").strip()
@@ -1137,6 +1382,8 @@ __all__ = [
     "DEPLOYMENT_MODEL_HEADER",
     "EmbeddingResult",
     "LlmClient",
+    "LlmJsonEnd",
+    "LlmJsonStreamEvent",
     "LlmResult",
     "LlmStreamEnd",
     "LlmStreamEvent",

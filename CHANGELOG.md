@@ -6,6 +6,27 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Added
+
+- **IA / streaming de JSON** (chat de doc_organize_web, fase 15): `LlmClient.stream_json(task, messages, *, schema, parse,
+  schema_name=None, chunk_timeout_s=None, on_redacted=None) -> AsyncGenerator[LlmTextDelta | LlmJsonEnd[T], None]`,
+  `complete_json` en streaming: la misma petición (mensajes redactados, `json_schema` estricto, temperatura 0, el
+  `max_tokens` de la tarea) con `stream: true`. Entrega `LlmTextDelta` con el JSON en bruto y, al final,
+  `LlmJsonEnd(task, model, value, text, response_format, usage, finish_reason, served_model, deployment_model,
+  redacted, schema_in_prompt, kind="end")` con el valor validado por `parse`; `LlmJsonStreamEvent = LlmTextDelta |
+  LlmJsonEnd`. Misma escalera de formatos que `complete_json` (400 → `json_object`; otro 400 → sin `stream_options`),
+  pero G71 se detecta en el primer carácter: si no es `{`, `[` ni la valla de un bloque de código, el stream se corta
+  **sin haber entregado nada** y se repite una vez con el esquema en el mensaje del sistema (se recuerda); si sigue
+  igual, `AiStructuredOutputUnsupportedError`. Un texto que empieza como JSON pero no lo es al terminar es
+  `AiResponseError` (ya se entregó), igual que un corte por `max_tokens` o un JSON que no pasa `parse`. Sin caché de
+  resultados. Verificado contra LiteLLM Proxy 1.110.1 con el esquema de `grounded_answer_schema()`: Ollama
+  (`qwen3.5:9b`) y GitHub Copilot (`gpt-4.1`) respetan `json_schema` en streaming y entregan el JSON por tokens.
+- **IA / JSON a medias**: `parse_partial_json(text) -> Any`, para mostrar el avance de `stream_json`: cierra la cadena,
+  los objetos y las listas abiertos, descarta el último elemento si está a medias sin poder cerrarse (clave sin valor,
+  número o literal cortados) y quita la valla de un bloque de código; `None` si aún no hay nada que leer. No depende del
+  orden de las claves.
+- `LlmJsonEnd`, `LlmJsonStreamEvent` y `parse_partial_json` en `doc_organize.__all__` (y en `doc_organize.ai`).
+
 ### Fixed
 
 - **Proyectos / `ScannedFoldersStore.list_folders`**: con la misma `added_at` (dos altas en el mismo tic del reloj,

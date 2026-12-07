@@ -8,6 +8,8 @@ from doc_organize.ai.litellm_usage_client import LiteLLMUsageClient, litellm_usa
 from doc_organize.ai.llm_client import (
     EmbeddingResult,
     LlmClient,
+    LlmJsonEnd,
+    LlmJsonStreamEvent,
     LlmResult,
     LlmStreamEnd,
     LlmStreamEvent,
@@ -16,6 +18,7 @@ from doc_organize.ai.llm_client import (
     ModelInfo,
     TokenCount,
 )
+from doc_organize.ai.partial_json import parse_partial_json
 from doc_organize.ai.prompts import PromptRegistry, PromptTemplate
 from doc_organize.ai.services import (
     AxisAnswer,
@@ -46,6 +49,8 @@ __all__ = [
     "GroundedAnswer",
     "LiteLLMUsageClient",
     "LlmClient",
+    "LlmJsonEnd",
+    "LlmJsonStreamEvent",
     "LlmResult",
     "LlmStreamEnd",
     "LlmStreamEvent",
@@ -63,6 +68,7 @@ __all__ = [
     "enrich_document",
     "legacy_variables",
     "litellm_usage_config_from_env",
+    "parse_partial_json",
     "prune_ai_cache",
     "settings_from_env",
     "validate_citations",
