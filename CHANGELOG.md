@@ -6,6 +6,8 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-07
+
 ### Added
 
 - **IA / streaming de texto** (G66): `LlmClient.stream_text(task, messages, *, max_tokens=None, temperature=0.0,
