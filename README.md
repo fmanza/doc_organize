@@ -18,6 +18,8 @@ tipo de material, que organizan carpetas, y los que solo etiquetan, como el marc
 quiere, con embeddings e IA a través de un LiteLLM Proxy; reorganiza una copia en carpetas y genera un sitio navegable
 con Zensical, también para verlo sin conexión, y un paquete para subir a un chat o agente de IA.
 
+> **3.2.0**: `CacheExclusions` aplica a la caché las exclusiones de un escaneo: filtro `exclude=` en los listados y
+> recuentos de `CacheManager`, y `delete_excluded`/`delete_entries` para borrar entradas sin leer la caché entera.
 > **3.1.0**: `LlmClient.stream_text` entrega el texto según llega (streaming); `complete_json` repite una vez con el
 > esquema en el mensaje del sistema si el modelo ignora la salida estructurada (`AiStructuredOutputUnsupportedError`
 > si sigue sin JSON); `deployment_model` da el modelo real detrás del alias del LiteLLM Proxy.
@@ -157,7 +159,7 @@ python scripts/build_docs_zip.py
 **Verificación de integridad:**
 ```bash
 sha256sum -c doc_organize-docs-*.zip.sha256
-# Output: doc_organize-docs-3.1.0.zip: OK
+# Output: doc_organize-docs-3.2.0.zip: OK
 ```
 
 ## Estructura del proyecto
