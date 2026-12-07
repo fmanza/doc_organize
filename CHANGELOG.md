@@ -6,8 +6,6 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
-## [3.1.0] - 2026-12-07
-
 ### Added
 
 - **Caché / exclusiones** (G47): `CacheExclusions` (nuevo en `doc_organize.__all__` y en `doc_organize.cache`), las
@@ -22,6 +20,11 @@ releases publicados antes de esa versión).
   devuelven las rutas borradas, ordenadas; `CacheError` en solo lectura, y unas exclusiones vacías no borran nada.
   Solo tocan `cache.db`: las salidas en disco se borran con `resolve_output_paths` y `resolve_images_dir` (receta en
   la referencia de la caché).
+
+## [3.1.0] - 2026-12-07
+
+### Added
+
 - **IA / streaming de texto** (G66): `LlmClient.stream_text(task, messages, *, max_tokens=None, temperature=0.0,
   chunk_timeout_s=None, on_redacted=None) -> AsyncGenerator[LlmStreamEvent, None]`. Entrega varios
   `LlmTextDelta(text, kind="delta")` y, al terminar bien, un `LlmStreamEnd(task, model, text, usage, finish_reason,
