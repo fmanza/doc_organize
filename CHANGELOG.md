@@ -6,6 +6,21 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Added
+
+- **Caché / exclusiones** (G47): `CacheExclusions` (nuevo en `doc_organize.__all__` y en `doc_organize.cache`), las
+  exclusiones de un escaneo aplicadas a la caché. `CacheExclusions.build(*, roots=(), exclude_paths=(),
+  ignore_patterns=())` resuelve y valida como `ScanOptions`; `covers(file_path) -> bool` sigue exactamente el criterio
+  del escaneo (`EntryFilter.covers_cached`, comprobado con un test); `empty`. **Nota para la web**: `covers` sustituye
+  a `PathFilter` (su copia del criterio). `CacheManager.count_entries`, `load_cache_page`, `list_mime_types` y
+  `list_subfolders` aceptan `exclude: CacheExclusions | None = None` (solo por nombre; también en solo lectura): lo
+  filtra SQLite sin leer la caché entera, con un coste por entrada que no depende de cuántas rutas haya excluidas
+  (con 100 000 entradas, unos 0,3 s más que sin exclusiones). `CacheManager.delete_excluded(exclude) -> list[str]` y
+  `delete_entries(paths) -> list[str]` borran las entradas cubiertas o por ruta exacta, en una transacción, y
+  devuelven las rutas borradas, ordenadas; `CacheError` en solo lectura, y unas exclusiones vacías no borran nada.
+  Solo tocan `cache.db`: las salidas en disco se borran con `resolve_output_paths` y `resolve_images_dir` (receta en
+  la referencia de la caché).
+
 ## [3.1.0] - 2026-12-07
 
 ### Added

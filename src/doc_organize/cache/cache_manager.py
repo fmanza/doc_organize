@@ -4,12 +4,15 @@ Cache transaccional (SQLite + WAL) de hashes de documentos (REQ-006).
 
 import unicodedata
 
-from collections.abc import Sequence
+from collections.abc import AsyncIterator, Iterable, Iterator, Sequence
+from contextlib import asynccontextmanager, contextmanager
+from itertools import batched
 from pathlib import Path
 from typing import Literal, Self, get_args
 
 import aiosqlite
 
+from doc_organize.cache.exclusions import CacheExclusions
 from doc_organize.core.constants import DEFAULT_CACHE_DB_NAME
 from doc_organize.core.exceptions import CacheError, CacheNotFoundError
 from doc_organize.core.models import CacheEntry, ConversionStatus, DocumentMetadata, DocumentStatus
@@ -174,6 +177,10 @@ def normalize_cache_folder(folder: str) -> str:
     return value
 
 
+#: Rutas por consulta en `delete_entries`: muy por debajo del límite de parámetros de SQLite (999 antes de 3.32).
+_DELETE_BATCH = 500
+
+
 def _fold(text: str) -> str:
     """Clave de orden sin mayúsculas ni tildes, para que `list_subfolders` ordene como una persona."""
     return "".join(char for char in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(char))
@@ -214,6 +221,9 @@ class CacheManager:
         self.logger = get_logger(__name__)
         self._conn: aiosqlite.Connection | None = None
         self._optional_present: frozenset[str] = frozenset(_OPTIONAL_COLUMNS)
+        #: Exclusiones de las consultas en curso por su ficha, con cuántas las usan (G47): `py_excluded` recibe la ficha
+        #: y no el texto de las exclusiones, que SQLite convertiría en cada fila.
+        self._exclusions: dict[str, tuple[CacheExclusions, int]] = {}
 
     async def __aenter__(self) -> Self:
         """Abre la conexion (y, en escritura, prepara WAL, tabla y columnas).
@@ -242,6 +252,7 @@ class CacheManager:
         await self._connection.create_function("py_relposix", 2, _py_relposix, deterministic=True)
         await self._connection.create_function("py_subfolder", 2, _py_subfolder, deterministic=True)
         await self._connection.create_function("py_child", 3, _py_child, deterministic=True)
+        await self._connection.create_function("py_excluded", 2, self._py_excluded)
         return self
 
     async def _connect_read_only(self) -> None:
@@ -303,6 +314,32 @@ class CacheManager:
         if self.read_only:
             raise CacheError(f"La caché '{self.db_path}' está abierta en solo lectura.")
 
+    def _py_excluded(self, file_path: str | None, token: str | None) -> int:
+        """Funcion SQL `py_excluded` (3.2.0, G47): 1 si las exclusiones de la ficha `token` cubren `file_path`."""
+        held = self._exclusions.get(token) if token is not None else None
+        return int(held is not None and file_path is not None and held[0].covers(file_path))
+
+    @contextmanager
+    def _excluding(self, exclude: CacheExclusions | None) -> Iterator[str | None]:
+        """La ficha de `exclude` para `py_excluded` mientras dura la consulta; `None` si no excluye nada.
+
+        Cada consulta en curso tiene sus exclusiones registradas: dos a la vez en la misma conexión no se pisan.
+        """
+        if exclude is None or exclude.empty:
+            yield None
+            return
+        token = f"{id(exclude):x}"  # único mientras está registrada: el registro la mantiene viva
+        _, uses = self._exclusions.get(token, (exclude, 0))
+        self._exclusions[token] = (exclude, uses + 1)
+        try:
+            yield token
+        finally:
+            _, uses = self._exclusions[token]
+            if uses > 1:
+                self._exclusions[token] = (exclude, uses - 1)
+            else:
+                del self._exclusions[token]
+
     def _build_filters(
         self,
         search: str | None,
@@ -310,9 +347,10 @@ class CacheManager:
         conversion_status: ConversionStatus | str | None,
         mime_type: str | Sequence[str] | None = None,
         folder: str | None = None,
+        excluded_token: str | None = None,
     ) -> tuple[str, list[object]]:
         """Clausula `WHERE` (o cadena vacia) y parametros comunes a `count_entries`, `load_cache_page`, `list_mime_types`
-        y `list_subfolders`.
+        y `list_subfolders`. `excluded_token` es la ficha de `_excluding` (G47).
 
         Raises:
             ValueError: `folder` sin `relative_to`, o `folder` no válida (`normalize_cache_folder`).
@@ -349,6 +387,10 @@ class CacheManager:
                 params.extend(mime_types)
             else:
                 conditions.append("0")  # caché anterior a 1.5.0 en solo lectura: ninguna entrada tiene tipo
+        if excluded_token is not None:
+            # La última: SQLite evalúa las condiciones en orden y las demás son más baratas que una función Python.
+            conditions.append("NOT py_excluded(file_path, ?)")
+            params.append(excluded_token)
         return (" WHERE " + " AND ".join(conditions) if conditions else ""), params
 
     async def load_cache(self) -> dict[str, CacheEntry]:
@@ -405,6 +447,7 @@ class CacheManager:
         conversion_status: ConversionStatus | str | None = None,
         mime_type: str | Sequence[str] | None = None,
         folder: str | None = None,
+        exclude: CacheExclusions | None = None,
     ) -> int:
         """Cuenta entradas de `cache_entries`, opcionalmente filtradas.
 
@@ -422,6 +465,8 @@ class CacheManager:
             folder (str | None): Solo las entradas de esa subcarpeta de `relative_to` **y de lo que cuelga de ella**
                 (2.9.0), con `/` como separador y sin distinguir mayúsculas; `""` es la raíz (no filtra). Exige
                 `relative_to`.
+            exclude (CacheExclusions | None): Deja fuera las entradas que cubren estas exclusiones (3.2.0, G47); `None`
+                o vacías no filtran. El filtro lo hace SQLite, sin leer la caché entera.
 
         Returns:
             int: Numero de entradas que coinciden.
@@ -439,11 +484,11 @@ class CacheManager:
             >>> asyncio.run(main())
             0
         """
-        where, params = self._build_filters(search, relative_to, conversion_status, mime_type, folder)
-        query = "SELECT COUNT(*) FROM cache_entries" + where
-        async with self._connection.execute(query, params) as cursor:
-            row = await cursor.fetchone()
-            return int(row[0]) if row else 0
+        with self._excluding(exclude) as token:
+            where, params = self._build_filters(search, relative_to, conversion_status, mime_type, folder, token)
+            async with self._connection.execute("SELECT COUNT(*) FROM cache_entries" + where, params) as cursor:
+                row = await cursor.fetchone()
+                return int(row[0]) if row else 0
 
     async def list_mime_types(
         self,
@@ -452,12 +497,13 @@ class CacheManager:
         relative_to: str | Path | None = None,
         conversion_status: ConversionStatus | str | None = None,
         folder: str | None = None,
+        exclude: CacheExclusions | None = None,
     ) -> list[tuple[str, int]]:
         """Tipos MIME presentes en la caché con cuántas entradas tiene cada uno (G43, 1.6.0).
 
         Para construir el filtro por tipo de una lista sin leer la caché entera. Admite los mismos filtros que
-        `count_entries` (salvo el propio `mime_type`; `folder` desde 2.9.0). Las entradas sin tipo (anteriores a 1.5.0)
-        no aparecen.
+        `count_entries` (salvo el propio `mime_type`; `folder` desde 2.9.0, `exclude` desde 3.2.0). Las entradas sin tipo
+        (anteriores a 1.5.0) no aparecen.
 
         Returns:
             list[tuple[str, int]]: `(tipo, entradas)`, de más a menos entradas y, con empate, por tipo.
@@ -474,11 +520,12 @@ class CacheManager:
         """
         if "mime_type" not in self._optional_present:
             return []
-        where, params = self._build_filters(search, relative_to, conversion_status, folder=folder)
-        condition = " AND mime_type IS NOT NULL" if where else " WHERE mime_type IS NOT NULL"
-        query = f"SELECT mime_type, COUNT(*) FROM cache_entries{where}{condition} GROUP BY mime_type ORDER BY COUNT(*) DESC, mime_type ASC"
-        async with self._connection.execute(query, params) as cursor:
-            return [(str(mime), int(count)) async for mime, count in cursor]
+        with self._excluding(exclude) as token:
+            where, params = self._build_filters(search, relative_to, conversion_status, folder=folder, excluded_token=token)
+            condition = " AND mime_type IS NOT NULL" if where else " WHERE mime_type IS NOT NULL"
+            query = f"SELECT mime_type, COUNT(*) FROM cache_entries{where}{condition} GROUP BY mime_type ORDER BY COUNT(*) DESC, mime_type ASC"
+            async with self._connection.execute(query, params) as cursor:
+                return [(str(mime), int(count)) async for mime, count in cursor]
 
     async def list_subfolders(
         self,
@@ -488,6 +535,7 @@ class CacheManager:
         search: str | None = None,
         conversion_status: ConversionStatus | str | None = None,
         mime_type: str | Sequence[str] | None = None,
+        exclude: CacheExclusions | None = None,
     ) -> list[tuple[str, int]]:
         """Subcarpetas inmediatas de `parent` con cuántas entradas cuelgan de cada una (2.9.0).
 
@@ -502,6 +550,8 @@ class CacheManager:
             search (str | None): Igual que en `count_entries`.
             conversion_status (ConversionStatus | str | None): Igual que en `count_entries`.
             mime_type (str | Sequence[str] | None): Igual que en `count_entries`.
+            exclude (CacheExclusions | None): Igual que en `count_entries` (3.2.0, G47): una subcarpeta cuyas entradas
+                están todas excluidas no aparece.
 
         Returns:
             list[tuple[str, int]]: `(nombre, entradas)`, ordenadas por nombre sin distinguir mayúsculas ni tildes.
@@ -523,17 +573,16 @@ class CacheManager:
         # Una sola función Python por fila (`py_child`): ya deja fuera lo que no cuelga de `relative_to` ni de `parent`,
         # así que `relative_to` solo entra en el `WHERE` si hay `search` (que se aplica a la ruta relativa). Con 100 000
         # entradas, tres llamadas por fila pasaban de 1 s en el CI.
-        where, params = self._build_filters(search, relative_to if search else None, conversion_status, mime_type)
-        query = (
-            f"SELECT name, COUNT(*) FROM (SELECT py_child(file_path, ?, ?) AS name FROM cache_entries{where}) WHERE name IS NOT NULL GROUP BY name"
-        )
         merged: dict[str, tuple[str, int]] = {}
-        async with self._connection.execute(query, [_normalize_root(relative_to), normalized, *params]) as cursor:
-            async for name, count in cursor:
-                # Las que solo difieren en mayúsculas (Linux) se juntan, como en el filtro `folder`, con el menor nombre.
-                key = str(name).lower()
-                previous = merged.get(key)
-                merged[key] = (min(previous[0], str(name)), previous[1] + int(count)) if previous else (str(name), int(count))
+        with self._excluding(exclude) as token:
+            where, params = self._build_filters(search, relative_to if search else None, conversion_status, mime_type, excluded_token=token)
+            query = f"SELECT name, COUNT(*) FROM (SELECT py_child(file_path, ?, ?) AS name FROM cache_entries{where}) WHERE name IS NOT NULL GROUP BY name"
+            async with self._connection.execute(query, [_normalize_root(relative_to), normalized, *params]) as cursor:
+                async for name, count in cursor:
+                    # Las que solo difieren en mayúsculas (Linux) se juntan, como en el filtro `folder`, con el menor nombre.
+                    key = str(name).lower()
+                    previous = merged.get(key)
+                    merged[key] = (min(previous[0], str(name)), previous[1] + int(count)) if previous else (str(name), int(count))
         return sorted(merged.values(), key=lambda item: (_fold(item[0]), item[0]))
 
     async def load_cache_page(
@@ -548,6 +597,7 @@ class CacheManager:
         descending: bool = False,
         mime_type: str | Sequence[str] | None = None,
         folder: str | None = None,
+        exclude: CacheExclusions | None = None,
     ) -> list[CacheEntry]:
         """Lee una pagina de `cache_entries`, ordenada por `file_path` (o por `order_by`) para paginacion estable.
 
@@ -572,6 +622,8 @@ class CacheManager:
                 1.5.0 en entradas anteriores) van al final en los dos sentidos.
             mime_type (str | Sequence[str] | None): Igual que en `count_entries` (G43, 1.6.0).
             folder (str | None): Igual que en `count_entries` (2.9.0).
+            exclude (CacheExclusions | None): Igual que en `count_entries` (3.2.0, G47): las entradas excluidas no
+                ocupan sitio en ninguna página.
 
         Returns:
             list[CacheEntry]: Entradas de la pagina solicitada, en ese orden.
@@ -590,22 +642,19 @@ class CacheManager:
             []
         """
         order_clause = self._order_clause(order_by, descending)
-        where, params = self._build_filters(search, relative_to, conversion_status, mime_type, folder)
-        if order_by == "file_path":
-            query = f"SELECT {self._select_columns()} FROM cache_entries{where} ORDER BY {order_clause} LIMIT ? OFFSET ?"
-        else:
-            # Se ordenan solo las claves y luego se leen las filas de la página: ordenar filas completas cuesta el doble.
-            query = (
-                f"SELECT {self._select_columns()} FROM cache_entries WHERE rowid IN "
-                f"(SELECT rowid FROM cache_entries{where} ORDER BY {order_clause} LIMIT ? OFFSET ?) ORDER BY {order_clause}"
-            )
-        params.extend([limit, offset])
-
-        entries: list[CacheEntry] = []
-        async with self._connection.execute(query, params) as cursor:
-            async for row in cursor:
-                entries.append(self._row_to_entry(row))
-        return entries
+        with self._excluding(exclude) as token:
+            where, params = self._build_filters(search, relative_to, conversion_status, mime_type, folder, token)
+            if order_by == "file_path":
+                query = f"SELECT {self._select_columns()} FROM cache_entries{where} ORDER BY {order_clause} LIMIT ? OFFSET ?"
+            else:
+                # Se ordenan solo las claves y luego se leen las filas de la página: ordenar filas completas cuesta el doble.
+                query = (
+                    f"SELECT {self._select_columns()} FROM cache_entries WHERE rowid IN "
+                    f"(SELECT rowid FROM cache_entries{where} ORDER BY {order_clause} LIMIT ? OFFSET ?) ORDER BY {order_clause}"
+                )
+            params.extend([limit, offset])
+            async with self._connection.execute(query, params) as cursor:
+                return [self._row_to_entry(row) async for row in cursor]
 
     def _order_clause(self, order_by: str, descending: bool) -> str:
         """`ORDER BY` de `load_cache_page`; solo con nombres de `CacheOrderBy`, nunca con texto del llamador (G40)."""
@@ -665,6 +714,95 @@ class CacheManager:
         await self._connection.commit()
         self.logger.info("Cache vaciada (forzar rescan)")
 
+    async def delete_entries(self, paths: Iterable[str]) -> list[str]:
+        """Borra las entradas de estas rutas exactas y devuelve las que existían (3.2.0, G47).
+
+        Solo toca `cache.db`: el `.md`, el `.json` y las imágenes de la conversión siguen en disco (ver la guía de la
+        caché para borrarlos con `resolve_output_paths` y `resolve_images_dir`). Todo va en una transacción.
+
+        Args:
+            paths: Rutas tal como están en la caché (`CacheEntry.file_path`); las que no están se ignoran.
+
+        Returns:
+            list[str]: Las rutas borradas, ordenadas.
+
+        Raises:
+            CacheError: La caché está abierta en solo lectura.
+
+        Example:
+            >>> import asyncio, tempfile
+            >>> from pathlib import Path
+            >>> async def main():
+            ...     db_path = Path(tempfile.mkdtemp()) / "cache.db"
+            ...     async with CacheManager(db_path) as cache:
+            ...         return await cache.delete_entries(["/no/existe.pdf"])
+            >>> asyncio.run(main())
+            []
+        """
+        self._ensure_writable()
+        wanted = list(dict.fromkeys(_values_of(paths)))
+        if not wanted:
+            return []
+        deleted: list[str] = []
+        async with self._transaction():
+            for batch in batched(wanted, _DELETE_BATCH):
+                marks = ", ".join("?" * len(batch))  # solo marcadores: las rutas van como parámetros
+                async with self._connection.execute(f"SELECT file_path FROM cache_entries WHERE file_path IN ({marks})", batch) as cursor:
+                    deleted.extend([str(row[0]) async for row in cursor])
+                await self._connection.execute(f"DELETE FROM cache_entries WHERE file_path IN ({marks})", batch)
+        self.logger.info(f"Caché: {len(deleted)} entradas borradas por ruta")
+        return sorted(deleted)
+
+    async def delete_excluded(self, exclude: CacheExclusions) -> list[str]:
+        """Borra las entradas que cubren estas exclusiones y devuelve sus rutas (3.2.0, G47).
+
+        Es lo que deja la caché como si esas entradas nunca se hubieran escaneado: lo que se excluye después de escanear
+        deja de ocupar sitio y de aparecer en los listados. Como `delete_entries`, solo toca `cache.db`. Unas exclusiones
+        vacías no borran nada. Todo va en una transacción.
+
+        Args:
+            exclude: Las exclusiones (`CacheExclusions.build`).
+
+        Returns:
+            list[str]: Las rutas borradas, ordenadas: sirven para borrar sus salidas en disco.
+
+        Raises:
+            CacheError: La caché está abierta en solo lectura.
+
+        Example:
+            >>> import asyncio, tempfile
+            >>> from pathlib import Path
+            >>> async def main():
+            ...     db_path = Path(tempfile.mkdtemp()) / "cache.db"
+            ...     async with CacheManager(db_path) as cache:
+            ...         return await cache.delete_excluded(CacheExclusions.build(ignore_patterns=["*.tmp"]))
+            >>> asyncio.run(main())
+            []
+        """
+        self._ensure_writable()
+        deleted: list[str] = []
+        with self._excluding(exclude) as token:
+            if token is None:
+                return []
+            async with self._transaction():
+                async with self._connection.execute("SELECT file_path FROM cache_entries WHERE py_excluded(file_path, ?)", [token]) as cursor:
+                    deleted = [str(row[0]) async for row in cursor]
+                # Por clave primaria: no vuelve a pasar cada fila por `py_excluded`.
+                await self._connection.executemany("DELETE FROM cache_entries WHERE file_path = ?", [(path,) for path in deleted])
+        self.logger.info(f"Caché: {len(deleted)} entradas excluidas borradas")
+        return sorted(deleted)
+
+    @asynccontextmanager
+    async def _transaction(self) -> AsyncIterator[None]:
+        """Una transacción de escritura (`BEGIN IMMEDIATE`): `COMMIT` al salir bien, `ROLLBACK` si algo falla."""
+        await self._connection.execute("BEGIN IMMEDIATE")
+        try:
+            yield
+        except BaseException:
+            await self._connection.rollback()
+            raise
+        await self._connection.commit()
+
     async def save_entries(self, entries: list[CacheEntry]) -> None:
         """Upsert transaccional de `entries` en `cache.db`."""
         self._ensure_writable()
@@ -690,6 +828,13 @@ class CacheManager:
         await self._connection.executemany(_UPSERT, rows)
         await self._connection.commit()
         self.logger.info(f"Cache actualizado: {len(entries)} entradas")
+
+
+def _values_of(paths: Iterable[str]) -> list[str]:
+    """`paths` como lista; una cadena suelta es un error (iterarla daría sus caracteres)."""
+    if isinstance(paths, str | bytes):
+        raise TypeError("paths es una colección de rutas (lista, tupla…), no una cadena suelta")
+    return [str(path) for path in paths]
 
 
 __all__ = ["CacheManager", "CacheOrderBy"]

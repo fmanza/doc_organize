@@ -24,13 +24,15 @@ Registrar SHA-256 y estado de conversión de cada documento para detectar:
 | **Transaccional** | `save_entries()` es operación atómica | Un fallo a mitad dejaría la caché con solo parte de las entradas |
 | **Clasificación local** | `get_changes()` no accede disco; cálculo en memoria | Detectar cambios repetiría lecturas de disco innecesarias |
 | **Única fuente de verdad** | SHA-256 = `utils.hash_utils.hash_file()` | Dos cálculos de hash distintos harían pasar documentos sin cambios por modificados |
-| **Páginas ordenables y filtrables** | `load_cache_page` ordena por ruta, fecha, estado, tamaño, reintentos y, desde 1.6.0, tipo MIME, fecha de creación y propietario (sin distinguir mayúsculas); empate por ruta y vacíos al final. Desde 1.6.0 filtra por uno o varios tipos MIME, y `list_mime_types` da los tipos presentes con su recuento. Desde 2.9.0 filtra por subcarpeta (`folder`, con lo que cuelga de ella) y `list_subfolders` da las subcarpetas de un nivel con su recuento | Al paginar se repetirían o se saltarían documentos |
+| **Páginas ordenables y filtrables** | `load_cache_page` ordena por ruta, fecha, estado, tamaño, reintentos y, desde 1.6.0, tipo MIME, fecha de creación y propietario (sin distinguir mayúsculas); empate por ruta y vacíos al final. Desde 1.6.0 filtra por uno o varios tipos MIME, y `list_mime_types` da los tipos presentes con su recuento. Desde 2.9.0 filtra por subcarpeta (`folder`, con lo que cuelga de ella) y `list_subfolders` da las subcarpetas de un nivel con su recuento. Desde 3.2.0 deja fuera lo que cubren unas exclusiones (`exclude=CacheExclusions`) | Al paginar se repetirían o se saltarían documentos |
+| **Exclusiones como el escaneo** (3.2.0) | `CacheExclusions` cubre exactamente lo que el escaneo dejaría fuera con las mismas `exclude_paths` e `ignore_patterns`; `delete_excluded` lo borra en una transacción | Lo excluido seguiría en los listados y en los recuentos, o se borraría algo que el escaneo sí recorre |
 
 ### Límites y Restricciones
 
 ❌ No computa SHA-256 (delega en `hash_utils`)  
 ❌ No valida documentos (solo registra hashes)  
-❌ No limpia entradas obsoletas automáticamente  
+❌ No limpia entradas obsoletas automáticamente (desde 3.2.0, `delete_excluded` y `delete_entries` las borran a petición)  
+❌ No borra las salidas de conversión (`.md`, `.json`, imágenes): `delete_excluded` y `delete_entries` devuelven las rutas para hacerlo  
 
 ## 3. Casos de Uso
 

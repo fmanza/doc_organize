@@ -36,7 +36,13 @@ classDiagram
 
 ### Autodoc
 
-*No aplica para este módulo.* La API de `CacheManager` se documenta a mano en «Contratos».
+La API de `CacheManager` se documenta a mano en «Contratos»; `CacheExclusions` (3.2.0), aquí:
+
+::: doc_organize.cache.exclusions
+    options:
+      show_root_heading: false
+      members:
+        - CacheExclusions
 
 ### Contratos
 
@@ -249,6 +255,66 @@ await cache.list_subfolders(relative_to=raiz)                 # [("2024", 1520),
 await cache.list_subfolders("2024", relative_to=raiz)         # [("enero", 120), ("febrero", 98)]
 await cache.count_entries(relative_to=raiz, folder="2024/enero")  # 120
 ```
+
+---
+
+##### Exclusiones: `exclude`, delete_excluded y delete_entries (Async, 3.2.0, G47)
+
+Lo que se excluye de un escaneo después de haberlo escaneado (`ScanOptions.exclude_paths` e `ignore_patterns`) sigue en
+la caché: el recorrido ya no lo ve, pero su entrada no se toca. `CacheExclusions` aplica esas exclusiones a la caché sin
+leerla entera.
+
+```python
+from doc_organize import CacheExclusions
+
+exclusiones = CacheExclusions.build(
+    roots=["/mnt/datos"],                       # las carpetas escaneadas (para los patrones)
+    exclude_paths=["/mnt/datos/borradores"],    # como ScanOptions.exclude_paths
+    ignore_patterns=["*.tmp", "~$*"],           # como ScanOptions.ignore_patterns
+)
+```
+
+- **Criterio**: el del escaneo (`EntryFilter.covers_cached`, interno; un test comprueba que dan lo mismo). Una entrada
+  queda cubierta si su ruta es una excluida o cuelga de una (con `os.path.normcase`: sin distinguir mayúsculas en
+  Windows), o si algún tramo de su ruta por debajo de la carpeta escaneada que la contiene encaja con un patrón
+  (`fnmatch` sobre el nombre en minúsculas, en cualquier sistema). Sin `roots`, los patrones no cubren nada.
+- **`build`** resuelve las carpetas y las rutas como el escaneo y valida como `ScanOptions`: `ValueError` con una ruta o
+  un patrón vacíos, un patrón con separadores o de más de `MAX_IGNORE_PATTERN_LENGTH` caracteres; `TypeError` si se
+  pasa una cadena suelta en vez de una lista. `covers(ruta)` dice si una entrada queda cubierta; `empty`, si no hay
+  ni rutas ni patrones.
+- **Filtro**: `count_entries`, `load_cache_page`, `list_mime_types` y `list_subfolders` aceptan `exclude=` (solo por
+  nombre). Lo cubierto no cuenta, no ocupa sitio en las páginas y no aparece en los tipos ni en las subcarpetas.
+  `None` o unas exclusiones vacías no filtran. Funciona también en solo lectura. Lo hace SQLite con la función
+  `py_excluded`, que recibe una ficha de las exclusiones de esa consulta y no su texto: el coste por entrada no
+  depende de cuántas rutas haya excluidas, y dos consultas a la vez no se mezclan. Con 100 000 entradas, excluir añade
+  unos 0,3 s a contar o agrupar por carpeta en un PC de escritorio; el test `test_excluding_on_100000_entries_is_fast`
+  exige menos de 1 s (10 µs por entrada) sobre la misma consulta sin exclusiones.
+- **`delete_excluded(exclude)`** borra las entradas cubiertas y devuelve sus rutas, ordenadas. Unas exclusiones vacías no
+  borran nada.
+- **`delete_entries(paths)`** borra por ruta exacta (`CacheEntry.file_path`) y devuelve, ordenadas, las que existían.
+- Los dos van en una transacción (`BEGIN IMMEDIATE`; si algo falla, no se borra nada) y lanzan `CacheError` en solo
+  lectura.
+
+**Las salidas en disco no se borran**: `CacheManager` no sabe dónde se escribió la conversión. Con las rutas devueltas,
+quien llama borra el `.md`, el `.json` y la carpeta de imágenes de cada una:
+
+```python
+import shutil
+from doc_organize import resolve_images_dir, resolve_output_paths
+
+async with CacheManager(cache_db) as cache:
+    borradas = await cache.delete_excluded(exclusiones)
+for ruta in borradas:
+    markdown, json_path = resolve_output_paths(ruta, output_dir, scan_roots, include_root_name=include_root_name)
+    markdown.unlink(missing_ok=True)
+    json_path.unlink(missing_ok=True)
+    shutil.rmtree(resolve_images_dir(markdown), ignore_errors=True)
+```
+
+`scan_roots` e `include_root_name` tienen que ser los del escaneo que escribió esas salidas. Dos documentos con el mismo
+nombre y otra extensión en la misma carpeta (`acta.pdf` y `acta.docx`) comparten `acta.md`, como avisa el escaneo:
+antes de borrar una salida, comprueba que ningún documento que siga en la caché la usa (`resolve_output_paths` sobre
+lo que queda).
 
 ---
 
