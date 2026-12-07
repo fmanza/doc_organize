@@ -147,6 +147,10 @@ WEB_NAMES = (
     "LlmUsage",
     # 3.2.0: exclusiones en la caché (G47)
     "CacheExclusions",
+    # 3.4.0: streaming de JSON (chat de la web, fase 15)
+    "LlmJsonEnd",
+    "LlmJsonStreamEvent",
+    "parse_partial_json",
 )
 
 

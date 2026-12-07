@@ -63,6 +63,9 @@ mismas reglas. `embed_detailed` (2.2.0) devuelve además el modelo pedido y el q
 además el modelo del despliegue que respondió (`deployment_model`, ver
 [Modelo del despliegue](#modelo-del-despliegue-310)).
 
+`stream_json(task, messages, schema=, parse=)` (3.4.0) es `complete_json` en streaming: el JSON en bruto según llega y
+el valor validado al final (ver [Streaming de JSON](#streaming-de-json-340)).
+
 ## 2. API Reference
 
 ### Autodoc
@@ -77,7 +80,14 @@ además el modelo del despliegue que respondió (`deployment_model`, ver
         - TokenCount
         - LlmTextDelta
         - LlmStreamEnd
+        - LlmJsonEnd
         - DEPLOYMENT_MODEL_HEADER
+
+::: doc_organize.ai.partial_json
+    options:
+      show_root_heading: false
+      members:
+        - parse_partial_json
 
 ::: doc_organize.ai.settings
     options:
@@ -328,6 +338,66 @@ Lo verificado en el código de LiteLLM Proxy **1.110.1** (la versión de `deploy
 
 Límites que quedan: sin `max_tokens` (el de la tarea es `None` si se configura así) no se puede detectar un corte que
 el proveedor informe como `stop`; y para streaming conviene un modelo sin razonamiento o un `max_tokens` holgado.
+
+#### Streaming de JSON (3.4.0)
+
+```python
+async def stream_json(
+    task, messages, *, schema, parse, schema_name=None, chunk_timeout_s=None, on_redacted=None,
+) -> AsyncGenerator[LlmTextDelta | LlmJsonEnd[T], None]
+```
+
+Es `complete_json` en streaming, para mostrar una respuesta estructurada mientras el modelo la escribe sin cambiar la
+petición: los mismos mensajes redactados, `json_schema` estricto, temperatura 0 y el `max_tokens` de la tarea, con
+`stream: true` y `stream_options.include_usage`. Entrega varios `LlmTextDelta(text)` con el JSON **en bruto** y, si
+todo va bien, un `LlmJsonEnd` con el valor ya validado por `parse` (`value`), el texto entero, el formato usado, el uso,
+el motivo de fin, los modelos (`served_model`, `deployment_model`), lo redactado y `schema_in_prompt`
+(`LlmJsonStreamEvent = LlmTextDelta | LlmJsonEnd`). Lo que no sea el `LlmJsonEnd` no está validado.
+
+La escalera de formatos es la de `complete_json` (ver [Salida estructurada ignorada](#salida-estructurada-ignorada-310)),
+con dos diferencias que impone el streaming:
+
+| Caso | `complete_json` | `stream_json` |
+|---|---|---|
+| HTTP 400 con `json_schema` | `json_object`, una vez, y se recuerda | Igual (y otro 400 con `stream_options` → sin él, como `stream_text`) |
+| El modelo no responde con JSON | Lo ve al final: repite con el esquema en el mensaje del sistema | Lo ve en el **primer carácter** que no sea espacio: si no es `{`, `[` ni la valla de un bloque de código, corta el stream **sin haber entregado nada** y repite con el esquema en el mensaje del sistema; se recuerda igual |
+| Empieza como JSON pero no lo es al final | Repite con el esquema | `AiResponseError`: el texto ya se entregó |
+| Corte por `max_tokens` | `AiResponseError` | `AiResponseError` (con la misma corrección de `finish_reason` para Ollama) |
+| Caché de resultados | `cache=` | No hay |
+
+Las peticiones cortadas en el paso del esquema no dan uso: el `usage` del `LlmJsonEnd` es el de la petición que
+respondió. Cerrar y cancelar, como en `stream_text`: `contextlib.aclosing(...)` para salir con `break`.
+
+Para pintar el avance, `parse_partial_json(texto)` lee lo recibido hasta ahora: cierra la cadena, los objetos y las
+listas abiertos, descarta el último elemento si está a medias de una forma que no se puede cerrar (una clave sin
+valor, un número o un literal cortados) y quita la valla de un bloque de código. Devuelve `None` si aún no hay nada
+que leer. Lo que devuelve puede cambiar con el siguiente trozo (una cadena crece, un valor de `enum` está a medias);
+no depende del orden de las claves (Copilot las escribe en orden alfabético, así que `citations` llega antes que
+`text`).
+
+```python
+from contextlib import aclosing
+
+from doc_organize import GroundedAnswer, LlmJsonEnd, grounded_answer_schema, parse_partial_json
+
+recibido = ""
+async with aclosing(
+    client.stream_json("answer", mensajes, schema=grounded_answer_schema(), parse=GroundedAnswer.model_validate)
+) as eventos:
+    async for evento in eventos:
+        if isinstance(evento, LlmJsonEnd):
+            respuesta = evento.value  # GroundedAnswer validada: ahora se validan las citas
+        else:
+            recibido += evento.text
+            borrador = parse_partial_json(recibido) or {}
+            mostrar([claim.get("text", "") for claim in borrador.get("claims", []) if isinstance(claim, dict)])
+```
+
+**Verificado contra un proxy en marcha** (LiteLLM Proxy 1.110.1, 2026-12-07) con el esquema de
+`grounded_answer_schema()`: Ollama (`bench-answer-qwen35-9b` → `ollama_chat/qwen3.5:9b`) y GitHub Copilot
+(`bench-answer-copilot` → `github_copilot/gpt-4.1`) aceptan `json_schema` estricto con `stream: true`, entregan el
+JSON por tokens (260 y 118 fragmentos) y es válido al terminar, con el uso en el último fragmento. Con `qwen3.5:9b` en
+CPU el primer texto llega a los 11,7 s de una respuesta de 23 s; con `gpt-4.1`, a los 1,6 s de 2,1 s.
 
 #### Modelo del despliegue (3.1.0)
 
