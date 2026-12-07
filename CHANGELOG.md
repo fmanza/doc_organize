@@ -15,7 +15,7 @@ releases publicados antes de esa versión).
   a `PathFilter` (su copia del criterio). `CacheManager.count_entries`, `load_cache_page`, `list_mime_types` y
   `list_subfolders` aceptan `exclude: CacheExclusions | None = None` (solo por nombre; también en solo lectura): lo
   filtra SQLite sin leer la caché entera, con un coste por entrada que no depende de cuántas rutas haya excluidas
-  (100 000 entradas en menos de 1 s). `CacheManager.delete_excluded(exclude) -> list[str]` y
+  (con 100 000 entradas, unos 0,3 s más que sin exclusiones). `CacheManager.delete_excluded(exclude) -> list[str]` y
   `delete_entries(paths) -> list[str]` borran las entradas cubiertas o por ruta exacta, en una transacción, y
   devuelven las rutas borradas, ordenadas; `CacheError` en solo lectura, y unas exclusiones vacías no borran nada.
   Solo tocan `cache.db`: las salidas en disco se borran con `resolve_output_paths` y `resolve_images_dir` (receta en

@@ -286,8 +286,9 @@ exclusiones = CacheExclusions.build(
   nombre). Lo cubierto no cuenta, no ocupa sitio en las páginas y no aparece en los tipos ni en las subcarpetas.
   `None` o unas exclusiones vacías no filtran. Funciona también en solo lectura. Lo hace SQLite con la función
   `py_excluded`, que recibe una ficha de las exclusiones de esa consulta y no su texto: el coste por entrada no
-  depende de cuántas rutas haya excluidas, y dos consultas a la vez no se mezclan. Con 100 000 entradas, contar y
-  agrupar por carpeta con exclusiones tarda menos de 1 s (test `test_excluding_on_100000_entries_is_fast`).
+  depende de cuántas rutas haya excluidas, y dos consultas a la vez no se mezclan. Con 100 000 entradas, excluir añade
+  unos 0,3 s a contar o agrupar por carpeta en un PC de escritorio; el test `test_excluding_on_100000_entries_is_fast`
+  exige menos de 1 s (10 µs por entrada) sobre la misma consulta sin exclusiones.
 - **`delete_excluded(exclude)`** borra las entradas cubiertas y devuelve sus rutas, ordenadas. Unas exclusiones vacías no
   borran nada.
 - **`delete_entries(paths)`** borra por ruta exacta (`CacheEntry.file_path`) y devuelve, ordenadas, las que existían.
