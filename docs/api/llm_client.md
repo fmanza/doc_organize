@@ -20,6 +20,7 @@ flowchart TD
     J --> T
     T -->|sí| V
     T -->|no, 3.1.0| E[Una vez: esquema en el mensaje del sistema]
+    V -->|"bloque de código que no pasa parse, 3.4.2"| E
     E -->|JSON| V
     E -->|sigue sin serlo| X[AiStructuredOutputUnsupportedError]
     V --> L[LlmResult]
@@ -50,7 +51,9 @@ async with LlmClient(settings) as client:
 
 `complete_with_tools` (una vuelta de conversación con herramientas, para los agentes) y `embed(texts, *, task="embed")`
 (embeddings; `task="dedup"` para los duplicados por contenido, cualquier otra tarea lanza `ValueError`) siguen las
-mismas reglas. `embed_detailed` (2.2.0) devuelve además el modelo pedido y el que contestó (`EmbeddingResult`).
+mismas reglas. Desde 3.4.2, si el proveedor reparte el mensaje del asistente en varias `choices` (GitHub Copilot con
+Claude pone el texto en una y los `tool_calls` en otra), `complete_with_tools` las une: el primer texto y todos los
+`tool_calls` en orden (G75). `embed_detailed` (2.2.0) devuelve además el modelo pedido y el que contestó (`EmbeddingResult`).
 
 `model_info(task)` (2.16.0) lee las capacidades del modelo de la tarea del proxy (ver
 [Capacidades del modelo](#capacidades-del-modelo-2160)).
@@ -250,7 +253,9 @@ Cuándo **no** se repite:
 - El JSON es válido pero no pasa `parse`: `AiResponseError`, como antes. El problema no es el formato.
 
 Una respuesta que es **entera** un bloque de código Markdown (` ```json … ``` `) se acepta como JSON en cualquier paso y
-se valida igual. Con texto alrededor del bloque no es JSON.
+se valida igual. Con texto alrededor del bloque no es JSON. Desde 3.4.2 (G74), si ese bloque no pasa `parse` en el
+primer paso, el modelo ignoró el formato pedido y escribió su propio JSON (Claude por GitHub Copilot): se repite una vez
+con el esquema en el mensaje del sistema y se recuerda. Un JSON sin bloque que no pasa `parse` no se repite.
 
 `LlmResult.schema_in_prompt` dice si el esquema fue en el mensaje del sistema (entonces `response_format` es
 `json_object`).
@@ -360,7 +365,8 @@ con dos diferencias que impone el streaming:
 | Caso | `complete_json` | `stream_json` |
 |---|---|---|
 | HTTP 400 con `json_schema` | `json_object`, una vez, y se recuerda | Igual (y otro 400 con `stream_options` → sin él, como `stream_text`) |
-| El modelo no responde con JSON | Lo ve al final: repite con el esquema en el mensaje del sistema | Lo ve en el **primer carácter** que no sea espacio: si no es `{`, `[` ni la valla de un bloque de código, corta el stream **sin haber entregado nada** y repite con el esquema en el mensaje del sistema; se recuerda igual |
+| El modelo no responde con JSON | Lo ve al final: repite con el esquema en el mensaje del sistema | Lo ve en el **primer carácter** que no sea espacio: si no es `{` ni `[`, corta el stream **sin haber entregado nada** y repite con el esquema en el mensaje del sistema; se recuerda igual |
+| Responde con un bloque de código (3.4.2, G74) | Lo acepta si pasa `parse`; si no, repite con el esquema en el mensaje del sistema | Sin el esquema en el mensaje del sistema, la valla cuenta como formato ignorado: corta y repite como arriba. Con él, la valla se acepta |
 | Empieza como JSON pero no lo es al final | Repite con el esquema | `AiResponseError`: el texto ya se entregó |
 | Corte por `max_tokens` | `AiResponseError` | `AiResponseError` (con la misma corrección de `finish_reason` para Ollama) |
 | Caché de resultados | `cache=` | No hay |
