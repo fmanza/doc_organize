@@ -22,7 +22,8 @@ instalables desde fuera.
 
 | Versión | Python | Dependencias clave | Estado |
 |---|---|---|---|
-| 3.4.0 | `>=3.12` | Mismas dependencias que 3.3.0. API ampliada sin cambios incompatibles: `LlmClient.stream_json`, `LlmJsonEnd`, `LlmJsonStreamEvent` y `parse_partial_json` | ✅ Activa |
+| 3.4.1 | `>=3.12` | Mismas dependencias que 3.4.0. Corrección: `check_context_freshness` ya no da como nuevas las versiones antiguas (`Context.superseded_documents`) | ✅ Activa |
+| 3.4.0 | `>=3.12` | Mismas dependencias que 3.3.0. API ampliada sin cambios incompatibles: `LlmClient.stream_json`, `LlmJsonEnd`, `LlmJsonStreamEvent` y `parse_partial_json` | ❌ EOL |
 | 3.3.0 | `>=3.12` | Mismas dependencias que 3.2.0. API ampliada sin cambios incompatibles: `ScanOptions.page_markers` e `images_scale`; `page_markers=` e `images_scale=` en `DocumentConverter.convert_document` y `OCRScheduler.process_with_ocr`; `MAX_IMAGES_SCALE`; claves `conversion.options.page_markers` e `images_scale` | ❌ EOL |
 | 3.2.0 | `>=3.12` | Mismas dependencias que 3.1.0. API ampliada sin cambios incompatibles: `CacheExclusions`; `exclude=` en `CacheManager.count_entries`, `load_cache_page`, `list_mime_types` y `list_subfolders`; `CacheManager.delete_excluded` y `delete_entries` | ❌ EOL |
 | 3.1.0 | `>=3.12` | Mismas dependencias que 3.0.0. API ampliada sin cambios incompatibles: `LlmClient.stream_text` (`LlmTextDelta`, `LlmStreamEnd`, `LlmStreamEvent`, `LlmUsage`), `AiResponseError` y `AiStructuredOutputUnsupportedError` públicos, `LlmResult.schema_in_prompt`, `deployment_model`. **Cambio de comportamiento**: `complete_json` repite una vez con el esquema en el mensaje del sistema si la respuesta no es JSON | ❌ EOL |
