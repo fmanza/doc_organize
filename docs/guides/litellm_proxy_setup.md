@@ -241,10 +241,17 @@ revoca, repite este paso.
 ### 3. Añadir el modelo a `config.yaml`
 
 ```yaml
-  - model_name: bench-answer-copilot
+  - model_name: bench-answer-copilot-haiku
     litellm_params:
-      model: github_copilot/gpt-4.1
+      model: github_copilot/claude-haiku-4.5
 ```
+
+Desde el 1 de junio de 2026, Copilot factura por uso, en créditos, y GitHub da `gpt-4.1` por retirado (puede dejar de
+responder). Cada plan incluye sus modelos: uno que no está en el tuyo falla con HTTP 400 («The requested model is not
+supported»), aunque aparezca en la tabla de modelos de LiteLLM. Claude Haiku 4.5 (verificado con LiteLLM 1.112.3)
+admite imagen y herramientas, pero ignora `json_schema`: `complete_json` y `stream_json` repiten una vez con el esquema
+en el mensaje del sistema y lo recuerdan para las llamadas siguientes (G71). Evita Claude Fable: Anthropic conserva
+prompts y respuestas fuera del acuerdo de retención de datos de GitHub.
 
 Sin `api_base` ni `api_key`: el proveedor usa el token del paso 2. Reinicia el proxy para cargar el cambio:
 
@@ -254,8 +261,8 @@ docker compose restart litellm
 
 ### 4. Dar acceso a la virtual key
 
-Añade el alias (`bench-answer-copilot`) a los `"models"` de la virtual key que vaya a usarlo, desde la UI del proxy
-o repitiendo el [paso 3](#3-generar-una-virtual-key-para-doc_organize). Sin ello la llamada falla con
+Añade el alias (`bench-answer-copilot-haiku`) a los `"models"` de la virtual key que vaya a usarlo, desde la UI del
+proxy o repitiendo el [paso 3](#3-generar-una-virtual-key-para-doc_organize). Sin ello la llamada falla con
 `key_model_access_denied`.
 
 ### 5. Probar
@@ -263,7 +270,7 @@ o repitiendo el [paso 3](#3-generar-una-virtual-key-para-doc_organize). Sin ello
 ```bash
 curl -s http://127.0.0.1:4000/chat/completions \
   -H "Authorization: Bearer $LITELLM_KEY" -H "Content-Type: application/json" \
-  -d '{"model":"bench-answer-copilot","messages":[{"role":"user","content":"Responde solo: ok"}]}'
+  -d '{"model":"bench-answer-copilot-haiku","messages":[{"role":"user","content":"Responde solo: ok"}]}'
 ```
 
 `LITELLM_KEY` es una variable de entorno con la virtual key: no escribas la clave en la línea de órdenes.
