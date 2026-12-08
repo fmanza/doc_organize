@@ -130,14 +130,25 @@ async def test_leading_spaces_are_delivered_once_the_json_starts() -> None:
 
 
 @pytest.mark.asyncio
-async def test_a_fenced_json_block_counts_as_json() -> None:
-    fenced = "```json\n" + json.dumps(ANSWER) + "\n```"
-    proxy = _Proxy(_json_stream(text=fenced))
+async def test_a_code_block_is_cut_and_repeated_with_the_schema_where_it_counts_as_json(caplog) -> None:
+    """G74: con json_schema, una valla es un modelo que ignora el formato (Claude por GitHub Copilot escribe ahí su
+    propio JSON). Se corta antes de entregar nada; con el esquema en el mensaje del sistema, la valla vale."""
+    own = _Body([_delta('```json\n{"respuesta": [{"afirmacion": "El corte duró dos horas"}]}\n```')], hang=True)
+    fenced = "```json\n" + json.dumps(ANSWER, ensure_ascii=False) + "\n```"
+    proxy = _Proxy(httpx.Response(200, stream=own, headers={"content-type": "text/event-stream"}), _json_stream(text=fenced), _json_stream(text=fenced))
 
-    events = await _collect(_client(proxy))
+    with caplog.at_level(logging.WARNING, logger="doc_organize.ai.llm_client"):
+        first, second = await _twice(_client(proxy))
 
-    assert events[-1].value == ANSWER
-    assert len(proxy.requests) == 1
+    assert own.closed
+    assert "".join(event.text for event in first[:-1]) == fenced  # nada de la primera respuesta
+    assert first[-1].value == ANSWER
+    assert first[-1].schema_in_prompt
+    assert second[-1].value == ANSWER
+    assert len(proxy.requests) == 3  # la segunda llamada va directa con el esquema
+    assert _format(proxy, 0) == "json_schema"
+    assert _format(proxy, 1) == _format(proxy, 2) == "json_object"
+    assert "afirmacion" not in caplog.text
 
 
 # --- Escalera de formatos --------------------------------------------------------------------------------------------

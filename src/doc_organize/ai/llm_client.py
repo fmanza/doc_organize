@@ -434,9 +434,11 @@ class LlmClient:
            sistema; se recuerda para el modelo, cuyas llamadas siguientes empiezan aquí (`LlmResult.schema_in_prompt`).
         4. Sigue sin ser JSON → `AiStructuredOutputUnsupportedError`.
 
-        Una respuesta que es entera un bloque de código Markdown (```` ```json … ``` ````) cuenta como JSON. Una
+        Una respuesta que es entera un bloque de código Markdown (```` ```json … ``` ````) cuenta como JSON. Si además
+        no pasa `parse`, el modelo ignoró el formato pedido y escribió su propio JSON (Claude por GitHub Copilot): se
+        repite una vez con el esquema en el mensaje del sistema y se recuerda, como en el paso 3 (G74, 3.4.2). Una
         respuesta cortada por `max_tokens` (`finish_reason == "length"`) no se repite ni marca el modelo: es un
-        `AiResponseError`. El JSON que no pasa `parse` tampoco se repite.
+        `AiResponseError`. El JSON sin bloque de código que no pasa `parse` tampoco se repite.
 
         Args:
             task: Tarea (elige modelo y clave).
@@ -470,8 +472,7 @@ class LlmClient:
                 return cached
         if redacted and on_redacted is not None:
             on_redacted(redacted)
-        reply, response_format, data, in_prompt = await self._structured_reply(task, model, sent, schema, schema_name or task)
-        value = self._parse(task, data, parse)
+        reply, response_format, data, value, in_prompt = await self._structured_reply(task, model, sent, schema, schema_name or task, parse)
         if cache is not None and key is not None:
             cache.put(key, data, response_format=response_format)
         return LlmResult(
@@ -485,31 +486,34 @@ class LlmClient:
             deployment_model=reply.deployment_model,
         )
 
-    async def _structured_reply(
-        self, task: AiTask, model: str, sent: list[Message], schema: dict[str, Any], schema_name: str
-    ) -> tuple[_Reply, ResponseFormat, Any, bool]:
-        """Pasos 1–4 de `complete_json` (G71): la respuesta, su formato, su JSON ya leído y si el esquema fue en `system`.
+    async def _structured_reply[T](
+        self, task: AiTask, model: str, sent: list[Message], schema: dict[str, Any], schema_name: str, parse: Callable[[Any], T]
+    ) -> tuple[_Reply, ResponseFormat, Any, T, bool]:
+        """Pasos 1–4 de `complete_json` (G71, G74): la respuesta, su formato, su JSON, el valor validado y si el esquema
+        fue en `system`.
 
         Lo último sale de esta llamada y no del conjunto `_schema_in_prompt`, que otra llamada a la vez puede cambiar.
         """
-        if model in self._schema_in_prompt:
-            reply = await self._chat_schema_in_prompt(task, model, sent, schema, schema_name)
+        if model not in self._schema_in_prompt:
+            reply, response_format = await self._chat_with_fallback(task, model, sent, schema, schema_name)
             data = self._json_content(task, reply.payload, self.settings.max_tokens_for(task))
-            if isinstance(data, _NotJson):
-                raise _unsupported(task, model)
-            return reply, "json_object", data, True
-        reply, response_format = await self._chat_with_fallback(task, model, sent, schema, schema_name)
-        data = self._json_content(task, reply.payload, self.settings.max_tokens_for(task))
-        if not isinstance(data, _NotJson):
-            return reply, response_format, data, False
-        self._schema_in_prompt.add(model)
-        # Sin el contenido de la respuesta: puede traer texto de los documentos.
-        logger.warning(f"El modelo '{model}' de '{task}' no devolvió JSON con {response_format}: se repite con el esquema en el mensaje del sistema")
+            if not isinstance(data, _NotJson):
+                if not _is_fenced(reply.payload):
+                    return reply, response_format, data, self._parse(task, data, parse), False
+                try:
+                    return reply, response_format, data, self._parse(task, data, parse), False
+                except AiResponseError:
+                    reason = "devolvió JSON propio en un bloque de código"  # G74
+            else:
+                reason = "no devolvió JSON"
+            self._schema_in_prompt.add(model)
+            # Sin el contenido de la respuesta: puede traer texto de los documentos.
+            logger.warning(f"El modelo '{model}' de '{task}' {reason} con {response_format}: se repite con el esquema en el mensaje del sistema")
         reply = await self._chat_schema_in_prompt(task, model, sent, schema, schema_name)
         data = self._json_content(task, reply.payload, self.settings.max_tokens_for(task))
         if isinstance(data, _NotJson):
             raise _unsupported(task, model)
-        return reply, "json_object", data, True
+        return reply, "json_object", data, self._parse(task, data, parse), True
 
     async def _chat_schema_in_prompt(self, task: AiTask, model: str, sent: list[Message], schema: dict[str, Any], schema_name: str) -> _Reply:
         """Paso 3 de `complete_json` (G71): `json_object` con el esquema en un mensaje del sistema."""
@@ -555,6 +559,10 @@ class LlmClient:
         """Una vuelta de conversación con herramientas (agentes, M8): el mensaje del asistente, con `tool_calls` si las
         pide, y los tokens. El texto de los mensajes se redacta igual que en `complete_json`.
 
+        Nunca se piden varias respuestas (`n`), así que varias `choices` son una sola repartida: GitHub Copilot
+        devuelve con Claude el texto en la primera y los `tool_calls` en otra. Se unen en un mensaje: el de la primera
+        `choice`, con el primer texto que haya y todos los `tool_calls` en orden (G75, 3.4.2).
+
         Raises:
             AiAuthError, AiConnectionError, AiError: Como `complete_json`; `AiResponseError` si no hay mensaje.
         """
@@ -565,11 +573,7 @@ class LlmClient:
         if max_tokens is not None:
             body["max_tokens"] = max_tokens
         payload = (await self._post(task, _CHAT_COMPLETIONS, body)).payload
-        try:
-            message = payload["choices"][0]["message"]
-        except (KeyError, IndexError, TypeError) as exc:
-            raise AiResponseError(f"La respuesta de '{task}' no trae mensaje") from exc
-        return message, _usage(payload)
+        return _assistant_message(task, payload), _usage(payload)
 
     async def embed(self, texts: Sequence[str], *, task: AiTask = "embed") -> list[list[float]]:
         """Embeddings de `texts`, redactados antes de enviarlos y en el mismo orden.
@@ -897,7 +901,9 @@ class LlmClient:
            → sin él (el uso puede quedar vacío), y se recuerda, como en `stream_text`.
         3. Lo primero que escribe el modelo no es JSON (ni `{`, ni `[`, ni la valla de un bloque de código) → se corta
            ese stream **antes de entregar nada** y se repite una vez con el esquema en un mensaje del sistema, y se
-           recuerda (G71). Así nunca hay que deshacer texto ya entregado.
+           recuerda (G71). Así nunca hay que deshacer texto ya entregado. Lo mismo si empieza con la valla de un bloque
+           de código: un modelo que respeta el formato pedido no la escribe, y Claude por GitHub Copilot escribe ahí su
+           propio JSON (G74, 3.4.2). Con el esquema en el mensaje del sistema, la valla se acepta.
         4. Sigue sin empezar como JSON → `AiStructuredOutputUnsupportedError`.
 
         A diferencia de `complete_json`, un texto que empieza como JSON pero no lo es al terminar no se repite: ya se
@@ -958,7 +964,7 @@ class LlmClient:
             end: LlmStreamEnd | None = None
             async with (
                 self._open_json_stream(task, model, sent, schema, name, gap_s, in_prompt=in_prompt) as (response, response_format, limit),
-                aclosing(self._json_stream_events(task, model, response, gap_s, redacted, limit)) as events,
+                aclosing(self._json_stream_events(task, model, response, gap_s, redacted, limit, fence_ok=in_prompt)) as events,
             ):
                 async for event in events:
                     if isinstance(event, _NotJsonStart):
@@ -988,7 +994,10 @@ class LlmClient:
             self._schema_in_prompt.add(model)
             in_prompt = True
             # Sin el contenido de la respuesta: puede traer texto de los documentos.
-            logger.warning(f"El modelo '{model}' de '{task}' no empezó con JSON en streaming: se repite con el esquema en el mensaje del sistema")
+            logger.warning(
+                f"El modelo '{model}' de '{task}' no empezó con JSON (o lo hizo con un bloque de código) en streaming: se repite con el esquema "
+                "en el mensaje del sistema"
+            )
 
     @asynccontextmanager
     async def _open_json_stream(
@@ -1020,9 +1029,18 @@ class LlmClient:
 
     @classmethod
     async def _json_stream_events(
-        cls, task: AiTask, model: str, response: httpx.Response, gap_s: float, redacted: dict[str, int], limit: int | None
+        cls,
+        task: AiTask,
+        model: str,
+        response: httpx.Response,
+        gap_s: float,
+        redacted: dict[str, int],
+        limit: int | None,
+        *,
+        fence_ok: bool,
     ) -> AsyncGenerator[LlmTextDelta | LlmStreamEnd | _NotJsonStart, None]:
-        """Los eventos de `_stream_events`, sin entregar nada hasta saber si el texto empieza como JSON (paso 3)."""
+        """Los eventos de `_stream_events`, sin entregar nada hasta saber si el texto empieza como JSON (paso 3); la
+        valla de un bloque de código solo cuenta como JSON si `fence_ok` (G74)."""
         pending: list[str] = []
         started = False
         async with aclosing(cls._stream_events(task, model, response, gap_s, redacted, limit)) as events:
@@ -1034,7 +1052,7 @@ class LlmClient:
                 head = "".join(pending).lstrip()
                 if not head:
                     continue
-                if head[0] not in _JSON_STARTS:
+                if head[0] not in _JSON_STARTS or (head[0] == "`" and not fence_ok):
                     yield _NOT_JSON_START
                     return
                 started = True
@@ -1208,6 +1226,36 @@ def _with_schema_prompt(messages: list[Message], schema: dict[str, Any]) -> list
     while index < len(messages) and messages[index].get("role") == "system":
         index += 1
     return [*messages[:index], instruction, *messages[index:]]
+
+
+def _is_fenced(payload: Any) -> bool:
+    """El mensaje de `payload` es entero un bloque de código Markdown (G74). `payload` ya pasó `_json_content`."""
+    content = payload["choices"][0]["message"]["content"]
+    return isinstance(content, str) and bool(_fenced_body(content))
+
+
+def _assistant_message(task: AiTask, payload: Any) -> Message:
+    """El mensaje del asistente de `complete_with_tools`, con las `choices` repartidas unidas (G75).
+
+    Raises:
+        AiResponseError: No hay ninguna `choice` con mensaje.
+    """
+    choices = payload.get("choices") if isinstance(payload, dict) else None
+    found: list[Message] = []
+    if isinstance(choices, list):
+        found = [choice["message"] for choice in choices if isinstance(choice, dict) and isinstance(choice.get("message"), dict)]
+    if not found:
+        raise AiResponseError(f"La respuesta de '{task}' no trae mensaje")
+    if len(found) == 1:
+        return found[0]
+    message = dict(found[0])
+    message["content"] = next(
+        (part["content"] for part in found if isinstance(part.get("content"), str) and part["content"]), found[0].get("content")
+    )
+    calls = [call for part in found if isinstance(part.get("tool_calls"), list) for call in part["tool_calls"]]
+    if calls:
+        message["tool_calls"] = calls
+    return message
 
 
 def _fenced_body(content: str) -> tuple[str, ...]:

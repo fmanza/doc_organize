@@ -6,6 +6,21 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [3.4.2] - 2026-12-08
+
+### Fixed
+
+- **IA / salida estructurada (G74)**: Claude por GitHub Copilot (verificado con `claude-sonnet-4.6`) ignora
+  `json_schema` y escribe su propio JSON dentro de un bloque de código. Como era JSON, la escalera de G71 no repetía y
+  `complete_json` fallaba con «no cumple su esquema». Ahora, un bloque de código que no pasa `parse` en el primer paso se
+  repite una vez con el esquema en el mensaje del sistema y se recuerda para el modelo. En `stream_json`, sin el esquema
+  en el mensaje del sistema, una respuesta que empieza con la valla de un bloque de código se corta antes de entregar
+  nada y se repite igual; con él, la valla se acepta. Un modelo que respeta el formato no la escribe, así que gpt-4.1 y
+  qwen3.5:9b no hacen ninguna llamada más.
+- **IA / herramientas (G75)**: GitHub Copilot devuelve con Claude el texto en una `choice` y los `tool_calls` en otra.
+  `complete_with_tools` solo leía la primera, así que `AgentRunner` no veía las herramientas pedidas. Ahora une las
+  `choices`: el mensaje de la primera, con el primer texto que haya y todos los `tool_calls` en orden.
+
 ## [3.4.1] - 2026-12-08
 
 ### Fixed

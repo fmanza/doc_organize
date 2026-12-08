@@ -264,6 +264,50 @@ async def test_text_around_a_code_block_is_not_json() -> None:
     assert len(proxy.requests) == 2
 
 
+OWN_JSON = '```json\n{"respuesta": [{"afirmacion": "El corte duró dos horas", "fuente": "S1"}]}\n```'
+
+
+@pytest.mark.asyncio
+async def test_own_json_in_a_code_block_is_repeated_with_the_schema_and_remembered(caplog) -> None:
+    """G74: Claude por GitHub Copilot ignora json_schema y escribe su propio JSON en una valla."""
+    proxy = _Proxy(_reply(OWN_JSON), _reply('```json\n{"ok": true}\n```'), _reply())
+    client = _client(proxy, tasks={"classify": TaskSettings(model="claude-copilot")})
+
+    async with client:
+        first = await client.complete_json("classify", [{"role": "user", "content": "uno"}], schema=SCHEMA, parse=lambda data: data["ok"])
+        second = await client.complete_json("classify", [{"role": "user", "content": "dos"}], schema=SCHEMA, parse=lambda data: data["ok"])
+
+    assert (first.value, first.response_format, first.schema_in_prompt) == (True, "json_object", True)
+    assert second.schema_in_prompt is True
+    assert len(proxy.requests) == 3  # la segunda llamada va directa con el esquema
+    assert proxy.bodies()[0]["response_format"]["type"] == "json_schema"
+    assert _schema_prompt(proxy.bodies()[1])
+    assert _schema_prompt(proxy.bodies()[2])
+    assert "claude-copilot" in caplog.text
+    assert "afirmacion" not in caplog.text  # el aviso, sin el contenido
+
+
+@pytest.mark.asyncio
+async def test_own_json_in_a_code_block_that_still_fails_parse_is_a_response_error() -> None:
+    proxy = _Proxy(_reply(OWN_JSON), _reply(OWN_JSON))
+
+    with pytest.raises(AiResponseError, match="no cumple su esquema") as caught:
+        await _ask(_client(proxy))
+
+    assert not isinstance(caught.value, AiStructuredOutputUnsupportedError)
+    assert len(proxy.requests) == 2
+
+
+@pytest.mark.asyncio
+async def test_json_without_a_code_block_that_fails_parse_is_not_repeated() -> None:
+    proxy = _Proxy(_reply('{"respuesta": []}'))
+
+    with pytest.raises(AiResponseError, match="no cumple su esquema"):
+        await _ask(_client(proxy))
+
+    assert len(proxy.requests) == 1
+
+
 @pytest.mark.asyncio
 async def test_400_fallback_and_schema_in_prompt_combine() -> None:
     proxy = _Proxy(httpx.Response(400), _reply("no"), _reply())
@@ -345,6 +389,42 @@ async def test_complete_with_tools_returns_the_assistant_message() -> None:
     assert message["tool_calls"] == [call]
     assert proxy.bodies()[0]["tools"] == tools
     assert SECRET not in proxy.requests[0].content.decode("utf-8")
+
+
+@pytest.mark.asyncio
+async def test_complete_with_tools_joins_choices_split_by_the_provider() -> None:
+    """G75: GitHub Copilot devuelve con Claude el texto en una choice y los tool_calls en otra."""
+    first = {"id": "a", "type": "function", "function": {"name": "buscar", "arguments": '{"consulta": "preaviso"}'}}
+    second = {"id": "b", "type": "function", "function": {"name": "leer", "arguments": "{}"}}
+    payload = {
+        "choices": [
+            {"finish_reason": "tool_calls", "message": {"role": "assistant", "content": "Voy a buscarlo.", "provider_specific_fields": {"x": 1}}},
+            {"finish_reason": "tool_calls", "message": {"role": "assistant", "content": None, "tool_calls": [first]}},
+            {"finish_reason": "tool_calls", "message": {"role": "assistant", "content": "", "tool_calls": [second]}},
+        ],
+        "usage": {"prompt_tokens": 9, "completion_tokens": 4},
+    }
+    proxy = _Proxy(httpx.Response(200, json=payload))
+
+    async with _client(proxy) as client:
+        message, usage = await client.complete_with_tools("agent", [{"role": "user", "content": "plazo"}], [])
+
+    assert message["role"] == "assistant"
+    assert message["content"] == "Voy a buscarlo."
+    assert message["tool_calls"] == [first, second]
+    assert message["provider_specific_fields"] == {"x": 1}
+    assert (usage.prompt_tokens, usage.completion_tokens) == (9, 4)
+    assert "tool_calls" not in payload["choices"][0]["message"]  # no modifica la respuesta
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("payload", [{"choices": []}, {"choices": [{"finish_reason": "stop"}]}, {"error": "x"}, []])
+async def test_complete_with_tools_without_any_message_is_a_response_error(payload: object) -> None:
+    proxy = _Proxy(httpx.Response(200, json=payload))
+
+    async with _client(proxy) as client:
+        with pytest.raises(AiResponseError, match="no trae mensaje"):
+            await client.complete_with_tools("agent", [{"role": "user", "content": "plazo"}], [])
 
 
 @pytest.mark.asyncio
