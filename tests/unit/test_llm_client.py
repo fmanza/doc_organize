@@ -298,6 +298,54 @@ async def test_own_json_in_a_code_block_that_still_fails_parse_is_a_response_err
     assert len(proxy.requests) == 2
 
 
+#: Lo que contestó Claude Sonnet 4.6 por GitHub Copilot a la prueba de conexión (2026-12-08), con el esquema ya en el
+#: mensaje del sistema: una frase, el JSON en una valla y otra frase (G76).
+CHATTY_JSON = '✅ **Conexión exitosa**\n\n```json\n{\n  "ok": true\n}\n```\n\nListo, la prueba de conexión fue exitosa.'
+
+
+@pytest.mark.asyncio
+async def test_json_in_a_code_block_between_sentences_counts_once_the_schema_is_in_the_prompt() -> None:
+    """G76: con el esquema en el mensaje del sistema, vale el bloque de código aunque haya texto antes y después."""
+    proxy = _Proxy(_reply(CHATTY_JSON), _reply(CHATTY_JSON))
+
+    result = await _ask(_client(proxy))
+
+    assert (result.value, result.response_format, result.schema_in_prompt) == (True, "json_object", True)
+    assert len(proxy.requests) == 2
+    assert _schema_prompt(proxy.bodies()[1])
+
+
+@pytest.mark.asyncio
+async def test_json_between_sentences_is_not_accepted_with_json_schema() -> None:
+    """G76 solo en el paso 3: con json_schema, texto suelto alrededor del JSON es un modelo que ignora el formato."""
+    proxy = _Proxy(_reply(CHATTY_JSON), _reply())
+
+    result = await _ask(_client(proxy))
+
+    assert result.schema_in_prompt is True
+    assert len(proxy.requests) == 2
+
+
+@pytest.mark.asyncio
+async def test_the_first_code_block_with_json_wins() -> None:
+    chatty = 'Primero un ejemplo:\n\n```\nno es JSON\n```\n\nY la respuesta:\n\n```json\n{"ok": true}\n```'
+    proxy = _Proxy(_reply("Hola"), _reply(chatty))
+
+    result = await _ask(_client(proxy))
+
+    assert result.value is True
+
+
+@pytest.mark.asyncio
+async def test_sentences_with_a_code_block_that_is_not_json_are_still_unsupported() -> None:
+    proxy = _Proxy(_reply("Hola"), _reply("Aquí va:\n\n```\nok = true\n```\n\nListo."))
+
+    with pytest.raises(AiStructuredOutputUnsupportedError):
+        await _ask(_client(proxy))
+
+    assert len(proxy.requests) == 2
+
+
 @pytest.mark.asyncio
 async def test_json_without_a_code_block_that_fails_parse_is_not_repeated() -> None:
     proxy = _Proxy(_reply('{"respuesta": []}'))
