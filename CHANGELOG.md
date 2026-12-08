@@ -6,7 +6,7 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
-## [3.4.2] - 2026-12-08
+## [3.4.3] - 2026-12-08
 
 ### Fixed
 
