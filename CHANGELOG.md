@@ -10,6 +10,14 @@ releases publicados antes de esa versión).
 
 ### Fixed
 
+- **Contexto / frescura**: `check_context_freshness` tampoco da como `added` los originales que una persona sacó del
+  contexto (`exclude`, `Context.excluded_documents`). La 3.4.1 solo cubría las versiones antiguas; con un documento
+  excluido, el contexto seguía saliendo desactualizado.
+
+## [3.4.2] - 2026-12-08
+
+### Fixed
+
 - **IA / salida estructurada (G74)**: Claude por GitHub Copilot (verificado con `claude-sonnet-4.6`) ignora
   `json_schema` y escribe su propio JSON dentro de un bloque de código. Como era JSON, la escalera de G71 no repetía y
   `complete_json` fallaba con «no cumple su esquema». Ahora, un bloque de código que no pasa `parse` en el primer paso se

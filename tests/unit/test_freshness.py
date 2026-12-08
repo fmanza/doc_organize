@@ -167,3 +167,12 @@ def test_superseded_versions_are_not_reported_as_added(tmp_path) -> None:
     report = check_context_freshness(_project(tmp_path), context, [_entry(current, SHA_A), _entry(old, SHA_B)])
     assert report.added == []
     assert report.changed == report.removed == []
+
+
+def test_excluded_documents_are_not_reported_as_added(tmp_path) -> None:
+    """Regresión: un original que una persona sacó del contexto (`exclude`) no es un documento nuevo."""
+    kept, excluded = str(tmp_path / "a.pdf"), str(tmp_path / "despliegue_v2.pptx")
+    context = _context(domains=[Domain(name="D", slug="d", documents=[_document(kept, SHA_A)])], excluded_documents=[excluded])
+    report = check_context_freshness(_project(tmp_path), context, [_entry(kept, SHA_A), _entry(excluded, SHA_B)])
+    assert report.added == []
+    assert report.changed == report.removed == []
