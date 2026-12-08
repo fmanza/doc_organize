@@ -241,10 +241,18 @@ revoca, repite este paso.
 ### 3. Añadir el modelo a `config.yaml`
 
 ```yaml
-  - model_name: bench-answer-copilot
+  - model_name: bench-answer-copilot-sonnet
     litellm_params:
-      model: github_copilot/gpt-4.1
+      model: github_copilot/claude-sonnet-5.5
+  - model_name: bench-answer-copilot-haiku
+    litellm_params:
+      model: github_copilot/claude-haiku-5.5
 ```
+
+Desde el 1 de junio de 2026, Copilot factura por uso, en créditos, y GitHub da `gpt-4.1` por retirado (puede dejar de
+responder). Claude Sonnet 5.5 sirve como modelo mayor de referencia y Claude Haiku 5.5 como modelo barato para muchas
+llamadas. Evita Claude Fable: Anthropic conserva prompts y respuestas fuera del acuerdo de retención de datos de GitHub.
+Qué modelos admite tu plan lo dice la propia llamada: si no está habilitado, el proveedor lo rechaza.
 
 Sin `api_base` ni `api_key`: el proveedor usa el token del paso 2. Reinicia el proxy para cargar el cambio:
 
@@ -254,7 +262,8 @@ docker compose restart litellm
 
 ### 4. Dar acceso a la virtual key
 
-Añade el alias (`bench-answer-copilot`) a los `"models"` de la virtual key que vaya a usarlo, desde la UI del proxy
+Añade los alias (`bench-answer-copilot-sonnet`, `bench-answer-copilot-haiku`) a los `"models"` de la virtual key que
+vaya a usarlos, desde la UI del proxy
 o repitiendo el [paso 3](#3-generar-una-virtual-key-para-doc_organize). Sin ello la llamada falla con
 `key_model_access_denied`.
 
@@ -263,7 +272,7 @@ o repitiendo el [paso 3](#3-generar-una-virtual-key-para-doc_organize). Sin ello
 ```bash
 curl -s http://127.0.0.1:4000/chat/completions \
   -H "Authorization: Bearer $LITELLM_KEY" -H "Content-Type: application/json" \
-  -d '{"model":"bench-answer-copilot","messages":[{"role":"user","content":"Responde solo: ok"}]}'
+  -d '{"model":"bench-answer-copilot-haiku","messages":[{"role":"user","content":"Responde solo: ok"}]}'
 ```
 
 `LITELLM_KEY` es una variable de entorno con la virtual key: no escribas la clave en la línea de órdenes.

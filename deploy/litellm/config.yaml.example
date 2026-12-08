@@ -86,6 +86,19 @@ model_list:
   #     supports_function_calling: true
   #     supports_response_schema: true
 
+  # --- Alternativa con GitHub Copilot (proveedor github_copilot) ---------------
+  # Factura por uso en créditos de Copilot. Sesión de Copilot en
+  # GITHUB_COPILOT_TOKEN_DIR (docker-compose.override.yml). Sin Claude Fable:
+  # Anthropic conserva prompts y respuestas fuera del acuerdo de retención de
+  # GitHub. Ver docs/guides/litellm_proxy_setup.md.
+  #
+  # - model_name: doc-organize-answer
+  #   litellm_params:
+  #     model: github_copilot/claude-sonnet-5.5
+  # - model_name: doc-organize-classify
+  #   litellm_params:
+  #     model: github_copilot/claude-haiku-5.5
+
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
   database_url: os.environ/DATABASE_URL
