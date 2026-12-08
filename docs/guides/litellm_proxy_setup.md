@@ -263,9 +263,8 @@ docker compose restart litellm
 ### 4. Dar acceso a la virtual key
 
 Añade los alias (`bench-answer-copilot-sonnet`, `bench-answer-copilot-haiku`) a los `"models"` de la virtual key que
-vaya a usarlos, desde la UI del proxy
-o repitiendo el [paso 3](#3-generar-una-virtual-key-para-doc_organize). Sin ello la llamada falla con
-`key_model_access_denied`.
+vaya a usarlos, desde la UI del proxy o repitiendo el [paso 3](#3-generar-una-virtual-key-para-doc_organize). Sin
+ello la llamada falla con `key_model_access_denied`.
 
 ### 5. Probar
 
