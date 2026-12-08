@@ -163,7 +163,7 @@ python scripts/build_docs_zip.py
 **Verificación de integridad:**
 ```bash
 sha256sum -c doc_organize-docs-*.zip.sha256
-# Output: doc_organize-docs-3.4.1.zip: OK
+# Output: doc_organize-docs-3.4.2.zip: OK
 ```
 
 ## Estructura del proyecto
