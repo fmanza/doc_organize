@@ -6,6 +6,14 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [3.4.3] - 2026-12-08
+
+### Fixed
+
+- **Contexto / frescura**: `check_context_freshness` tampoco da como `added` los originales que una persona sacó del
+  contexto (`exclude`, `Context.excluded_documents`). La 3.4.1 solo cubría las versiones antiguas; con un documento
+  excluido, el contexto seguía saliendo desactualizado.
+
 ## [3.4.2] - 2026-12-08
 
 ### Fixed
