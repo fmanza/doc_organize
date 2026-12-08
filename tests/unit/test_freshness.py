@@ -158,3 +158,12 @@ def test_cost_with_thousands_of_documents_is_small(tmp_path) -> None:
 
     assert (len(report.changed), len(report.added)) == (260, 100)
     assert elapsed < 0.5
+
+
+def test_superseded_versions_are_not_reported_as_added(tmp_path) -> None:
+    """Regresión: una versión antigua dejada fuera con `versions="current_only"` no es un documento nuevo."""
+    current, old = str(tmp_path / "plan_v2.pptx"), str(tmp_path / "plan_v1.pptx")
+    context = _context(domains=[Domain(name="D", slug="d", documents=[_document(current, SHA_A)])], superseded_documents=[old])
+    report = check_context_freshness(_project(tmp_path), context, [_entry(current, SHA_A), _entry(old, SHA_B)])
+    assert report.added == []
+    assert report.changed == report.removed == []

@@ -56,6 +56,7 @@ def check_context_freshness(
     }
     in_context = {document.source_path: document.source_sha256 for domain in context.domains for document in domain.documents}
     in_context.update({detail.source_path: detail.source_sha256 for detail in context.unclassified_details})
+    superseded = set(context.superseded_documents)
 
     changed, removed, unknown = [], [], []
     for source_path, fingerprint in in_context.items():
@@ -68,7 +69,8 @@ def check_context_freshness(
             changed.append(source_path)
     return FreshnessReport(
         changed=sorted(changed),
-        added=sorted(path for path in converted if path not in in_context),
+        # Las versiones antiguas (`versions="current_only"`) se dejaron fuera a propósito: no son altas.
+        added=sorted(path for path in converted if path not in in_context and path not in superseded),
         removed=sorted(removed),
         unknown=sorted(unknown),
         stale_site=_site_is_older(project, context, site_dir),
