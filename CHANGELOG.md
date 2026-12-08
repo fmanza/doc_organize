@@ -6,6 +6,14 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [3.4.1] - 2026-12-08
+
+### Fixed
+
+- **Contexto / frescura**: `check_context_freshness` ya no da como `added` las versiones antiguas que se dejaron fuera
+  con `versions="current_only"` (`Context.superseded_documents`). Antes, el contexto salía desactualizado aunque se
+  reconstruyera.
+
 ## [3.4.0] - 2026-12-07
 
 ### Added
