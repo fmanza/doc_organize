@@ -1,8 +1,9 @@
-# Fija la imagen de LiteLLM a una versión publicada hace ≥ 2 semanas (v1.110.1, 2026-12-03). docker compose lo
+# Fija la imagen de LiteLLM (v1.112.3: índice propio por llamada a herramienta en streaming de ollama_chat
+# y líneas `data:` que no son JSON; la 1.112.0 y la 1.112.1 traían regresiones con Postgres). docker compose lo
 # aplica solo sobre docker-compose.yml; para otra versión, cambia aquí la etiqueta.
 services:
   litellm:
-    image: ghcr.io/berriai/litellm:v1.110.1
+    image: ghcr.io/berriai/litellm:v1.112.3
     # Token de GitHub Copilot (proveedor github_copilot), fuera del repositorio. Inicio de sesión una vez con
     # docker exec -it ... Authenticator().get_access_token().
     environment:
