@@ -135,7 +135,9 @@ async def test_a_code_block_is_cut_and_repeated_with_the_schema_where_it_counts_
     propio JSON). Se corta antes de entregar nada; con el esquema en el mensaje del sistema, la valla vale."""
     own = _Body([_delta('```json\n{"respuesta": [{"afirmacion": "El corte duró dos horas"}]}\n```')], hang=True)
     fenced = "```json\n" + json.dumps(ANSWER, ensure_ascii=False) + "\n```"
-    proxy = _Proxy(httpx.Response(200, stream=own, headers={"content-type": "text/event-stream"}), _json_stream(text=fenced), _json_stream(text=fenced))
+    proxy = _Proxy(
+        httpx.Response(200, stream=own, headers={"content-type": "text/event-stream"}), _json_stream(text=fenced), _json_stream(text=fenced)
+    )
 
     with caplog.at_level(logging.WARNING, logger="doc_organize.ai.llm_client"):
         first, second = await _twice(_client(proxy))
