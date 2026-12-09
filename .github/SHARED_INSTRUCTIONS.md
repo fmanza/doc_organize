@@ -44,7 +44,7 @@ servidores HTTP, plantillas, usuarios, tenants, roles ni sesiones a la librería
 pide como API nueva (parámetros, funciones sin Docling, eventos de progreso), no copiando lógica de la web aquí.
 
 **Versión canónica**: consultar `pyproject.toml` antes de cerrar releases.
-**Python**: `>=3.12` según `pyproject.toml`.
+**Python**: `>=3.14` según `pyproject.toml`.
 **API pública (SemVer)**: los nombres de `doc_organize.__all__`; ver `docs/api/publica.md`.
 
 ---

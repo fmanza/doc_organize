@@ -88,7 +88,7 @@ def _site_is_older(project: Project, context: Context, site_dir: Path | None) ->
     try:
         built = os.stat(index).st_mtime
         rebuilt = datetime.fromisoformat(context.updated_at).timestamp()
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return False
     return built < rebuilt
 

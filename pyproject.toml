@@ -7,7 +7,7 @@ name = "doc_organize"
 version = "3.4.3"
 description = "Sistema de extracción de contenido de documentos en Markdown y JSON documentación y organización."
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 authors = [{name = "Paco Manzano", email = "fmanzano.trabajo@gmail.com"}]
 license = {text = "MIT"}
 keywords = []
@@ -16,8 +16,6 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Operating System :: OS Independent",
     "Typing :: Typed",
@@ -104,7 +102,7 @@ include-package-data = true
 find = {where = ["src"]}
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.14"
 plugins = ["pydantic.mypy"]
 warn_return_any = true
 warn_unused_configs = true
@@ -130,7 +128,7 @@ ignore_missing_imports = true
 
 [tool.ruff]
 line-length = 150
-target-version = "py312"
+target-version = "py314"
 
 [tool.ruff.lint]
 extend-select = ["E", "W", "F", "I", "B", "C4", "UP", "N"]

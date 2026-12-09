@@ -33,7 +33,7 @@ class FoldedText:
     words: frozenset[str]
 
     @classmethod
-    def of(cls, *parts: str | None) -> "FoldedText":
+    def of(cls, *parts: str | None) -> FoldedText:
         """Pliega y une `parts` (título, texto...) separados por un espacio."""
         folded = fold(" ".join(part for part in parts if part))
         return cls(padded=f" {folded} ", words=frozenset(folded.split()))

@@ -6,6 +6,12 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Changed
+
+- **Python 3.14 o superior** (antes 3.12): `requires-python = ">=3.14"`, CI solo en 3.14 y ruff/mypy con
+  `py314`. Quien use 3.12 o 3.13 debe actualizar Python. El extra `[av]` ya funciona en 3.14 (numba/llvmlite
+  publican ruedas cp314): se retira el aviso de la guía de instalación y de resolución de problemas.
+
 ### Fixed
 
 - **IA / salida estructurada con texto alrededor (G76)**: con el esquema ya en el mensaje del sistema, `complete_json`

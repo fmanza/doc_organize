@@ -214,7 +214,7 @@ def _document_text(document: DomainDocument, include_text: bool, redact: bool, s
         return "", 0
     try:
         text = Path(document.markdown_path).read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
+    except OSError, UnicodeDecodeError:
         stats["missing_text"] += 1
         logger.warning(f"Paquete para IA: no se pudo leer el texto de '{document.markdown_path}'; entra sin texto")
         return "(no se pudo leer el texto de este documento)\n", 0
