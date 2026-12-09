@@ -236,6 +236,49 @@ async def test_still_not_json_with_the_schema_in_the_prompt_is_unsupported() -> 
     assert len(proxy.requests) == 2
 
 
+#: Una frase, el JSON en una valla y otra frase: Claude Sonnet 4.6 por GitHub Copilot con el esquema en el mensaje
+#: del sistema (G76).
+CHATTY = "✅ Aquí está la respuesta:\n\n```json\n" + json.dumps(ANSWER, ensure_ascii=False) + "\n```\n\n¿Algo más?"
+
+
+@pytest.mark.asyncio
+async def test_sentences_around_a_code_block_are_read_whole_once_the_schema_is_in_the_prompt() -> None:
+    """G76: con el esquema en el sistema, una frase delante no corta el stream; no se entrega avance, sí la respuesta."""
+    proxy = _Proxy(_stream(_delta("Claro, te explico."), DONE), _json_stream(text=CHATTY))
+
+    events = await _collect(_client(proxy))
+
+    assert len(events) == 1  # sin LlmTextDelta: el texto no era JSON desde el principio
+    end = events[0]
+    assert isinstance(end, LlmJsonEnd)
+    assert end.value == ANSWER
+    assert (end.schema_in_prompt, end.response_format) == (True, "json_object")
+    assert len(proxy.requests) == 2
+
+
+@pytest.mark.asyncio
+async def test_a_remembered_model_with_sentences_around_the_json_also_works() -> None:
+    proxy = _Proxy(_stream(_delta("Claro, te explico."), DONE), _json_stream(text=CHATTY), _json_stream(text=CHATTY))
+
+    first, second = await _twice(_client(proxy))
+
+    assert first[-1].value == ANSWER
+    assert second[-1].value == ANSWER
+    assert len(proxy.requests) == 3
+
+
+@pytest.mark.asyncio
+async def test_sentences_around_the_json_are_still_cut_with_json_schema() -> None:
+    """G76 solo con el esquema en el sistema: con json_schema, la frase delante corta y se repite (G71)."""
+    proxy = _Proxy(_json_stream(text=CHATTY), _json_stream())
+
+    events = await _collect(_client(proxy))
+
+    assert events[-1].schema_in_prompt
+    assert "".join(event.text for event in events[:-1]) == json.dumps(ANSWER, ensure_ascii=False)
+    assert len(proxy.requests) == 2
+
+
 # --- Errores ---------------------------------------------------------------------------------------------------------
 
 

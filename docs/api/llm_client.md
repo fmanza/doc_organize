@@ -257,6 +257,12 @@ se valida igual. Con texto alrededor del bloque no es JSON. Desde 3.4.2 (G74), s
 primer paso, el modelo ignoró el formato pedido y escribió su propio JSON (Claude por GitHub Copilot): se repite una vez
 con el esquema en el mensaje del sistema y se recuerda. Un JSON sin bloque que no pasa `parse` no se repite.
 
+Desde 3.4.4 (G76), en ese paso con el esquema en el mensaje del sistema también vale el **primer bloque de código con
+JSON aunque haya texto antes o después**: Claude Sonnet 4.6 por GitHub Copilot contesta con una frase, el JSON en una
+valla y otra frase. En el primer paso (`json_schema`) no: texto suelto alrededor del JSON sigue contando como formato
+ignorado, para no aceptarlo de un modelo que sí respeta el esquema. Si ningún bloque trae JSON,
+`AiStructuredOutputUnsupportedError`, como antes.
+
 `LlmResult.schema_in_prompt` dice si el esquema fue en el mensaje del sistema (entonces `response_format` es
 `json_object`).
 
@@ -367,6 +373,7 @@ con dos diferencias que impone el streaming:
 | HTTP 400 con `json_schema` | `json_object`, una vez, y se recuerda | Igual (y otro 400 con `stream_options` → sin él, como `stream_text`) |
 | El modelo no responde con JSON | Lo ve al final: repite con el esquema en el mensaje del sistema | Lo ve en el **primer carácter** que no sea espacio: si no es `{` ni `[`, corta el stream **sin haber entregado nada** y repite con el esquema en el mensaje del sistema; se recuerda igual |
 | Responde con un bloque de código (3.4.2, G74) | Lo acepta si pasa `parse`; si no, repite con el esquema en el mensaje del sistema | Sin el esquema en el mensaje del sistema, la valla cuenta como formato ignorado: corta y repite como arriba. Con él, la valla se acepta |
+| Texto antes o después de un bloque de código, con el esquema en el mensaje del sistema (3.4.4, G76) | Vale el primer bloque con JSON | No corta: lee el stream entero **sin entregar `LlmTextDelta`** y al final vale el primer bloque con JSON. Con esos modelos no hay avance, pero sí respuesta |
 | Empieza como JSON pero no lo es al final | Repite con el esquema | `AiResponseError`: el texto ya se entregó |
 | Corte por `max_tokens` | `AiResponseError` | `AiResponseError` (con la misma corrección de `finish_reason` para Ollama) |
 | Caché de resultados | `cache=` | No hay |

@@ -63,6 +63,10 @@ _JSON_STARTS: Final = frozenset("{[`")
 #: Una respuesta que es entera un bloque de código Markdown (```json … ```): se acepta su contenido como JSON (D-2).
 _FENCED_JSON: Final = re.compile(r"\A\s*```[A-Za-z]*[ \t]*\r?\n(?P<body>.*?)\r?\n[ \t]*```\s*\Z", re.DOTALL)
 
+#: Un bloque de código Markdown en cualquier parte del texto (G76): solo se busca con el esquema en el mensaje del
+#: sistema, cuando el modelo escribe una frase antes o después del JSON.
+_EMBEDDED_FENCE: Final = re.compile(r"```[A-Za-z]*[ \t]*\r?\n(?P<body>.*?)\r?\n[ \t]*```", re.DOTALL)
+
 #: `type` y `code` de un error del proxy que pueden ir en un mensaje: cortos y sin espacios (nunca texto libre).
 _SAFE_ERROR_TOKEN: Final = re.compile(r"\A[A-Za-z0-9_.-]{1,64}\Z")
 
@@ -436,7 +440,9 @@ class LlmClient:
 
         Una respuesta que es entera un bloque de código Markdown (```` ```json … ``` ````) cuenta como JSON. Si además
         no pasa `parse`, el modelo ignoró el formato pedido y escribió su propio JSON (Claude por GitHub Copilot): se
-        repite una vez con el esquema en el mensaje del sistema y se recuerda, como en el paso 3 (G74, 3.4.2). Una
+        repite una vez con el esquema en el mensaje del sistema y se recuerda, como en el paso 3 (G74, 3.4.2). En ese
+        paso 3, si el modelo escribe una frase antes o después del bloque de código, vale el primer bloque con JSON
+        (G76, 3.4.4); en el paso 1 no, para no aceptar texto suelto de un modelo que sí respeta `json_schema`. Una
         respuesta cortada por `max_tokens` (`finish_reason == "length"`) no se repite ni marca el modelo: es un
         `AiResponseError`. El JSON sin bloque de código que no pasa `parse` tampoco se repite.
 
@@ -510,7 +516,7 @@ class LlmClient:
             # Sin el contenido de la respuesta: puede traer texto de los documentos.
             logger.warning(f"El modelo '{model}' de '{task}' {reason} con {response_format}: se repite con el esquema en el mensaje del sistema")
         reply = await self._chat_schema_in_prompt(task, model, sent, schema, schema_name)
-        data = self._json_content(task, reply.payload, self.settings.max_tokens_for(task))
+        data = self._json_content(task, reply.payload, self.settings.max_tokens_for(task), embedded=True)
         if isinstance(data, _NotJson):
             raise _unsupported(task, model)
         return reply, "json_object", data, self._parse(task, data, parse), True
@@ -903,8 +909,10 @@ class LlmClient:
            ese stream **antes de entregar nada** y se repite una vez con el esquema en un mensaje del sistema, y se
            recuerda (G71). Así nunca hay que deshacer texto ya entregado. Lo mismo si empieza con la valla de un bloque
            de código: un modelo que respeta el formato pedido no la escribe, y Claude por GitHub Copilot escribe ahí su
-           propio JSON (G74, 3.4.2). Con el esquema en el mensaje del sistema, la valla se acepta.
-        4. Sigue sin empezar como JSON → `AiStructuredOutputUnsupportedError`.
+           propio JSON (G74, 3.4.2). Con el esquema en el mensaje del sistema, la valla se acepta; y si el modelo
+           empieza con una frase, el stream se lee entero **sin entregar fragmentos** y vale el primer bloque de código
+           con JSON (G76, 3.4.4): con esos modelos no hay avance, pero sí respuesta.
+        4. Sigue sin JSON → `AiStructuredOutputUnsupportedError`.
 
         A diferencia de `complete_json`, un texto que empieza como JSON pero no lo es al terminar no se repite: ya se
         entregó, así que es un `AiResponseError`. Tampoco hay caché de resultados. Cerrar y cancelar, como en
@@ -973,7 +981,7 @@ class LlmClient:
                         end = event
                     else:
                         yield event
-            data = _NOT_JSON if end is None else _stream_json_content(task, end.text, end.finish_reason)
+            data = _NOT_JSON if end is None else _stream_json_content(task, end.text, end.finish_reason, embedded=in_prompt)
             if end is not None and not isinstance(data, _NotJson):
                 yield LlmJsonEnd(
                     task=task,
@@ -1040,19 +1048,27 @@ class LlmClient:
         fence_ok: bool,
     ) -> AsyncGenerator[LlmTextDelta | LlmStreamEnd | _NotJsonStart]:
         """Los eventos de `_stream_events`, sin entregar nada hasta saber si el texto empieza como JSON (paso 3); la
-        valla de un bloque de código solo cuenta como JSON si `fence_ok` (G74)."""
+        valla de un bloque de código solo cuenta como JSON si `fence_ok` (G74).
+
+        Con `fence_ok` (el esquema ya va en el mensaje del sistema), un texto que empieza con una frase no se corta: se
+        lee entero sin entregar fragmentos, y al final `stream_json` busca el bloque de código con el JSON (G76)."""
         pending: list[str] = []
-        started = False
+        started = buffering = False
         async with aclosing(cls._stream_events(task, model, response, gap_s, redacted, limit)) as events:
             async for event in events:
                 if isinstance(event, LlmStreamEnd) or started:
                     yield event
+                    continue
+                if buffering:
                     continue
                 pending.append(event.text)
                 head = "".join(pending).lstrip()
                 if not head:
                     continue
                 if head[0] not in _JSON_STARTS or (head[0] == "`" and not fence_ok):
+                    if fence_ok:
+                        buffering = True
+                        continue
                     yield _NOT_JSON_START
                     return
                 started = True
@@ -1187,8 +1203,11 @@ class LlmClient:
         return _Reply(payload=payload, deployment_model=_deployment_model(response.headers))
 
     @staticmethod
-    def _json_content(task: AiTask, payload: Any, max_tokens: int | None = None) -> Any:
+    def _json_content(task: AiTask, payload: Any, max_tokens: int | None = None, *, embedded: bool = False) -> Any:
         """El JSON del mensaje del asistente, o `_NOT_JSON` si trae texto que no lo es (G71).
+
+        Con `embedded` (paso 3, el esquema ya va en el mensaje del sistema) también vale el primer bloque de código con
+        JSON aunque haya texto antes o después (G76, 3.4.4).
 
         Raises:
             AiResponseError: La respuesta no tiene el formato de chat (sin `choices`, `message` o `content` de texto), o
@@ -1207,6 +1226,8 @@ class LlmClient:
                 return json.loads(text)
             except json.JSONDecodeError:
                 continue
+        if embedded and not isinstance(found := _embedded_json(content), _NotJson):
+            return found
         if isinstance(choice, dict) and _finish_reason(_text_field(choice, "finish_reason"), _usage(payload), max_tokens) == "length":
             raise AiResponseError(f"La respuesta de '{task}' se cortó por max_tokens antes de terminar el JSON")
         return _NOT_JSON
@@ -1258,6 +1279,25 @@ def _assistant_message(task: AiTask, payload: Any) -> Message:
     return message
 
 
+def _embedded_json(content: str) -> Any:
+    """El JSON (objeto o lista) del primer bloque de código de `content` que lo tenga, aunque haya texto antes o después
+    (G76); `_NOT_JSON` si no hay ninguno.
+
+    >>> _embedded_json('✅ Hecho:\\n\\n```json\\n{"ok": true}\\n```\\n\\nListo.')
+    {'ok': True}
+    >>> _embedded_json("Sin bloque") is _NOT_JSON, _embedded_json("```\\nno es json\\n```") is _NOT_JSON
+    (True, True)
+    """
+    for match in _EMBEDDED_FENCE.finditer(content):
+        try:
+            data = json.loads(match.group("body"))
+        except json.JSONDecodeError:
+            continue
+        if isinstance(data, dict | list):
+            return data
+    return _NOT_JSON
+
+
 def _fenced_body(content: str) -> tuple[str, ...]:
     """El contenido de `content` si es entero un bloque de código Markdown (```` ```json … ``` ````); si no, nada."""
     match = _FENCED_JSON.match(content)
@@ -1274,8 +1314,11 @@ def _unsupported(task: AiTask, model: str) -> AiStructuredOutputUnsupportedError
     )
 
 
-def _stream_json_content(task: AiTask, text: str, finish_reason: str | None) -> Any:
+def _stream_json_content(task: AiTask, text: str, finish_reason: str | None, *, embedded: bool = False) -> Any:
     """El JSON del texto de `stream_json`, o `_NOT_JSON` si el modelo no escribió nada (paso 3).
+
+    Con `embedded` (el esquema ya va en el mensaje del sistema) también vale el primer bloque de código con JSON aunque
+    haya texto antes o después, y un texto que no empezó como JSON y no lo trae es `_NOT_JSON` (G76).
 
     Raises:
         AiResponseError: Se cortó por `max_tokens` (`finish_reason`, ya corregido con el uso) o el texto empezó como
@@ -1286,9 +1329,11 @@ def _stream_json_content(task: AiTask, text: str, finish_reason: str | None) -> 
             return json.loads(candidate)
         except json.JSONDecodeError:
             continue
+    if embedded and not isinstance(found := _embedded_json(text), _NotJson):
+        return found
     if finish_reason == "length":
         raise AiResponseError(f"La respuesta de '{task}' se cortó por max_tokens antes de terminar el JSON")
-    if not text.strip():
+    if not text.strip() or (embedded and text.lstrip()[0] not in _JSON_STARTS):
         return _NOT_JSON
     raise AiResponseError(f"La respuesta en streaming de '{task}' empezó como JSON pero no lo es")
 

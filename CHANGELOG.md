@@ -12,6 +12,14 @@ releases publicados antes de esa versión).
   `py314`. Quien use 3.12 o 3.13 debe actualizar Python. El extra `[av]` ya funciona en 3.14 (numba/llvmlite
   publican ruedas cp314): se retira el aviso de la guía de instalación y de resolución de problemas.
 
+### Fixed
+
+- **IA / salida estructurada con texto alrededor (G76)**: con el esquema ya en el mensaje del sistema, `complete_json`
+  y `stream_json` aceptan el primer bloque de código con JSON aunque el modelo escriba una frase antes o después
+  (Claude Sonnet 4.6 por GitHub Copilot). Antes era `AiStructuredOutputUnsupportedError`. Con `json_schema` (primer
+  paso) no cambia nada. En `stream_json`, una respuesta así se lee entera sin entregar `LlmTextDelta`: no hay avance,
+  pero sí respuesta.
+
 ## [3.4.3] - 2026-12-08
 
 ### Fixed
