@@ -1,0 +1,3436 @@
+
+
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Sistema de extracción de contenido de documentos en Markdown y JSON documentación y organización.">
+      
+      
+        <meta name="author" content="Paco Manzano">
+      
+      
+      
+      
+      
+        <link rel="prev" href="../ai_usage_monitoring/">
+      
+      
+        <link rel="next" href="../revision_clasificacion/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.6">
+    
+    
+      
+        <title>Organización documental (dominios y contextos) - doc_organize</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.66234c7e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Saltar a contenido
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../.." title="doc_organize" class="md-header__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navegación</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            doc_organize
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Organización documental (dominios y contextos)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Buscar</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Buscar">
+  <button type="button" class="md-search__button">
+    Buscar
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Pestañas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/installation/" class="md-tabs__link">
+          
+  
+  Guías
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  Funcionalidad
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  API
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/validators-scan/" class="md-tabs__link">
+          
+  
+  Ejemplos
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="doc_organize" class="md-nav__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    doc_organize
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guías
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guías
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instalación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/quick_start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio rápido
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/metadata-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metadatos de fichero
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Resolución de problemas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/downloads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descarga Offline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/litellm_proxy_setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Desplegar un LiteLLM Proxy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/duplicados_por_contenido/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Duplicados por contenido (2.2)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/medir_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Medir la clasificación (2.6)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De la web integrada a doc_organize_web
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_2_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De 1.x a 2.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_3_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hacia 3.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Funcionalidad
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Funcionalidad
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-descripcion-general" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Descripción General
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Descripción General">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#precondiciones" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Precondiciones
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-reglas-de-negocio" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Reglas de Negocio
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Reglas de Negocio">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#limites-y-restricciones" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Límites y Restricciones
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-casos-de-uso" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Casos de Uso
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Casos de Uso">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#flujo-principal" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Flujo principal
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flujos-alternativos-y-de-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Flujos alternativos y de error
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#manifiesto-de-taxonomia-opcional-2-ejes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Manifiesto de Taxonomía (opcional, 2 ejes)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#plantillas-de-manifiesto-biblioteca-compartida-entre-proyectos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Plantillas de Manifiesto (biblioteca compartida entre proyectos)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#visualizar-el-sitio-generado" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Visualizar el Sitio Generado
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Visualizar el Sitio Generado">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tamano-del-sitio-171" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tamaño del sitio (1.7.1)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#seguridad-del-sitio" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Seguridad del sitio
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#credenciales-en-el-texto-170" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Credenciales en el texto (1.7.0)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reorganizar-sin-seguir-enlaces-simbolicos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reorganizar sin seguir enlaces simbólicos
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-criterios-de-aceptacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Criterios de Aceptación
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-glosario-y-terminos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Glosario y Términos
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../revision_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Revisión y calidad de la clasificación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/publica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API pública y compatibilidad
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/formato_conversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formato del .json de conversión (2.17)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/llm_client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente único de IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/grounding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Respuestas fundamentadas (2.16)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clasificación semántica (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ai_bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/offline_site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación contra una referencia (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones de personas (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones de un documento (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ejemplos
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Ejemplos
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/validators-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/scanner-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/converter-convert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/dedup-resolve/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/cache-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/projects-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/scan-command/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/context-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contexto
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/export-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/ai-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/llm-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/diagnostics-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/decisions-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones y revisión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/evaluation-gold/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semántica
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/offline-site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/ai-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gasto de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-descripcion-general" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Descripción General
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Descripción General">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#precondiciones" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Precondiciones
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-reglas-de-negocio" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Reglas de Negocio
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Reglas de Negocio">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#limites-y-restricciones" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Límites y Restricciones
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-casos-de-uso" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Casos de Uso
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Casos de Uso">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#flujo-principal" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Flujo principal
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flujos-alternativos-y-de-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Flujos alternativos y de error
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#manifiesto-de-taxonomia-opcional-2-ejes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Manifiesto de Taxonomía (opcional, 2 ejes)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#plantillas-de-manifiesto-biblioteca-compartida-entre-proyectos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Plantillas de Manifiesto (biblioteca compartida entre proyectos)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#visualizar-el-sitio-generado" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Visualizar el Sitio Generado
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Visualizar el Sitio Generado">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tamano-del-sitio-171" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tamaño del sitio (1.7.1)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#seguridad-del-sitio" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Seguridad del sitio
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#credenciales-en-el-texto-170" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Credenciales en el texto (1.7.0)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reorganizar-sin-seguir-enlaces-simbolicos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reorganizar sin seguir enlaces simbólicos
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-criterios-de-aceptacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Criterios de Aceptación
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-glosario-y-terminos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Glosario y Términos
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="organizacion-documental-dominios-y-contextos">Organización Documental — Dominios y Contextos<a class="headerlink" href="#organizacion-documental-dominios-y-contextos" title="Permanent link">&para;</a></h1>
+<h2 id="1-descripcion-general">1. Descripción General<a class="headerlink" href="#1-descripcion-general" title="Permanent link">&para;</a></h2>
+<p>Clasificar los documentos ya convertidos de un proyecto en dominios, copiarlos a
+una carpeta reorganizada y generar un sitio navegable con Zensical.</p>
+<p>Sobre un proyecto ya escaneado y convertido, identificar <strong>dominios</strong> (a qué área
+temática pertenece cada documento) por reglas — con un fallback opcional por IA —
+copiar cada documento (original + <code>.md</code> + <code>.json</code>) a
+<code>&lt;output_folder_name&gt;/&lt;dominio&gt;/&lt;tipo&gt;/&lt;stem&gt;/</code> y generar la configuración de un
+sitio <a href="https://zensical.org/">Zensical</a> que lo navegue (con MkDocs hasta 0.12.x).</p>
+<p>Opcionalmente, si el proyecto tiene un <strong>manifiesto de taxonomía</strong>
+(<code>taxonomy_manifest.md</code>, ver más abajo), la clasificación pasa a ser de <strong>2 ejes</strong>
+(dominio + tipo de material de origen) y <code>&lt;tipo&gt;</code> deja de ser la extensión del
+fichero para ser ese tipo de material semántico.</p>
+<p>Desde 2.0.0 la clasificación con manifiesto pasa por fases, cada una solo rellena lo que la anterior dejó vacío:
+<strong>reglas</strong> → <strong>decisiones de personas</strong> → <strong>semántica</strong> con embeddings (opcional) → <strong>IA</strong> (opcional). También se
+pueden marcar o filtrar las <strong>versiones</strong> de un mismo documento y <strong>describir</strong> con IA los documentos que no declaran
+descripción. La revisión por personas, la evaluación contra una referencia y los agentes que proponen están en
+<a href="../revision_clasificacion/">Revisión y calidad de la clasificación</a>.</p>
+<h3 id="precondiciones">Precondiciones<a class="headerlink" href="#precondiciones" title="Permanent link">&para;</a></h3>
+<ul>
+<li>El proyecto tiene documentos ya convertidos con éxito (<code>cache.db</code> con entradas
+  <code>conversion_status=success</code>) — ver <a href="../converter/">Converter</a>.</li>
+<li>Extra <code>doc_organize[context]</code> instalado (<code>pyyaml</code>, para el manifiesto y las plantillas de taxonomía).</li>
+<li>Para construir el sitio navegable: extra <code>doc_organize[site]</code> (<code>zensical&gt;=0.1.1</code> desde 1.4.0). Sin él, la
+  configuración se escribe igual y <code>SiteGenerator</code> lanza <code>SiteBuildError</code> al construir.</li>
+<li>Las páginas con una sección demasiado grande para el índice de búsqueda de Zensical (típicamente documentos
+  convertidos sin títulos, como hojas de cálculo grandes) se construyen y se navegan, pero se sacan del buscador del
+  sitio; <code>SiteResult.search_excluded</code> dice cuáles (ver <a href="../../api/context/#sitegenerator-0130-l-8">API → SiteGenerator</a>).</li>
+<li>Sub-fase B (opcional): un LiteLLM Proxy desplegado — ver
+  <a href="../../guides/litellm_proxy_setup/">Desplegar un LiteLLM Proxy</a> — y un <code>LlmClient</code> configurado (variables
+  <code>DOC_ORGANIZE_LITELLM_*</code> de 2.0, <code>settings_from_env()</code>).</li>
+<li>Sub-fase semántica (opcional, 2.0.0): un modelo de embeddings para la tarea <code>embed</code> del mismo proxy.</li>
+</ul>
+<h2 id="2-reglas-de-negocio">2. Reglas de Negocio<a class="headerlink" href="#2-reglas-de-negocio" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Regla</th>
+<th>Descripción</th>
+<th>Impacto si se viola</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Fuente de clasificación</strong></td>
+<td>El <code>.json</code> de conversión (<code>chunks</code>/<code>title</code>), nunca el <code>.md</code> — ya troceado por sección, sin reparsear Markdown</td>
+<td>Se volvería a trocear el Markdown que la conversión ya dejó troceado por sección</td>
+</tr>
+<tr>
+<td><strong>Nunca inventa dominios</strong></td>
+<td>Con catálogo predefinido, un documento solo se asigna a un dominio de ese catálogo — ni las reglas ni la IA crean uno nuevo</td>
+<td>Aparecerían dominios fuera del catálogo acordado</td>
+</tr>
+<tr>
+<td><strong>IA es fallback, nunca primera pasada</strong></td>
+<td>Sub-fase B solo se intenta con documentos que la Sub-fase A deja por debajo del umbral de confianza, y opt-in explícito (<code>ai_scope="unclassified"</code>, o <code>"missing_axes"</code> para rellenar también los ejes que solo etiquetan; por defecto <code>"off"</code>). La IA solo rellena ejes vacíos. <strong>Excepción (2.7.0)</strong>: con <code>ai_scope="all"</code> (opt-in, con manifiesto) la IA clasifica todos los documentos en los ejes organizadores y sustituye a las reglas, porque en F0 acertó entre 2,5 y 4 veces más que ellas; la propuesta de las reglas queda guardada por eje</td>
+<td>Se enviarían a la IA documentos ya clasificados, con más coste y riesgo de cambiar lo decidido por las reglas</td>
+</tr>
+<tr>
+<td><strong>Las personas mandan (2.0.0)</strong></td>
+<td>Con manifiesto, las decisiones de personas (<code>decisions.json</code>) se aplican tras las reglas y antes de la semántica y la IA; la que no se puede aplicar queda en <code>Context.stale_decisions</code>/<code>orphan_decisions</code></td>
+<td>Una reconstrucción desharía el trabajo de revisión</td>
+</tr>
+<tr>
+<td><strong>Semántica opcional (2.0.0)</strong></td>
+<td>Con <code>semantic=True</code> y manifiesto, los ejes vacíos se rellenan por parecido con embeddings (<code>classified_by="semantic"</code>), antes de la IA</td>
+<td>Se llamaría a la IA por ejes que los embeddings podían rellenar sin ella</td>
+</tr>
+<tr>
+<td><strong>Versiones (2.0.0)</strong></td>
+<td><code>versions="all"</code> (por defecto) no cambia nada; <code>"mark"</code> marca versión y vigente; <code>"current_only"</code> solo clasifica, publica y envía a la IA la vigente (la más alta o la que decidió una persona); con <code>version_across_extensions</code> (2.5.0) agrupa también entre formatos y la misma versión en varios formatos es vigente entera</td>
+<td>Versiones antiguas pasarían por la IA y se publicarían como vigentes</td>
+</tr>
+<tr>
+<td><strong>Caché de IA (2.0.0)</strong></td>
+<td>Reconstruir sin cambios (mismo documento, prompt, modelo, catálogo y redacción) no vuelve a llamar al modelo</td>
+<td>Cada reconstrucción volvería a pagar las mismas llamadas al modelo</td>
+</tr>
+<tr>
+<td><strong>Cita verificada (2.0.0)</strong></td>
+<td>Cada valor que asigna la IA lleva su cita; si no aparece en el documento, el valor queda por debajo del umbral para revisarlo</td>
+<td>Se daría por bueno un valor que la IA no puede justificar con el texto</td>
+</tr>
+<tr>
+<td><strong>Copiar, nunca mover</strong></td>
+<td><code>Reorganizer</code> copia los tres artefactos (original + <code>.md</code> + <code>.json</code>); la fuente original nunca se toca</td>
+<td>Se moverían o perderían los documentos originales del usuario</td>
+</tr>
+<tr>
+<td><strong>Reconstrucción limpia</strong></td>
+<td>Cada construcción reconstruye desde cero: dominios/documentos ya no vigentes se eliminan de <code>context.json</code> y de <code>organizado/</code>, sin copias huérfanas</td>
+<td>Quedarían copias huérfanas de dominios o documentos eliminados en <code>organizado/</code></td>
+</tr>
+<tr>
+<td><strong>Estado honesto ante fallo parcial</strong></td>
+<td>Si la reorganización o la generación del sitio fallan a mitad, <code>context.json</code> persiste <code>reorganized</code>/<code>site_generated=false</code> — nunca se reporta éxito falso. <code>SiteGenerator</code> lanza <code>SiteBuildError</code> si no puede construir el sitio, nunca lo deja sin construir en silencio</td>
+<td>Se daría por reorganizado o publicado un proyecto que no lo está</td>
+</tr>
+<tr>
+<td><strong>Una operación a la vez</strong></td>
+<td>La librería no bloquea: evitar un escaneo, una deduplicación u otra construcción de contexto simultáneos sobre el mismo proyecto es responsabilidad del consumidor (doc_organize_web encola las ejecuciones)</td>
+<td>Dos construcciones a la vez reescribirían <code>context.json</code> y el historial, y una borraría la copia reorganizada que la otra está escribiendo (<code>Reorganizer</code> borra y reconstruye cada dominio)</td>
+</tr>
+<tr>
+<td><strong>Manifiesto y catálogo simple son excluyentes</strong></td>
+<td>Con <code>taxonomy_manifest</code>, <code>ContextBuilder.build()</code> clasifica por el manifiesto; rechazar que además llegue <code>candidate_domains</code> (en vez de ignorarlo en silencio) es responsabilidad del consumidor</td>
+<td>El catálogo simple que se pasó se ignoraría sin que nadie lo sepa</td>
+</tr>
+<tr>
+<td><strong>Fichero local, catálogo simple y plantilla son excluyentes entre sí</strong></td>
+<td>El fichero local <code>taxonomy_manifest.md</code>, si existe, gana sobre una plantilla; rechazar cualquier combinación de los tres en la misma petición es responsabilidad del consumidor</td>
+<td>Se usaría una fuente de taxonomía distinta de la elegida sin que nadie lo sepa</td>
+</tr>
+<tr>
+<td><strong>Sin clasificar, con su motivo (1.6.0)</strong></td>
+<td>Cada documento sin clasificar queda en <code>Context.unclassified_details</code> con su motivo (artefactos incompletos o por debajo del umbral), lo que propusieron las reglas y lo que declara el original. La IA no los enriquece. Se guarda en <code>unclassified.json</code>, aparte de <code>context.json</code></td>
+<td>No se sabría por qué un documento quedó fuera ni cómo corregirlo</td>
+</tr>
+<tr>
+<td><strong><code>created_at</code> es la primera construcción (1.6.0)</strong></td>
+<td>Reconstruir solo cambia <code>updated_at</code>; <code>created_at</code> vuelve a empezar si se borra el contexto o el anterior no se puede leer</td>
+<td>Se perdería la fecha en que se creó el contexto</td>
+</tr>
+<tr>
+<td><strong>Historial acotado y seguro (1.6.0)</strong></td>
+<td><code>CONTEXT_HISTORY.jsonl</code> gira a los 5 MB y conserva 4 copias; dos construcciones del mismo proyecto desde procesos o equipos distintos no pierden líneas (bloqueo entre procesos, válido en SMB y NFS). La regla «una operación a la vez» sigue valiendo para el resto del contexto</td>
+<td>El historial crecería sin límite o perdería líneas con construcciones simultáneas</td>
+</tr>
+<tr>
+<td><strong>Propiedades en paralelo (1.6.0)</strong></td>
+<td>Los originales se leen de 4 en 4 (<code>properties_concurrency</code>), sin llamar nunca a PDFium dos veces a la vez</td>
+<td>En una carpeta de red la lectura sería unas tres veces más lenta; PDFium a la vez desde dos hilos no es seguro</td>
+</tr>
+<tr>
+<td><strong>Modo manifiesto nunca excluye por completo</strong></td>
+<td>Con manifiesto activo (fichero local o plantilla), un documento con los tres artefactos completos siempre se reorganiza — si un eje (dominio o tipo de material) no alcanza el umbral, se le asigna el slug <code>sin-clasificar</code> en ese eje en vez de dejarlo fuera</td>
+<td>Documentos completos quedarían fuera de <code>organizado/</code> por no alcanzar el umbral en un eje</td>
+</tr>
+</tbody>
+</table>
+<h3 id="limites-y-restricciones">Límites y Restricciones<a class="headerlink" href="#limites-y-restricciones" title="Permanent link">&para;</a></h3>
+<p>❌ No pagina los documentos del proyecto — carga todo <code>cache.db</code> en memoria (aceptable para el volumen típico de un proyecto; a revisar si se vuelve un cuello de botella)<br />
+❌ Dos documentos distintos con el mismo nombre de fichero (<code>stem</code>) en el mismo dominio/tipo se sobrescriben entre sí en <code>organizado/</code> — sin desambiguación todavía<br />
+❌ La Sub-fase B nunca se ejecuta en CI de este repo (queda fuera de alcance del despliegue Docker documentado, que es solo para desarrollo local)</p>
+<h2 id="3-casos-de-uso">3. Casos de Uso<a class="headerlink" href="#3-casos-de-uso" title="Permanent link">&para;</a></h2>
+<h3 id="flujo-principal">Flujo principal<a class="headerlink" href="#flujo-principal" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>sequenceDiagram
+    participant Usuario
+    participant API as Consumidor (CLI propio, doc_organize_web…)
+    participant Builder as ContextBuilder
+    participant RulesA as DomainClassifier (Sub-fase A)
+    participant IA as LlmClient (Sub-fase B)
+    participant Reorg as Reorganizer
+    participant Site as SiteGenerator
+
+    Usuario-&gt;&gt;API: construir contexto (catálogo?, IA?)
+    API-&gt;&gt;Builder: build(documentos, ...)
+    Builder-&gt;&gt;RulesA: classify(documentos)
+    RulesA--&gt;&gt;Builder: clasificados, sin_clasificar
+    opt Con manifiesto
+        Builder-&gt;&gt;Builder: aplicar decisiones de personas
+    end
+    opt semantic=True (con manifiesto)
+        Builder-&gt;&gt;IA: embeddings de los ejes vacíos
+    end
+    opt IA activada y hay catálogo
+        Builder-&gt;&gt;IA: classify(sin_clasificar, catálogo)
+        IA--&gt;&gt;Builder: dominio o null (nunca fuera del catálogo)
+    end
+    Builder--&gt;&gt;API: Context (persistido)
+    API-&gt;&gt;Reorg: reorganize(context)
+    Reorg--&gt;&gt;API: organizado/ poblado
+    API-&gt;&gt;Site: generate(context)
+    Site--&gt;&gt;API: zensical.toml + index.md (+ zensical build)
+    API--&gt;&gt;Usuario: dominios, sin_clasificar, reorganized, site_generated, site_built</code></pre>
+<h3 id="flujos-alternativos-y-de-error">Flujos alternativos y de error<a class="headerlink" href="#flujos-alternativos-y-de-error" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Documento con algún artefacto incompleto</strong> (original, <code>.md</code> o <code>.json</code> ausente):
+  la Sub-fase A lo manda a "sin clasificar" sin interrumpir el resto del lote;
+  si de algún modo llega a <code>Reorganizer</code> con un artefacto ausente, se levanta
+  <code>IncompleteConversionArtifactsError</code> (no se reorganiza a medias).</li>
+<li><strong>IA sin configurar</strong>: <code>settings_from_env()</code> devuelve <code>None</code> si no hay <code>DOC_ORGANIZE_LITELLM_BASE_URL</code> (sin IA), y
+  lanza <code>AiConfigurationError</code> si falta <code>DOC_ORGANIZE_LITELLM_VIRTUAL_KEY</code> o si quedan variables de 1.x definidas
+  (el mensaje da la equivalente de 2.0), para que una actualización sin reconfigurar no deje la IA desactivada en
+  silencio. Pedir IA, descripción o semántica sin cliente de IA (<code>llm</code>) lanza <code>ValueError</code>.</li>
+<li><strong>IA sugiere un dominio o tipo de material fuera del catálogo</strong>: se descarta y se
+  trata como "no encaja en ninguno" en ese eje — validado en
+  los servicios de <code>doc_organize.ai</code> (<code>classify_document</code>), no solo por
+  instrucción al modelo.</li>
+<li><strong>Fallo de red/autenticación con el proxy</strong> durante la Sub-fase B: el
+  documento afectado queda sin clasificar (en el eje que la IA no llegó a
+  resolver). Un 401/403 detiene la fase de IA en el acto (<code>stopped="auth"</code>); con <code>ai_max_failures</code>, también tras
+  ese número de errores de conexión seguidos (<code>stopped="connection"</code>), y con <code>ai_max_documents</code> al llegar al tope
+  (<code>stopped="budget"</code>). Los pendientes no se envían y la construcción termina con normalidad.</li>
+<li><strong><code>taxonomy_manifest.md</code> con front matter inválido</strong> (no empieza/cierra con
+  <code>---</code>, YAML roto, sin eje de dominio o de tipo de material, o fuera de los límites):
+  <code>TaxonomyManifestError</code> con el motivo exacto, no un error genérico.</li>
+<li><strong><code>taxonomy_template_name</code> que no existe, con nombre inválido, o cuya plantilla de
+  usuario tiene el front matter roto</strong>: <code>TaxonomyTemplateError</code> con el motivo exacto — un fichero de plantilla de usuario roto nunca cae en
+  silencio a la plantilla empaquetada del mismo nombre (enmascararía el error).</li>
+</ul>
+<h3 id="manifiesto-de-taxonomia-opcional-2-ejes">Manifiesto de Taxonomía (opcional, 2 ejes)<a class="headerlink" href="#manifiesto-de-taxonomia-opcional-2-ejes" title="Permanent link">&para;</a></h3>
+<p>Un proyecto puede declarar <code>&lt;project.root_path&gt;/taxonomy_manifest.md</code> para dirigir
+la clasificación con un catálogo propio de <strong>dominios</strong> y <strong>tipos de material de
+origen</strong> (p. ej. Normativa, Procedimiento, Política, Evidencia — inspirado en la
+organización documental de un SGI). El fichero combina front matter YAML (la parte
+que lee la aplicación) con prosa Markdown libre (descripción, tablas, diagramas —
+solo para lectura humana, nunca se parsea):</p>
+<div class="highlight"><pre><span></span><code><span class="nn">---</span>
+<span class="nt">schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="nt">axes</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">domains</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Dominios</span>
+<span class="w">    </span><span class="nt">organizes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">folder</span>
+<span class="w">    </span><span class="nt">entries</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">slug</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ciberseguridad</span>
+<span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Ciberseguridad</span>
+<span class="w">        </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Normas de seguridad de la información</span>
+<span class="w">        </span><span class="nt">keywords</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">iso27001</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">ens</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">material_types</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Tipos de material</span>
+<span class="w">    </span><span class="nt">organizes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">subfolder</span>
+<span class="w">    </span><span class="nt">entries</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">slug</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">normativa</span>
+<span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Normativa</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">slug</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">procedimiento</span>
+<span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Procedimiento</span>
+<span class="nn">---</span>
+
+<span class="c1"># Taxonomía del SGI</span>
+
+<span class="l l-Scalar l-Scalar-Plain">Prosa libre — descripción, tablas, diagramas Mermaid, lo que ayude a quien lo mantenga.</span>
+</code></pre></div>
+<p>Desde 2.0.0 el manifiesto es una lista de <strong>ejes</strong> (<code>schema: 2</code>): el de
+<code>organizes: folder</code> es el dominio y el de <code>organizes: subfolder</code> el tipo de material.
+Se pueden declarar más ejes que solo etiquetan (marcos normativos, sistema de
+gestión...), con <code>multiple: true</code> si un documento puede tener varios valores. Un
+manifiesto de 1.x (<code>domains:</code> y <code>material_types:</code> en el nivel superior, con o sin
+<code>facets:</code> o ejes implícitos) se sigue leyendo: se migra al leerlo, sin tocar el
+fichero (<code>migrate_manifest_v1</code> lo reescribe si se quiere). Formato completo en la
+<a href="../../api/context/#taxonomymanifest-manifiesto-de-taxonomia">API del contexto</a>.</p>
+<p>Si el fichero existe, el consumidor lo carga (<code>load_taxonomy_manifest</code>, que devuelve <code>None</code> si no hay
+fichero) y lo pasa a la construcción, que clasifica cada documento en los dos ejes, por
+reglas — mismo criterio de puntuación que el modo de un eje (palabras del slug
+encontradas en título+contenido, con bonus si la carpeta contenedora coincide). La
+copia física y el sitio reflejan el segundo eje:
+<code>&lt;output_folder_name&gt;/&lt;dominio&gt;/&lt;tipo-de-material&gt;/&lt;stem&gt;/</code>, y el nav de
+<code>zensical.toml</code> se agrupa <code>dominio &gt; tipo de material &gt; documentos</code>.</p>
+<p>Con <code>llm=LlmClient(...)</code> y <code>ai_scope="unclassified"</code> (ver la guía del proxy), cada documento que las reglas dejan con
+el placeholder <code>sin-clasificar</code> en algún eje se reintenta por IA — <code>classify_document</code>
+resuelve dominio + tipo de material <strong>en una sola llamada combinada</strong>, pero solo se
+aplica al eje que seguía sin clasificar; un eje que las reglas ya resolvieron con
+confianza nunca se sobreescribe, aunque la IA sugiera algo distinto para ese eje en
+la misma respuesta. Con <code>ai_scope="missing_axes"</code>, la IA también rellena los ejes que solo etiquetan (marcos
+normativos, temas...) que quedaron vacíos, con la misma regla: nunca cambia lo que ya tiene valor. Cada valor de la IA
+lleva su cita; si la cita no está en el documento, el valor queda por debajo del umbral para revisarlo.</p>
+<p>Con <code>ai_scope="all"</code> (2.7.0) <strong>todos</strong> los documentos van a la IA, en el dominio y el tipo de material, y lo que
+responde sustituye lo que asignaron las reglas (salvo lo que decidió una persona, que no se pregunta). Lo que
+proponían las reglas queda en <code>rules_domain</code> y <code>rules_material_type</code>, y <code>ai_stats.classification.replaced</code> cuenta los
+ejes en que la IA lo cambió. La cola de revisión no avisa de esas discrepancias: con las reglas acertando poco, serían
+casi todo el corpus; sí recibe, como siempre, los valores de la IA con confianza baja o cita no verificada. Cuesta una
+llamada por documento (con un modelo local, del orden de 20 s por documento); la caché evita repetirlas al
+reconstruir sin cambios. Con un modelo externo, el corpus entero sale del equipo.</p>
+<p>Con <code>ai_scope="all_axes"</code> (2.8.0) pasa lo mismo y, <strong>en la misma llamada</strong>, la IA rellena además los ejes que solo
+etiquetan y estén vacíos (también los de <code>rules: false</code>, como una «acción» que solo decide la IA o una persona), con la
+regla de <code>missing_axes</code>: lo que pusieron las reglas en esos ejes no se pide ni se cambia. Es una opción aparte de
+<code>"all"</code> porque en la medición F0 no pasó la puerta de no inferioridad en el dominio (ver
+<a href="../../guides/medir_clasificacion/">medir la clasificación</a>); las respuestas son más largas (más tiempo y algún corte por
+el tope de tokens).</p>
+<p>Si no existe <code>taxonomy_manifest.md</code>, todo el comportamiento (clasificación de un
+eje, <code>&lt;tipo&gt;</code>=extensión, nav plano por dominio) queda exactamente igual que antes.</p>
+<p>El contexto dice si se construyó en modo manifiesto (<code>Context.taxonomy_manifest_used</code>) y el tipo de material de
+cada documento (<code>DomainDocument.material_type_name</code>, o una etiqueta derivada del slug si el documento cayó en el
+placeholder <code>sin-clasificar</code> por no alcanzar el umbral en ese eje), para que una interfaz lo muestre.</p>
+<h3 id="plantillas-de-manifiesto-biblioteca-compartida-entre-proyectos">Plantillas de Manifiesto (biblioteca compartida entre proyectos)<a class="headerlink" href="#plantillas-de-manifiesto-biblioteca-compartida-entre-proyectos" title="Permanent link">&para;</a></h3>
+<blockquote>
+<p>La biblioteca se gestiona con <code>TaxonomyTemplateRegistry</code> (crear, editar y borrar plantillas); el panel
+<code>/admin/plantillas-taxonomia</code> de la web integrada se retiró en 1.0.0 (ver el
+<a href="../../historico/web-admin/">histórico</a>).</p>
+</blockquote>
+<p>Además del <code>taxonomy_manifest.md</code> propio de un proyecto, <code>doc_organize</code> mantiene una
+<strong>biblioteca de plantillas</strong> reutilizables entre proyectos — mismo formato de fichero
+(front matter YAML + prosa libre), pero fuera de cualquier <code>project.root_path</code>:
+<code>~/.doc_organize/taxonomy_templates/&lt;nombre&gt;.md</code> (gestionada por el usuario; ruta
+alternativa con <code>TaxonomyTemplateRegistry(templates_dir)</code>), más seis plantillas de
+ejemplo empaquetadas con la propia librería ("calidad-iso9001", "ens", "ia-iso42001", "ia-reglamento-ue",
+"sgi-integrado" y "sgi-iso27001") que sirven de
+fallback de solo lectura cuando no hay una plantilla de usuario con ese nombre.</p>
+<p>Desde 2.10.0 las plantillas empaquetadas están escritas para cómo puntúan las reglas los ejes que organizan
+(<code>score_catalog</code>: aciertos ÷ términos, como subcadena): cada valor tiene pocas palabras clave (como mucho 6 términos
+contando las palabras del slug), frases propias del tipo o del tema («este procedimiento», «evaluacion de
+proveedores») en lugar de palabras que salen en casi cualquier documento de un sistema de gestión («norma»,
+«registro», «seguridad») y ningún término compartido entre valores del mismo eje. <code>calidad</code> trae además descripciones
+nuevas y un perfil del proyecto con reglas de desempate y ejemplos para la IA; en <code>sgi-integrado</code> y <code>sgi-iso27001</code> lo
+que lee la IA (nombres, descripciones y cuerpo) no cambia, y añaden el eje de etiqueta <code>marcos</code> (marcos normativos).
+Los slugs de dominios y tipos no cambian, así que las decisiones guardadas siguen valiendo; un contexto construido con
+la versión anterior cambia al reconstruirlo.</p>
+<p>En 2.11.0 <code>sgi-integrado</code> añade los dominios <code>personas</code>, <code>proteccion-datos</code> y <code>cumplimiento-legal</code>, los tipos
+<code>acuerdo</code> y <code>guia</code>, y los marcos <code>lopdgdd</code>, <code>lssi</code>, <code>iso-14001</code> y <code>nist-csf</code>, sin quitar ni renombrar ningún slug;
+sigue sin perfil, porque el probado empeoraba la clasificación con la IA.</p>
+<p>En 2.12.0 <code>sgi-iso27001</code> añade los dominios <code>incidentes</code>, <code>proveedores</code>, <code>operaciones-tecnologia</code>, <code>personas</code> y
+<code>proteccion-datos</code>, los tipos <code>normativa-legal</code>, <code>guia</code>, <code>manual</code>, <code>acuerdo</code>, <code>plan</code> e <code>informe-auditoria</code> y tres
+marcos, sin quitar ni renombrar slugs; <code>evidencia</code> queda para certificados y acreditaciones.</p>
+<p>2.13.0 añade tres plantillas:</p>
+<ul>
+<li><code>ens</code>: Esquema Nacional de Seguridad (Real Decreto 311/2022). Sus dominios siguen los grupos de medidas del Anexo
+  II, y los códigos de las medidas («op.exp», «mp.per»…) son palabras clave. Trae los ejes de etiqueta <code>categoria</code>
+  (básica, media, alta) y <code>marcos</code>.</li>
+<li><code>ia-iso42001</code>: sistema de gestión de la IA (ISO/IEC 42001), con dominios por cláusulas y controles del Anexo A.</li>
+<li><code>ia-reglamento-ue</code>: cumplimiento del Reglamento (UE) 2024/1689 de Inteligencia Artificial, con dominios por bloques de
+  obligaciones y los ejes de etiqueta <code>nivel_riesgo</code>, <code>rol</code> y <code>marcos</code>.</li>
+</ul>
+<p>En una colección real de 91 documentos de IA, las dos aciertan con la IA el tipo de todos y el dominio de unos 6 de
+cada 10; por reglas clasifican el dominio de pocos.</p>
+<p>En 2.14.0 <code>calidad</code> pasa a llamarse <code>calidad-iso9001</code> y añade dominios por bloques de ISO 9001 (contexto y liderazgo,
+riesgos y oportunidades, recursos y competencia, operación), los tipos de las SGI y tres marcos, sin quitar slugs. El
+nombre <code>calidad</code> sigue cargándola, con un aviso, hasta la 3.0. <code>sgi-integrado</code> añade los marcos ISO/IEC 27002,
+ISO 45001, ISO/IEC 42001 y RIA. Para un sistema solo de calidad, <code>calidad-iso9001</code>; para varios referenciales a la
+vez, <code>sgi-integrado</code>.</p>
+<p>En 2.15.0 <code>ia-iso42001</code> cambia las palabras clave del dominio <code>impacto</code> y del tipo <code>ficha-modelo</code> por frases que sí
+aparecen en esos documentos («impacto algoritmico», «ficha tecnica»…): por reglas pasan de casi ningún documento a
+reconocer la mayoría, y con la IA el dominio mejora ligeramente.</p>
+<p>Un proyecto usa una plantilla por nombre al construir el contexto, sin necesidad de copiar el fichero: el
+consumidor la carga (<code>TaxonomyTemplateRegistry.load_template(nombre)</code>) y la pasa como manifiesto, con
+<code>taxonomy_template_name</code> para que el contexto recuerde de dónde vino:</p>
+<div class="highlight"><pre><span></span><code><span class="nn">---</span>
+<span class="nt">schema</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SGI ISO 27001</span>
+<span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Catálogo de dominios y tipos de material de un SGSI (ISO/IEC 27001).</span>
+<span class="nt">axes</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">domains</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Dominios</span>
+<span class="w">    </span><span class="nt">organizes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">folder</span>
+<span class="w">    </span><span class="nt">entries</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">slug</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gobierno-seguridad</span>
+<span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Gobierno de la Seguridad</span>
+<span class="w">        </span><span class="nt">keywords</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">politica</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">gobierno</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">roles</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">objetivos</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">material_types</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Tipos de material</span>
+<span class="w">    </span><span class="nt">organizes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">subfolder</span>
+<span class="w">    </span><span class="nt">entries</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">slug</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">politica</span>
+<span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Política</span>
+<span class="nn">---</span>
+</code></pre></div>
+<p><strong>Precedencia</strong> (sin ningún mecanismo nuevo de "override"): si el proyecto tiene su
+propio <code>taxonomy_manifest.md</code>, ese fichero local <strong>siempre gana</strong> — es el override
+sin tocar la plantilla compartida. <code>taxonomy_template_name</code> solo se usa cuando no hay
+fichero local. Combinar un manifiesto (local o de plantilla) con <code>candidate_domains</code>,
+o un fichero local con <code>taxonomy_template_name</code>, lo debe rechazar el consumidor con un error explícito — criterio de
+"nunca precedencia silenciosa" (ver Reglas de Negocio).</p>
+<p><code>taxonomy_template_name</code> no es "sticky": a diferencia de <code>output_folder_name</code>, cada
+reconstrucción debe repetirlo para seguir usando la misma plantilla (una interfaz
+puede preseleccionar la última usada, leída de <code>Context.taxonomy_template_name</code>).</p>
+<p><code>TaxonomyTemplateRegistry.list_templates()</code> lista las plantillas disponibles (nombre,
+título, descripción), p. ej. para poblar un selector cuando el proyecto no tiene ya un
+<code>taxonomy_manifest.md</code> local.</p>
+<p>Si nunca se usa ninguna plantilla (<code>taxonomy_template_name</code> ausente y sin fichero
+local), el comportamiento es exactamente el mismo que antes de esta funcionalidad.</p>
+<h3 id="visualizar-el-sitio-generado">Visualizar el Sitio Generado<a class="headerlink" href="#visualizar-el-sitio-generado" title="Permanent link">&para;</a></h3>
+<p>El sitio ya construido queda en <code>&lt;project.root_path&gt;/site/</code> (<code>ProjectLayout.site_dir</code>) cuando
+<code>Context.site_built</code> es <code>True</code>. La librería no lo sirve: abrirlo o publicarlo es cosa del
+consumidor (doc_organize_web lo sirve aislado, ver <a href="#seguridad-del-sitio">Seguridad del sitio</a>).
+Cada <code>Project</code> tiene su propio sitio bajo su <code>root_path</code>, sin acoplarse a ningún otro.</p>
+<p>Un contexto construido antes de 0.13.0 (con <code>mkdocs.yml</code>) pasa a Zensical al reconstruirlo: se borra <code>mkdocs.yml</code>, se
+escribe <code>zensical.toml</code> y se vuelve a construir <code>site/</code>. <code>context.json</code> antiguo se sigue leyendo
+(sus claves <code>mkdocs_generated</code>/<code>mkdocs_site_built</code> se leen como <code>site_generated</code>/<code>site_built</code>; las propiedades
+<code>Context.mkdocs_generated</code>/<code>mkdocs_site_built</code> se retiraron en 1.0.0).</p>
+<h4 id="tamano-del-sitio-171">Tamaño del sitio (1.7.1)<a class="headerlink" href="#tamano-del-sitio-171" title="Permanent link">&para;</a></h4>
+<p>Desde 1.7.1 la configuración generada activa <code>navigation.prune</code>: cada página lleva en el menú solo la sección abierta
+(su dominio), no el árbol entero. Antes, el tamaño del sitio crecía con el cuadrado del número de documentos (2600
+documentos en 20 dominios: ~1,9 GB; con <code>navigation.prune</code>, ~170 MB). Con un dominio muy grande, sus páginas siguen
+llevando todos los documentos de ese dominio.</p>
+<h3 id="seguridad-del-sitio">Seguridad del sitio<a class="headerlink" href="#seguridad-del-sitio" title="Permanent link">&para;</a></h3>
+<p>Los <code>.md</code> del sitio salen de documentos de terceros: son <strong>contenido no confiable</strong>. Comprobado con Zensical 0.0.74
+(build real con Markdown hostil):</p>
+<ul>
+<li><strong>El HTML incrustado en el Markdown llega tal cual al sitio</strong>: <code>&lt;script&gt;</code>, atributos <code>on*</code> (<code>&lt;img onerror&gt;</code>) y
+  enlaces <code>javascript:</code> no se filtran. Es el comportamiento por defecto de Zensical (Python-Markdown), igual que con
+  MkDocs; doc_organize no lo cambia ni lo empeora.</li>
+<li><strong>La configuración generada no añade nada ejecutable</strong>: ni JavaScript propio, ni <code>extra_javascript</code>, ni plugins, ni
+  extensiones Markdown distintas de las que Zensical activa por defecto. Solo fija nombre, carpetas, <code>nav</code>, idioma,
+  <code>font = false</code> (sin peticiones a Google Fonts) y <code>navigation.prune</code> (1.7.1, solo HTML).</li>
+<li><strong>Lo que escribe doc_organize sí se neutraliza</strong>: Zensical inserta sin escapar las etiquetas del <code>nav</code> y
+  <code>site_name</code>, y el tema mete el título de cada página en <code>&lt;title&gt;</code> deshaciendo las entidades (<code>striptags</code>). Por eso
+  los títulos de documento y los nombres de dominio y de proyecto se escriben sin <code>&lt;</code>/<code>&gt;</code> (pasan a <code>＜</code>/<code>＞</code>) y con
+  <code>&amp;</code> y comillas escapados: un título como <code>&lt;/title&gt;&lt;script&gt;…</code> no se ejecuta.</li>
+<li><strong>El tema por defecto</strong> usa su propio JavaScript (navegación, búsqueda) y carga Mermaid desde <code>unpkg.com</code> cuando una
+  página tiene un bloque de código <code>mermaid</code>.</li>
+</ul>
+<p><strong>Sitio sin conexión (2.0.0)</strong>: <code>SiteGenerator.generate(offline=True)</code> construye un sitio para abrirse desde el disco
+sin nada de terceros (Mermaid y el resto de recursos van empaquetados), <strong>siempre neutraliza</strong> las páginas de los
+documentos (HTML escapado, enlaces <code>javascript:</code> e imágenes remotas desactivados) y, desde 2.0.0rc3, no publica los
+originales ni el <code>.json</code> de cada documento. <code>check_site_offline()</code> lo comprueba y <code>write_site_zip()</code> lo empaqueta en un
+ZIP reproducible (rechaza un sitio que no pase la comprobación). El sitio normal no cambia. Con <code>llms_txt=True</code> el
+sitio lleva también un <code>llms.txt</code> para herramientas de IA.</p>
+<p>Quien sirva el sitio debe tratarlo como contenido de terceros: servirlo desde <strong>otro origen</strong> que la aplicación (sin
+sus cookies), o con una cabecera <code>Content-Security-Policy</code> restrictiva (por ejemplo <code>sandbox</code>, que deja el sitio en un
+origen opaco).</p>
+<h3 id="credenciales-en-el-texto-170">Credenciales en el texto (1.7.0)<a class="headerlink" href="#credenciales-en-el-texto-170" title="Permanent link">&para;</a></h3>
+<p>Los documentos de oficina llevan a veces contraseñas, tokens o un <code>client_secret</code> en claro. Antes de que su texto salga
+de la aplicación o se publique, el <strong>valor</strong> se sustituye por <code>«REDACTADO»</code> (la clave se conserva: el texto sigue
+diciendo que había una contraseña):</p>
+<table>
+<thead>
+<tr>
+<th>Dónde</th>
+<th>Qué se redacta</th>
+<th>Cómo se desactiva</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Todo lo que sale hacia la IA (<code>LlmClient</code>: clasificación, descripción, diseño de taxonomía, agentes y embeddings)</td>
+<td>Texto de cada mensaje</td>
+<td><code>AiSettings(redact_credentials=False)</code></td>
+</tr>
+<tr>
+<td>Sitio (<code>SiteGenerator.generate</code>)</td>
+<td>Páginas de la carpeta reorganizada y títulos del <code>nav</code></td>
+<td><code>generate(redact_credentials=False)</code></td>
+</tr>
+<tr>
+<td>Paquete para IA (<code>write_ai_context_bundle</code>, 2.0.0)</td>
+<td>Títulos, descripciones y textos</td>
+<td><code>write_ai_context_bundle(redact=False)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Está <strong>activado por defecto</strong> en los tres. <code>Conversión/</code> y los originales no se tocan; <code>context.json</code> guarda el título
+y el texto originales (lo que se publica en el sitio sale redactado). El contexto resume lo redactado en
+<code>credential_findings</code> (documento y recuento por regla) y el sitio lista las páginas tocadas en
+<code>SiteResult.credentials_redacted</code>, <strong>sin el valor</strong> en ningún caso.</p>
+<p>Reglas: claves privadas PEM, <code>client_secret</code>, contraseña (<code>password</code>, <code>contraseña</code>, <code>clave</code>…), <code>token</code>/<code>api_key</code>/<code>secret</code>,
+usuario y contraseña en una URL, JWT, claves de acceso de AWS, tokens de GitHub y claves <code>sk-…</code>. No se tocan marcadores
+evidentes (<code>xxxxxx</code>, <code>***</code>, <code>&lt;…&gt;</code>, <code>${VAR}</code>), URL ni valores ya redactados; en las reglas por palabra clave el valor
+tiene que tener algún carácter que no sea letra, así que <strong>una contraseña solo de letras no se detecta</strong>. Es una red de
+seguridad, no una garantía: el aviso de privacidad de la IA sigue valiendo.</p>
+<h3 id="reorganizar-sin-seguir-enlaces-simbolicos">Reorganizar sin seguir enlaces simbólicos<a class="headerlink" href="#reorganizar-sin-seguir-enlaces-simbolicos" title="Permanent link">&para;</a></h3>
+<p>Desde 0.13.0, <code>Reorganizer</code> no sigue enlaces simbólicos (ni uniones de Windows), con el mismo criterio que la
+deduplicación desde 0.12.1:</p>
+<ul>
+<li>La carpeta reorganizada no puede ser ni pasar por un enlace: la reorganización falla entera antes de tocar nada.</li>
+<li>Un documento con algún tramo enlazado (el original, el <code>.md</code>, el <code>.json</code> o sus imágenes) falla solo, sin copiar el
+  destino del enlace ni dejar copias parciales; el resto sigue. Los fallos quedan en
+  <code>Context.reorganize_failed_documents</code>, para que el consumidor los avise.</li>
+<li>Una ruta que pase por un enlace del sistema (p. ej. <code>/tmp</code> en macOS) falla: hay que trabajar con rutas reales.</li>
+</ul>
+<h2 id="4-criterios-de-aceptacion">4. Criterios de Aceptación<a class="headerlink" href="#4-criterios-de-aceptacion" title="Permanent link">&para;</a></h2>
+<p><em>Pendiente de QA: esta sección se completará cuando el equipo QA valide los criterios.</em></p>
+<h2 id="5-glosario-y-terminos">5. Glosario y Términos<a class="headerlink" href="#5-glosario-y-terminos" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Término</th>
+<th>Definición</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dominio</td>
+<td>Área temática a la que pertenece cada documento</td>
+</tr>
+<tr>
+<td>Tipo de material de origen</td>
+<td>Segundo eje del modo manifiesto (p. ej. Normativa, Procedimiento, Política, Evidencia); sustituye a la extensión del fichero como <code>&lt;tipo&gt;</code></td>
+</tr>
+<tr>
+<td>Manifiesto de taxonomía</td>
+<td><code>taxonomy_manifest.md</code> del proyecto: front matter YAML con el catálogo de ejes más prosa libre solo para lectura humana</td>
+</tr>
+<tr>
+<td>Plantilla de manifiesto</td>
+<td>Manifiesto reutilizable entre proyectos, fuera de cualquier <code>project.root_path</code></td>
+</tr>
+<tr>
+<td><code>sin-clasificar</code></td>
+<td>Placeholder que recibe, en un eje, un documento que no alcanza el umbral en ese eje. Es la constante pública <code>UNCLASSIFIED_SLUG</code>; su dominio tiene <code>Domain.is_placeholder</code> y nace en estado <code>borrador</code> (2.6.0; antes <code>confirmado</code>, como un dominio del catálogo)</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT — doc_organize
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.sections","navigation.top","content.code.copy","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copiado al portapapeles","clipboard.copy":"Copiar al portapapeles","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 más en esta página","search.result.more.other":"# más en esta página","search.result.none":"No se encontraron documentos","search.result.one":"1 documento encontrado","search.result.other":"# documentos encontrados","search.result.placeholder":"Teclee para comenzar búsqueda","search.result.term.missing":"Falta","select.version":"Seleccionar versión"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
+      
+    
+  </body>
+</html>

@@ -1,0 +1,3850 @@
+
+
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Sistema de extracción de contenido de documentos en Markdown y JSON documentación y organización.">
+      
+      
+        <meta name="author" content="Paco Manzano">
+      
+      
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.6">
+    
+    
+      
+        <title>Panel de Administración (/admin) - doc_organize</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.66234c7e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Saltar a contenido
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../.." title="doc_organize" class="md-header__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navegación</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            doc_organize
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Panel de Administración (/admin)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Buscar</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Buscar">
+  <button type="button" class="md-search__button">
+    Buscar
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Pestañas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/installation/" class="md-tabs__link">
+          
+  
+  Guías
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../functional/" class="md-tabs__link">
+          
+  
+  Funcionalidad
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  API
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/validators-scan/" class="md-tabs__link">
+          
+  
+  Ejemplos
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="doc_organize" class="md-nav__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    doc_organize
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guías
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guías
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instalación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/quick_start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio rápido
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/metadata-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metadatos de fichero
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Resolución de problemas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/downloads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descarga Offline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/litellm_proxy_setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Desplegar un LiteLLM Proxy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/duplicados_por_contenido/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Duplicados por contenido (2.2)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/medir_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Medir la clasificación (2.6)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De la web integrada a doc_organize_web
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_2_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De 1.x a 2.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_3_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hacia 3.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Funcionalidad
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Funcionalidad
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/revision_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Revisión y calidad de la clasificación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/publica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API pública y compatibilidad
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/formato_conversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formato del .json de conversión (2.17)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/llm_client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente único de IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/grounding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Respuestas fundamentadas (2.16)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clasificación semántica (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ai_bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/offline_site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación contra una referencia (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones de personas (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones de un documento (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ejemplos
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Ejemplos
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/validators-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/scanner-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/converter-convert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/dedup-resolve/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/cache-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/projects-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/scan-command/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/context-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contexto
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/export-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/ai-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/llm-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/diagnostics-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/decisions-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones y revisión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/evaluation-gold/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semántica
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/offline-site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/ai-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gasto de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#objetivo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Objetivo
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alcance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Alcance
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vision-general-y-acceso" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Visión general y acceso
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Visión general y acceso">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#proyectos-atajo-desde-admin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Proyectos (atajo desde Admin)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dos-niveles-de-administracion-rediseno-tenantroleuser" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Dos niveles de administración (rediseño Tenant/Role/User)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quien-puede-acceder" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Quién puede acceder
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flujo-de-autorizacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Flujo de autorización
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#roles-adminroles" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Roles (<code>/admin/roles</code>)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Roles (&#x2f;admin&#x2f;roles)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#modelo-role-coremodelspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Modelo (<code>Role</code>, <code>core/models.py</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#formulario-de-creacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Formulario de creación
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#un-rol-es-global-compartirlo-entre-tenants" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Un rol es global: compartirlo entre tenants
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#endpoints-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Endpoints API
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reglas-de-negocio" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reglas de negocio
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#usuarios-adminusers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Usuarios (<code>/admin/users</code>)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Usuarios (&#x2f;admin&#x2f;users)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#formulario-de-creacion_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Formulario de creación
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#endpoints-api_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Endpoints API
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reglas-de-negocio_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reglas de negocio
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tenants-y-usuarios-admintenants" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tenants y usuarios (<code>/admin/tenants</code>)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Tenants y usuarios (&#x2f;admin&#x2f;tenants)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#por-que-existe-aparte-de-rolesusuarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Por qué existe aparte de Roles/Usuarios
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#la-pagina" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        La página
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#endpoints-api_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Endpoints API
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reglas-de-negocio_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reglas de negocio
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configuracion-de-ia-adminconfiguracion-ia" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Configuración de IA (<code>/admin/configuracion-ia</code>)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Configuración de IA (&#x2f;admin&#x2f;configuracion-ia)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#las-5-familias" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Las 5 familias
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#la-pagina_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        La página
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#endpoints-api_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Endpoints API
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#precedencia-de-configuracion" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Precedencia de configuración
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cifrado-en-reposo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cifrado en reposo
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reglas-de-negocio_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reglas de negocio
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#plantillas-de-taxonomia-adminplantillas-taxonomia" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Plantillas de taxonomía (<code>/admin/plantillas-taxonomia</code>)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Plantillas de taxonomía (&#x2f;admin&#x2f;plantillas-taxonomia)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#modelo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Modelo
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#almacenamiento-taxonomytemplateregistry" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Almacenamiento (<code>TaxonomyTemplateRegistry</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#la-pagina_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        La página
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#endpoints-api_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Endpoints API
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uso-desde-un-proyecto" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Uso desde un proyecto
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#manifiesto-de-taxonomia-de-un-proyecto-relacionado-fuera-de-admin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Manifiesto de taxonomía de un proyecto (relacionado, fuera de <code>/admin</code>)
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Manifiesto de taxonomía de un proyecto (relacionado, fuera de &#x2f;admin)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#flujo-proponer-con-ia-revisar-guardar" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Flujo: proponer con IA → revisar → guardar
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resumen-de-endpoints-api-admin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Resumen de endpoints API admin
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tests-relacionados" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tests relacionados
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#referencias" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Referencias
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="panel-de-administracion-admin">Panel de Administración (<code>/admin</code>)<a class="headerlink" href="#panel-de-administracion-admin" title="Permanent link">&para;</a></h1>
+<div class="admonition note">
+<p class="admonition-title">Histórico</p>
+<p>La web integrada (panel de administración) se retiró en doc_organize 1.0.0 (L-11), tras quedar obsoleta en 0.14.0 (L-10). La sustituye
+<a href="https://github.com/fmanza/doc_organize_web">doc_organize_web</a>. Este documento se conserva como estaba en
+0.14.0 para consulta; los módulos, rutas y comandos que cita ya no existen en la librería.</p>
+</div>
+<p>Documento único y autocontenido sobre el panel <code>/admin</code>: qué es, quién puede
+usarlo, cómo se accede, y el detalle de sus 5 páginas (Roles, Usuarios,
+Tenants y usuarios, Configuración de IA, Plantillas de taxonomía). Incluye
+contenido ya cubierto por <a href="../web-ai_settings/">Configuración de IA y plantillas</a> y
+<a href="../../functional/context/">Organización documental</a> — se duplica aquí a propósito para que
+este documento sirva como referencia completa sin tener que saltar de página.</p>
+<h2 id="objetivo">Objetivo<a class="headerlink" href="#objetivo" title="Permanent link">&para;</a></h2>
+<p>Centralizar en la interfaz web toda la configuración de instancia que antes
+solo era editable a mano (variables <code>.env</code>, ficheros de plantilla en disco,
+CLI) o que requiere gestión multiusuario (tenants, roles, cuentas). Ningún
+parámetro que afecte al comportamiento observable del usuario debería quedar
+oculto solo en código o en un fichero editado fuera de la aplicación.</p>
+<h2 id="alcance">Alcance<a class="headerlink" href="#alcance" title="Permanent link">&para;</a></h2>
+<p>✅ <code>/admin/roles</code> — alta/baja de roles (globales) y sus permisos (proyectos)
+✅ <code>/admin/users</code> — alta/baja de usuarios de tu propio tenant y su rol asignado
+✅ <code>/admin/tenants</code> — pantalla cruzada: todos los tenants, con sus usuarios,
+<code>is_instance_admin</code>-only
+✅ <code>/admin/configuracion-ia</code> — 5 familias de credenciales de IA, cifradas en
+reposo, <code>is_instance_admin</code>-only
+✅ <code>/admin/plantillas-taxonomia</code> — biblioteca compartida de catálogos de
+taxonomía, <code>is_instance_admin</code>-only
+✅ Enlace "Proyectos" en el bloque Admin del sidebar — no es una página de
+<code>/admin</code>, sino un atajo a <code>/</code> (crear/mover/vaciar histórico/eliminar
+proyectos), ver <a href="#proyectos-atajo-desde-admin">Proyectos (atajo desde Admin)</a>
+❌ No gestiona el contenido de un proyecto ya creado (escaneo, deduplicación,
+contexto — eso vive en <code>/projects/{name}/*</code>)
+❌ No sustituye <code>.env</code> — lo complementa: un despliegue que ya configura variables
+por entorno sigue funcionando igual sin tocar el panel</p>
+<h2 id="vision-general-y-acceso">Visión general y acceso<a class="headerlink" href="#vision-general-y-acceso" title="Permanent link">&para;</a></h2>
+<p>El panel son <strong>5 páginas HTML</strong> servidas con FastAPI + Jinja2
+(<code>src/doc_organize/web/routes/admin.py</code>, <code>tenants.py</code>, <code>ai_settings.py</code>,
+<code>context.py</code>), enlazadas desde un bloque "Admin" en el sidebar
+(<code>templates/base.html.j2</code>) que se renderiza según <code>request.state.is_admin</code>/
+<code>is_instance_admin</code>. Ese mismo bloque incluye un enlace "Proyectos" que no es
+una página de <code>/admin</code>, sino un atajo a <code>/</code> — ver
+<a href="#proyectos-atajo-desde-admin">Proyectos (atajo desde Admin)</a> más abajo.</p>
+<table>
+<thead>
+<tr>
+<th>Página</th>
+<th>Ruta</th>
+<th>Router</th>
+<th>Requiere</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Roles</td>
+<td><code>/admin/roles</code></td>
+<td><code>routes/admin.py</code></td>
+<td><code>is_admin</code> <strong>o</strong> <code>is_instance_admin</code></td>
+</tr>
+<tr>
+<td>Usuarios</td>
+<td><code>/admin/users</code></td>
+<td><code>routes/admin.py</code></td>
+<td><code>is_admin</code> <strong>o</strong> <code>is_instance_admin</code></td>
+</tr>
+<tr>
+<td>Tenants y usuarios</td>
+<td><code>/admin/tenants</code></td>
+<td><code>routes/tenants.py</code></td>
+<td><code>is_instance_admin</code></td>
+</tr>
+<tr>
+<td>Configuración IA</td>
+<td><code>/admin/configuracion-ia</code></td>
+<td><code>routes/ai_settings.py</code></td>
+<td><code>is_instance_admin</code></td>
+</tr>
+<tr>
+<td>Plantillas de taxonomía</td>
+<td><code>/admin/plantillas-taxonomia</code></td>
+<td><code>routes/context.py</code></td>
+<td><code>is_instance_admin</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="proyectos-atajo-desde-admin">Proyectos (atajo desde Admin)<a class="headerlink" href="#proyectos-atajo-desde-admin" title="Permanent link">&para;</a></h3>
+<p>El bloque "Admin" del sidebar incluye también un enlace <strong>"Proyectos"</strong> a <code>/</code>
+(<code>web/app.py</code>, no <code>routes/admin.py</code>) — no es una página nueva ni una sexta
+página de <code>/admin</code>: es la misma pantalla de creación/listado de proyectos que
+ya usa cualquier usuario para elegir con qué proyecto trabajar, documentada en
+<a href="../../functional/projects/">Projects — Registro y Gestión de Proyectos</a>. Se enlaza también
+desde aquí porque ahí mismo viven las acciones de mantenimiento restringidas a
+<code>is_admin</code>/<code>is_instance_admin</code> (crear, mover, vaciar histórico y eliminar un
+proyecto — <code>/api/projects/*</code>, con confirmación explícita e irreversibles salvo
+"vaciar histórico"). A diferencia de las otras 5 páginas, el acceso a <code>/</code> en sí
+no exige ningún nivel de administración — solo las acciones destructivas lo
+exigen, a nivel de endpoint (<code>require_admin</code> en <code>web/routes/projects.py</code>).</p>
+<h3 id="dos-niveles-de-administracion-rediseno-tenantroleuser">Dos niveles de administración (rediseño Tenant/Role/User)<a class="headerlink" href="#dos-niveles-de-administracion-rediseno-tenantroleuser" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>is_admin</code></strong> (campo de <code>Role</code>): ve/gestiona todos los proyectos <strong>de su
+  propio tenant</strong>, y accede a Roles/Usuarios de ese tenant.</li>
+<li><strong><code>is_instance_admin</code></strong> (campo de <code>User</code>, independiente del rol): además de
+  lo anterior, ve la pantalla cruzada de todos los tenants, crea/elimina
+  tenants, gestiona roles/usuarios de <strong>cualquier</strong> tenant, y es el único que
+  puede tocar recursos <em>de instancia</em> (configuración de IA, plantillas de
+  taxonomía) — esos dos afectan a todos los tenants del despliegue por igual,
+  así que un <code>is_admin</code> de un solo tenant no basta. Se concede/retira solo
+  desde "Tenants y usuarios"; nunca autoconcedible.</li>
+</ul>
+<h3 id="quien-puede-acceder">Quién puede acceder<a class="headerlink" href="#quien-puede-acceder" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Modo loopback</strong> (la app escucha en <code>127.0.0.1</code>/<code>localhost</code>/<code>::1</code>, o
+  <code>SecurityConfig.require_auth_if_not_loopback=False</code>): <strong>sin ninguna
+  restricción</strong> — cualquiera con acceso a esa máquina ve y usa todo <code>/admin/*</code>,
+  igual que el resto de la aplicación. Es un comportamiento intencional
+  (pensado para uso local de un único usuario), no un descuido. El bloque
+  "Admin" del sidebar (<code>base.html.j2</code>) refleja este acceso y se muestra
+  completo también en este modo, aunque no haya sesión (<code>AuthMiddleware</code> no
+  fija <code>request.state.user_id</code>/<code>is_admin</code>/<code>is_instance_admin</code> en loopback —
+  el sidebar trata esa ausencia como "sin restricción", el mismo criterio que
+  ya usan <code>require_admin</code>/<code>require_instance_admin</code>).</li>
+<li><strong>Modo no-loopback</strong>: requiere sesión válida (<code>POST /login</code>) <strong>y</strong> el nivel
+  que exija cada página (tabla de arriba). Sin sesión → 401 JSON (<code>/api/*</code>) o
+  redirect 303 a <code>/login</code> (páginas HTML). Con sesión pero nivel insuficiente →
+  403 en ambos casos.</li>
+<li><strong>Bootstrap</strong>: al abrir <code>AuthStore</code> por primera vez (CLI o web) se crea de
+  fábrica el tenant <code>default</code>, un rol global <code>admin</code> (<code>is_admin=True</code>) y un
+  usuario <code>admin</code>/<code>admin</code> con <code>must_change_password=True</code> <strong>e</strong>
+  <code>is_instance_admin=True</code> — sin aprovisionamiento manual previo. Mientras esa
+  contraseña de fábrica siga activa, esa cuenta ni siquiera puede completar el
+  login en modo no-loopback (ver <a href="../web-access/">Acceso a la Aplicación</a>). Un
+  tenant adicional no recibe este bootstrap: su primer usuario lo da de alta
+  un <code>is_instance_admin</code> desde "Tenants y usuarios", o <code>user create</code> por CLI.
+  Con <code>must_change_password=True</code> activo, toda la aplicación (incluido
+  <code>/admin/*</code>) queda bloqueada salvo <code>/change-password</code>. Hay un limitador de
+  intentos de login (5 intentos / 60s de bloqueo) que mitiga fuerza bruta
+  contra cualquier cuenta.</li>
+</ul>
+<h3 id="flujo-de-autorizacion">Flujo de autorización<a class="headerlink" href="#flujo-de-autorizacion" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>flowchart TD
+    A["Request a /admin/* o /api/roles,/api/users,/api/tenants,/api/admin/ai-settings"] --&gt; B{AuthMiddleware}
+    B --&gt;|Loopback, o auth no requerida| F[Sin restricciones]
+    B --&gt;|No loopback, sin sesión válida| C["401 JSON (/api/*) o redirect 303 a /login (páginas)"]
+    B --&gt;|Sesión válida, must_change_password=True| D["403 o redirect a /change-password"]
+    B --&gt;|Sesión válida y password OK| E{"¿Qué exige la ruta?"}
+    E --&gt;|is_admin o is_instance_admin: Roles/Usuarios| G1{require_admin_or_instance_admin}
+    E --&gt;|solo is_instance_admin: Tenants/IA/Plantillas| G2{require_instance_admin}
+    G1 --&gt;|Ninguno de los dos| H["403"]
+    G1 --&gt;|is_admin o is_instance_admin| F
+    G2 --&gt;|is_instance_admin = False| H
+    G2 --&gt;|is_instance_admin = True| F
+    F --&gt; I[Página o endpoint admin se ejecuta]</code></pre>
+<p><code>require_admin_or_instance_admin</code>/<code>require_instance_admin</code> (<code>web/dependencies.py</code>)
+son las dependencias FastAPI que aplican esta última comprobación: se declaran
+a nivel de router completo en <code>admin.py</code>, <code>tenants.py</code> y <code>ai_settings.py</code>
+(imposible olvidarlas en un endpoint nuevo de esos módulos), y por endpoint
+individual en <code>context.py</code> para los 3 endpoints (ahora <code>is_instance_admin</code>-only)
+de plantillas de taxonomía (crear/editar/borrar — listar y leer una plantilla
+<strong>no</strong> lo son, ver más abajo).</p>
+<p><code>/admin/roles</code>, <code>/admin/users</code>, <code>/api/roles*</code>, <code>/api/users*</code> operan sobre el
+tenant de la sesión actual (<code>get_tenant_id(request)</code>, <code>"default"</code> en
+loopback/sin auth) para <strong>usuarios</strong> — pero <code>Role</code> ya no está ligado a un
+tenant: <code>/api/roles*</code> opera sobre el catálogo <strong>global</strong> completo (el mismo
+que ve la pantalla cruzada). La configuración de IA y la biblioteca de
+plantillas de taxonomía también son <strong>de instancia</strong> (una sola, compartida por
+todos los tenants), ver sus secciones más abajo.</p>
+<hr />
+<h2 id="roles-adminroles">Roles (<code>/admin/roles</code>)<a class="headerlink" href="#roles-adminroles" title="Permanent link">&para;</a></h2>
+<p>Página de gestión de roles: lista <strong>todos</strong> los roles (globales, no solo los
+de tu tenant — ver "Dos niveles de administración" arriba) y ofrece un
+formulario de alta. No hay UI de edición (<code>PATCH</code>) en esta página, solo alta y
+baja — actualizar un rol existente solo es posible vía API.</p>
+<h3 id="modelo-role-coremodelspy">Modelo (<code>Role</code>, <code>core/models.py</code>)<a class="headerlink" href="#modelo-role-coremodelspy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>str</code> (máx. 50)</td>
+<td>Nombre del rol, único <strong>globalmente</strong> (no por tenant)</td>
+</tr>
+<tr>
+<td><code>is_admin</code></td>
+<td><code>bool</code></td>
+<td>Si es <code>True</code>, ve todos los proyectos del tenant <em>del usuario que lo tiene asignado</em> (presentes y futuros) y accede a <code>/admin/roles</code>/<code>/admin/users</code></td>
+</tr>
+<tr>
+<td><code>project_names</code></td>
+<td><code>list[str]</code></td>
+<td>Proyectos permitidos si <code>is_admin=False</code> (se ignora si es admin), interpretados dentro del tenant de cada usuario que lo tiene</td>
+</tr>
+</tbody>
+</table>
+<p><code>allowed_scan_roots</code> se retiró: el acceso de escaneo de un rol no-admin es
+ahora implícito (la carpeta de cada proyecto en <code>project_names</code>), ver
+<a href="../web-access/">Acceso a la Aplicación</a>.</p>
+<h3 id="formulario-de-creacion">Formulario de creación<a class="headerlink" href="#formulario-de-creacion" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Nombre del rol.</li>
+<li>Checkbox "Admin (ve todos los proyectos del tenant)" — al marcarlo,
+  deshabilita el resto de campos (un rol admin no puede tener restricciones).</li>
+<li>Checklist de proyectos permitidos (proyectos de tu propio tenant).</li>
+</ul>
+<h3 id="un-rol-es-global-compartirlo-entre-tenants">Un rol es global: compartirlo entre tenants<a class="headerlink" href="#un-rol-es-global-compartirlo-entre-tenants" title="Permanent link">&para;</a></h3>
+<p>Como <code>Role</code> ya no tiene <code>tenant_id</code>, nada impide que el mismo rol esté
+asignado a usuarios de tenants distintos — la columna "Usuarios asignados"
+de esta página, sin embargo, <strong>solo muestra los de tu propio tenant</strong> (nunca
+usernames de otro tenant, para no filtrar esa información a un <code>is_admin</code> que
+no sea también <code>is_instance_admin</code>). Antes de editar un rol compartido,
+revisa esa columna: un cambio afecta a todos los tenants que lo usan. Un
+<code>is_instance_admin</code> ve el desglose completo (qué tenant, qué usuario) desde
+<a href="#tenants-y-usuarios-admintenants">Tenants y usuarios</a>.</p>
+<h3 id="endpoints-api">Endpoints API<a class="headerlink" href="#endpoints-api" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Ruta</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/roles</code></td>
+<td>Lista todos los roles (globales)</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/roles</code></td>
+<td>Crea un rol (<code>name</code>, <code>is_admin</code>, <code>project_names</code>)</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/roles/{role_id}</code></td>
+<td>Obtiene un rol</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/api/roles/{role_id}</code></td>
+<td>Actualiza campos opcionales (sin UI dedicada)</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/roles/{role_id}</code></td>
+<td>Borra un rol</td>
+</tr>
+</tbody>
+</table>
+<h3 id="reglas-de-negocio">Reglas de negocio<a class="headerlink" href="#reglas-de-negocio" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Regla</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Un rol admin no puede tener restricciones</strong></td>
+<td><code>project_names</code> debe ir vacío si <code>is_admin=True</code> — validado en <code>create_role</code>/<code>update_role</code> (422 si se incumple)</td>
+</tr>
+<tr>
+<td><strong>No se puede borrar el último rol admin del sistema</strong></td>
+<td>Guarda global (no por tenant): evita dejar la instalación entera sin ningún rol capaz de administrar un tenant — <code>409</code></td>
+</tr>
+<tr>
+<td><strong>No se puede borrar un rol en uso</strong></td>
+<td>Si algún usuario (de cualquier tenant) tiene ese <code>role_id</code>, <code>DELETE</code> responde <code>409</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="usuarios-adminusers">Usuarios (<code>/admin/users</code>)<a class="headerlink" href="#usuarios-adminusers" title="Permanent link">&para;</a></h2>
+<p>Página de gestión de usuarios: lista los usuarios de <strong>tu propio tenant</strong> (con
+el nombre de su rol, si está bloqueado, y si es admin de instancia) y ofrece
+un formulario de alta. Igual que en Roles, no hay UI de edición para
+rol/contraseña — solo alta y baja desde la página; cambiar de rol, resetear
+una contraseña o bloquear/desbloquear es vía API (<code>PATCH</code>, con botón dedicado
+para bloquear/desbloquear).</p>
+<h3 id="formulario-de-creacion_1">Formulario de creación<a class="headerlink" href="#formulario-de-creacion_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Usuario (máx. 50 caracteres).</li>
+<li>Contraseña.</li>
+<li>Rol (<code>&lt;select&gt;</code> con todos los roles — ver "Roles" arriba, es un catálogo global).</li>
+<li>Checkbox "Debe cambiar contraseña" (<code>must_change_password</code>).</li>
+</ul>
+<h3 id="endpoints-api_1">Endpoints API<a class="headerlink" href="#endpoints-api_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Ruta</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/users</code></td>
+<td>Lista usuarios de tu tenant</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/users</code></td>
+<td>Crea usuario (<code>username</code>, <code>password</code>, <code>role_id</code>, <code>must_change_password</code>)</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/users/{user_id}</code></td>
+<td>Obtiene un usuario</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/api/users/{user_id}</code></td>
+<td>Cambia <code>role_id</code>, resetea <code>password</code> y/o <code>is_blocked</code> (no acepta <code>is_instance_admin</code> — ver <a href="#tenants-y-usuarios-admintenants">Tenants y usuarios</a>)</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/users/{user_id}</code></td>
+<td>Borra un usuario</td>
+</tr>
+</tbody>
+</table>
+<h3 id="reglas-de-negocio_1">Reglas de negocio<a class="headerlink" href="#reglas-de-negocio_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Al resetear la contraseña vía <code>PATCH</code>, se fuerza <code>must_change_password=True</code>
+  automáticamente — nunca se deja una contraseña reseteada por un admin sin
+  que el usuario la cambie en su próximo login.</li>
+<li>Con <code>must_change_password=True</code>, el usuario afectado queda bloqueado en
+  toda la aplicación salvo <code>/change-password</code> hasta que la cambie.</li>
+<li><strong>Bloquear (<code>is_blocked=true</code>) invalida de inmediato todas sus sesiones
+  activas</strong> (misma transacción que fija el flag) — no espera a que expiren
+  solas (hasta 24h). Un usuario bloqueado no puede autenticarse (<code>authenticate()</code>
+  devuelve el mismo <code>None</code> que credenciales inválidas, sin distinguir el motivo).</li>
+<li>No se puede bloquear/quitar el rol admin/eliminar al último admin <strong>activo</strong>
+  del tenant, salvo que sea también el único usuario que le queda (vaciar el
+  tenant del todo es un estado terminal legítimo) — <code>409</code> en el resto de casos.</li>
+</ul>
+<hr />
+<h2 id="tenants-y-usuarios-admintenants">Tenants y usuarios (<code>/admin/tenants</code>)<a class="headerlink" href="#tenants-y-usuarios-admintenants" title="Permanent link">&para;</a></h2>
+<p>Pantalla cruzada, exclusiva de <code>is_instance_admin</code> (decisión de diseño 3 del
+rediseño Tenant/Role/User): lista <strong>todos</strong> los tenants de la instalación, con
+sus usuarios por debajo, y permite crear/eliminar tenants y gestionar usuarios
+de cualquiera de ellos — no solo el propio.</p>
+<h3 id="por-que-existe-aparte-de-rolesusuarios">Por qué existe aparte de Roles/Usuarios<a class="headerlink" href="#por-que-existe-aparte-de-rolesusuarios" title="Permanent link">&para;</a></h3>
+<p><code>/admin/roles</code>/<code>/admin/users</code> ya bastan para el día a día de un <code>is_admin</code>
+normal (gestionar su propio tenant). Esta pantalla existe para lo que ese
+nivel no alcanza: crear un tenant nuevo (<code>AuthStore.create_tenant()</code> ya no
+aprovisiona ningún usuario, así que hace falta darlo de alta desde algún
+sitio), promover a alguien a <code>is_instance_admin</code>, o intervenir en un tenant
+ajeno (p.ej. desbloquear a su único admin si se quedó fuera).</p>
+<h3 id="la-pagina">La página<a class="headerlink" href="#la-pagina" title="Permanent link">&para;</a></h3>
+<p>Por cada tenant: nombre + id, botón "Eliminar tenant", formulario de alta de
+usuario (usuario, contraseña, rol, checkbox "debe cambiar contraseña"), y una
+tabla de sus usuarios con: nombre, rol, estado (activo/bloqueado), checkbox
+"Admin de instancia" (<code>is_instance_admin</code>), y botones Bloquear/Desbloquear y
+Eliminar.</p>
+<h3 id="endpoints-api_2">Endpoints API<a class="headerlink" href="#endpoints-api_2" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Ruta</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/tenants</code></td>
+<td>Lista todos los tenants, con recuento de usuarios</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/tenants</code></td>
+<td>Crea un tenant (<code>name</code>) — <strong>sin</strong> usuario automático</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/tenants/{tenant_id}</code></td>
+<td>Borra un tenant (exige cero usuarios y cero proyectos)</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/tenants/{tenant_id}/users</code></td>
+<td>Lista los usuarios de <code>tenant_id</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/tenants/{tenant_id}/users</code></td>
+<td>Crea un usuario en <code>tenant_id</code> (mismo payload que <code>/api/users</code>)</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/api/tenants/{tenant_id}/users/{user_id}</code></td>
+<td>Cambia <code>role_id</code>, <code>password</code>, <code>is_blocked</code> <strong>y/o <code>is_instance_admin</code></strong></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/tenants/{tenant_id}/users/{user_id}</code></td>
+<td>Borra un usuario de <code>tenant_id</code></td>
+</tr>
+</tbody>
+</table>
+<p>Estos endpoints son las únicas rutas de la aplicación que aceptan
+<code>is_instance_admin</code> en el payload — <code>/api/users/{id}</code> (propio tenant, <code>admin.py</code>)
+lo ignora si se envía, precisamente para que solo un <code>is_instance_admin</code> pueda
+concederlo o retirarlo a través de esta pantalla.</p>
+<h3 id="reglas-de-negocio_2">Reglas de negocio<a class="headerlink" href="#reglas-de-negocio_2" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Regla</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Un tenant se elimina solo si está vacío</strong></td>
+<td>Cero usuarios y cero proyectos (<code>ProjectRegistry.list_projects(tenant_id)</code>) — <code>409</code> con el motivo (usuarios o proyectos) en el mensaje</td>
+</tr>
+<tr>
+<td><strong><code>DEFAULT_TENANT_ID</code> no es un caso especial</strong></td>
+<td>Se puede eliminar como cualquier otro (vacío); el bootstrap de fábrica lo recrea (con un <code>admin</code>/<code>admin</code> nuevo) la siguiente vez que se abra <code>AuthStore</code></td>
+</tr>
+<tr>
+<td><strong><code>is_instance_admin</code> nunca llega a cero</strong></td>
+<td>Retirarlo al último usuario que lo tiene lanza <code>InstanceAdminRequiredError</code> (<code>409</code>) — siempre queda alguien capaz de gestionar la instancia</td>
+</tr>
+<tr>
+<td><strong><code>is_instance_admin</code> nunca se autoconcede</strong></td>
+<td>Solo alcanzable desde una sesión que ya sea <code>is_instance_admin</code> (<code>require_instance_admin</code> a nivel de router)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="configuracion-de-ia-adminconfiguracion-ia">Configuración de IA (<code>/admin/configuracion-ia</code>)<a class="headerlink" href="#configuracion-de-ia-adminconfiguracion-ia" title="Permanent link">&para;</a></h2>
+<p>Panel para ver/editar las 5 familias de credenciales y parámetros de IA que,
+antes de esta funcionalidad, solo eran configurables editando <code>.env</code> a mano.
+Exige <code>is_instance_admin</code> (no basta <code>is_admin</code> de un tenant): es config <strong>de
+instancia</strong>, compartida por todos los tenants del despliegue (rediseño
+Tenant/Role/User).</p>
+<h3 id="las-5-familias">Las 5 familias<a class="headerlink" href="#las-5-familias" title="Permanent link">&para;</a></h3>
+<p>Definidas en <code>web/ai_settings_config.py</code> (<code>AI_SETTINGS_FAMILIES</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Familia (<code>key</code>)</th>
+<th>Label</th>
+<th>Campos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>litellm_classification</code></td>
+<td>Clasificación de dominios por IA (1 eje)</td>
+<td><code>base_url</code>, <code>virtual_key</code> 🔒, <code>model</code></td>
+</tr>
+<tr>
+<td><code>litellm_taxonomy_classification</code></td>
+<td>Clasificación por manifiesto de taxonomía (2 ejes)</td>
+<td><code>base_url</code>, <code>virtual_key</code> 🔒, <code>model</code></td>
+</tr>
+<tr>
+<td><code>litellm_taxonomy_manifest_draft</code></td>
+<td>Borrador de manifiesto de taxonomía por IA</td>
+<td><code>base_url</code>, <code>virtual_key</code> 🔒, <code>model</code></td>
+</tr>
+<tr>
+<td><code>litellm_usage</code></td>
+<td>Monitorización de uso/coste (LiteLLM Proxy)</td>
+<td><code>base_url</code>, <code>virtual_key</code> 🔒</td>
+</tr>
+<tr>
+<td><code>github_copilot_usage</code></td>
+<td>Monitorización de uso (GitHub Copilot Pro)</td>
+<td><code>username</code>, <code>pat</code> 🔒</td>
+</tr>
+</tbody>
+</table>
+<p>(🔒 = campo secreto, cifrado en reposo). Cada campo mapea 1:1 con una
+variable de entorno <code>DOC_ORGANIZE_*</code> (p. ej.
+<code>DOC_ORGANIZE_LITELLM_CLASSIFICATION_VIRTUAL_KEY</code>), documentada también en
+<code>.env.example</code>.</p>
+<h3 id="la-pagina_1">La página<a class="headerlink" href="#la-pagina_1" title="Permanent link">&para;</a></h3>
+<p>Cada familia se renderiza en su propia sección/formulario, con:</p>
+<ul>
+<li>Badge "✓ Configurado" / "⚠ No configurado".</li>
+<li>Un input por campo (texto si no es secreto, password si lo es), con
+  placeholder mostrando el <code>masked_hint</code> si ya hay algo guardado.</li>
+<li>Etiqueta indicando el origen del valor actual: <code>"guardado"</code> (store),
+  <code>".env"</code> (entorno) o vacío.</li>
+<li>Botón "Borrar" junto a cada campo secreto ya configurado.</li>
+<li>Botón "Ver líneas .env equivalentes" (modal).</li>
+<li>Aviso si <code>DOC_ORGANIZE_SECRETS_KEY</code> no está definida: los campos secretos
+  no se pueden guardar, pero sí los no-secretos.</li>
+</ul>
+<h3 id="endpoints-api_3">Endpoints API<a class="headerlink" href="#endpoints-api_3" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Ruta</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/admin/ai-settings</code></td>
+<td>Estado + valores no-secretos de las 5 familias</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/api/admin/ai-settings/{family_key}</code></td>
+<td>Guarda/borra uno o más campos de una familia</td>
+</tr>
+</tbody>
+</table>
+<h3 id="precedencia-de-configuracion">Precedencia de configuración<a class="headerlink" href="#precedencia-de-configuracion" title="Permanent link">&para;</a></h3>
+<p>Para cada campo, se resuelve en este orden (<code>resolve_field_value()</code>):</p>
+<ol>
+<li>Valor guardado en <code>InstanceSecretsStore</code> (panel <code>/admin/configuracion-ia</code>)</li>
+<li>Variable de entorno <code>DOC_ORGANIZE_*</code> equivalente</li>
+<li>Sin configurar</li>
+</ol>
+<p>Un valor vacío nunca cuenta como "guardado" (guardar cadena vacía equivale a
+borrar el override).</p>
+<h3 id="cifrado-en-reposo">Cifrado en reposo<a class="headerlink" href="#cifrado-en-reposo" title="Permanent link">&para;</a></h3>
+<p>Los campos credenciales (<code>virtual_key</code>, <code>pat</code>) nunca se guardan en claro: se
+cifran con <a href="https://cryptography.io/en/latest/fernet/">Fernet</a> (AES + HMAC)
+usando una clave maestra por instalación, <code>DOC_ORGANIZE_SECRETS_KEY</code> (32 bytes
+en base64 urlsafe), leída del entorno del proceso — mismo criterio que ya usa
+<code>LITELLM_SALT_KEY</code> para el propio LiteLLM Proxy (ver
+<a href="../../guides/litellm_proxy_setup/">Desplegar un LiteLLM Proxy</a>).</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import secrets, base64; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())"</span>
+</code></pre></div>
+<ul>
+<li>Almacén: <code>InstanceSecretsStore</code> (<code>auth/instance_secrets_store.py</code>) — tabla
+  SQLite <code>instance_secrets</code> en el mismo fichero <code>auth.db</code> que <code>AuthStore</code>
+  (por defecto <code>~/.doc_organize/auth.db</code>), pero tabla propia. Es config <strong>de
+  instancia</strong>, no por tenant.</li>
+<li>Campos no-secretos (<code>base_url</code>, <code>model</code>, <code>username</code>) se guardan en texto
+  plano en la misma tabla.</li>
+<li>Sin <code>DOC_ORGANIZE_SECRETS_KEY</code> definida, el panel sigue funcionando en modo
+  "solo campos no-secretos" — guardar una credencial devuelve <code>400</code> con un
+  mensaje explícito en vez de guardarla en claro como degradación silenciosa.</li>
+</ul>
+<p>⚠️ Fija <code>DOC_ORGANIZE_SECRETS_KEY</code> una vez y no la cambies después de guardar
+credenciales — cambiarla deja ilegibles las que ya estaban cifradas con la
+anterior.</p>
+<h3 id="reglas-de-negocio_3">Reglas de negocio<a class="headerlink" href="#reglas-de-negocio_3" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Regla</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Nunca se reexpone un secreto ya guardado</strong></td>
+<td><code>GET /api/admin/ai-settings</code> solo devuelve <code>masked_hint</code> (últimos 4 caracteres, o <code>"***"</code> si el secreto tiene ≤4 caracteres) para campos secretos, nunca el valor</td>
+</tr>
+<tr>
+<td><strong>Campo ausente ≠ campo <code>null</code></strong></td>
+<td>En <code>PUT /api/admin/ai-settings/{family}</code>, un campo ausente del payload no se toca; <code>null</code> explícito borra el override guardado</td>
+</tr>
+<tr>
+<td><strong>Familia/campo desconocido</strong></td>
+<td><code>404</code> familia desconocida, <code>400</code> campo desconocido dentro de una familia válida</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="plantillas-de-taxonomia-adminplantillas-taxonomia">Plantillas de taxonomía (<code>/admin/plantillas-taxonomia</code>)<a class="headerlink" href="#plantillas-de-taxonomia-adminplantillas-taxonomia" title="Permanent link">&para;</a></h2>
+<p>Biblioteca compartida (entre todos los proyectos de la instalación) de
+catálogos de dominios y tipos de material para clasificación documental por
+manifiesto de taxonomía (2 ejes). Crear/editar/borrar exige <code>is_instance_admin</code>
+(config de instancia, mismo criterio que Configuración de IA).</p>
+<h3 id="modelo">Modelo<a class="headerlink" href="#modelo" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>TaxonomyManifest</code> (<code>core/models.py</code>): <code>domains</code>, <code>material_types</code>
+  (listas de <code>TaxonomyCatalogEntry</code>), más <code>title</code>/<code>description</code> opcionales
+  (solo relevantes en una plantilla compartida, no en el manifiesto de un
+  proyecto).</li>
+<li><code>TaxonomyCatalogEntry</code>: <code>slug</code>, <code>name</code>, <code>description | None</code>,
+  <code>keywords: list[str]</code>.</li>
+</ul>
+<p>Ejemplo de fichero de plantilla:</p>
+<div class="highlight"><pre><span></span><code><span class="nn">---</span>
+<span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">SGI ISO 27001</span>
+<span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Catálogo de dominios y tipos de material de un SGSI (ISO/IEC 27001).</span>
+<span class="nt">domains</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">slug</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gobierno-seguridad</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Gobierno de la Seguridad</span>
+<span class="w">    </span><span class="nt">keywords</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">politica</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">gobierno</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">roles</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">objetivos</span><span class="p p-Indicator">]</span>
+<span class="nt">material_types</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">slug</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">politica</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Política</span>
+<span class="nn">---</span>
+</code></pre></div>
+<h3 id="almacenamiento-taxonomytemplateregistry">Almacenamiento (<code>TaxonomyTemplateRegistry</code>)<a class="headerlink" href="#almacenamiento-taxonomytemplateregistry" title="Permanent link">&para;</a></h3>
+<p>Cada plantilla es un fichero <code>&lt;nombre&gt;.md</code> (mismo formato que
+<code>taxonomy_manifest.md</code> de un proyecto). Dos ubicaciones, con precedencia:</p>
+<ol>
+<li><strong>Biblioteca de usuario</strong>: <code>~/.doc_organize/taxonomy_templates/</code> por
+   defecto (o ruta alternativa vía <code>doc_organize web --templates-path</code>).</li>
+<li><strong>Biblioteca empaquetada</strong> (solo lectura): dentro del propio paquete —
+   incluye 2 ejemplos (<code>calidad</code>, ISO 9001; <code>sgi-iso27001</code>, ISO 27001).</li>
+</ol>
+<p>Una plantilla de usuario con el mismo nombre que una empaquetada <strong>siempre
+gana</strong>. El nombre solo admite minúsculas/dígitos/guiones
+(<code>^[a-z0-9][a-z0-9-]*$</code>) para evitar path traversal.</p>
+<h3 id="la-pagina_2">La página<a class="headerlink" href="#la-pagina_2" title="Permanent link">&para;</a></h3>
+<p>Lista plantillas (nombre, título, descripción) con botones "Editar"/"Eliminar"
+por fila, y un formulario de alta/edición con: nombre (slug, deshabilitado al
+editar), título, descripción, y dos catálogos dinámicos (Dominios / Tipos de
+material) donde cada fila tiene <code>slug</code>, <code>name</code>, <code>description</code>, <code>keywords</code>.</p>
+<h3 id="endpoints-api_4">Endpoints API<a class="headerlink" href="#endpoints-api_4" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Ruta</th>
+<th><code>is_instance_admin</code></th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/taxonomy-templates</code></td>
+<td>No</td>
+<td>Lista plantillas — usado también por el selector en la página de contexto de un proyecto</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/taxonomy-templates/{name}</code></td>
+<td>No</td>
+<td>Contenido completo de una plantilla</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/api/taxonomy-templates/{name}</code></td>
+<td><strong>Sí</strong></td>
+<td>Crea o sobrescribe (misma operación idempotente)</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/taxonomy-templates/{name}</code></td>
+<td><strong>Sí</strong></td>
+<td>Borra una plantilla de usuario (requiere <code>{"confirm": true}</code>; nunca borra una empaquetada)</td>
+</tr>
+</tbody>
+</table>
+<p>Listar/leer una plantilla no exige <code>is_instance_admin</code> a propósito: cualquier
+usuario con acceso a un proyecto necesita poder poblar el selector al
+construir su contexto. Solo crear/editar/borrar lo exigen.</p>
+<h3 id="uso-desde-un-proyecto">Uso desde un proyecto<a class="headerlink" href="#uso-desde-un-proyecto" title="Permanent link">&para;</a></h3>
+<p>Un proyecto referencia una plantilla por nombre al construir su contexto
+(<code>POST /api/projects/{name}/context</code> con <code>taxonomy_template_name</code>), sin
+copiar el fichero. <strong>Precedencia</strong>: si el proyecto ya tiene su propio
+<code>taxonomy_manifest.md</code>, ese fichero local siempre gana — la plantilla solo se
+usa cuando no hay fichero local. Combinar manifiesto (local o plantilla) con
+<code>candidate_domains</code>, o fichero local con <code>taxonomy_template_name</code>, se
+rechaza con <code>400</code> explícito. Más detalle en
+<a href="../../functional/context/">Organización documental (dominios y contextos)</a>.</p>
+<hr />
+<h2 id="manifiesto-de-taxonomia-de-un-proyecto-relacionado-fuera-de-admin">Manifiesto de taxonomía de un proyecto (relacionado, fuera de <code>/admin</code>)<a class="headerlink" href="#manifiesto-de-taxonomia-de-un-proyecto-relacionado-fuera-de-admin" title="Permanent link">&para;</a></h2>
+<p>No es una página de <code>/admin</code> — vive en <code>/projects/{name}/context</code> — pero está
+estrechamente relacionado con la biblioteca de plantillas de arriba, y su
+guardado comparte el mismo mecanismo de cifrado/precedencia de IA que
+<code>/admin/configuracion-ia</code> (usa la familia <code>litellm_taxonomy_manifest_draft</code>).</p>
+<p><code>taxonomy_manifest.md</code> es un fichero por <strong>proyecto</strong>
+(<code>&lt;project.root_path&gt;/taxonomy_manifest.md</code>) que declara el catálogo de 2
+ejes para clasificar los documentos de ese proyecto — mismo formato que una
+plantilla compartida, pero sin <code>title</code>/<code>description</code> y con alcance de un
+único proyecto.</p>
+<h3 id="flujo-proponer-con-ia-revisar-guardar">Flujo: proponer con IA → revisar → guardar<a class="headerlink" href="#flujo-proponer-con-ia-revisar-guardar" title="Permanent link">&para;</a></h3>
+<pre class="mermaid"><code>sequenceDiagram
+    participant User as Usuario
+    participant UI as /projects/{name}/context
+    participant Draft as POST .../taxonomy-manifest-draft
+    participant Save as PUT .../taxonomy-manifest
+    participant FS as taxonomy_manifest.md
+
+    User-&gt;&gt;UI: "Proponer con IA"
+    UI-&gt;&gt;Draft: sample_size (opcional)
+    Draft--&gt;&gt;UI: manifest_markdown (sin persistir)
+    User-&gt;&gt;UI: revisa/edita el texto
+    User-&gt;&gt;UI: "Guardar como taxonomy_manifest.md"
+    UI-&gt;&gt;Save: manifest_markdown
+    Save-&gt;&gt;Save: valida (mismo parser que load_taxonomy_manifest)
+    Save-&gt;&gt;FS: escritura atómica (tmp + os.replace)
+    Save--&gt;&gt;UI: TaxonomyManifest ya validado</code></pre>
+<p>El endpoint de borrador (<code>POST .../taxonomy-manifest-draft</code>) es de solo
+lectura (sin lock de operación, no toca el filesystem); el de guardado
+(<code>PUT .../taxonomy-manifest</code>) sí escribe, y por eso adquiere el mismo lock de
+operación por proyecto que ya usan escaneo/deduplicación/construcción de
+contexto.</p>
+<hr />
+<h2 id="resumen-de-endpoints-api-admin">Resumen de endpoints API admin<a class="headerlink" href="#resumen-de-endpoints-api-admin" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Ruta</th>
+<th>Requiere</th>
+<th>Sección</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code>/<code>POST</code></td>
+<td><code>/api/roles</code></td>
+<td><code>is_admin</code> o <code>is_instance_admin</code> (router)</td>
+<td>Roles</td>
+</tr>
+<tr>
+<td><code>GET</code>/<code>PATCH</code>/<code>DELETE</code></td>
+<td><code>/api/roles/{role_id}</code></td>
+<td><code>is_admin</code> o <code>is_instance_admin</code> (router)</td>
+<td>Roles</td>
+</tr>
+<tr>
+<td><code>GET</code>/<code>POST</code></td>
+<td><code>/api/users</code></td>
+<td><code>is_admin</code> o <code>is_instance_admin</code> (router)</td>
+<td>Usuarios</td>
+</tr>
+<tr>
+<td><code>GET</code>/<code>PATCH</code>/<code>DELETE</code></td>
+<td><code>/api/users/{user_id}</code></td>
+<td><code>is_admin</code> o <code>is_instance_admin</code> (router)</td>
+<td>Usuarios</td>
+</tr>
+<tr>
+<td><code>GET</code>/<code>POST</code></td>
+<td><code>/api/tenants</code></td>
+<td><code>is_instance_admin</code> (router)</td>
+<td>Tenants y usuarios</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/tenants/{tenant_id}</code></td>
+<td><code>is_instance_admin</code> (router)</td>
+<td>Tenants y usuarios</td>
+</tr>
+<tr>
+<td><code>GET</code>/<code>POST</code></td>
+<td><code>/api/tenants/{tenant_id}/users</code></td>
+<td><code>is_instance_admin</code> (router)</td>
+<td>Tenants y usuarios</td>
+</tr>
+<tr>
+<td><code>PATCH</code>/<code>DELETE</code></td>
+<td><code>/api/tenants/{tenant_id}/users/{user_id}</code></td>
+<td><code>is_instance_admin</code> (router)</td>
+<td>Tenants y usuarios</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/admin/ai-settings</code></td>
+<td><code>is_instance_admin</code> (router)</td>
+<td>Configuración IA</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/api/admin/ai-settings/{family_key}</code></td>
+<td><code>is_instance_admin</code> (router)</td>
+<td>Configuración IA</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/taxonomy-templates</code></td>
+<td>No</td>
+<td>Plantillas de taxonomía</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/taxonomy-templates/{name}</code></td>
+<td>No</td>
+<td>Plantillas de taxonomía</td>
+</tr>
+<tr>
+<td><code>PUT</code>/<code>DELETE</code></td>
+<td><code>/api/taxonomy-templates/{name}</code></td>
+<td><code>is_instance_admin</code> (por endpoint)</td>
+<td>Plantillas de taxonomía</td>
+</tr>
+<tr>
+<td><code>PUT</code></td>
+<td><code>/api/projects/{name}/context/taxonomy-manifest</code></td>
+<td>No (<code>require_project_access</code>)</td>
+<td>Manifiesto de proyecto</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/projects/{name}/context/taxonomy-manifest-draft</code></td>
+<td>No (<code>require_project_access</code>)</td>
+<td>Manifiesto de proyecto</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tests-relacionados">Tests relacionados<a class="headerlink" href="#tests-relacionados" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Cubre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tests/unit/test_web_admin_routes.py</code></td>
+<td>Roles (globales)/usuarios vía HTTP: 403 sin nivel, sin restricciones en loopback, CRUD completo, validaciones de negocio, renderizado de páginas, no-enumeración cross-tenant en "usuarios asignados"</td>
+</tr>
+<tr>
+<td><code>tests/unit/test_web_tenants_routes.py</code></td>
+<td>Pantalla cruzada: 403 para <code>is_admin</code> sin <code>is_instance_admin</code>, alta/baja de tenants, gestión de usuarios de cualquier tenant, <code>is_instance_admin</code></td>
+</tr>
+<tr>
+<td><code>tests/unit/test_auth_store.py</code></td>
+<td><code>AuthStore</code> a nivel de clase: bootstrap de fábrica, migración, <code>is_blocked</code>/<code>is_instance_admin</code>, guardas de "último admin"</td>
+</tr>
+<tr>
+<td><code>tests/unit/test_web_auth.py</code></td>
+<td>Bloqueo de login de la cuenta de fábrica en modo no-loopback (decisión de diseño 1)</td>
+</tr>
+<tr>
+<td><code>tests/unit/test_web_ai_settings.py</code></td>
+<td>Página y API de configuración de IA: enmascarado de secretos, cifrado, precedencia store/entorno</td>
+</tr>
+<tr>
+<td><code>tests/unit/test_ai_settings_config.py</code></td>
+<td>Lógica pura de <code>ai_settings_config.py</code> sin HTTP</td>
+</tr>
+<tr>
+<td><code>tests/unit/test_taxonomy_template_registry.py</code></td>
+<td>CRUD de <code>TaxonomyTemplateRegistry</code> a nivel de clase</td>
+</tr>
+<tr>
+<td><code>tests/unit/test_web_context.py</code></td>
+<td>Endpoints <code>/api/taxonomy-templates*</code> vía HTTP y renderizado de <code>/admin/plantillas-taxonomia</code></td>
+</tr>
+<tr>
+<td><code>tests/unit/test_taxonomy_manifest.py</code></td>
+<td><code>load_taxonomy_manifest</code>/<code>save_taxonomy_manifest</code> a nivel de módulo</td>
+</tr>
+</tbody>
+</table>
+<h2 id="referencias">Referencias<a class="headerlink" href="#referencias" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../web-ai_settings/">Configuración de IA y plantillas</a> — documento original de
+  esta funcionalidad, con las notas de la sesión que la introdujo.</li>
+<li><a href="../../functional/context/">Organización documental (dominios y contextos)</a> — modo
+  manifiesto de taxonomía desde la perspectiva de un proyecto.</li>
+<li><a href="../../functional/projects/">Projects — Registro y Gestión de Proyectos</a> — la página <code>/</code>
+  enlazada como "Proyectos" desde el sidebar Admin.</li>
+<li><a href="../../guides/litellm_proxy_setup/">Desplegar un LiteLLM Proxy</a> — guía
+  complementaria para las familias <code>litellm_*</code>.</li>
+<li><code>.env.example</code> — variables <code>DOC_ORGANIZE_*</code> equivalentes a cada campo.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT — doc_organize
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.sections","navigation.top","content.code.copy","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copiado al portapapeles","clipboard.copy":"Copiar al portapapeles","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 más en esta página","search.result.more.other":"# más en esta página","search.result.none":"No se encontraron documentos","search.result.one":"1 documento encontrado","search.result.other":"# documentos encontrados","search.result.placeholder":"Teclee para comenzar búsqueda","search.result.term.missing":"Falta","select.version":"Seleccionar versión"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
+      
+    
+  </body>
+</html>

@@ -1,0 +1,4990 @@
+
+
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Sistema de extracción de contenido de documentos en Markdown y JSON documentación y organización.">
+      
+      
+        <meta name="author" content="Paco Manzano">
+      
+      
+      
+      
+      
+        <link rel="prev" href="../llm_client/">
+      
+      
+        <link rel="next" href="../ai_usage_monitoring/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.6">
+    
+    
+      
+        <title>Respuestas fundamentadas (2.16) - doc_organize</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.66234c7e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Saltar a contenido
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../.." title="doc_organize" class="md-header__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navegación</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            doc_organize
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Respuestas fundamentadas (2.16)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Buscar</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Buscar">
+  <button type="button" class="md-search__button">
+    Buscar
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Pestañas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/installation/" class="md-tabs__link">
+          
+  
+  Guías
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../functional/" class="md-tabs__link">
+          
+  
+  Funcionalidad
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  API
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/validators-scan/" class="md-tabs__link">
+          
+  
+  Ejemplos
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="doc_organize" class="md-nav__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    doc_organize
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guías
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guías
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instalación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/quick_start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio rápido
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/metadata-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metadatos de fichero
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Resolución de problemas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/downloads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descarga Offline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/litellm_proxy_setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Desplegar un LiteLLM Proxy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/duplicados_por_contenido/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Duplicados por contenido (2.2)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/medir_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Medir la clasificación (2.6)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De la web integrada a doc_organize_web
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_2_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De 1.x a 2.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_3_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hacia 3.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Funcionalidad
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Funcionalidad
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/revision_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Revisión y calidad de la clasificación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../publica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API pública y compatibilidad
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../formato_conversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formato del .json de conversión (2.17)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm_client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente único de IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Respuestas fundamentadas (2.16)
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Respuestas fundamentadas (2.16)
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-arquitectura-y-diseno" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Arquitectura y Diseño
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-api-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. API Reference
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. API Reference">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#autodoc" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Autodoc
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        grounding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.GroundedAnswer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GroundedAnswer
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.Claim" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Claim
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.Citation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Citation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.SourcePassage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SourcePassage
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.CitationReport" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CitationReport
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="CitationReport">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.CitationReport.downgraded" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        downgraded
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.CitationReport.removed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        removed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.ClaimCheck" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ClaimCheck
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.InvalidCitation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        InvalidCitation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.validate_citations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        validate_citations
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.grounded_answer_schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        grounded_answer_schema
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.normalize_citation_text" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        normalize_citation_text
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.fold_text" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        fold_text
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="fold_text">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#contratos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Contratos
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reglas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reglas
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#normalizacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Normalización
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esquema-para-el-modelo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Esquema para el modelo
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-componentes-y-clases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Componentes y Clases
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-dependencias-y-requisitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Dependencias y Requisitos
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-ejemplos-relacionados" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Ejemplos Relacionados
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clasificación semántica (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai_bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline_site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación contra una referencia (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones de personas (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones de un documento (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ejemplos
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Ejemplos
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/validators-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/scanner-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/converter-convert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/dedup-resolve/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/cache-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/projects-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/scan-command/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/context-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contexto
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/export-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/ai-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/llm-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/diagnostics-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/decisions-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones y revisión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/evaluation-gold/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semántica
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/offline-site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/ai-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gasto de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-arquitectura-y-diseno" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Arquitectura y Diseño
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-api-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. API Reference
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. API Reference">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#autodoc" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Autodoc
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        grounding
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.GroundedAnswer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GroundedAnswer
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.Claim" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Claim
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.Citation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Citation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.SourcePassage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SourcePassage
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.CitationReport" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        CitationReport
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="CitationReport">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.CitationReport.downgraded" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        downgraded
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.CitationReport.removed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        removed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.ClaimCheck" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ClaimCheck
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.InvalidCitation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        InvalidCitation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.validate_citations" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        validate_citations
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.grounded_answer_schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        grounded_answer_schema
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.normalize_citation_text" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        normalize_citation_text
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.ai.grounding.fold_text" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        fold_text
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="fold_text">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#contratos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Contratos
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reglas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Reglas
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#normalizacion" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Normalización
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esquema-para-el-modelo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Esquema para el modelo
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-componentes-y-clases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Componentes y Clases
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-dependencias-y-requisitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Dependencias y Requisitos
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-ejemplos-relacionados" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Ejemplos Relacionados
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="respuestas-fundamentadas-2160">Respuestas fundamentadas (2.16.0)<a class="headerlink" href="#respuestas-fundamentadas-2160" title="Permanent link">&para;</a></h1>
+<p>Contrato de la tarea de IA <code>answer</code> y validación <strong>determinista</strong> de sus citas, para responder preguntas sobre los
+documentos con referencias comprobables (el chat documental de doc_organize_web). La librería no compone el prompt, no
+llama a la IA por su cuenta ni reintenta. Da el contrato, el esquema para <code>LlmClient.complete_json</code> y la comprobación
+de lo que responde el modelo.</p>
+<h2 id="1-arquitectura-y-diseno">1. Arquitectura y Diseño<a class="headerlink" href="#1-arquitectura-y-diseno" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart LR
+    W[Quien llama: fuentes S1…Sn y su prompt] --&gt; C[LlmClient.complete_json&lt;br/&gt;tarea answer]
+    C --&gt;|schema=grounded_answer_schema()&lt;br/&gt;parse=GroundedAnswer.model_validate| G[GroundedAnswer]
+    G --&gt; V[validate_citations&lt;br/&gt;pura, sin E/S]
+    W --&gt;|las mismas fuentes| V
+    V --&gt; R[CitationReport: por afirmación&lt;br/&gt;valid, downgraded o removed;&lt;br/&gt;estado propuesto]
+    R --&gt; W2[Quien llama: reintento único,&lt;br/&gt;texto visible]</code></pre>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">doc_organize</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">GroundedAnswer</span><span class="p">,</span> <span class="n">LlmClient</span><span class="p">,</span> <span class="n">SourcePassage</span><span class="p">,</span> <span class="n">grounded_answer_schema</span><span class="p">,</span> <span class="n">settings_from_env</span><span class="p">,</span> <span class="n">validate_citations</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">passages</span> <span class="o">=</span> <span class="p">[</span><span class="n">SourcePassage</span><span class="p">(</span><span class="n">source_id</span><span class="o">=</span><span class="s2">"S1"</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="n">texto_enviado</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"text"</span><span class="p">),</span> <span class="o">...</span><span class="p">]</span>  <span class="c1"># exactamente lo enviado</span>
+<span class="k">async</span> <span class="k">with</span> <span class="n">LlmClient</span><span class="p">(</span><span class="n">settings_from_env</span><span class="p">())</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">client</span><span class="o">.</span><span class="n">complete_json</span><span class="p">(</span>
+        <span class="s2">"answer"</span><span class="p">,</span> <span class="n">mensajes</span><span class="p">,</span> <span class="n">schema</span><span class="o">=</span><span class="n">grounded_answer_schema</span><span class="p">(),</span> <span class="n">parse</span><span class="o">=</span><span class="n">GroundedAnswer</span><span class="o">.</span><span class="n">model_validate</span>
+    <span class="p">)</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">validate_citations</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">passages</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">report</span><span class="o">.</span><span class="n">removed</span><span class="p">:</span>
+    <span class="o">...</span>  <span class="c1"># quien llama decide si reintenta una vez; report.answer es la respuesta con lo que queda</span>
+</code></pre></div>
+<p>El contrato no depende de que el proveedor admita salida estructurada: si el proxy rechaza <code>json_schema</code>,
+<code>complete_json</code> cae a <code>json_object</code> y la respuesta se valida igual con <code>GroundedAnswer</code>.</p>
+<h2 id="2-api-reference">2. API Reference<a class="headerlink" href="#2-api-reference" title="Permanent link">&para;</a></h2>
+<h3 id="autodoc">Autodoc<a class="headerlink" href="#autodoc" title="Permanent link">&para;</a></h3>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="doc_organize.ai.grounding"></a>
+    <div class="doc doc-contents first">
+
+        <p>Respuestas fundamentadas en documentos (2.16.0, L-21): el contrato de la tarea <code>answer</code> y la validación de sus citas.</p>
+<p>El modelo responde un <code>GroundedAnswer</code>: afirmaciones (<code>Claim</code>), cada una <code>documented</code> o <code>inference</code>, con citas
+(<code>Citation</code>) a las fuentes que se le dieron en el turno (<code>SourcePassage</code>, con un <code>source_id</code> que asigna quien llama:
+<code>S1…Sn</code>). <code>validate_citations</code> comprueba esas citas de forma <strong>pura y determinista</strong>, sin IA ni E/S, y dice por
+afirmación si vale, si pasa a <code>inference</code> o si se retira, y qué estado propone para la respuesta. No reintenta ni
+compone el texto visible: eso lo decide quien llama (doc_organize_web, §9.2 de su <code>PROMPT_CHAT_DOCUMENTAL.md</code>).</p>
+<p>Comprueba la <strong>integridad</strong> de las referencias y que la cita está en su fuente, no que la afirmación sea cierta.</p>
+<p>Reglas (<code>CitationIssue</code> y <code>ClaimIssue</code> dan el motivo de cada decisión):</p>
+<ol>
+<li>Toda cita se refiere a un <code>source_id</code> suministrado (<code>unknown_source</code>).</li>
+<li><code>quote</code> aparece en el texto de su fuente tras <code>normalize_citation_text</code> (<code>quote_not_found</code>): NFC, sin diacríticos y
+   en minúsculas carácter a carácter (<code>fold_text</code>) y con los espacios colapsados.</li>
+<li>Una cita sin <code>quote</code> (<code>missing_quote</code>), vacía o solo con espacios (<code>empty_quote</code>) o de más de <code>MAX_QUOTE_CHARS</code>
+   caracteres (<code>quote_too_long</code>) no vale. Excepción: una fuente <code>aggregate</code> (recuento, listado) no exige <code>quote</code>; si la
+   trae, se comprueba igual.</li>
+<li>En una fuente <code>table</code>, la cita debe contener al menos una palabra de tres o más letras (<code>table_number_only</code>): un
+   número suelto («12,5 %», «12 kg») no dice de qué columna es. Si la tabla está en Markdown (formato de conversión 2,
+   2.17.0), esa palabra debe ser de su cabecera o de la primera celda de una fila que abarca la cita
+   (<code>table_without_header_or_row</code>): «1.003,50 EUR» no dice qué es; «Personal | 1.003,50» o «Importe» sí. Una tabla que
+   no está en Markdown (tripletas de los <code>.json</code> anteriores) se queda con la primera regla.</li>
+<li>Una afirmación <code>documented</code> se apoya en fuentes <code>text</code>, <code>table</code> o <code>aggregate</code>. Si sus citas válidas son solo de
+   <code>generated</code> (descripción automática de una imagen), pasa a <code>inference</code> (<code>generated_only</code>); si son solo de <code>index</code> o
+   <code>repeated</code>, se retira (<code>index_or_repeated_only</code>); sin ninguna cita válida, se retira (<code>no_valid_citation</code>).</li>
+<li>Una afirmación <code>inference</code> se conserva siempre, con sus citas válidas.</li>
+<li>Si se retira alguna afirmación de una respuesta <code>complete</code> o <code>partial</code>, el estado propuesto es <code>partial</code>;
+   <code>no_evidence</code> y <code>needs_clarification</code> no cambian.</li>
+</ol>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <blockquote>
+<blockquote>
+<blockquote>
+<p>passages = [SourcePassage(source_id="S1", text="El plazo de revisión es de DOCE meses.", kind="text")]
+answer = GroundedAnswer(status="complete", claims=[
+...     Claim(text="Se revisa cada año.", kind="documented",
+...           citations=[Citation(source_id="S1", quote="plazo de revision es de doce meses")]),
+...     Claim(text="Lo aprueba la dirección.", kind="documented",
+...           citations=[Citation(source_id="S9", quote="aprobado por la dirección")]),
+... ])
+report = validate_citations(answer, passages)
+report.claims[0].outcome, report.claims[1].outcome, report.claims[1].reason
+('valid', 'removed', 'no_valid_citation')
+report.status, len(report.answer.claims)
+('partial', 1)</p>
+</blockquote>
+</blockquote>
+</blockquote>
+</details>
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="doc_organize.ai.grounding.GroundedAnswer" class="doc doc-heading">
+            <code>GroundedAnswer</code>
+
+
+<a href="#doc_organize.ai.grounding.GroundedAnswer" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="pydantic.BaseModel">BaseModel</span></code></p>
+
+
+
+        <p>Respuesta fundamentada de la tarea <code>answer</code>: sirve de <code>parse</code> en <code>LlmClient.complete_json</code>, con el esquema de
+<code>grounded_answer_schema()</code>.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.GroundedAnswer.status">status</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>complete</code>, <code>partial</code>, <code>no_evidence</code> o <code>needs_clarification</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.GroundedAnswer.claims">claims</span></code></td>
+            <td>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-internal" title="Claim (doc_organize.ai.grounding.Claim)" href="./#doc_organize.ai.grounding.Claim">Claim</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Afirmaciones.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.GroundedAnswer.gaps">gaps</span></code></td>
+            <td>
+                  <code><span title="list">list</span>[<span title="str">str</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Lo que se buscó y no se encontró.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.GroundedAnswer.clarification">clarification</span></code></td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Pregunta al usuario si <code>needs_clarification</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <blockquote>
+<blockquote>
+<blockquote>
+<p>GroundedAnswer.model_validate({"status": "no_evidence", "claims": [], "gaps": ["plazo de revisión"],
+...                                "clarification": None}).gaps
+['plazo de revisión']</p>
+</blockquote>
+</blockquote>
+</blockquote>
+</details>
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/doc_organize/ai/grounding.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">173</span>
+<span class="normal">174</span>
+<span class="normal">175</span>
+<span class="normal">176</span>
+<span class="normal">177</span>
+<span class="normal">178</span>
+<span class="normal">179</span>
+<span class="normal">180</span>
+<span class="normal">181</span>
+<span class="normal">182</span>
+<span class="normal">183</span>
+<span class="normal">184</span>
+<span class="normal">185</span>
+<span class="normal">186</span>
+<span class="normal">187</span>
+<span class="normal">188</span>
+<span class="normal">189</span>
+<span class="normal">190</span>
+<span class="normal">191</span>
+<span class="normal">192</span>
+<span class="normal">193</span>
+<span class="normal">194</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">GroundedAnswer</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Respuesta fundamentada de la tarea `answer`: sirve de `parse` en `LlmClient.complete_json`, con el esquema de</span>
+<span class="sd">    `grounded_answer_schema()`.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        status (str): `complete`, `partial`, `no_evidence` o `needs_clarification`.</span>
+<span class="sd">        claims (list[Claim]): Afirmaciones.</span>
+<span class="sd">        gaps (list[str]): Lo que se buscó y no se encontró.</span>
+<span class="sd">        clarification (str | None): Pregunta al usuario si `needs_clarification`.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; GroundedAnswer.model_validate({"status": "no_evidence", "claims": [], "gaps": ["plazo de revisión"],</span>
+<span class="sd">        ...                                "clarification": None}).gaps</span>
+<span class="sd">        ['plazo de revisión']</span>
+<span class="sd">    """</span>
+
+    <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">status</span><span class="p">:</span> <span class="n">GroundedAnswerStatus</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"complete, partial, no_evidence o needs_clarification"</span><span class="p">)</span>
+    <span class="n">claims</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Claim</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Afirmaciones"</span><span class="p">)</span>
+    <span class="n">gaps</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Lo que se buscó y no se encontró"</span><span class="p">)</span>
+    <span class="n">clarification</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Pregunta al usuario si needs_clarification"</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="doc_organize.ai.grounding.Claim" class="doc doc-heading">
+            <code>Claim</code>
+
+
+<a href="#doc_organize.ai.grounding.Claim" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="pydantic.BaseModel">BaseModel</span></code></p>
+
+
+
+        <p>Una afirmación de la respuesta, con sus citas.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.Claim.text">text</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>La afirmación.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.Claim.kind">kind</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>documented</code> (está en las fuentes) o <code>inference</code> (se deduce de ellas).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.Claim.citations">citations</span></code></td>
+            <td>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-internal" title="Citation (doc_organize.ai.grounding.Citation)" href="./#doc_organize.ai.grounding.Citation">Citation</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Citas que la respaldan.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <blockquote>
+<blockquote>
+<blockquote>
+<p>Claim(text="Se revisa cada año.", kind="inference").citations
+[]</p>
+</blockquote>
+</blockquote>
+</blockquote>
+</details>
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/doc_organize/ai/grounding.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">153</span>
+<span class="normal">154</span>
+<span class="normal">155</span>
+<span class="normal">156</span>
+<span class="normal">157</span>
+<span class="normal">158</span>
+<span class="normal">159</span>
+<span class="normal">160</span>
+<span class="normal">161</span>
+<span class="normal">162</span>
+<span class="normal">163</span>
+<span class="normal">164</span>
+<span class="normal">165</span>
+<span class="normal">166</span>
+<span class="normal">167</span>
+<span class="normal">168</span>
+<span class="normal">169</span>
+<span class="normal">170</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Claim</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Una afirmación de la respuesta, con sus citas.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        text (str): La afirmación.</span>
+<span class="sd">        kind (str): `documented` (está en las fuentes) o `inference` (se deduce de ellas).</span>
+<span class="sd">        citations (list[Citation]): Citas que la respaldan.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; Claim(text="Se revisa cada año.", kind="inference").citations</span>
+<span class="sd">        []</span>
+<span class="sd">    """</span>
+
+    <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"La afirmación"</span><span class="p">)</span>
+    <span class="n">kind</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"documented"</span><span class="p">,</span> <span class="s2">"inference"</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"documented (en las fuentes) o inference (deducida)"</span><span class="p">)</span>
+    <span class="n">citations</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Citation</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Citas que la respaldan"</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="doc_organize.ai.grounding.Citation" class="doc doc-heading">
+            <code>Citation</code>
+
+
+<a href="#doc_organize.ai.grounding.Citation" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="pydantic.BaseModel">BaseModel</span></code></p>
+
+
+
+        <p>Una cita: la fuente del turno y el fragmento literal que respalda la afirmación.</p>
+<p><code>quote</code> no se limita en el modelo, para que una sola cita larga no invalide la respuesta entera: la rechaza
+<code>validate_citations</code> (<code>quote_too_long</code>).</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.Citation.source_id">source_id</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Id de la fuente en el turno (<code>S1…Sn</code>).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.Citation.quote">quote</span></code></td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Fragmento literal de la fuente, como mucho <code>MAX_QUOTE_CHARS</code> caracteres; <code>None</code> solo en una
+fuente <code>aggregate</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <blockquote>
+<blockquote>
+<blockquote>
+<p>Citation(source_id="S2", quote="Revisión anual")
+Citation(source_id='S2', quote='Revisión anual')</p>
+</blockquote>
+</blockquote>
+</blockquote>
+</details>
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/doc_organize/ai/grounding.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">131</span>
+<span class="normal">132</span>
+<span class="normal">133</span>
+<span class="normal">134</span>
+<span class="normal">135</span>
+<span class="normal">136</span>
+<span class="normal">137</span>
+<span class="normal">138</span>
+<span class="normal">139</span>
+<span class="normal">140</span>
+<span class="normal">141</span>
+<span class="normal">142</span>
+<span class="normal">143</span>
+<span class="normal">144</span>
+<span class="normal">145</span>
+<span class="normal">146</span>
+<span class="normal">147</span>
+<span class="normal">148</span>
+<span class="normal">149</span>
+<span class="normal">150</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Citation</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Una cita: la fuente del turno y el fragmento literal que respalda la afirmación.</span>
+
+<span class="sd">    `quote` no se limita en el modelo, para que una sola cita larga no invalide la respuesta entera: la rechaza</span>
+<span class="sd">    `validate_citations` (`quote_too_long`).</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        source_id (str): Id de la fuente en el turno (`S1…Sn`).</span>
+<span class="sd">        quote (str | None): Fragmento literal de la fuente, como mucho `MAX_QUOTE_CHARS` caracteres; `None` solo en una</span>
+<span class="sd">            fuente `aggregate`.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; Citation(source_id="S2", quote="Revisión anual")</span>
+<span class="sd">        Citation(source_id='S2', quote='Revisión anual')</span>
+<span class="sd">    """</span>
+
+    <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">source_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Id de la fuente en el turno (S1…Sn)"</span><span class="p">)</span>
+    <span class="n">quote</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Fragmento literal de la fuente (≤ </span><span class="si">{</span><span class="n">MAX_QUOTE_CHARS</span><span class="si">}</span><span class="s2"> caracteres); None solo en agregaciones"</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="doc_organize.ai.grounding.SourcePassage" class="doc doc-heading">
+            <code>SourcePassage</code>
+
+
+<a href="#doc_organize.ai.grounding.SourcePassage" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="pydantic.BaseModel">BaseModel</span></code></p>
+
+
+
+        <p>Una fuente suministrada al modelo en el turno, con el <strong>mismo texto</strong> que se le envió.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.SourcePassage.source_id">source_id</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Id en el turno (<code>S1…Sn</code>), único.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.SourcePassage.text">text</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Texto tal como se envió al modelo.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.SourcePassage.kind">kind</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Tipo de fuente (<code>SourceKind</code>).</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <blockquote>
+<blockquote>
+<blockquote>
+<p>SourcePassage(source_id="S1", text="| Año | Total |", kind="table").kind
+'table'</p>
+</blockquote>
+</blockquote>
+</blockquote>
+</details>
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/doc_organize/ai/grounding.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">247</span>
+<span class="normal">248</span>
+<span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">SourcePassage</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Una fuente suministrada al modelo en el turno, con el **mismo texto** que se le envió.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        source_id (str): Id en el turno (`S1…Sn`), único.</span>
+<span class="sd">        text (str): Texto tal como se envió al modelo.</span>
+<span class="sd">        kind (str): Tipo de fuente (`SourceKind`).</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; SourcePassage(source_id="S1", text="| Año | Total |", kind="table").kind</span>
+<span class="sd">        'table'</span>
+<span class="sd">    """</span>
+
+    <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">source_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Id de la fuente en el turno (S1…Sn), único"</span><span class="p">)</span>
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Texto tal como se envió al modelo"</span><span class="p">)</span>
+    <span class="n">kind</span><span class="p">:</span> <span class="n">SourceKind</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"text, table, generated, index, repeated o aggregate"</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="doc_organize.ai.grounding.CitationReport" class="doc doc-heading">
+            <code>CitationReport</code>
+
+
+<a href="#doc_organize.ai.grounding.CitationReport" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="pydantic.BaseModel">BaseModel</span></code></p>
+
+
+
+        <p>Resultado de <code>validate_citations</code>.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.CitationReport.claims">claims</span></code></td>
+            <td>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-internal" title="ClaimCheck (doc_organize.ai.grounding.ClaimCheck)" href="./#doc_organize.ai.grounding.ClaimCheck">ClaimCheck</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Una comprobación por afirmación, en el orden de la respuesta.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.CitationReport.status">status</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Estado propuesto para la respuesta (<code>partial</code> si se retiró alguna afirmación de una respuesta
+<code>complete</code> o <code>partial</code>).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.CitationReport.answer">answer</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="GroundedAnswer (doc_organize.ai.grounding.GroundedAnswer)" href="./#doc_organize.ai.grounding.GroundedAnswer">GroundedAnswer</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>La respuesta resultante: el estado propuesto y solo las afirmaciones conservadas.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/doc_organize/ai/grounding.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">306</span>
+<span class="normal">307</span>
+<span class="normal">308</span>
+<span class="normal">309</span>
+<span class="normal">310</span>
+<span class="normal">311</span>
+<span class="normal">312</span>
+<span class="normal">313</span>
+<span class="normal">314</span>
+<span class="normal">315</span>
+<span class="normal">316</span>
+<span class="normal">317</span>
+<span class="normal">318</span>
+<span class="normal">319</span>
+<span class="normal">320</span>
+<span class="normal">321</span>
+<span class="normal">322</span>
+<span class="normal">323</span>
+<span class="normal">324</span>
+<span class="normal">325</span>
+<span class="normal">326</span>
+<span class="normal">327</span>
+<span class="normal">328</span>
+<span class="normal">329</span>
+<span class="normal">330</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">CitationReport</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Resultado de `validate_citations`.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        claims (list[ClaimCheck]): Una comprobación por afirmación, en el orden de la respuesta.</span>
+<span class="sd">        status (str): Estado propuesto para la respuesta (`partial` si se retiró alguna afirmación de una respuesta</span>
+<span class="sd">            `complete` o `partial`).</span>
+<span class="sd">        answer (GroundedAnswer): La respuesta resultante: el estado propuesto y solo las afirmaciones conservadas.</span>
+<span class="sd">    """</span>
+
+    <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">claims</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ClaimCheck</span><span class="p">]</span>
+    <span class="n">status</span><span class="p">:</span> <span class="n">GroundedAnswerStatus</span>
+    <span class="n">answer</span><span class="p">:</span> <span class="n">GroundedAnswer</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">removed</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ClaimCheck</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Las afirmaciones retiradas."""</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">check</span> <span class="k">for</span> <span class="n">check</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">claims</span> <span class="k">if</span> <span class="n">check</span><span class="o">.</span><span class="n">outcome</span> <span class="o">==</span> <span class="s2">"removed"</span><span class="p">]</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">downgraded</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ClaimCheck</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Las afirmaciones que pasaron a `inference`."""</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">check</span> <span class="k">for</span> <span class="n">check</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">claims</span> <span class="k">if</span> <span class="n">check</span><span class="o">.</span><span class="n">outcome</span> <span class="o">==</span> <span class="s2">"downgraded"</span><span class="p">]</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="doc_organize.ai.grounding.CitationReport.downgraded" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">downgraded</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#doc_organize.ai.grounding.CitationReport.downgraded" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Las afirmaciones que pasaron a <code>inference</code>.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="doc_organize.ai.grounding.CitationReport.removed" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">removed</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#doc_organize.ai.grounding.CitationReport.removed" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Las afirmaciones retiradas.</p>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="doc_organize.ai.grounding.ClaimCheck" class="doc doc-heading">
+            <code>ClaimCheck</code>
+
+
+<a href="#doc_organize.ai.grounding.ClaimCheck" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="pydantic.BaseModel">BaseModel</span></code></p>
+
+
+
+        <p>Resultado de validar una afirmación.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.ClaimCheck.index">index</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Posición de la afirmación en <code>GroundedAnswer.claims</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.ClaimCheck.claim">claim</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Claim (doc_organize.ai.grounding.Claim)" href="./#doc_organize.ai.grounding.Claim">Claim</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>La afirmación original.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.ClaimCheck.outcome">outcome</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>valid</code>, <code>downgraded</code> (pasa a <code>inference</code>) o <code>removed</code> (<code>ClaimOutcome</code>).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.ClaimCheck.reason">reason</span></code></td>
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Motivo de <code>downgraded</code> o <code>removed</code> (<code>ClaimIssue</code>); <code>None</code> si vale.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.ClaimCheck.valid_citations">valid_citations</span></code></td>
+            <td>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-internal" title="Citation (doc_organize.ai.grounding.Citation)" href="./#doc_organize.ai.grounding.Citation">Citation</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Citas válidas.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.ClaimCheck.invalid_citations">invalid_citations</span></code></td>
+            <td>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-internal" title="InvalidCitation (doc_organize.ai.grounding.InvalidCitation)" href="./#doc_organize.ai.grounding.InvalidCitation">InvalidCitation</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Citas que no valen, con su motivo.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.ClaimCheck.result">result</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Claim (doc_organize.ai.grounding.Claim)" href="./#doc_organize.ai.grounding.Claim">Claim</a> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>La afirmación resultante (solo con sus citas válidas y, si <code>downgraded</code>, como
+<code>inference</code>); <code>None</code> si se retira.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/doc_organize/ai/grounding.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span>
+<span class="normal">285</span>
+<span class="normal">286</span>
+<span class="normal">287</span>
+<span class="normal">288</span>
+<span class="normal">289</span>
+<span class="normal">290</span>
+<span class="normal">291</span>
+<span class="normal">292</span>
+<span class="normal">293</span>
+<span class="normal">294</span>
+<span class="normal">295</span>
+<span class="normal">296</span>
+<span class="normal">297</span>
+<span class="normal">298</span>
+<span class="normal">299</span>
+<span class="normal">300</span>
+<span class="normal">301</span>
+<span class="normal">302</span>
+<span class="normal">303</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ClaimCheck</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Resultado de validar una afirmación.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        index (int): Posición de la afirmación en `GroundedAnswer.claims`.</span>
+<span class="sd">        claim (Claim): La afirmación original.</span>
+<span class="sd">        outcome (str): `valid`, `downgraded` (pasa a `inference`) o `removed` (`ClaimOutcome`).</span>
+<span class="sd">        reason (str | None): Motivo de `downgraded` o `removed` (`ClaimIssue`); `None` si vale.</span>
+<span class="sd">        valid_citations (list[Citation]): Citas válidas.</span>
+<span class="sd">        invalid_citations (list[InvalidCitation]): Citas que no valen, con su motivo.</span>
+<span class="sd">        result (Claim | None): La afirmación resultante (solo con sus citas válidas y, si `downgraded`, como</span>
+<span class="sd">            `inference`); `None` si se retira.</span>
+<span class="sd">    """</span>
+
+    <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">index</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">claim</span><span class="p">:</span> <span class="n">Claim</span>
+    <span class="n">outcome</span><span class="p">:</span> <span class="n">ClaimOutcome</span>
+    <span class="n">reason</span><span class="p">:</span> <span class="n">ClaimIssue</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">valid_citations</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Citation</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">invalid_citations</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">InvalidCitation</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">result</span><span class="p">:</span> <span class="n">Claim</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="doc_organize.ai.grounding.InvalidCitation" class="doc doc-heading">
+            <code>InvalidCitation</code>
+
+
+<a href="#doc_organize.ai.grounding.InvalidCitation" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="pydantic.BaseModel">BaseModel</span></code></p>
+
+
+
+        <p>Una cita que no vale, con el motivo.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.InvalidCitation.citation">citation</span></code></td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="Citation (doc_organize.ai.grounding.Citation)" href="./#doc_organize.ai.grounding.Citation">Citation</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>La cita.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.ai.grounding.InvalidCitation.reason">reason</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Motivo (<code>CitationIssue</code>).</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/doc_organize/ai/grounding.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">InvalidCitation</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Una cita que no vale, con el motivo.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        citation (Citation): La cita.</span>
+<span class="sd">        reason (str): Motivo (`CitationIssue`).</span>
+<span class="sd">    """</span>
+
+    <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">citation</span><span class="p">:</span> <span class="n">Citation</span>
+    <span class="n">reason</span><span class="p">:</span> <span class="n">CitationIssue</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="doc_organize.ai.grounding.validate_citations" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">validate_citations</span><span class="p">(</span><span class="n">answer</span><span class="p">,</span> <span class="n">passages</span><span class="p">)</span></code>
+
+<a href="#doc_organize.ai.grounding.validate_citations" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Comprueba las citas de <code>answer</code> contra las fuentes del turno (reglas en la documentación del módulo).</p>
+<p>Pura y determinista: sin IA ni E/S; el mismo par de entradas da siempre el mismo informe.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>answer</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="GroundedAnswer (doc_organize.ai.grounding.GroundedAnswer)" href="./#doc_organize.ai.grounding.GroundedAnswer">GroundedAnswer</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>La respuesta del modelo.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>passages</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Sequence">Sequence</span>[<a class="autorefs autorefs-internal" title="SourcePassage (doc_organize.ai.grounding.SourcePassage)" href="./#doc_organize.ai.grounding.SourcePassage">SourcePassage</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Exactamente las fuentes enviadas al modelo en ese turno, con el mismo texto.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="CitationReport (doc_organize.ai.grounding.CitationReport)" href="./#doc_organize.ai.grounding.CitationReport">CitationReport</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>CitationReport</code> con el resultado de cada afirmación, el estado propuesto y la respuesta resultante.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Dos fuentes con el mismo <code>source_id</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <blockquote>
+<blockquote>
+<blockquote>
+<p>passages = [
+...     SourcePassage(source_id="S1", text="| Indicador | Valor |\n| Satisfacción | 8,2 |", kind="table"),
+...     SourcePassage(source_id="S2", text="Diagrama del proceso de compras.", kind="generated"),
+... ]
+answer = GroundedAnswer(status="complete", claims=[
+...     Claim(text="La satisfacción es 8,2.", kind="documented", citations=[Citation(source_id="S1", quote="8,2")]),
+...     Claim(text="Hay un diagrama de compras.", kind="documented",
+...           citations=[Citation(source_id="S2", quote="diagrama del proceso de compras")]),
+... ])
+report = validate_citations(answer, passages)
+first, second = report.claims
+first.outcome, first.reason, first.invalid_citations[0].reason
+('removed', 'no_valid_citation', 'table_number_only')
+second.outcome, second.reason, second.result.kind
+('downgraded', 'generated_only', 'inference')</p>
+</blockquote>
+</blockquote>
+</blockquote>
+</details>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/doc_organize/ai/grounding.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">333</span>
+<span class="normal">334</span>
+<span class="normal">335</span>
+<span class="normal">336</span>
+<span class="normal">337</span>
+<span class="normal">338</span>
+<span class="normal">339</span>
+<span class="normal">340</span>
+<span class="normal">341</span>
+<span class="normal">342</span>
+<span class="normal">343</span>
+<span class="normal">344</span>
+<span class="normal">345</span>
+<span class="normal">346</span>
+<span class="normal">347</span>
+<span class="normal">348</span>
+<span class="normal">349</span>
+<span class="normal">350</span>
+<span class="normal">351</span>
+<span class="normal">352</span>
+<span class="normal">353</span>
+<span class="normal">354</span>
+<span class="normal">355</span>
+<span class="normal">356</span>
+<span class="normal">357</span>
+<span class="normal">358</span>
+<span class="normal">359</span>
+<span class="normal">360</span>
+<span class="normal">361</span>
+<span class="normal">362</span>
+<span class="normal">363</span>
+<span class="normal">364</span>
+<span class="normal">365</span>
+<span class="normal">366</span>
+<span class="normal">367</span>
+<span class="normal">368</span>
+<span class="normal">369</span>
+<span class="normal">370</span>
+<span class="normal">371</span>
+<span class="normal">372</span>
+<span class="normal">373</span>
+<span class="normal">374</span>
+<span class="normal">375</span>
+<span class="normal">376</span>
+<span class="normal">377</span>
+<span class="normal">378</span>
+<span class="normal">379</span>
+<span class="normal">380</span>
+<span class="normal">381</span>
+<span class="normal">382</span>
+<span class="normal">383</span>
+<span class="normal">384</span>
+<span class="normal">385</span>
+<span class="normal">386</span>
+<span class="normal">387</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">validate_citations</span><span class="p">(</span><span class="n">answer</span><span class="p">:</span> <span class="n">GroundedAnswer</span><span class="p">,</span> <span class="n">passages</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">SourcePassage</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">CitationReport</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Comprueba las citas de `answer` contra las fuentes del turno (reglas en la documentación del módulo).</span>
+
+<span class="sd">    Pura y determinista: sin IA ni E/S; el mismo par de entradas da siempre el mismo informe.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        answer: La respuesta del modelo.</span>
+<span class="sd">        passages: Exactamente las fuentes enviadas al modelo en ese turno, con el mismo texto.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        `CitationReport` con el resultado de cada afirmación, el estado propuesto y la respuesta resultante.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: Dos fuentes con el mismo `source_id`.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; passages = [</span>
+<span class="sd">        ...     SourcePassage(source_id="S1", text="| Indicador | Valor |\\n| Satisfacción | 8,2 |", kind="table"),</span>
+<span class="sd">        ...     SourcePassage(source_id="S2", text="Diagrama del proceso de compras.", kind="generated"),</span>
+<span class="sd">        ... ]</span>
+<span class="sd">        &gt;&gt;&gt; answer = GroundedAnswer(status="complete", claims=[</span>
+<span class="sd">        ...     Claim(text="La satisfacción es 8,2.", kind="documented", citations=[Citation(source_id="S1", quote="8,2")]),</span>
+<span class="sd">        ...     Claim(text="Hay un diagrama de compras.", kind="documented",</span>
+<span class="sd">        ...           citations=[Citation(source_id="S2", quote="diagrama del proceso de compras")]),</span>
+<span class="sd">        ... ])</span>
+<span class="sd">        &gt;&gt;&gt; report = validate_citations(answer, passages)</span>
+<span class="sd">        &gt;&gt;&gt; first, second = report.claims</span>
+<span class="sd">        &gt;&gt;&gt; first.outcome, first.reason, first.invalid_citations[0].reason</span>
+<span class="sd">        ('removed', 'no_valid_citation', 'table_number_only')</span>
+<span class="sd">        &gt;&gt;&gt; second.outcome, second.reason, second.result.kind</span>
+<span class="sd">        ('downgraded', 'generated_only', 'inference')</span>
+<span class="sd">    """</span>
+    <span class="n">by_id</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">SourcePassage</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">passage</span> <span class="ow">in</span> <span class="n">passages</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">passage</span><span class="o">.</span><span class="n">source_id</span> <span class="ow">in</span> <span class="n">by_id</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Fuente repetida en el turno: '</span><span class="si">{</span><span class="n">passage</span><span class="o">.</span><span class="n">source_id</span><span class="si">}</span><span class="s2">'"</span><span class="p">)</span>
+        <span class="n">by_id</span><span class="p">[</span><span class="n">passage</span><span class="o">.</span><span class="n">source_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">passage</span>
+    <span class="n">normalized</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">text_of</span><span class="p">(</span><span class="n">passage</span><span class="p">:</span> <span class="n">SourcePassage</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">passage</span><span class="o">.</span><span class="n">source_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">normalized</span><span class="p">:</span>
+            <span class="n">normalized</span><span class="p">[</span><span class="n">passage</span><span class="o">.</span><span class="n">source_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">normalize_citation_text</span><span class="p">(</span><span class="n">passage</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">normalized</span><span class="p">[</span><span class="n">passage</span><span class="o">.</span><span class="n">source_id</span><span class="p">]</span>
+
+    <span class="n">checks</span> <span class="o">=</span> <span class="p">[</span><span class="n">_check_claim</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">claim</span><span class="p">,</span> <span class="n">by_id</span><span class="p">,</span> <span class="n">text_of</span><span class="p">)</span> <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">claim</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">answer</span><span class="o">.</span><span class="n">claims</span><span class="p">)]</span>
+    <span class="n">status</span><span class="p">:</span> <span class="n">GroundedAnswerStatus</span> <span class="o">=</span> <span class="n">answer</span><span class="o">.</span><span class="n">status</span>
+    <span class="k">if</span> <span class="n">status</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"complete"</span><span class="p">,</span> <span class="s2">"partial"</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">check</span><span class="o">.</span><span class="n">outcome</span> <span class="o">==</span> <span class="s2">"removed"</span> <span class="k">for</span> <span class="n">check</span> <span class="ow">in</span> <span class="n">checks</span><span class="p">):</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">"partial"</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">GroundedAnswer</span><span class="p">(</span>
+        <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">,</span>
+        <span class="n">claims</span><span class="o">=</span><span class="p">[</span><span class="n">check</span><span class="o">.</span><span class="n">result</span> <span class="k">for</span> <span class="n">check</span> <span class="ow">in</span> <span class="n">checks</span> <span class="k">if</span> <span class="n">check</span><span class="o">.</span><span class="n">result</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">],</span>
+        <span class="n">gaps</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">answer</span><span class="o">.</span><span class="n">gaps</span><span class="p">),</span>
+        <span class="n">clarification</span><span class="o">=</span><span class="n">answer</span><span class="o">.</span><span class="n">clarification</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">CitationReport</span><span class="p">(</span><span class="n">claims</span><span class="o">=</span><span class="n">checks</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">,</span> <span class="n">answer</span><span class="o">=</span><span class="n">result</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="doc_organize.ai.grounding.grounded_answer_schema" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">grounded_answer_schema</span><span class="p">()</span></code>
+
+<a href="#doc_organize.ai.grounding.grounded_answer_schema" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Esquema JSON de <code>GroundedAnswer</code> para el <code>schema</code> de <code>LlmClient.complete_json</code> (un diccionario nuevo cada vez).</p>
+<p>Compatible con la salida <code>json_schema</code> estricta: todos los campos obligatorios, <code>additionalProperties: false</code> y los
+opcionales como <code>null</code>. El límite de <code>quote</code> va en su <code>description</code>, no en <code>maxLength</code>, que la salida estricta de
+algunos proveedores rechaza (y se caería siempre a <code>json_object</code>); lo comprueba <code>validate_citations</code>.</p>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <blockquote>
+<blockquote>
+<blockquote>
+<p>schema = grounded_answer_schema()
+len(schema["required"]), schema["additionalProperties"]
+(4, False)</p>
+</blockquote>
+</blockquote>
+</blockquote>
+</details>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/doc_organize/ai/grounding.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">197</span>
+<span class="normal">198</span>
+<span class="normal">199</span>
+<span class="normal">200</span>
+<span class="normal">201</span>
+<span class="normal">202</span>
+<span class="normal">203</span>
+<span class="normal">204</span>
+<span class="normal">205</span>
+<span class="normal">206</span>
+<span class="normal">207</span>
+<span class="normal">208</span>
+<span class="normal">209</span>
+<span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span>
+<span class="normal">213</span>
+<span class="normal">214</span>
+<span class="normal">215</span>
+<span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span>
+<span class="normal">221</span>
+<span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span>
+<span class="normal">233</span>
+<span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span>
+<span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">grounded_answer_schema</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Esquema JSON de `GroundedAnswer` para el `schema` de `LlmClient.complete_json` (un diccionario nuevo cada vez).</span>
+
+<span class="sd">    Compatible con la salida `json_schema` estricta: todos los campos obligatorios, `additionalProperties: false` y los</span>
+<span class="sd">    opcionales como `null`. El límite de `quote` va en su `description`, no en `maxLength`, que la salida estricta de</span>
+<span class="sd">    algunos proveedores rechaza (y se caería siempre a `json_object`); lo comprueba `validate_citations`.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; schema = grounded_answer_schema()</span>
+<span class="sd">        &gt;&gt;&gt; len(schema["required"]), schema["additionalProperties"]</span>
+<span class="sd">        (4, False)</span>
+<span class="sd">    """</span>
+    <span class="n">citation</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">,</span>
+        <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"source_id"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Id de la fuente (S1…Sn)"</span><span class="p">},</span>
+            <span class="s2">"quote"</span><span class="p">:</span> <span class="p">{</span>
+                <span class="s2">"type"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"string"</span><span class="p">,</span> <span class="s2">"null"</span><span class="p">],</span>
+                <span class="s2">"description"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Fragmento literal de la fuente, como mucho </span><span class="si">{</span><span class="n">MAX_QUOTE_CHARS</span><span class="si">}</span><span class="s2"> caracteres; null solo en una agregación"</span><span class="p">,</span>
+            <span class="p">},</span>
+        <span class="p">},</span>
+        <span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"source_id"</span><span class="p">,</span> <span class="s2">"quote"</span><span class="p">],</span>
+        <span class="s2">"additionalProperties"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="n">claim</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">,</span>
+        <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"text"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">},</span>
+            <span class="s2">"kind"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">,</span> <span class="s2">"enum"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"documented"</span><span class="p">,</span> <span class="s2">"inference"</span><span class="p">]},</span>
+            <span class="s2">"citations"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"array"</span><span class="p">,</span> <span class="s2">"items"</span><span class="p">:</span> <span class="n">citation</span><span class="p">},</span>
+        <span class="p">},</span>
+        <span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"text"</span><span class="p">,</span> <span class="s2">"kind"</span><span class="p">,</span> <span class="s2">"citations"</span><span class="p">],</span>
+        <span class="s2">"additionalProperties"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="k">return</span> <span class="p">{</span>
+        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"object"</span><span class="p">,</span>
+        <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"status"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">,</span> <span class="s2">"enum"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"complete"</span><span class="p">,</span> <span class="s2">"partial"</span><span class="p">,</span> <span class="s2">"no_evidence"</span><span class="p">,</span> <span class="s2">"needs_clarification"</span><span class="p">]},</span>
+            <span class="s2">"claims"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"array"</span><span class="p">,</span> <span class="s2">"items"</span><span class="p">:</span> <span class="n">claim</span><span class="p">},</span>
+            <span class="s2">"gaps"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"array"</span><span class="p">,</span> <span class="s2">"items"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">}},</span>
+            <span class="s2">"clarification"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"type"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"string"</span><span class="p">,</span> <span class="s2">"null"</span><span class="p">]},</span>
+        <span class="p">},</span>
+        <span class="s2">"required"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"status"</span><span class="p">,</span> <span class="s2">"claims"</span><span class="p">,</span> <span class="s2">"gaps"</span><span class="p">,</span> <span class="s2">"clarification"</span><span class="p">],</span>
+        <span class="s2">"additionalProperties"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">}</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="doc_organize.ai.grounding.normalize_citation_text" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">normalize_citation_text</span><span class="p">(</span><span class="n">text</span><span class="p">)</span></code>
+
+<a href="#doc_organize.ai.grounding.normalize_citation_text" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>La forma en que se comparan una cita y su fuente: <code>fold_text</code> con los espacios colapsados y sin los de los
+extremos (saltos de línea, tabuladores y espacios no separables cuentan como espacio).</p>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <blockquote>
+<blockquote>
+<blockquote>
+<p>normalize_citation_text("  Política\nde  CALIDAD\u00a02026 ")
+'politica de calidad 2026'</p>
+</blockquote>
+</blockquote>
+</blockquote>
+</details>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/doc_organize/ai/grounding.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span>
+<span class="normal">122</span>
+<span class="normal">123</span>
+<span class="normal">124</span>
+<span class="normal">125</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">normalize_citation_text</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""La forma en que se comparan una cita y su fuente: `fold_text` con los espacios colapsados y sin los de los</span>
+<span class="sd">    extremos (saltos de línea, tabuladores y espacios no separables cuentan como espacio).</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; normalize_citation_text("  Política\\nde  CALIDAD\\u00a02026 ")</span>
+<span class="sd">        'politica de calidad 2026'</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">_SPACES</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span> <span class="n">fold_text</span><span class="p">(</span><span class="n">text</span><span class="p">))</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="doc_organize.ai.grounding.fold_text" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">fold_text</span><span class="p">(</span><span class="n">text</span><span class="p">)</span></code>
+
+<a href="#doc_organize.ai.grounding.fold_text" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p><code>text</code> en NFC, sin diacríticos y en minúsculas carácter a carácter, con la <strong>misma longitud</strong> que su NFC.</p>
+<p>Cada carácter pasa al primer punto de código de su NFD, en minúsculas solo si <code>lower()</code> da un único carácter (no
+<code>casefold</code>: «ß» se queda como está). Al conservar la longitud, una posición en el texto plegado es la misma en el
+original en NFC (para resaltar lo encontrado). Es el <code>fold(nfc(text))</code> de doc_organize_web.</p>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <blockquote>
+<blockquote>
+<blockquote>
+<p>fold_text("Revisión ÁGIL de Ñandú")
+'revision agil de nandu'
+fold_text("Straße"), len(fold_text("e\u0301")) == len("é")
+('straße', True)</p>
+</blockquote>
+</blockquote>
+</blockquote>
+</details>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/doc_organize/ai/grounding.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">fold_text</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""`text` en NFC, sin diacríticos y en minúsculas carácter a carácter, con la **misma longitud** que su NFC.</span>
+
+<span class="sd">    Cada carácter pasa al primer punto de código de su NFD, en minúsculas solo si `lower()` da un único carácter (no</span>
+<span class="sd">    `casefold`: «ß» se queda como está). Al conservar la longitud, una posición en el texto plegado es la misma en el</span>
+<span class="sd">    original en NFC (para resaltar lo encontrado). Es el `fold(nfc(text))` de doc_organize_web.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; fold_text("Revisión ÁGIL de Ñandú")</span>
+<span class="sd">        'revision agil de nandu'</span>
+<span class="sd">        &gt;&gt;&gt; fold_text("Straße"), len(fold_text("e\\u0301")) == len("é")</span>
+<span class="sd">        ('straße', True)</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_fold_char</span><span class="p">(</span><span class="n">char</span><span class="p">)</span> <span class="k">for</span> <span class="n">char</span> <span class="ow">in</span> <span class="n">unicodedata</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"NFC"</span><span class="p">,</span> <span class="n">text</span><span class="p">))</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h3 id="contratos">Contratos<a class="headerlink" href="#contratos" title="Permanent link">&para;</a></h3>
+<p><strong>Entrada de <code>validate_citations</code></strong>: las fuentes enviadas al modelo <strong>en ese turno</strong> (<code>source_id</code> únicos, asignados
+por quien llama), con el <strong>mismo texto</strong> que se le envió (si el texto se redactó o se recortó, el de después). Un
+<code>source_id</code> repetido lanza <code>ValueError</code>.</p>
+<p><strong>Salida</strong>: un <code>CitationReport</code> con un <code>ClaimCheck</code> por afirmación (citas válidas, citas inválidas con su motivo,
+resultado y afirmación resultante), el estado propuesto (<code>status</code>) y la respuesta resultante (<code>answer</code>). La función es
+pura: la misma entrada da siempre el mismo informe.</p>
+<p>Comprueba la <strong>integridad</strong> de las referencias y que la cita está en su fuente. <strong>No</strong> comprueba que la afirmación sea
+cierta: no presentes el resultado como «respuesta verificada».</p>
+<h3 id="reglas">Reglas<a class="headerlink" href="#reglas" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Regla</th>
+<th>Motivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>La cita se refiere a una fuente suministrada</td>
+<td><code>unknown_source</code> («fuente desconocida»)</td>
+</tr>
+<tr>
+<td>La cita lleva <code>quote</code>, salvo en una fuente <code>aggregate</code></td>
+<td><code>missing_quote</code></td>
+</tr>
+<tr>
+<td><code>quote</code> no está vacía ni tiene solo espacios</td>
+<td><code>empty_quote</code></td>
+</tr>
+<tr>
+<td><code>quote</code> tiene como mucho <code>MAX_QUOTE_CHARS</code> (300) caracteres en NFC</td>
+<td><code>quote_too_long</code></td>
+</tr>
+<tr>
+<td><code>quote</code> aparece en el texto de su fuente tras <code>normalize_citation_text</code></td>
+<td><code>quote_not_found</code></td>
+</tr>
+<tr>
+<td>En una fuente <code>table</code>, la cita contiene al menos una palabra de tres o más letras</td>
+<td><code>table_number_only</code></td>
+</tr>
+<tr>
+<td>En una fuente <code>table</code> en Markdown, esa palabra es de la cabecera o de la primera celda de una fila citada (2.17.0)</td>
+<td><code>table_without_header_or_row</code></td>
+</tr>
+</tbody>
+</table>
+<p>Por afirmación <code>documented</code>, según las fuentes de sus citas <strong>válidas</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Fuentes</th>
+<th>Resultado</th>
+<th>Motivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alguna <code>text</code>, <code>table</code> o <code>aggregate</code></td>
+<td><code>valid</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Solo <code>generated</code> (descripción automática de una imagen)</td>
+<td><code>downgraded</code>: pasa a <code>inference</code></td>
+<td><code>generated_only</code> («descripción automática»)</td>
+</tr>
+<tr>
+<td>Solo <code>index</code> o <code>repeated</code></td>
+<td><code>removed</code></td>
+<td><code>index_or_repeated_only</code></td>
+</tr>
+<tr>
+<td>Ninguna</td>
+<td><code>removed</code></td>
+<td><code>no_valid_citation</code> («sin cita válida»)</td>
+</tr>
+</tbody>
+</table>
+<p>Una afirmación <code>inference</code> se conserva siempre, con sus citas válidas. La afirmación resultante solo lleva las citas
+válidas. Si se retira alguna afirmación de una respuesta <code>complete</code> o <code>partial</code>, el estado propuesto es <code>partial</code>;
+<code>no_evidence</code> y <code>needs_clarification</code> no cambian.</p>
+<p><strong>Decisiones</strong>:</p>
+<ul>
+<li><strong>Agregaciones</strong>: una cita a una fuente <code>aggregate</code> (recuento, listado) no exige <code>quote</code>: si es <code>None</code> o está vacía,
+  vale. Si trae una, se comprueba como las demás. Una agregación apoya una afirmación <code>documented</code>; si no lo hiciera,
+  «hay 12 procedimientos» se retiraría siempre.</li>
+<li><strong>Tablas</strong>: un número suelto («12,5 %», «12 kg», «| 2024 | 12 |») no dice de qué columna es. La cita debe llevar
+  una palabra de tres o más letras («Total 12,5 %» vale). Desde 2.17.0, si el texto de la fuente es una tabla en
+  Markdown (línea separadora <code>| - | - |</code>, como la escribe el conversor en el formato 2), esa palabra tiene que ser de
+  la cabecera o de la primera celda de alguna fila que la cita abarca: «Personal | 1.003,50 EUR» vale; «1.003,50 EUR»,
+  no, porque «EUR» es la unidad y no dice de qué fila es (<code>table_without_header_or_row</code>). Un pasaje de tabla sin
+  Markdown (las tripletas de los <code>.json</code> anteriores) sigue con la regla de 2.16.0.</li>
+<li><strong>Cita larga</strong>: <code>Citation</code> no limita <code>quote</code>, para que una sola cita larga no invalide la respuesta entera al
+  validarla con <code>GroundedAnswer</code>. La descarta <code>validate_citations</code>.</li>
+</ul>
+<h3 id="normalizacion">Normalización<a class="headerlink" href="#normalizacion" title="Permanent link">&para;</a></h3>
+<p><code>normalize_citation_text</code> es la misma de doc_organize_web (<code>nfc</code>, <code>fold</code> y <code>squash</code> de
+<code>backend/app/domain/passages/text.py</code>):</p>
+<ol>
+<li>NFC.</li>
+<li><code>fold_text</code>: cada carácter pasa al primer punto de código de su NFD, en minúsculas solo si <code>lower()</code> da un único
+   carácter. No usa <code>casefold</code> («ß» se queda como está) y <strong>conserva la longitud</strong> del texto en NFC, así que una
+   posición en el texto plegado vale en el original para resaltar la cita.</li>
+<li>Espacios colapsados (saltos de línea, tabuladores y espacios no separables cuentan como espacio) y sin los de los
+   extremos.</li>
+</ol>
+<p>No es el <code>fold</code> de las reglas de los ejes (<code>doc_organize.utils.folding</code>), que quita la puntuación y no conserva la
+longitud.</p>
+<h3 id="esquema-para-el-modelo">Esquema para el modelo<a class="headerlink" href="#esquema-para-el-modelo" title="Permanent link">&para;</a></h3>
+<p><code>grounded_answer_schema()</code> devuelve un diccionario nuevo en cada llamada, compatible con <code>json_schema</code> estricto: todos
+los campos son obligatorios, <code>additionalProperties: false</code> y los opcionales van como <code>null</code>. El límite de <code>quote</code> va en
+su <code>description</code> y no en <code>maxLength</code>, porque la salida estricta de algunos proveedores no admite <code>maxLength</code>. Con él,
+el proxy rechazaría siempre el esquema y la llamada caería a <code>json_object</code>.</p>
+<h2 id="3-componentes-y-clases">3. Componentes y Clases<a class="headerlink" href="#3-componentes-y-clases" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GroundedAnswer</code></td>
+<td>Respuesta: <code>status</code>, <code>claims</code>, <code>gaps</code>, <code>clarification</code></td>
+</tr>
+<tr>
+<td><code>Claim</code></td>
+<td>Afirmación: <code>text</code>, <code>kind</code> (<code>documented</code> o <code>inference</code>), <code>citations</code></td>
+</tr>
+<tr>
+<td><code>Citation</code></td>
+<td>Cita: <code>source_id</code> y <code>quote</code> (<code>None</code> solo en agregaciones)</td>
+</tr>
+<tr>
+<td><code>SourcePassage</code></td>
+<td>Fuente del turno: <code>source_id</code>, <code>text</code>, <code>kind</code> (<code>SourceKind</code>)</td>
+</tr>
+<tr>
+<td><code>CitationReport</code></td>
+<td>Resultado: <code>claims</code> (<code>ClaimCheck</code>), <code>status</code>, <code>answer</code>; propiedades <code>removed</code> y <code>downgraded</code></td>
+</tr>
+<tr>
+<td><code>ClaimCheck</code></td>
+<td>Por afirmación: <code>index</code>, <code>claim</code>, <code>outcome</code> (<code>ClaimOutcome</code>), <code>reason</code> (<code>ClaimIssue</code>), <code>valid_citations</code>, <code>invalid_citations</code> (<code>InvalidCitation</code>), <code>result</code></td>
+</tr>
+<tr>
+<td><code>GroundedAnswerStatus</code>, <code>SourceKind</code>, <code>CitationIssue</code>, <code>ClaimIssue</code>, <code>ClaimOutcome</code></td>
+<td>Tipos <code>Literal</code> de los campos anteriores</td>
+</tr>
+<tr>
+<td><code>MAX_QUOTE_CHARS</code></td>
+<td>300</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-dependencias-y-requisitos">4. Dependencias y Requisitos<a class="headerlink" href="#4-dependencias-y-requisitos" title="Permanent link">&para;</a></h2>
+<p>Sin dependencias nuevas: Pydantic v2 y la biblioteca estándar. <code>validate_citations</code> no hace E/S ni llama a la IA. Para
+la llamada al modelo, la tarea <code>answer</code> de <a href="../llm_client/"><code>LlmClient</code></a> (modelo, clave, <code>max_tokens</code> y timeout
+propios).</p>
+<h2 id="5-ejemplos-relacionados">5. Ejemplos Relacionados<a class="headerlink" href="#5-ejemplos-relacionados" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../llm_client/">Cliente único de IA</a>: la tarea <code>answer</code> y <code>LlmClient.model_info</code> para leer la ventana del modelo
+  antes de preparar el contexto.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT — doc_organize
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.sections","navigation.top","content.code.copy","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copiado al portapapeles","clipboard.copy":"Copiar al portapapeles","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 más en esta página","search.result.more.other":"# más en esta página","search.result.none":"No se encontraron documentos","search.result.one":"1 documento encontrado","search.result.other":"# documentos encontrados","search.result.placeholder":"Teclee para comenzar búsqueda","search.result.term.missing":"Falta","select.version":"Seleccionar versión"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
+      
+    
+  </body>
+</html>

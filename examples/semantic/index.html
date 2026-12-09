@@ -1,0 +1,3008 @@
+
+
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Sistema de extracción de contenido de documentos en Markdown y JSON documentación y organización.">
+      
+      
+        <meta name="author" content="Paco Manzano">
+      
+      
+      
+      
+      
+        <link rel="prev" href="../versions/">
+      
+      
+        <link rel="next" href="../agents/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.6">
+    
+    
+      
+        <title>Semántica - doc_organize</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.66234c7e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Saltar a contenido
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../.." title="doc_organize" class="md-header__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navegación</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            doc_organize
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Semántica
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Buscar</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Buscar">
+  <button type="button" class="md-search__button">
+    Buscar
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Pestañas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/installation/" class="md-tabs__link">
+          
+  
+  Guías
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../functional/" class="md-tabs__link">
+          
+  
+  Funcionalidad
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api/" class="md-tabs__link">
+          
+  
+  API
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../validators-scan/" class="md-tabs__link">
+          
+  
+  Ejemplos
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="doc_organize" class="md-nav__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    doc_organize
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guías
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guías
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instalación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/quick_start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio rápido
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/metadata-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metadatos de fichero
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Resolución de problemas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/downloads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descarga Offline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/litellm_proxy_setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Desplegar un LiteLLM Proxy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/duplicados_por_contenido/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Duplicados por contenido (2.2)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/medir_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Medir la clasificación (2.6)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De la web integrada a doc_organize_web
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_2_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De 1.x a 2.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_3_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hacia 3.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Funcionalidad
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Funcionalidad
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/revision_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Revisión y calidad de la clasificación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/publica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API pública y compatibilidad
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/formato_conversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formato del .json de conversión (2.17)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/llm_client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente único de IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/grounding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Respuestas fundamentadas (2.16)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clasificación semántica (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/ai_bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/offline_site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación contra una referencia (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones de personas (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones de un documento (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ejemplos
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Ejemplos
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validators-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scanner-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../converter-convert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dedup-resolve/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cache-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../projects-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scan-command/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../context-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contexto
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnostics-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones y revisión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evaluation-gold/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semántica
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semántica
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-contexto-del-ejemplo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Contexto del Ejemplo
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Contexto del Ejemplo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#requisitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Requisitos
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-implementacion-de-referencia" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Implementación de Referencia
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-explicacion-del-codigo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Explicación del Código
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-ejecucion-y-pruebas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Ejecución y Pruebas
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-referencias-relacionadas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Referencias Relacionadas
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline-site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gasto de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-contexto-del-ejemplo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Contexto del Ejemplo
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Contexto del Ejemplo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#requisitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Requisitos
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-implementacion-de-referencia" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Implementación de Referencia
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-explicacion-del-codigo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Explicación del Código
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-ejecucion-y-pruebas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Ejecución y Pruebas
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-referencias-relacionadas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Referencias Relacionadas
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="ejemplo-clasificacion-semantica-con-embeddings">Ejemplo: Clasificación Semántica con Embeddings<a class="headerlink" href="#ejemplo-clasificacion-semantica-con-embeddings" title="Permanent link">&para;</a></h1>
+<p><strong>Objetivo</strong>: Demostrar cómo <code>ContextBuilder.build(semantic=True)</code> rellena con embeddings los ejes que las reglas dejan
+vacíos, qué ejemplos y qué preselección recibe la IA para lo que queda, y cómo el índice de embeddings evita volver a
+pedir vectores.</p>
+<h2 id="1-contexto-del-ejemplo">1. Contexto del Ejemplo<a class="headerlink" href="#1-contexto-del-ejemplo" title="Permanent link">&para;</a></h2>
+<p>Las reglas buscan palabras: un documento que habla de «suministradores» no encaja en una entrada cuyas palabras clave
+son «proveedor» y «homologacion». La sub-fase semántica compara significados: un vector por documento y uno por valor
+del catálogo, y asigna el valor más parecido si llega al umbral. Lo que siga vacío va a la IA, que recibe como ejemplos
+los documentos parecidos ya clasificados con fiabilidad y, en los ejes de más de 25 valores, solo los 15 más parecidos.</p>
+<p>El ejemplo construye el contexto de cinco documentos escritos a mano (original, <code>.md</code> y <code>.json</code>, como en
+<a href="../context-build/">Construir el contexto</a>) con un manifiesto de tres ejes: dominios, tipos de material y un eje de
+etiqueta <code>normas</code> de 26 valores con <code>rules: false</code> (solo lo rellenan los embeddings y la IA). Después reconstruye con el
+índice ya guardado y lo borra.</p>
+<h3 id="requisitos">Requisitos<a class="headerlink" href="#requisitos" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Python 3.12+</li>
+<li><code>doc_organize[ai,context]</code> instalado (<code>httpx</code> para el cliente de IA, PyYAML para el manifiesto)</li>
+</ul>
+<p>No hay red, ni Docling, ni modelo: el proxy LiteLLM es falso (<code>httpx.MockTransport</code>). Sus embeddings son vectores de
+cuatro números que cuentan raíces de palabras por «concepto», y su clasificación es una respuesta fija: <strong>las respuestas
+del modelo son simuladas</strong>. Con un modelo de embeddings real los vectores, las similitudes y por tanto lo asignado
+variarán. La clave <code>sk-ejemplo</code> es ficticia.</p>
+<h2 id="2-implementacion-de-referencia">2. Implementación de Referencia<a class="headerlink" href="#2-implementacion-de-referencia" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">httpx</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">doc_organize</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">AiSettings</span><span class="p">,</span>
+    <span class="n">ContextBuilder</span><span class="p">,</span>
+    <span class="n">ConversionResult</span><span class="p">,</span>
+    <span class="n">LlmClient</span><span class="p">,</span>
+    <span class="n">Project</span><span class="p">,</span>
+    <span class="n">clear_embedding_index</span><span class="p">,</span>
+    <span class="n">embedding_index_info</span><span class="p">,</span>
+    <span class="n">parse_taxonomy_template</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">NORMS</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  - slug: ni-</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="se">\n</span><span class="s2">    name: Norma interna NI-</span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">25</span><span class="p">))</span>
+<span class="n">MANIFEST</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"""</span><span class="se">\</span>
+<span class="s2">---</span>
+<span class="s2">schema: 2</span>
+<span class="s2">title: Calidad mínima</span>
+<span class="s2">axes:</span>
+<span class="s2">- key: domains</span>
+<span class="s2">  name: Dominios</span>
+<span class="s2">  organizes: folder</span>
+<span class="s2">  entries:</span>
+<span class="s2">  - slug: gestion-proveedores</span>
+<span class="s2">    name: Gestión de Proveedores</span>
+<span class="s2">    description: Compras y homologación de proveedores</span>
+<span class="s2">    keywords: [proveedor, homologacion]</span>
+<span class="s2">  - slug: mejora-continua</span>
+<span class="s2">    name: Mejora Continua</span>
+<span class="s2">    description: No conformidades, incidencias y acciones correctivas</span>
+<span class="s2">    keywords: [no conformidad, accion correctiva]</span>
+<span class="s2">- key: material_types</span>
+<span class="s2">  name: Tipos de material</span>
+<span class="s2">  organizes: subfolder</span>
+<span class="s2">  entries:</span>
+<span class="s2">  - slug: procedimiento</span>
+<span class="s2">    name: Procedimiento</span>
+<span class="s2">  - slug: registro</span>
+<span class="s2">    name: Registro</span>
+<span class="s2">- key: normas</span>
+<span class="s2">  name: Normas internas</span>
+<span class="s2">  multiple: true</span>
+<span class="s2">  rules: false</span>
+<span class="s2">  entries:</span>
+<span class="si">{</span><span class="n">NORMS</span><span class="si">}</span>
+<span class="s2">  - slug: ni-25</span>
+<span class="s2">    name: Norma interna NI-25</span>
+<span class="s2">    description: Evaluación de suministradores</span>
+<span class="s2">  - slug: ni-26</span>
+<span class="s2">    name: Norma interna NI-26</span>
+<span class="s2">    description: Tratamiento de incidencias y reclamaciones</span>
+<span class="s2">---</span>
+<span class="s2">"""</span>
+
+<span class="c1"># Embeddings falsos y deterministas: una dimensión por «concepto»: cuántas de sus raíces aparecen</span>
+<span class="n">CONCEPTS</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"proveedor"</span><span class="p">,</span> <span class="s2">"suministrador"</span><span class="p">,</span> <span class="s2">"homolog"</span><span class="p">,</span> <span class="s2">"compra"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"conformidad"</span><span class="p">,</span> <span class="s2">"correctiv"</span><span class="p">,</span> <span class="s2">"incidencia"</span><span class="p">,</span> <span class="s2">"reclamaci"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"procedimiento"</span><span class="p">,</span> <span class="s2">"pasos"</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"registro"</span><span class="p">,</span> <span class="s2">"acta"</span><span class="p">),</span>
+<span class="p">]</span>
+<span class="n">embedded</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># Cada texto que llega al «proxy» para embeber</span>
+<span class="n">asked</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># Cada petición de clasificación (tarea `classify`)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fake_vector</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+    <span class="n">lowered</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">lowered</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">root</span><span class="p">)</span> <span class="k">for</span> <span class="n">root</span> <span class="ow">in</span> <span class="n">roots</span><span class="p">))</span> <span class="k">for</span> <span class="n">roots</span> <span class="ow">in</span> <span class="n">CONCEPTS</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">fake_proxy</span><span class="p">(</span><span class="n">request</span><span class="p">:</span> <span class="n">httpx</span><span class="o">.</span><span class="n">Request</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">httpx</span><span class="o">.</span><span class="n">Response</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""LiteLLM Proxy falso: `/embeddings` con `fake_vector` y `/chat/completions` con una clasificación fija."""</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">url</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"/embeddings"</span><span class="p">):</span>
+        <span class="n">embedded</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">body</span><span class="p">[</span><span class="s2">"input"</span><span class="p">])</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="p">[{</span><span class="s2">"index"</span><span class="p">:</span> <span class="n">i</span><span class="p">,</span> <span class="s2">"embedding"</span><span class="p">:</span> <span class="n">fake_vector</span><span class="p">(</span><span class="n">text</span><span class="p">)}</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">text</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">body</span><span class="p">[</span><span class="s2">"input"</span><span class="p">])]</span>
+        <span class="k">return</span> <span class="n">httpx</span><span class="o">.</span><span class="n">Response</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="s2">"data"</span><span class="p">:</span> <span class="n">data</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">:</span> <span class="s2">"proveedor/embed-falso"</span><span class="p">})</span>
+    <span class="n">asked</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>
+    <span class="n">schema</span> <span class="o">=</span> <span class="n">body</span><span class="p">[</span><span class="s2">"response_format"</span><span class="p">][</span><span class="s2">"json_schema"</span><span class="p">][</span><span class="s2">"schema"</span><span class="p">]</span>
+    <span class="n">wanted</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"domains"</span><span class="p">:</span> <span class="s2">"mejora-continua"</span><span class="p">,</span> <span class="s2">"material_types"</span><span class="p">:</span> <span class="s2">"registro"</span><span class="p">,</span> <span class="s2">"normas"</span><span class="p">:</span> <span class="s2">"ni-26"</span><span class="p">}</span>  <span class="c1"># Respuesta simulada</span>
+    <span class="n">answer</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"reasoning"</span><span class="p">:</span> <span class="s2">"Respuesta simulada"</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">schema</span><span class="p">[</span><span class="s2">"required"</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="o">!=</span> <span class="s2">"reasoning"</span><span class="p">:</span>
+            <span class="n">allowed</span> <span class="o">=</span> <span class="n">schema</span><span class="p">[</span><span class="s2">"properties"</span><span class="p">][</span><span class="n">key</span><span class="p">][</span><span class="s2">"properties"</span><span class="p">][</span><span class="s2">"values"</span><span class="p">][</span><span class="s2">"items"</span><span class="p">][</span><span class="s2">"properties"</span><span class="p">][</span><span class="s2">"value"</span><span class="p">][</span><span class="s2">"enum"</span><span class="p">]</span>
+            <span class="n">answer</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"values"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"value"</span><span class="p">:</span> <span class="n">wanted</span><span class="p">[</span><span class="n">key</span><span class="p">],</span> <span class="s2">"confidence"</span><span class="p">:</span> <span class="mf">0.9</span><span class="p">,</span> <span class="s2">"evidence"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}]</span> <span class="k">if</span> <span class="n">wanted</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="ow">in</span> <span class="n">allowed</span> <span class="k">else</span> <span class="p">[]}</span>
+    <span class="k">return</span> <span class="n">httpx</span><span class="o">.</span><span class="n">Response</span><span class="p">(</span>
+        <span class="mi">200</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="p">{</span><span class="s2">"choices"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"message"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"content"</span><span class="p">:</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">answer</span><span class="p">)}}],</span> <span class="s2">"usage"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"prompt_tokens"</span><span class="p">:</span> <span class="mi">300</span><span class="p">,</span> <span class="s2">"completion_tokens"</span><span class="p">:</span> <span class="mi">40</span><span class="p">}}</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">converted</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">relative</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ConversionResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Un original en `origen/` y su `.md` + `.json` en `Conversión/`, como los deja `DocumentConverter`."""</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"origen"</span> <span class="o">/</span> <span class="n">relative</span>
+    <span class="n">source</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">source</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="n">stem</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">relative</span><span class="p">)</span><span class="o">.</span><span class="n">stem</span>
+    <span class="n">markdown</span><span class="p">,</span> <span class="n">json_path</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"Conversión"</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">stem</span><span class="si">}</span><span class="s2">.md"</span><span class="p">,</span> <span class="n">root</span> <span class="o">/</span> <span class="s2">"Conversión"</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">stem</span><span class="si">}</span><span class="s2">.json"</span>
+    <span class="n">markdown</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">markdown</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="sa">f</span><span class="s2">"# </span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="se">\n\n</span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="n">json_path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"title"</span><span class="p">:</span> <span class="n">title</span><span class="p">,</span> <span class="s2">"chunks"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"text"</span><span class="p">:</span> <span class="n">text</span><span class="p">}]},</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">ConversionResult</span><span class="p">(</span><span class="n">source_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">source</span><span class="p">),</span> <span class="n">markdown_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">markdown</span><span class="p">),</span> <span class="n">json_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">json_path</span><span class="p">),</span> <span class="n">success</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">tmp</span><span class="p">:</span>
+        <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+        <span class="n">project</span> <span class="o">=</span> <span class="n">Project</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"Demo"</span><span class="p">,</span> <span class="n">root_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">root</span><span class="p">),</span> <span class="n">created_at</span><span class="o">=</span><span class="s2">"2026-01-01T00:00:00+00:00"</span><span class="p">)</span>
+        <span class="n">documents</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">converted</span><span class="p">(</span>
+                <span class="n">root</span><span class="p">,</span>
+                <span class="s2">"compras/alta.txt"</span><span class="p">,</span>
+                <span class="s2">"Procedimiento de homologación de proveedores"</span><span class="p">,</span>
+                <span class="s2">"Procedimiento para dar de alta a un proveedor y revisar su homologacion anual."</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">converted</span><span class="p">(</span>
+                <span class="n">root</span><span class="p">,</span>
+                <span class="s2">"calidad/nc-04.txt"</span><span class="p">,</span>
+                <span class="s2">"Registro de no conformidad 04"</span><span class="p">,</span>
+                <span class="s2">"Registro de la no conformidad detectada y de la accion correctiva acordada."</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">converted</span><span class="p">(</span>
+                <span class="n">root</span><span class="p">,</span>
+                <span class="s2">"compras/evaluacion.txt"</span><span class="p">,</span>
+                <span class="s2">"Evaluación anual de suministradores"</span><span class="p">,</span>
+                <span class="s2">"Procedimiento: pasos para puntuar a cada suministrador por plazo y calidad de las compras."</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">converted</span><span class="p">(</span>
+                <span class="n">root</span><span class="p">,</span>
+                <span class="s2">"varios/reclamacion.txt"</span><span class="p">,</span>
+                <span class="s2">"Reclamación 12"</span><span class="p">,</span>
+                <span class="s2">"Acta de la reclamación del cliente por un pedido de un suministrador: incidencia abierta."</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">converted</span><span class="p">(</span>
+                <span class="n">root</span><span class="p">,</span>
+                <span class="s2">"varios/auditoria.txt"</span><span class="p">,</span>
+                <span class="s2">"Informe de auditoría"</span><span class="p">,</span>
+                <span class="s2">"Auditoría a un suministrador: se abre una incidencia, se levanta acta y se revisa el procedimiento."</span><span class="p">,</span>
+            <span class="p">),</span>
+        <span class="p">]</span>
+        <span class="n">manifest</span> <span class="o">=</span> <span class="n">parse_taxonomy_template</span><span class="p">(</span><span class="n">MANIFEST</span><span class="p">)</span>
+        <span class="n">settings</span> <span class="o">=</span> <span class="n">AiSettings</span><span class="p">(</span><span class="n">base_url</span><span class="o">=</span><span class="s2">"https://proxy.invalid"</span><span class="p">,</span> <span class="n">virtual_key</span><span class="o">=</span><span class="s2">"sk-ejemplo"</span><span class="p">)</span>
+
+        <span class="k">async</span> <span class="k">with</span> <span class="n">LlmClient</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">transport</span><span class="o">=</span><span class="n">httpx</span><span class="o">.</span><span class="n">MockTransport</span><span class="p">(</span><span class="n">fake_proxy</span><span class="p">))</span> <span class="k">as</span> <span class="n">llm</span><span class="p">:</span>
+            <span class="n">context</span> <span class="o">=</span> <span class="k">await</span> <span class="n">ContextBuilder</span><span class="p">()</span><span class="o">.</span><span class="n">build</span><span class="p">(</span>
+                <span class="n">project</span><span class="p">,</span>
+                <span class="n">documents</span><span class="p">,</span>
+                <span class="n">taxonomy_manifest</span><span class="o">=</span><span class="n">manifest</span><span class="p">,</span>
+                <span class="n">decisions</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                <span class="n">llm</span><span class="o">=</span><span class="n">llm</span><span class="p">,</span>
+                <span class="n">semantic</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                <span class="n">semantic_threshold</span><span class="o">=</span><span class="mf">0.75</span><span class="p">,</span>
+                <span class="n">ai_scope</span><span class="o">=</span><span class="s2">"missing_axes"</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"== Primera construcción"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">domain</span> <span class="ow">in</span> <span class="n">context</span><span class="o">.</span><span class="n">domains</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">document</span> <span class="ow">in</span> <span class="n">domain</span><span class="o">.</span><span class="n">documents</span><span class="p">:</span>
+                    <span class="n">values</span> <span class="o">=</span> <span class="p">{</span>
+                        <span class="n">key</span><span class="p">:</span> <span class="p">[(</span><span class="n">v</span><span class="o">.</span><span class="n">slug</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">confidence</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">v</span><span class="o">.</span><span class="n">classified_by</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">axis</span><span class="p">]</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">axis</span> <span class="ow">in</span> <span class="n">document</span><span class="o">.</span><span class="n">classification</span><span class="o">.</span><span class="n">axes</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                    <span class="p">}</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="n">document</span><span class="o">.</span><span class="n">source_path</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">values</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Semántica: </span><span class="si">{</span><span class="n">context</span><span class="o">.</span><span class="n">ai_stats</span><span class="o">.</span><span class="n">semantic_classification</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="p">{</span><span class="s1">'sent'</span><span class="p">,</span><span class="w"> </span><span class="s1">'cached'</span><span class="p">,</span><span class="w"> </span><span class="s1">'assigned'</span><span class="p">,</span><span class="w"> </span><span class="s1">'failed'</span><span class="p">})</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"IA: enviados=</span><span class="si">{</span><span class="n">context</span><span class="o">.</span><span class="n">ai_stats</span><span class="o">.</span><span class="n">classification</span><span class="o">.</span><span class="n">sent</span><span class="si">}</span><span class="s2"> asignados=</span><span class="si">{</span><span class="n">context</span><span class="o">.</span><span class="n">ai_stats</span><span class="o">.</span><span class="n">classification</span><span class="o">.</span><span class="n">assigned</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Textos embebidos: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">embedded</span><span class="p">)</span><span class="si">}</span><span class="s2">; p. ej. </span><span class="si">{</span><span class="n">embedded</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">body</span> <span class="ow">in</span> <span class="n">asked</span><span class="p">:</span>
+                <span class="n">user</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s2">"content"</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">body</span><span class="p">[</span><span class="s2">"messages"</span><span class="p">]</span> <span class="k">if</span> <span class="n">m</span><span class="p">[</span><span class="s2">"role"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"user"</span><span class="p">)</span>
+                <span class="n">title</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">user</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span> <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"Título:"</span><span class="p">))</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"== A la IA: </span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">user</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span> <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"Documentos parecidos"</span><span class="p">,</span> <span class="s2">"- «"</span><span class="p">))))</span>
+                <span class="n">props</span> <span class="o">=</span> <span class="n">body</span><span class="p">[</span><span class="s2">"response_format"</span><span class="p">][</span><span class="s2">"json_schema"</span><span class="p">][</span><span class="s2">"schema"</span><span class="p">][</span><span class="s2">"properties"</span><span class="p">]</span>
+                <span class="n">enums</span> <span class="o">=</span> <span class="p">{</span>
+                    <span class="n">key</span><span class="p">:</span> <span class="n">value</span><span class="p">[</span><span class="s2">"properties"</span><span class="p">][</span><span class="s2">"values"</span><span class="p">][</span><span class="s2">"items"</span><span class="p">][</span><span class="s2">"properties"</span><span class="p">][</span><span class="s2">"value"</span><span class="p">][</span><span class="s2">"enum"</span><span class="p">]</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">props</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">key</span> <span class="o">!=</span> <span class="s2">"reasoning"</span>
+                <span class="p">}</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Valores por eje en el esquema: </span><span class="si">{</span><span class="w"> </span><span class="p">({</span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">enums</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span><span class="w"> </span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">if</span> <span class="s2">"normas"</span> <span class="ow">in</span> <span class="n">enums</span><span class="p">:</span>
+                    <span class="n">left_out</span> <span class="o">=</span> <span class="p">[</span><span class="n">entry</span><span class="o">.</span><span class="n">slug</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">manifest</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">"normas"</span><span class="p">)</span><span class="o">.</span><span class="n">entries</span> <span class="k">if</span> <span class="n">entry</span><span class="o">.</span><span class="n">slug</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">enums</span><span class="p">[</span><span class="s2">"normas"</span><span class="p">]]</span>
+                    <span class="nb">print</span><span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">"  normas fuera de la preselección: </span><span class="si">{</span><span class="n">left_out</span><span class="si">}</span><span class="s2">; ¿van ni-25 y ni-26? </span><span class="si">{</span><span class="s1">'ni-25'</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">enums</span><span class="p">[</span><span class="s1">'normas'</span><span class="p">]</span><span class="w"> </span><span class="ow">and</span><span class="w"> </span><span class="s1">'ni-26'</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">enums</span><span class="p">[</span><span class="s1">'normas'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+                    <span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Índice: </span><span class="si">{</span><span class="p">[(</span><span class="n">i</span><span class="o">.</span><span class="n">model</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="o">.</span><span class="n">vectors</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="o">.</span><span class="n">dimension</span><span class="p">)</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">embedding_index_info</span><span class="p">(</span><span class="n">root</span><span class="p">)]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+            <span class="n">embedded</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+            <span class="n">asked</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+            <span class="n">again</span> <span class="o">=</span> <span class="k">await</span> <span class="n">ContextBuilder</span><span class="p">()</span><span class="o">.</span><span class="n">build</span><span class="p">(</span>
+                <span class="n">project</span><span class="p">,</span>
+                <span class="n">documents</span><span class="p">,</span>
+                <span class="n">taxonomy_manifest</span><span class="o">=</span><span class="n">manifest</span><span class="p">,</span>
+                <span class="n">decisions</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                <span class="n">llm</span><span class="o">=</span><span class="n">llm</span><span class="p">,</span>
+                <span class="n">semantic</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                <span class="n">ai_scope</span><span class="o">=</span><span class="s2">"missing_axes"</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"== Segunda construcción (mismo índice)"</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Semántica: </span><span class="si">{</span><span class="n">again</span><span class="o">.</span><span class="n">ai_stats</span><span class="o">.</span><span class="n">semantic_classification</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">include</span><span class="o">=</span><span class="p">{</span><span class="s1">'sent'</span><span class="p">,</span><span class="w"> </span><span class="s1">'cached'</span><span class="p">,</span><span class="w"> </span><span class="s1">'assigned'</span><span class="p">})</span><span class="si">}</span><span class="s2">; textos embebidos=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">embedded</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Índices borrados: </span><span class="si">{</span><span class="n">clear_embedding_index</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="si">}</span><span class="s2">; quedan </span><span class="si">{</span><span class="n">embedding_index_info</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+</code></pre></div>
+<h2 id="3-explicacion-del-codigo">3. Explicación del Código<a class="headerlink" href="#3-explicacion-del-codigo" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Orden de las fases</strong>: <code>build(llm=..., semantic=True, ai_scope="missing_axes")</code> clasifica primero por reglas (y
+   decisiones, aquí <code>decisions=False</code>), después rellena con embeddings los ejes vacíos y por último pregunta a la IA
+   lo que siga vacío. <code>semantic=True</code> exige <code>llm</code> (si no, <code>ValueError</code>) y un manifiesto. <code>missing_axes</code> hace que la IA
+   vea también los ejes de etiqueta vacíos (con <code>unclassified</code>, solo los que organizan)</li>
+<li><strong>Qué se embebe</strong>: cada valor del catálogo como <code>«Eje: Nombre. Descripción. palabras clave»</code> (la primera línea de
+   «Textos embebidos») y el extracto de cada documento con algún eje vacío. Se piden con la tarea <code>embed</code> de
+   <code>AiSettings</code> (aquí, el alias por defecto <code>doc-organize-embed</code>)</li>
+<li><strong>Lo que rellena la semántica</strong> (<code>classified_by="semantic"</code>, con la similitud como confianza):<ul>
+<li><code>evaluacion.txt</code>: las reglas no lo cubrían («suministradores» no es ninguna palabra clave); la semántica lo lleva
+  a <code>gestion-proveedores</code> (0,89)</li>
+<li><code>reclamacion.txt</code>: dominio <code>mejora-continua</code> (0,9)</li>
+<li><code>normas</code> de los cuatro primeros: el valor que llega al umbral (0,75). Es un eje de varios valores, así que se
+  asignan todos los que llegan, hasta 5</li>
+<li>nunca cambia lo que asignaron las reglas: <code>alta.txt</code> y <code>nc-04.txt</code> conservan su dominio por reglas (este, con
+  0,5), porque la semántica solo mira los ejes vacíos</li>
+</ul>
+</li>
+<li><strong>Lo que no decide</strong>: en <code>auditoria.txt</code> el dominio empata (una raíz de cada concepto) y un eje de un valor necesita
+   que el mejor le saque <code>SEMANTIC_MARGIN</code> (0,03) al segundo; sus <code>normas</code> se quedan en 0,5, por debajo del umbral.
+   Va a la IA, igual que el tipo de material de <code>reclamacion.txt</code> (la IA recibe los dos ejes que organizan si falta
+   alguno, pero solo rellena el vacío)</li>
+<li><strong>Ejemplos para la IA</strong> (<code>ai_examples</code>, 3 por defecto): van en el mensaje <code>user</code>, antes del documento, con los ejes
+   que se le piden. Sirven de ejemplo los documentos con un valor decidido por una persona o con confianza de al menos
+   0,9 en un eje que organiza, por quien sea: por eso «Informe de auditoría» (tipo de material por reglas, 1,0) es
+   ejemplo de «Reclamación 12» aunque su dominio también esté pendiente, y solo aporta <code>material_types</code>. Un documento
+   nunca es su propio ejemplo, ni un duplicado suyo, ni uno de <code>example_exclusions</code></li>
+<li><strong>Preselección</strong>: <code>normas</code> tiene 26 valores (más de <code>PRESELECT_MIN_ENTRIES</code>, 25), así que al modelo solo van los 15
+   más parecidos al documento, en el prompt y en el <code>enum</code> del esquema. <code>ni-25</code> y <code>ni-26</code> son los únicos con similitud;
+   los demás empatan a 0 y quedan en el orden del catálogo, así que salen <code>ni-14</code> a <code>ni-24</code>. Los ejes de 25 valores o
+   menos (aquí <code>domains</code> y <code>material_types</code>) van enteros</li>
+<li><strong>El índice</strong>: <code>embedding_index_info</code> dice que hay un índice del modelo <code>doc-organize-embed</code> con 35 vectores (30
+   valores del catálogo y 5 extractos) de dimensión 4. La segunda construcción no pide ningún vector (<code>sent=0</code>,
+   <code>cached=35</code>) y asigna lo mismo. <code>clear_embedding_index</code> lo borra (devuelve cuántos índices); la siguiente
+   construcción con <code>semantic=True</code> volvería a pedirlos</li>
+<li><strong>Estadísticas</strong>: <code>context.ai_stats.semantic_classification</code> cuenta textos embebidos (<code>sent</code>), sacados del índice
+   (<code>cached</code>), documentos con algún eje asignado (<code>assigned</code>) y fallos del modelo de embeddings (<code>failed</code>: un fallo no
+   para la construcción)</li>
+</ol>
+<h2 id="4-ejecucion-y-pruebas">4. Ejecución y Pruebas<a class="headerlink" href="#4-ejecucion-y-pruebas" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>$<span class="w"> </span>python<span class="w"> </span>semantic_example.py
+<span class="o">==</span><span class="w"> </span>Primera<span class="w"> </span>construcción
+alta.txt:<span class="w"> </span><span class="o">{</span><span class="s1">'domains'</span>:<span class="w"> </span><span class="o">[(</span><span class="s1">'gestion-proveedores'</span>,<span class="w"> </span><span class="m">0</span>.75,<span class="w"> </span><span class="s1">'rules'</span><span class="o">)]</span>,<span class="w"> </span><span class="s1">'material_types'</span>:<span class="w"> </span><span class="o">[(</span><span class="s1">'procedimiento'</span>,<span class="w"> </span><span class="m">1</span>.0,<span class="w"> </span><span class="s1">'rules'</span><span class="o">)]</span>,<span class="w"> </span><span class="s1">'normas'</span>:<span class="w"> </span><span class="o">[(</span><span class="s1">'ni-25'</span>,<span class="w"> </span><span class="m">0</span>.93,<span class="w"> </span><span class="s1">'semantic'</span><span class="o">)]}</span>
+evaluacion.txt:<span class="w"> </span><span class="o">{</span><span class="s1">'domains'</span>:<span class="w"> </span><span class="o">[(</span><span class="s1">'gestion-proveedores'</span>,<span class="w"> </span><span class="m">0</span>.89,<span class="w"> </span><span class="s1">'semantic'</span><span class="o">)]</span>,<span class="w"> </span><span class="s1">'material_types'</span>:<span class="w"> </span><span class="o">[(</span><span class="s1">'procedimiento'</span>,<span class="w"> </span><span class="m">1</span>.0,<span class="w"> </span><span class="s1">'rules'</span><span class="o">)]</span>,<span class="w"> </span><span class="s1">'normas'</span>:<span class="w"> </span><span class="o">[(</span><span class="s1">'ni-25'</span>,<span class="w"> </span><span class="m">0</span>.89,<span class="w"> </span><span class="s1">'semantic'</span><span class="o">)]}</span>
+nc-04.txt:<span class="w"> </span><span class="o">{</span><span class="s1">'domains'</span>:<span class="w"> </span><span class="o">[(</span><span class="s1">'mejora-continua'</span>,<span class="w"> </span><span class="m">0</span>.5,<span class="w"> </span><span class="s1">'rules'</span><span class="o">)]</span>,<span class="w"> </span><span class="s1">'material_types'</span>:<span class="w"> </span><span class="o">[(</span><span class="s1">'registro'</span>,<span class="w"> </span><span class="m">1</span>.0,<span class="w"> </span><span class="s1">'rules'</span><span class="o">)]</span>,<span class="w"> </span><span class="s1">'normas'</span>:<span class="w"> </span><span class="o">[(</span><span class="s1">'ni-26'</span>,<span class="w"> </span><span class="m">0</span>.83,<span class="w"> </span><span class="s1">'semantic'</span><span class="o">)]}</span>
+reclamacion.txt:<span class="w"> </span><span class="o">{</span><span class="s1">'domains'</span>:<span class="w"> </span><span class="o">[(</span><span class="s1">'mejora-continua'</span>,<span class="w"> </span><span class="m">0</span>.9,<span class="w"> </span><span class="s1">'semantic'</span><span class="o">)]</span>,<span class="w"> </span><span class="s1">'material_types'</span>:<span class="w"> </span><span class="o">[(</span><span class="s1">'registro'</span>,<span class="w"> </span><span class="m">0</span>.9,<span class="w"> </span><span class="s1">'ai'</span><span class="o">)]</span>,<span class="w"> </span><span class="s1">'normas'</span>:<span class="w"> </span><span class="o">[(</span><span class="s1">'ni-26'</span>,<span class="w"> </span><span class="m">0</span>.9,<span class="w"> </span><span class="s1">'semantic'</span><span class="o">)]}</span>
+auditoria.txt:<span class="w"> </span><span class="o">{</span><span class="s1">'domains'</span>:<span class="w"> </span><span class="o">[(</span><span class="s1">'mejora-continua'</span>,<span class="w"> </span><span class="m">0</span>.9,<span class="w"> </span><span class="s1">'ai'</span><span class="o">)]</span>,<span class="w"> </span><span class="s1">'material_types'</span>:<span class="w"> </span><span class="o">[(</span><span class="s1">'procedimiento'</span>,<span class="w"> </span><span class="m">1</span>.0,<span class="w"> </span><span class="s1">'rules'</span><span class="o">)]</span>,<span class="w"> </span><span class="s1">'normas'</span>:<span class="w"> </span><span class="o">[(</span><span class="s1">'ni-26'</span>,<span class="w"> </span><span class="m">0</span>.9,<span class="w"> </span><span class="s1">'ai'</span><span class="o">)]}</span>
+Semántica:<span class="w"> </span><span class="o">{</span><span class="s1">'sent'</span>:<span class="w"> </span><span class="m">35</span>,<span class="w"> </span><span class="s1">'assigned'</span>:<span class="w"> </span><span class="m">4</span>,<span class="w"> </span><span class="s1">'failed'</span>:<span class="w"> </span><span class="m">0</span>,<span class="w"> </span><span class="s1">'cached'</span>:<span class="w"> </span><span class="m">0</span><span class="o">}</span>
+IA:<span class="w"> </span><span class="nv">enviados</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="nv">asignados</span><span class="o">=</span><span class="m">2</span>
+Textos<span class="w"> </span>embebidos:<span class="w"> </span><span class="m">35</span><span class="p">;</span><span class="w"> </span>p.<span class="w"> </span>ej.<span class="w"> </span><span class="s1">'Dominios: Gestión de Proveedores. Compras y homologación de proveedores. proveedor, homologacion'</span>
+<span class="o">==</span><span class="w"> </span>A<span class="w"> </span>la<span class="w"> </span>IA:<span class="w"> </span>Título:<span class="w"> </span>Reclamación<span class="w"> </span><span class="m">12</span>
+Documentos<span class="w"> </span>parecidos<span class="w"> </span>ya<span class="w"> </span>clasificados<span class="w"> </span><span class="o">(</span>orientativo<span class="o">)</span>:
+-<span class="w"> </span>«Registro<span class="w"> </span>de<span class="w"> </span>no<span class="w"> </span>conformidad<span class="w"> </span><span class="m">04</span>»<span class="w"> </span>→<span class="w"> </span>domains:<span class="w"> </span>mejora-continua<span class="p">;</span><span class="w"> </span>material_types:<span class="w"> </span>registro
+-<span class="w"> </span>«Informe<span class="w"> </span>de<span class="w"> </span>auditoría»<span class="w"> </span>→<span class="w"> </span>material_types:<span class="w"> </span>procedimiento
+-<span class="w"> </span>«Procedimiento<span class="w"> </span>de<span class="w"> </span>homologación<span class="w"> </span>de<span class="w"> </span>proveedores»<span class="w"> </span>→<span class="w"> </span>domains:<span class="w"> </span>gestion-proveedores<span class="p">;</span><span class="w"> </span>material_types:<span class="w"> </span>procedimiento
+Valores<span class="w"> </span>por<span class="w"> </span>eje<span class="w"> </span>en<span class="w"> </span>el<span class="w"> </span>esquema:<span class="w"> </span><span class="o">{</span><span class="s1">'domains'</span>:<span class="w"> </span><span class="m">2</span>,<span class="w"> </span><span class="s1">'material_types'</span>:<span class="w"> </span><span class="m">2</span><span class="o">}</span>
+<span class="o">==</span><span class="w"> </span>A<span class="w"> </span>la<span class="w"> </span>IA:<span class="w"> </span>Título:<span class="w"> </span>Informe<span class="w"> </span>de<span class="w"> </span>auditoría
+Documentos<span class="w"> </span>parecidos<span class="w"> </span>ya<span class="w"> </span>clasificados<span class="w"> </span><span class="o">(</span>orientativo<span class="o">)</span>:
+-<span class="w"> </span>«Reclamación<span class="w"> </span><span class="m">12</span>»<span class="w"> </span>→<span class="w"> </span>domains:<span class="w"> </span>mejora-continua<span class="p">;</span><span class="w"> </span>normas:<span class="w"> </span>ni-26
+-<span class="w"> </span>«Registro<span class="w"> </span>de<span class="w"> </span>no<span class="w"> </span>conformidad<span class="w"> </span><span class="m">04</span>»<span class="w"> </span>→<span class="w"> </span>domains:<span class="w"> </span>mejora-continua<span class="p">;</span><span class="w"> </span>material_types:<span class="w"> </span>registro<span class="p">;</span><span class="w"> </span>normas:<span class="w"> </span>ni-26
+-<span class="w"> </span>«Evaluación<span class="w"> </span>anual<span class="w"> </span>de<span class="w"> </span>suministradores»<span class="w"> </span>→<span class="w"> </span>domains:<span class="w"> </span>gestion-proveedores<span class="p">;</span><span class="w"> </span>material_types:<span class="w"> </span>procedimiento<span class="p">;</span><span class="w"> </span>normas:<span class="w"> </span>ni-25
+Valores<span class="w"> </span>por<span class="w"> </span>eje<span class="w"> </span>en<span class="w"> </span>el<span class="w"> </span>esquema:<span class="w"> </span><span class="o">{</span><span class="s1">'domains'</span>:<span class="w"> </span><span class="m">2</span>,<span class="w"> </span><span class="s1">'material_types'</span>:<span class="w"> </span><span class="m">2</span>,<span class="w"> </span><span class="s1">'normas'</span>:<span class="w"> </span><span class="m">15</span><span class="o">}</span>
+<span class="w">  </span>normas<span class="w"> </span>fuera<span class="w"> </span>de<span class="w"> </span>la<span class="w"> </span>preselección:<span class="w"> </span><span class="o">[</span><span class="s1">'ni-14'</span>,<span class="w"> </span><span class="s1">'ni-15'</span>,<span class="w"> </span><span class="s1">'ni-16'</span>,<span class="w"> </span><span class="s1">'ni-17'</span>,<span class="w"> </span><span class="s1">'ni-18'</span>,<span class="w"> </span><span class="s1">'ni-19'</span>,<span class="w"> </span><span class="s1">'ni-20'</span>,<span class="w"> </span><span class="s1">'ni-21'</span>,<span class="w"> </span><span class="s1">'ni-22'</span>,<span class="w"> </span><span class="s1">'ni-23'</span>,<span class="w"> </span><span class="s1">'ni-24'</span><span class="o">]</span><span class="p">;</span><span class="w"> </span>¿van<span class="w"> </span>ni-25<span class="w"> </span>y<span class="w"> </span>ni-26?<span class="w"> </span>True
+Índice:<span class="w"> </span><span class="o">[(</span><span class="s1">'doc-organize-embed'</span>,<span class="w"> </span><span class="m">35</span>,<span class="w"> </span><span class="m">4</span><span class="o">)]</span>
+<span class="o">==</span><span class="w"> </span>Segunda<span class="w"> </span>construcción<span class="w"> </span><span class="o">(</span>mismo<span class="w"> </span>índice<span class="o">)</span>
+Semántica:<span class="w"> </span><span class="o">{</span><span class="s1">'sent'</span>:<span class="w"> </span><span class="m">0</span>,<span class="w"> </span><span class="s1">'assigned'</span>:<span class="w"> </span><span class="m">4</span>,<span class="w"> </span><span class="s1">'cached'</span>:<span class="w"> </span><span class="m">35</span><span class="o">}</span><span class="p">;</span><span class="w"> </span>textos<span class="w"> </span><span class="nv">embebidos</span><span class="o">=</span><span class="m">0</span>
+Índices<span class="w"> </span>borrados:<span class="w"> </span><span class="m">1</span><span class="p">;</span><span class="w"> </span>quedan<span class="w"> </span><span class="o">[]</span>
+</code></pre></div>
+<p>La salida es estable porque los vectores y las respuestas los da el proxy falso. Validación sintáctica:
+<code>python -m py_compile semantic_example.py</code>.</p>
+<h2 id="5-referencias-relacionadas">5. Referencias Relacionadas<a class="headerlink" href="#5-referencias-relacionadas" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../api/semantic/">Referencia técnica: Clasificación semántica</a></li>
+<li><a href="../../functional/context/">Documentación funcional: Contexto</a></li>
+<li><a href="../context-build/">Ejemplo: Construir el contexto</a> (las mismas piezas, solo con reglas)</li>
+<li><a href="../llm-client/">Ejemplo: Cliente de IA sin red</a> (<code>LlmClient.embed</code> sobre <code>MockTransport</code>)</li>
+<li><a href="../agents/">Ejemplo: Agentes que proponen</a></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT — doc_organize
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.sections","navigation.top","content.code.copy","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copiado al portapapeles","clipboard.copy":"Copiar al portapapeles","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 más en esta página","search.result.more.other":"# más en esta página","search.result.none":"No se encontraron documentos","search.result.one":"1 documento encontrado","search.result.other":"# documentos encontrados","search.result.placeholder":"Teclee para comenzar búsqueda","search.result.term.missing":"Falta","select.version":"Seleccionar versión"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
+      
+    
+  </body>
+</html>

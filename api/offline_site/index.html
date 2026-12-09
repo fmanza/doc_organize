@@ -1,0 +1,4657 @@
+
+
+
+<!doctype html>
+<html lang="es" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Sistema de extracción de contenido de documentos en Markdown y JSON documentación y organización.">
+      
+      
+        <meta name="author" content="Paco Manzano">
+      
+      
+      
+      
+      
+        <link rel="prev" href="../ai_bundle/">
+      
+      
+        <link rel="next" href="../evaluation/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.6">
+    
+    
+      
+        <title>Sitio sin conexión (2.0) - doc_organize</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.66234c7e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Saltar a contenido
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../.." title="doc_organize" class="md-header__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navegación</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            doc_organize
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Sitio sin conexión (2.0)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo oscuro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo oscuro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Cambiar a modo claro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo claro" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Buscar</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Buscar">
+  <button type="button" class="md-search__button">
+    Buscar
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Pestañas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Inicio
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/installation/" class="md-tabs__link">
+          
+  
+  Guías
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../functional/" class="md-tabs__link">
+          
+  
+  Funcionalidad
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  API
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/validators-scan/" class="md-tabs__link">
+          
+  
+  Ejemplos
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="doc_organize" class="md-nav__button md-logo" aria-label="doc_organize" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
+
+    </a>
+    doc_organize
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fmanza/doc_organize" title="Ir al repositorio" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fmanza/doc_organize
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guías
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guías
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Instalación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/quick_start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Inicio rápido
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/metadata-schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Metadatos de fichero
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Resolución de problemas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/downloads/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descarga Offline
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/litellm_proxy_setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Desplegar un LiteLLM Proxy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/duplicados_por_contenido/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Duplicados por contenido (2.2)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/medir_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Medir la clasificación (2.6)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De la web integrada a doc_organize_web
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_2_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  De 1.x a 2.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migracion_3_0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hacia 3.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Funcionalidad
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Funcionalidad
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/revision_clasificacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Revisión y calidad de la clasificación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../functional/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Descripción general
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../publica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API pública y compatibilidad
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validators/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scanner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../converter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../formato_conversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formato del .json de conversión (2.17)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dedup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cache/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../projects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm_client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente único de IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../grounding/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Respuestas fundamentadas (2.16)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai_usage_monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monitorización de uso IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico del entorno
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../context/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organización documental (dominios y contextos)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Clasificación semántica (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ai_bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión (2.0)
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-arquitectura-y-diseno" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Arquitectura y Diseño
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Arquitectura y Diseño">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#que-cambia-con-offlinetrue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Qué cambia con <code>offline=True</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-api-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. API Reference
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. API Reference">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#autodoc" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Autodoc
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.security.untrusted_markdown" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        untrusted_markdown
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.security.untrusted_markdown.NeutralizeResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        NeutralizeResult
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="NeutralizeResult">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#doc_organize.security.untrusted_markdown.NeutralizeResult.changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.security.untrusted_markdown.neutralize_untrusted_markdown" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        neutralize_untrusted_markdown
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.context.offline_site" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        offline_site
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.context.offline_site.OfflineSiteReport" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        OfflineSiteReport
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="OfflineSiteReport">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#doc_organize.context.offline_site.OfflineSiteReport.ok" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ok
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#doc_organize.context.offline_site.OfflineSiteReport.problems" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        problems
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.context.offline_site.OfflineIssue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        OfflineIssue
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.context.offline_site.SiteZipResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SiteZipResult
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.context.offline_site.check_site_offline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        check_site_offline
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.context.offline_site.write_site_zip" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        write_site_zip
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="write_site_zip">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#contratos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Contratos
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-componentes-y-clases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Componentes y Clases
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Componentes y Clases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#construir-aparte-work_dir" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Construir aparte (<code>work_dir</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#contenido-no-confiable-d6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Contenido no confiable (D6)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#comprobar-el-sitio-antes-de-entregarlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Comprobar el sitio antes de entregarlo
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#empaquetar-el-sitio-para-entregarlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Empaquetar el sitio para entregarlo
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-dependencias-y-requisitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Dependencias y Requisitos
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-ejemplos-relacionados" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Ejemplos Relacionados
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../evaluation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación contra una referencia (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones de personas (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones de un documento (2.0)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ejemplos
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Ejemplos
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/validators-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Validadores
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/scanner-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scanner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/converter-convert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Converter
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/dedup-resolve/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Deduplicación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/cache-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cache
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/projects-registry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projects
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/scan-command/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Escaneo (ScanCommand)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/context-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contexto
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/export-project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exportación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/ai-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Paquete para IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/llm-client/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cliente de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/diagnostics-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Diagnóstico
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/decisions-review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Decisiones y revisión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/evaluation-gold/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evaluación
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/versions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versiones
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/semantic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Semántica
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agentes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/offline-site/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sitio sin conexión
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/ai-usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Gasto de IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-arquitectura-y-diseno" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Arquitectura y Diseño
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Arquitectura y Diseño">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#que-cambia-con-offlinetrue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Qué cambia con <code>offline=True</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-api-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. API Reference
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. API Reference">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#autodoc" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Autodoc
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.security.untrusted_markdown" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        untrusted_markdown
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.security.untrusted_markdown.NeutralizeResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        NeutralizeResult
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="NeutralizeResult">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#doc_organize.security.untrusted_markdown.NeutralizeResult.changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        changed
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.security.untrusted_markdown.neutralize_untrusted_markdown" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        neutralize_untrusted_markdown
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.context.offline_site" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        offline_site
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.context.offline_site.OfflineSiteReport" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        OfflineSiteReport
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="OfflineSiteReport">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#doc_organize.context.offline_site.OfflineSiteReport.ok" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        ok
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#doc_organize.context.offline_site.OfflineSiteReport.problems" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        problems
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.context.offline_site.OfflineIssue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        OfflineIssue
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.context.offline_site.SiteZipResult" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SiteZipResult
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.context.offline_site.check_site_offline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        check_site_offline
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#doc_organize.context.offline_site.write_site_zip" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        write_site_zip
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="write_site_zip">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#contratos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Contratos
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-componentes-y-clases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Componentes y Clases
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Componentes y Clases">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#construir-aparte-work_dir" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Construir aparte (<code>work_dir</code>)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#contenido-no-confiable-d6" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Contenido no confiable (D6)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#comprobar-el-sitio-antes-de-entregarlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Comprobar el sitio antes de entregarlo
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#empaquetar-el-sitio-para-entregarlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Empaquetar el sitio para entregarlo
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-dependencias-y-requisitos" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Dependencias y Requisitos
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-ejemplos-relacionados" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Ejemplos Relacionados
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="sitio-sin-conexion-20">Sitio sin conexión (2.0)<a class="headerlink" href="#sitio-sin-conexion-20" title="Permanent link">&para;</a></h1>
+<p>El sitio del contexto normalmente se ve dentro de la web, que lo sirve aislado (CSP <code>sandbox</code>). Para entregarlo a quien
+no tiene cuenta (un auditor, un cliente), <code>SiteGenerator.generate(offline=True)</code> construye un sitio que se abre desde
+el disco (doble clic en <code>index.html</code>) y no pide nada a terceros.</p>
+<h2 id="1-arquitectura-y-diseno">1. Arquitectura y Diseño<a class="headerlink" href="#1-arquitectura-y-diseno" title="Permanent link">&para;</a></h2>
+<pre class="mermaid"><code>flowchart TD
+    Gen["SiteGenerator.generate(offline=True)"] --&gt; Copy{"work_dir?"}
+    Copy --&gt;|sí| WorkCopy["Copia de la carpeta reorganizada en work_dir"]
+    Copy --&gt;|no| InPlace["Carpeta reorganizada del proyecto"]
+    WorkCopy --&gt; Neutralize["Redacción de credenciales y neutralize_untrusted_markdown"]
+    InPlace --&gt; Neutralize
+    Neutralize --&gt; Build["zensical build: plugin offline + Mermaid e iframe-worker empaquetados"]
+    Build --&gt; Site["site/"]
+    Site --&gt; Check["check_site_offline → OfflineSiteReport"]
+    Check --&gt;|ok| Zip["write_site_zip → SiteZipResult"]</code></pre>
+<h3 id="que-cambia-con-offlinetrue">Qué cambia con <code>offline=True</code><a class="headerlink" href="#que-cambia-con-offlinetrue" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Plugin <code>offline</code> de Zensical</strong>: enlaces a ficheros (<code>.../pagina.html</code>, no a carpetas) e índice de búsqueda en
+  JavaScript (<code>search.js</code>), que es lo que funciona desde <code>file://</code>.</li>
+<li><strong>Nada de terceros</strong>: Mermaid (<code>mermaid@12.2.0</code>) y el shim <code>iframe-worker</code> (<code>1.0.4</code>) van empaquetados en la librería
+  (licencia MIT; versión e integridad en <code>src/doc_organize/context/site_assets/README.md</code>) y se copian al sitio. Sin
+  ellos, el tema los descargaría de unpkg.com.</li>
+<li><strong>Contenido de terceros neutralizado, siempre</strong> (D6): ver <a href="#contenido-no-confiable-d6">Contenido no confiable (D6)</a>.</li>
+<li><strong>Sin originales ni conversión</strong>: junto a cada página, <code>Reorganizer</code> deja el original y el <code>.json</code> de la
+  conversión, que no se pueden redactar (el <code>.json</code> lleva el texto completo). Con <code>offline=True</code> el sitio no los
+  publica (<code>exclude_docs</code> de Zensical): solo van las páginas, sus imágenes, <code>llms.txt</code> y los recursos empaquetados.
+  <code>include_originals=True</code> los vuelve a incluir; <code>include_originals=False</code> los quita también del sitio normal.</li>
+</ul>
+<p>Igual que la redacción de credenciales, solo cambia la copia de la carpeta reorganizada; la conversión
+(<code>Conversión/</code>) y los originales no se tocan. Un <code>generate()</code> normal después quita los recursos empaquetados y la
+configuración sin conexión, pero las páginas ya neutralizadas siguen así hasta que se reorganice de nuevo.</p>
+<h2 id="2-api-reference">2. API Reference<a class="headerlink" href="#2-api-reference" title="Permanent link">&para;</a></h2>
+<h3 id="autodoc">Autodoc<a class="headerlink" href="#autodoc" title="Permanent link">&para;</a></h3>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="doc_organize.security.untrusted_markdown"></a>
+    <div class="doc doc-contents first">
+
+        <p>Markdown de terceros sin nada activo (2.0.0, F3, D6 a): <code>neutralize_untrusted_markdown</code>.</p>
+<p>El sitio sin conexión se abre desde el disco (<code>file://</code>) o con <code>start_server.py</code>, sin la CSP <code>sandbox</code> con la que la web
+sirve el sitio. Zensical (Python-Markdown) deja pasar tal cual el HTML incrustado en los <code>.md</code>, y los <code>.md</code> salen de
+documentos de terceros: un <code>&lt;script&gt;</code> podría leer el índice de búsqueda (todo el corpus) y enviarlo fuera. Por eso, antes
+de construir el sitio sin conexión, se neutraliza la <strong>copia</strong> de las páginas:</p>
+<ul>
+<li>El HTML fuera del código (bloques <code>```</code>/<code>~~~</code> y <code>código en línea</code>) se escapa (<code>&lt;script&gt;</code> → <code>&amp;lt;script&amp;gt;</code>):
+  se ve como texto. Los comentarios <code>&lt;!-- … --&gt;</code> completos se conservan (docling emite <code>&lt;!-- image --&gt;</code>; no ejecutan).</li>
+<li>Los enlaces e imágenes con esquema <code>javascript:</code>, <code>vbscript:</code> o <code>data:</code> (salvo <code>data:image/</code> en imágenes) quedan
+  como su texto. Se comprueba el esquema tras decodificar entidades y quitar espacios y controles
+  (<code>java&amp;#9;script:</code>), como hace el navegador.</li>
+<li>Las imágenes remotas (<code>http(s)://</code>, <code>//</code>) pasan a ser un enlace («Imagen externa: …»): abrir la página no avisa a un
+  tercero (píxel de seguimiento). Las imágenes por referencia (<code>![alt][ref]</code>) pasan a enlace por la misma razón.</li>
+<li>Las listas de atributos (<code>{: onclick=… }</code>, extensión <code>attr_list</code>, activa en Zensical) con manejadores <code>on*</code>, <code>href</code>,
+  <code>src</code>, <code>style</code> o similares se escapan.</li>
+</ul>
+<p>Es idempotente: neutralizar dos veces da lo mismo que una.</p>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <blockquote>
+<blockquote>
+<blockquote>
+<p>result = neutralize_untrusted_markdown('Hola <script>alert(1)</script> <!-- image --> <a href="javascript:alert(1)">x</a>')
+print(result.text)
+Hola &lt;script&gt;alert(1)&lt;/script&gt; <!-- image --> x
+result.counts == {"html": 2, "unsafe_links": 1}
+True</p>
+</blockquote>
+</blockquote>
+</blockquote>
+</details>
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="doc_organize.security.untrusted_markdown.NeutralizeResult" class="doc doc-heading">
+            <code>NeutralizeResult</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#doc_organize.security.untrusted_markdown.NeutralizeResult" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Resultado de <code>neutralize_untrusted_markdown</code>.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.security.untrusted_markdown.NeutralizeResult.text">text</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>El Markdown sin nada activo.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.security.untrusted_markdown.NeutralizeResult.counts">counts</span></code></td>
+            <td>
+                  <code><span title="dict">dict</span>[<span title="str">str</span>, <span title="int">int</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Qué se neutralizó: <code>html</code> (etiquetas escapadas), <code>unsafe_links</code> (enlaces e imágenes con
+esquema peligroso), <code>remote_images</code> (imágenes remotas o por referencia pasadas a enlace) y <code>attributes</code>
+(listas de atributos con manejadores o URL).</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/doc_organize/security/untrusted_markdown.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">NeutralizeResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Resultado de `neutralize_untrusted_markdown`.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        text (str): El Markdown sin nada activo.</span>
+<span class="sd">        counts (dict[str, int]): Qué se neutralizó: `html` (etiquetas escapadas), `unsafe_links` (enlaces e imágenes con</span>
+<span class="sd">            esquema peligroso), `remote_images` (imágenes remotas o por referencia pasadas a enlace) y `attributes`</span>
+<span class="sd">            (listas de atributos con manejadores o URL).</span>
+<span class="sd">    """</span>
+
+    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">changed</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Si se neutralizó algo."""</span>
+        <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">counts</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="doc_organize.security.untrusted_markdown.NeutralizeResult.changed" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">changed</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#doc_organize.security.untrusted_markdown.NeutralizeResult.changed" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Si se neutralizó algo.</p>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="doc_organize.security.untrusted_markdown.neutralize_untrusted_markdown" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">neutralize_untrusted_markdown</span><span class="p">(</span><span class="n">text</span><span class="p">)</span></code>
+
+<a href="#doc_organize.security.untrusted_markdown.neutralize_untrusted_markdown" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p><code>text</code> (Markdown de un documento de terceros) sin HTML activo, enlaces peligrosos ni imágenes remotas.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>text</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Markdown (p. ej. el <code>.md</code> que convirtió docling).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/doc_organize/security/untrusted_markdown.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">77</span>
+<span class="normal">78</span>
+<span class="normal">79</span>
+<span class="normal">80</span>
+<span class="normal">81</span>
+<span class="normal">82</span>
+<span class="normal">83</span>
+<span class="normal">84</span>
+<span class="normal">85</span>
+<span class="normal">86</span>
+<span class="normal">87</span>
+<span class="normal">88</span>
+<span class="normal">89</span>
+<span class="normal">90</span>
+<span class="normal">91</span>
+<span class="normal">92</span>
+<span class="normal">93</span>
+<span class="normal">94</span>
+<span class="normal">95</span>
+<span class="normal">96</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">neutralize_untrusted_markdown</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NeutralizeResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""`text` (Markdown de un documento de terceros) sin HTML activo, enlaces peligrosos ni imágenes remotas.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        text: Markdown (p. ej. el `.md` que convirtió docling).</span>
+<span class="sd">    """</span>
+    <span class="n">counts</span><span class="p">:</span> <span class="n">Counter</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">()</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">fence</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">):</span>
+        <span class="n">opening</span> <span class="o">=</span> <span class="n">_FENCE</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">fence</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">opening</span> <span class="ow">and</span> <span class="n">opening</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">fence</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">opening</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">fence</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="n">fence</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+                <span class="n">fence</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="n">opening</span><span class="p">:</span>
+            <span class="n">fence</span> <span class="o">=</span> <span class="n">opening</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+            <span class="k">continue</span>
+        <span class="n">lines</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">=</span> <span class="n">_line</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">counts</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">NeutralizeResult</span><span class="p">(</span><span class="n">text</span><span class="o">=</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">),</span> <span class="n">counts</span><span class="o">=</span><span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">items</span><span class="p">())</span> <span class="k">if</span> <span class="n">value</span><span class="p">})</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="doc_organize.context.offline_site"></a>
+    <div class="doc doc-contents first">
+
+        <p>Sitio del contexto sin conexión (2.0.0, F3): comprobación y ZIP reproducible para entregarlo.</p>
+<p><code>SiteGenerator.generate(offline=True)</code> construye un sitio pensado para abrirse desde el disco (<code>file://</code>) o con
+<code>start_server.py</code>, fuera de la web y de su CSP <code>sandbox</code>. <code>check_site_offline</code> comprueba un <code>site/</code> ya construido:</p>
+<ul>
+<li><strong>sin recursos de terceros</strong> en las páginas: ningún <code>&lt;script src&gt;</code>, hoja de estilos, imagen, <code>iframe</code> u objeto que
+  apunte a <code>http(s)://</code> o <code>//</code> (los enlaces <code>&lt;a href&gt;</code> externos sí valen: no se cargan solos). El JavaScript del tema de
+  Zensical lleva URLs de unpkg y jsDelivr que solo usa <strong>bajo demanda</strong> para funciones que el sitio no activa (Pyodide,
+  ACE, lightbox, el polyfill de <code>ResizeObserver</code> para navegadores antiguos, y Mermaid si no está ya cargado: va
+  empaquetado). Se listan en <code>script_references</code>, informativas: sin CSP (D6 b no se incluye) no se pueden bloquear;</li>
+<li><strong>enlaces internos a ficheros</strong>: desde <code>file://</code> un enlace a una carpeta no abre su <code>index.html</code> (caso real de doc_ia
+  con el logo); y que existan;</li>
+<li><strong>índice de búsqueda en JavaScript</strong> (<code>search.js</code>), que es lo que funciona desde <code>file://</code>;</li>
+<li><strong>nada activo de los documentos</strong> (D6): enlaces <code>javascript:</code> y atributos <code>on*</code> en el HTML.</li>
+</ul>
+<p><code>write_site_zip</code> empaqueta un <code>site/</code> que pasa la comprobación en un ZIP <strong>reproducible</strong> (mismo <code>site/</code> → mismo
+SHA-256), con <code>start_server.py</code> y <code>VER_SITIO.md</code>.</p>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">SiteGenerator</span><span class="p">()</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">context</span><span class="p">,</span> <span class="n">offline</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">check_site_offline</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">site_dir</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">report</span><span class="o">.</span><span class="n">ok</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">problems</span><span class="p">())</span>
+<span class="n">zipped</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">to_thread</span><span class="p">(</span><span class="n">write_site_zip</span><span class="p">,</span> <span class="s2">"sitio.zip"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">site_dir</span><span class="p">,</span> <span class="n">project_name</span><span class="o">=</span><span class="n">project</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">zipped</span><span class="o">.</span><span class="n">sha256</span><span class="p">)</span>
+</code></pre></div>
+</details>
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="doc_organize.context.offline_site.OfflineSiteReport" class="doc doc-heading">
+            <code>OfflineSiteReport</code>
+
+
+<a href="#doc_organize.context.offline_site.OfflineSiteReport" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="pydantic.BaseModel">BaseModel</span></code></p>
+
+
+
+        <p>Resultado de <code>check_site_offline</code>.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.context.offline_site.OfflineSiteReport.pages">pages</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Páginas HTML revisadas.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.context.offline_site.OfflineSiteReport.remote_resources">remote_resources</span></code></td>
+            <td>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-internal" title="OfflineIssue (doc_organize.context.offline_site.OfflineIssue)" href="./#doc_organize.context.offline_site.OfflineIssue">OfflineIssue</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Recursos que se cargarían de terceros.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.context.offline_site.OfflineSiteReport.folder_links">folder_links</span></code></td>
+            <td>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-internal" title="OfflineIssue (doc_organize.context.offline_site.OfflineIssue)" href="./#doc_organize.context.offline_site.OfflineIssue">OfflineIssue</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Enlaces internos a carpetas (no abren desde <code>file://</code>).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.context.offline_site.OfflineSiteReport.broken_links">broken_links</span></code></td>
+            <td>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-internal" title="OfflineIssue (doc_organize.context.offline_site.OfflineIssue)" href="./#doc_organize.context.offline_site.OfflineIssue">OfflineIssue</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Enlaces internos a ficheros que no existen.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.context.offline_site.OfflineSiteReport.active_content">active_content</span></code></td>
+            <td>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-internal" title="OfflineIssue (doc_organize.context.offline_site.OfflineIssue)" href="./#doc_organize.context.offline_site.OfflineIssue">OfflineIssue</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Enlaces <code>javascript:</code> o atributos <code>on*</code> (contenido activo).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.context.offline_site.OfflineSiteReport.search_index_js">search_index_js</span></code></td>
+            <td>
+                  <code><span title="bool">bool</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Si está el índice de búsqueda en JavaScript.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.context.offline_site.OfflineSiteReport.script_references">script_references</span></code></td>
+            <td>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-internal" title="OfflineIssue (doc_organize.context.offline_site.OfflineIssue)" href="./#doc_organize.context.offline_site.OfflineIssue">OfflineIssue</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>URLs de terceros dentro del JavaScript (las del tema, bajo demanda);
+informativas, no impiden entregar el sitio.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/doc_organize/context/offline_site.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
+<span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span>
+<span class="normal">122</span>
+<span class="normal">123</span>
+<span class="normal">124</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">OfflineSiteReport</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Resultado de `check_site_offline`.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        pages (int): Páginas HTML revisadas.</span>
+<span class="sd">        remote_resources (list[OfflineIssue]): Recursos que se cargarían de terceros.</span>
+<span class="sd">        folder_links (list[OfflineIssue]): Enlaces internos a carpetas (no abren desde `file://`).</span>
+<span class="sd">        broken_links (list[OfflineIssue]): Enlaces internos a ficheros que no existen.</span>
+<span class="sd">        active_content (list[OfflineIssue]): Enlaces `javascript:` o atributos `on*` (contenido activo).</span>
+<span class="sd">        search_index_js (bool): Si está el índice de búsqueda en JavaScript.</span>
+<span class="sd">        script_references (list[OfflineIssue]): URLs de terceros dentro del JavaScript (las del tema, bajo demanda);</span>
+<span class="sd">            informativas, no impiden entregar el sitio.</span>
+<span class="sd">    """</span>
+
+    <span class="n">pages</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">remote_resources</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">OfflineIssue</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">folder_links</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">OfflineIssue</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">broken_links</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">OfflineIssue</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">active_content</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">OfflineIssue</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">search_index_js</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">script_references</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">OfflineIssue</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">ok</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Si el sitio se puede entregar para verse sin conexión."""</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pages</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">search_index_js</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">remote_resources</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">folder_links</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">broken_links</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">active_content</span><span class="p">)</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">problems</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Los problemas, en texto (como mucho 50 de cada tipo).</span>
+
+<span class="sd">        Example:</span>
+<span class="sd">            &gt;&gt;&gt; OfflineSiteReport(pages=1, search_index_js=True).problems()</span>
+<span class="sd">            []</span>
+<span class="sd">        """</span>
+        <span class="n">lines</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">pages</span> <span class="k">else</span> <span class="p">[</span><span class="s2">"El sitio no tiene páginas"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">pages</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">search_index_js</span><span class="p">:</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Falta el índice de búsqueda en JavaScript (search.js): ¿se construyó con offline=True?"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">issues</span> <span class="ow">in</span> <span class="p">(</span>
+            <span class="p">(</span><span class="s2">"Recurso de terceros"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">remote_resources</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"Enlace a una carpeta"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">folder_links</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"Enlace roto"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">broken_links</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"Contenido activo"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">active_content</span><span class="p">),</span>
+        <span class="p">):</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> en </span><span class="si">{</span><span class="n">issue</span><span class="o">.</span><span class="n">file</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">issue</span><span class="o">.</span><span class="n">detail</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">issue</span> <span class="ow">in</span> <span class="n">issues</span><span class="p">[:</span><span class="n">_MAX_LISTED</span><span class="p">])</span>
+        <span class="k">return</span> <span class="n">lines</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="doc_organize.context.offline_site.OfflineSiteReport.ok" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">ok</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#doc_organize.context.offline_site.OfflineSiteReport.ok" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Si el sitio se puede entregar para verse sin conexión.</p>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="doc_organize.context.offline_site.OfflineSiteReport.problems" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">problems</span><span class="p">()</span></code>
+
+<a href="#doc_organize.context.offline_site.OfflineSiteReport.problems" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Los problemas, en texto (como mucho 50 de cada tipo).</p>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <blockquote>
+<blockquote>
+<blockquote>
+<p>OfflineSiteReport(pages=1, search_index_js=True).problems()
+[]</p>
+</blockquote>
+</blockquote>
+</blockquote>
+</details>
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/doc_organize/context/offline_site.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span>
+<span class="normal">122</span>
+<span class="normal">123</span>
+<span class="normal">124</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">problems</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Los problemas, en texto (como mucho 50 de cada tipo).</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        &gt;&gt;&gt; OfflineSiteReport(pages=1, search_index_js=True).problems()</span>
+<span class="sd">        []</span>
+<span class="sd">    """</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">pages</span> <span class="k">else</span> <span class="p">[</span><span class="s2">"El sitio no tiene páginas"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">pages</span> <span class="ow">and</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">search_index_js</span><span class="p">:</span>
+        <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Falta el índice de búsqueda en JavaScript (search.js): ¿se construyó con offline=True?"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">issues</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="p">(</span><span class="s2">"Recurso de terceros"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">remote_resources</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Enlace a una carpeta"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">folder_links</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Enlace roto"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">broken_links</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Contenido activo"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">active_content</span><span class="p">),</span>
+    <span class="p">):</span>
+        <span class="n">lines</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> en </span><span class="si">{</span><span class="n">issue</span><span class="o">.</span><span class="n">file</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">issue</span><span class="o">.</span><span class="n">detail</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">issue</span> <span class="ow">in</span> <span class="n">issues</span><span class="p">[:</span><span class="n">_MAX_LISTED</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">lines</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="doc_organize.context.offline_site.OfflineIssue" class="doc doc-heading">
+            <code>OfflineIssue</code>
+
+
+<a href="#doc_organize.context.offline_site.OfflineIssue" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="pydantic.BaseModel">BaseModel</span></code></p>
+
+
+
+        <p>Un problema de un fichero del sitio.</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/doc_organize/context/offline_site.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span>
+<span class="normal">75</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">OfflineIssue</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Un problema de un fichero del sitio."""</span>
+
+    <span class="n">file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Fichero, relativo al sitio"</span><span class="p">)</span>
+    <span class="n">detail</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="o">...</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Qué: la URL, el enlace o el atributo"</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="doc_organize.context.offline_site.SiteZipResult" class="doc doc-heading">
+            <code>SiteZipResult</code>
+
+
+<a href="#doc_organize.context.offline_site.SiteZipResult" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="pydantic.BaseModel">BaseModel</span></code></p>
+
+
+
+        <p>Resultado de <code>write_site_zip</code>.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.context.offline_site.SiteZipResult.file_count">file_count</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Ficheros del ZIP (el sitio, <code>start_server.py</code> y <code>VER_SITIO.md</code>).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.context.offline_site.SiteZipResult.total_size_bytes">total_size_bytes</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Bytes sin comprimir.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.context.offline_site.SiteZipResult.zip_size_bytes">zip_size_bytes</span></code></td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Bytes del ZIP.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="doc_organize.context.offline_site.SiteZipResult.sha256">sha256</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>SHA-256 del ZIP: el mismo <code>site/</code> da el mismo valor.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>src/doc_organize/context/offline_site.py</code></summary>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">219</span>
+<span class="normal">220</span>
+<span class="normal">221</span>
+<span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span>
+<span class="normal">232</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">SiteZipResult</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Resultado de `write_site_zip`.</span>
+
+<span class="sd">    Attributes:</span>
+<span class="sd">        file_count (int): Ficheros del ZIP (el sitio, `start_server.py` y `VER_SITIO.md`).</span>
+<span class="sd">        total_size_bytes (int): Bytes sin comprimir.</span>
+<span class="sd">        zip_size_bytes (int): Bytes del ZIP.</span>
+<span class="sd">        sha256 (str): SHA-256 del ZIP: el mismo `site/` da el mismo valor.</span>
+<span class="sd">    """</span>
+
+    <span class="n">file_count</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">total_size_bytes</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">zip_size_bytes</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">sha256</span><span class="p">:</span> <span class="nb">str</span>
+</code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="doc_organize.context.offline_site.check_site_offline" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">check_site_offline</span><span class="p">(</span><span class="n">site_dir</span><span class="p">)</span></code>
+
+<a href="#doc_organize.context.offline_site.check_site_offline" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Comprueba que el sitio de <code>site_dir</code> se puede ver sin conexión y sin nada de terceros (ver el módulo).</p>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="FileNotFoundError">FileNotFoundError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>site_dir</code> no existe o no es una carpeta.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/doc_organize/context/offline_site.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">127</span>
+<span class="normal">128</span>
+<span class="normal">129</span>
+<span class="normal">130</span>
+<span class="normal">131</span>
+<span class="normal">132</span>
+<span class="normal">133</span>
+<span class="normal">134</span>
+<span class="normal">135</span>
+<span class="normal">136</span>
+<span class="normal">137</span>
+<span class="normal">138</span>
+<span class="normal">139</span>
+<span class="normal">140</span>
+<span class="normal">141</span>
+<span class="normal">142</span>
+<span class="normal">143</span>
+<span class="normal">144</span>
+<span class="normal">145</span>
+<span class="normal">146</span>
+<span class="normal">147</span>
+<span class="normal">148</span>
+<span class="normal">149</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">check_site_offline</span><span class="p">(</span><span class="n">site_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OfflineSiteReport</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Comprueba que el sitio de `site_dir` se puede ver sin conexión y sin nada de terceros (ver el módulo).</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        FileNotFoundError: `site_dir` no existe o no es una carpeta.</span>
+<span class="sd">    """</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">site_dir</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">root</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No existe el sitio: </span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">report</span> <span class="o">=</span> <span class="n">OfflineSiteReport</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"*"</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">or</span> <span class="n">path</span><span class="o">.</span><span class="n">is_symlink</span><span class="p">():</span>
+            <span class="k">continue</span>
+        <span class="n">relative</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">as_posix</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span> <span class="o">==</span> <span class="s2">".html"</span><span class="p">:</span>
+            <span class="n">report</span><span class="o">.</span><span class="n">pages</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">_check_page</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">relative</span><span class="p">,</span> <span class="n">report</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span> <span class="o">==</span> <span class="s2">".js"</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"search.js"</span> <span class="ow">or</span> <span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"search"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".js"</span><span class="p">)):</span>
+                <span class="n">report</span><span class="o">.</span><span class="n">search_index_js</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">)</span>
+            <span class="n">report</span><span class="o">.</span><span class="n">script_references</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">OfflineIssue</span><span class="p">(</span><span class="n">file</span><span class="o">=</span><span class="n">relative</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="n">url</span><span class="p">)</span> <span class="k">for</span> <span class="n">url</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">_THIRD_PARTY_JS</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="n">text</span><span class="p">))))</span>
+    <span class="k">return</span> <span class="n">report</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="doc_organize.context.offline_site.write_site_zip" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">write_site_zip</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span> <span class="n">site_dir</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">project_name</span><span class="o">=</span><span class="s1">''</span><span class="p">,</span> <span class="n">on_progress</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">cancel_token</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#doc_organize.context.offline_site.write_site_zip" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Empaqueta el sitio sin conexión de <code>site_dir</code> en un ZIP reproducible y en <em>streaming</em>.</p>
+<p>El ZIP lleva el sitio en <code>sitio/</code>, <code>start_server.py</code> (servidor local solo en <code>127.0.0.1</code>, puerto libre) y
+<code>VER_SITIO.md</code> (cómo abrirlo en Windows, macOS y Linux, y el aviso de contenido de terceros). Es <strong>reproducible</strong>:
+orden alfabético, fecha y permisos fijos y la misma compresión, así que el mismo <code>site/</code> da el mismo SHA-256 (también
+si se escribe en un fichero abierto en lugar de una ruta).</p>
+<p>Síncrona (<code>zipfile</code> no es async): un consumidor async la llama con <code>asyncio.to_thread</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>destination</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | <span title="pathlib.Path">Path</span> | <span title="typing.BinaryIO">BinaryIO</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Ruta del ZIP (se crea o sobrescribe) o fichero binario abierto para escritura (no se cierra).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>site_dir</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span> | <span title="pathlib.Path">Path</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>El <code>site/</code> construido con <code>SiteGenerator.generate(offline=True)</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>project_name</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Nombre del proyecto para <code>VER_SITIO.md</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;&#39;</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>on_progress</code>
+            </td>
+            <td>
+                  <code><span title="doc_organize.core.progress.ProgressCallback">ProgressCallback</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Recibe <code>ProgressEvent(operation="export")</code> como <code>write_project_zip</code>.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cancel_token</code>
+            </td>
+            <td>
+                  <code><span title="doc_organize.core.progress.CancelToken">CancelToken</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Si se cancela, para entre dos bloques de 1 MiB.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="OfflineSiteError (doc_organize.core.exceptions.OfflineSiteError)" href="../#doc_organize.core.exceptions.OfflineSiteError">OfflineSiteError</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>El sitio no pasa <code>check_site_offline</code> (<code>problems</code> dice por qué): no se escribe nada.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="InvalidPathError (doc_organize.core.exceptions.InvalidPathError)" href="../#doc_organize.core.exceptions.InvalidPathError">InvalidPathError</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>destination</code> está dentro de <code>site_dir</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="OperationCancelledError (doc_organize.core.exceptions.OperationCancelledError)" href="../#doc_organize.core.exceptions.OperationCancelledError">OperationCancelledError</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Se canceló; si <code>destination</code> es una ruta, el fichero parcial se borra.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="FileNotFoundError">FileNotFoundError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>site_dir</code> no existe.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/doc_organize/context/offline_site.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span>
+<span class="normal">238</span>
+<span class="normal">239</span>
+<span class="normal">240</span>
+<span class="normal">241</span>
+<span class="normal">242</span>
+<span class="normal">243</span>
+<span class="normal">244</span>
+<span class="normal">245</span>
+<span class="normal">246</span>
+<span class="normal">247</span>
+<span class="normal">248</span>
+<span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span>
+<span class="normal">258</span>
+<span class="normal">259</span>
+<span class="normal">260</span>
+<span class="normal">261</span>
+<span class="normal">262</span>
+<span class="normal">263</span>
+<span class="normal">264</span>
+<span class="normal">265</span>
+<span class="normal">266</span>
+<span class="normal">267</span>
+<span class="normal">268</span>
+<span class="normal">269</span>
+<span class="normal">270</span>
+<span class="normal">271</span>
+<span class="normal">272</span>
+<span class="normal">273</span>
+<span class="normal">274</span>
+<span class="normal">275</span>
+<span class="normal">276</span>
+<span class="normal">277</span>
+<span class="normal">278</span>
+<span class="normal">279</span>
+<span class="normal">280</span>
+<span class="normal">281</span>
+<span class="normal">282</span>
+<span class="normal">283</span>
+<span class="normal">284</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">write_site_zip</span><span class="p">(</span>
+    <span class="n">destination</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="n">BinaryIO</span><span class="p">,</span>
+    <span class="n">site_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="o">*</span><span class="p">,</span>
+    <span class="n">project_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+    <span class="n">on_progress</span><span class="p">:</span> <span class="n">ProgressCallback</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">cancel_token</span><span class="p">:</span> <span class="n">CancelToken</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SiteZipResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Empaqueta el sitio sin conexión de `site_dir` en un ZIP reproducible y en *streaming*.</span>
+
+<span class="sd">    El ZIP lleva el sitio en `sitio/`, `start_server.py` (servidor local solo en `127.0.0.1`, puerto libre) y</span>
+<span class="sd">    `VER_SITIO.md` (cómo abrirlo en Windows, macOS y Linux, y el aviso de contenido de terceros). Es **reproducible**:</span>
+<span class="sd">    orden alfabético, fecha y permisos fijos y la misma compresión, así que el mismo `site/` da el mismo SHA-256 (también</span>
+<span class="sd">    si se escribe en un fichero abierto en lugar de una ruta).</span>
+
+<span class="sd">    Síncrona (`zipfile` no es async): un consumidor async la llama con `asyncio.to_thread`.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        destination: Ruta del ZIP (se crea o sobrescribe) o fichero binario abierto para escritura (no se cierra).</span>
+<span class="sd">        site_dir: El `site/` construido con `SiteGenerator.generate(offline=True)`.</span>
+<span class="sd">        project_name: Nombre del proyecto para `VER_SITIO.md`.</span>
+<span class="sd">        on_progress: Recibe `ProgressEvent(operation="export")` como `write_project_zip`.</span>
+<span class="sd">        cancel_token: Si se cancela, para entre dos bloques de 1 MiB.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        OfflineSiteError: El sitio no pasa `check_site_offline` (`problems` dice por qué): no se escribe nada.</span>
+<span class="sd">        InvalidPathError: `destination` está dentro de `site_dir`.</span>
+<span class="sd">        OperationCancelledError: Se canceló; si `destination` es una ruta, el fichero parcial se borra.</span>
+<span class="sd">        FileNotFoundError: `site_dir` no existe.</span>
+<span class="sd">    """</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">site_dir</span><span class="p">)</span>
+    <span class="n">report</span> <span class="o">=</span> <span class="n">check_site_offline</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">report</span><span class="o">.</span><span class="n">ok</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">OfflineSiteError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"El sitio de '</span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2">' no se puede entregar sin conexión"</span><span class="p">,</span> <span class="n">problems</span><span class="o">=</span><span class="n">report</span><span class="o">.</span><span class="n">problems</span><span class="p">())</span>
+    <span class="n">members</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+        <span class="p">((</span><span class="n">path</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">SITE_ZIP_FOLDER</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">path</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="o">.</span><span class="n">as_posix</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">rglob</span><span class="p">(</span><span class="s2">"*"</span><span class="p">)</span> <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">is_symlink</span><span class="p">()),</span>
+        <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">member</span><span class="p">:</span> <span class="n">member</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+    <span class="p">)</span>
+    <span class="n">extras</span> <span class="o">=</span> <span class="n">_extras</span><span class="p">(</span><span class="n">project_name</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">_write_site_zip</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span> <span class="n">members</span><span class="p">,</span> <span class="n">extras</span><span class="p">,</span> <span class="n">on_progress</span><span class="p">,</span> <span class="n">cancel_token</span><span class="p">)</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">destination</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">is_relative_to</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">resolve</span><span class="p">()):</span>
+        <span class="k">raise</span> <span class="n">InvalidPathError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"El ZIP no puede escribirse dentro del sitio '</span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2">': se incluiría a sí mismo."</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">path</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">_write_site_zip</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span> <span class="n">members</span><span class="p">,</span> <span class="n">extras</span><span class="p">,</span> <span class="n">on_progress</span><span class="p">,</span> <span class="n">cancel_token</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
+        <span class="n">path</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="k">raise</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div><h3 id="contratos">Contratos<a class="headerlink" href="#contratos" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">doc_organize</span><span class="w"> </span><span class="kn">import</span> <span class="n">SiteGenerator</span><span class="p">,</span> <span class="n">check_site_offline</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">SiteGenerator</span><span class="p">()</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">context</span><span class="p">,</span> <span class="n">offline</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">neutralized_counts</span><span class="p">)</span>            <span class="c1"># lo neutralizado en las páginas, por tipo</span>
+<span class="n">report</span> <span class="o">=</span> <span class="n">check_site_offline</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">site_dir</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">report</span><span class="o">.</span><span class="n">ok</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">problems</span><span class="p">()))</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Función/Clase</th>
+<th>Firma simplificada</th>
+<th>Descripción</th>
+<th>Retorna</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SiteGenerator.generate</code></td>
+<td><code>generate(project, context, *, offline=True, llms_txt=False, work_dir=None, include_originals=None, ...)</code></td>
+<td>Sitio que se abre desde el disco</td>
+<td><code>SiteResult</code> (<code>offline</code>, <code>neutralized</code>, <code>neutralized_counts</code>)</td>
+</tr>
+<tr>
+<td><code>neutralize_untrusted_markdown</code></td>
+<td><code>neutralize_untrusted_markdown(text)</code></td>
+<td>Deja una página sin nada activo; idempotente</td>
+<td><code>NeutralizeResult</code></td>
+</tr>
+<tr>
+<td><code>check_site_offline</code></td>
+<td><code>check_site_offline(site_dir)</code></td>
+<td>Revisa un <code>site/</code> ya construido</td>
+<td><code>OfflineSiteReport</code> (<code>ok</code>, <code>problems()</code>, <code>script_references</code>)</td>
+</tr>
+<tr>
+<td><code>write_site_zip</code></td>
+<td><code>write_site_zip(destination, site_dir, *, project_name="", on_progress=None, cancel_token=None)</code></td>
+<td>Empaqueta un sitio que pasa <code>check_site_offline</code>; síncrona</td>
+<td><code>SiteZipResult</code> (<code>sha256</code>, <code>zip_size_bytes</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Errores y casos especiales</strong></p>
+<table>
+<thead>
+<tr>
+<th>Excepción</th>
+<th>Cuándo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OfflineSiteError</code></td>
+<td><code>write_site_zip</code> con un sitio que no pasa <code>check_site_offline</code> (trae los problemas; no escribe nada)</td>
+</tr>
+<tr>
+<td><code>InvalidPathError</code></td>
+<td><code>write_site_zip</code> con <code>destination</code> dentro de <code>site_dir</code></td>
+</tr>
+<tr>
+<td><code>FileNotFoundError</code></td>
+<td><code>write_site_zip</code> con un <code>site_dir</code> que no existe</td>
+</tr>
+</tbody>
+</table>
+<p><code>work_dir</code> no se admite junto con <code>site_dir</code>.</p>
+<h2 id="3-componentes-y-clases">3. Componentes y Clases<a class="headerlink" href="#3-componentes-y-clases" title="Permanent link">&para;</a></h2>
+<h3 id="construir-aparte-work_dir">Construir aparte (<code>work_dir</code>)<a class="headerlink" href="#construir-aparte-work_dir" title="Permanent link">&para;</a></h3>
+<p>Para entregar el sitio sin cambiar el que ya se sirve (por ejemplo, desde la web), pasa una carpeta de trabajo fuera
+del proyecto, vacía o que no exista:</p>
+<div class="highlight"><pre><span></span><code><span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">SiteGenerator</span><span class="p">()</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">project</span><span class="p">,</span> <span class="n">context</span><span class="p">,</span> <span class="n">offline</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">llms_txt</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">work_dir</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">tmp</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"sitio"</span><span class="p">)</span>
+<span class="n">write_site_zip</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">site_dir</span><span class="p">)</span>  <span class="c1"># &lt;work_dir&gt;/site</span>
+</code></pre></div>
+<p>Se copia ahí la carpeta reorganizada (sin enlaces simbólicos) y en esa copia se redacta, se neutraliza y se escriben
+<code>zensical.toml</code> y el sitio; el proyecto queda igual (ni páginas, ni <code>zensical.toml</code>, ni <code>site/</code>). No se admite junto
+con <code>site_dir</code>. Borrar <code>work_dir</code> después es cosa de quien llama.</p>
+<h3 id="contenido-no-confiable-d6">Contenido no confiable (D6)<a class="headerlink" href="#contenido-no-confiable-d6" title="Permanent link">&para;</a></h3>
+<p>Los <code>.md</code> salen de documentos de terceros, y Zensical deja pasar tal cual el HTML que llevan. Abierto desde el disco no
+hay CSP que lo aísle: un <code>&lt;script&gt;</code> podría leer el índice de búsqueda (todo el texto del corpus) y enviarlo fuera.
+<code>neutralize_untrusted_markdown</code> deja cada página sin nada activo:</p>
+<table>
+<thead>
+<tr>
+<th>Qué</th>
+<th>Cómo queda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTML fuera del código (<code>&lt;script&gt;</code>, <code>&lt;img onerror&gt;</code>, <code>&lt;iframe&gt;</code>, <code>&lt;form&gt;</code>, <code>&lt;style&gt;</code>...)</td>
+<td>Escapado: se ve como texto</td>
+</tr>
+<tr>
+<td>Comentarios <code>&lt;!-- … --&gt;</code> completos (docling emite <code>&lt;!-- image --&gt;</code>)</td>
+<td>Tal cual: no ejecutan</td>
+</tr>
+<tr>
+<td>Enlaces e imágenes <code>javascript:</code>, <code>vbscript:</code>, <code>data:</code> (salvo <code>data:image/</code> en imágenes), también disfrazados (<code>java&amp;#9;script:</code>)</td>
+<td>Solo su texto</td>
+</tr>
+<tr>
+<td>Imágenes remotas (<code>http(s)://</code>, <code>//</code>) e imágenes por referencia</td>
+<td>Un enlace «Imagen externa: …»: abrir la página no avisa a nadie</td>
+</tr>
+<tr>
+<td>Listas de atributos (<code>{onclick=…}</code>, <code>{: style=… }</code>)</td>
+<td>Escapadas</td>
+</tr>
+<tr>
+<td>Bloques de código y <code>código en línea</code></td>
+<td>Tal cual</td>
+</tr>
+</tbody>
+</table>
+<p>Es idempotente. <code>SiteResult.neutralized</code> dice qué páginas cambiaron y <code>neutralized_counts</code>, cuánto por tipo.</p>
+<p><strong>CSP en <code>&lt;meta&gt;</code> (D6 b): no se incluye.</strong> El spike de M0 mostró que el tema necesita <code>'unsafe-inline'</code> en
+<code>script-src</code> (lo que le quita casi todo el valor frente al HTML incrustado) y no se ha podido comprobar en Edge, Chrome
+y Firefox con <code>file://</code>. La protección es la neutralización.</p>
+<h3 id="comprobar-el-sitio-antes-de-entregarlo">Comprobar el sitio antes de entregarlo<a class="headerlink" href="#comprobar-el-sitio-antes-de-entregarlo" title="Permanent link">&para;</a></h3>
+<p><code>check_site_offline(site_dir)</code> revisa un <code>site/</code> ya construido:</p>
+<ul>
+<li>ningún recurso de terceros en las páginas (<code>&lt;script src&gt;</code>, hojas de estilo, imágenes, <code>iframe</code>, objetos); los
+  enlaces <code>&lt;a href&gt;</code> externos sí valen, porque no se cargan solos;</li>
+<li>enlaces internos a ficheros que existen (un enlace a una carpeta no abre su <code>index.html</code> desde <code>file://</code>);</li>
+<li>el índice de búsqueda en JavaScript;</li>
+<li>ningún enlace <code>javascript:</code> ni atributo <code>on*</code> en el HTML.</li>
+</ul>
+<p><code>report.ok</code> es <code>True</code> si todo está bien; <code>report.problems()</code> lo explica. <code>report.script_references</code> lista, solo como
+información, las URLs de terceros que hay dentro del JavaScript del tema: el tema las usa <strong>bajo demanda</strong> para
+funciones que este sitio no activa (Pyodide y ACE para bloques de código ejecutables, la galería de imágenes, el
+polyfill de <code>ResizeObserver</code> para navegadores antiguos, y Mermaid si no estuviera ya cargado).</p>
+<h3 id="empaquetar-el-sitio-para-entregarlo">Empaquetar el sitio para entregarlo<a class="headerlink" href="#empaquetar-el-sitio-para-entregarlo" title="Permanent link">&para;</a></h3>
+<p><code>write_site_zip(destination, site_dir, *, project_name="", on_progress=None, cancel_token=None) -&gt; SiteZipResult</code>
+empaqueta un sitio que pasa <code>check_site_offline</code> (si no, lanza <code>OfflineSiteError</code> con los problemas y no escribe nada;
+<code>InvalidPathError</code> si <code>destination</code> está dentro de <code>site_dir</code>, <code>FileNotFoundError</code> si <code>site_dir</code> no existe):</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">doc_organize</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_site_zip</span>
+
+<span class="n">zipped</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">to_thread</span><span class="p">(</span><span class="n">write_site_zip</span><span class="p">,</span> <span class="s2">"sitio.zip"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">site_dir</span><span class="p">,</span> <span class="n">project_name</span><span class="o">=</span><span class="n">project</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">zipped</span><span class="o">.</span><span class="n">sha256</span><span class="p">,</span> <span class="n">zipped</span><span class="o">.</span><span class="n">zip_size_bytes</span><span class="p">)</span>  <span class="c1"># la huella que se da al destinatario</span>
+</code></pre></div>
+<p>El ZIP lleva:</p>
+<table>
+<thead>
+<tr>
+<th>Fichero</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sitio/</code></td>
+<td>El sitio: <code>sitio/index.html</code> se abre con doble clic</td>
+</tr>
+<tr>
+<td><code>start_server.py</code></td>
+<td>Servidor local (Python 3.10+, sin instalar nada) en <code>127.0.0.1</code> y un puerto libre, si el navegador limita la búsqueda desde <code>file://</code></td>
+</tr>
+<tr>
+<td><code>VER_SITIO.md</code></td>
+<td>Cómo abrirlo en Windows, macOS y Linux, cómo comprobar la huella y el aviso de contenido de terceros</td>
+</tr>
+</tbody>
+</table>
+<p>Es <strong>reproducible</strong>: orden alfabético, fecha (1980-01-01) y permisos fijos y la misma compresión, así que el mismo
+<code>site/</code> da el mismo SHA-256, se escriba en una ruta o en un fichero abierto. Dos construcciones del mismo contexto dan
+el mismo <code>site/</code> (comprobado con Zensical 0.1.1) y, por tanto, el mismo ZIP. Escribe en <em>streaming</em>, con progreso
+(<code>ProgressEvent(operation="export")</code>) y cancelación (<code>CancelToken</code>) como <code>write_project_zip</code>; es síncrona: desde
+código async, con <code>asyncio.to_thread</code>.</p>
+<h2 id="4-dependencias-y-requisitos">4. Dependencias y Requisitos<a class="headerlink" href="#4-dependencias-y-requisitos" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Dependencia</th>
+<th>Propósito</th>
+<th>Requerida</th>
+<th>Comportamiento sin ella</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>zensical</code> (extra <code>site</code>), plugin <code>offline</code></td>
+<td>Construir el sitio con enlaces a ficheros y búsqueda en JavaScript</td>
+<td>Sí, para construir</td>
+<td><code>SiteBuildError</code> (ver <a href="../context/#sitegenerator-0130-l-8">SiteGenerator</a>)</td>
+</tr>
+<tr>
+<td>Mermaid <code>12.2.0</code> e <code>iframe-worker</code> <code>1.0.4</code></td>
+<td>Empaquetados en la librería y copiados al sitio</td>
+<td>Incluidos</td>
+<td>El tema los descargaría de unpkg.com</td>
+</tr>
+<tr>
+<td>Python 3.10+ (en el equipo del destinatario)</td>
+<td><code>start_server.py</code>, si el navegador limita la búsqueda desde <code>file://</code></td>
+<td>No</td>
+<td>El sitio se abre igual con doble clic en <code>sitio/index.html</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-ejemplos-relacionados">5. Ejemplos Relacionados<a class="headerlink" href="#5-ejemplos-relacionados" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../examples/offline-site/">Ejemplo: Sitio sin conexión</a>: construye el sitio de un contexto con <code>work_dir</code> sin tocar el proyecto, muestra la redacción y la neutralización, lo comprueba con <code>check_site_offline</code> y lo empaqueta con <code>write_site_zip</code> (y qué pasa si no pasa la comprobación).</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      MIT — doc_organize
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.sections","navigation.top","content.code.copy","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copiado al portapapeles","clipboard.copy":"Copiar al portapapeles","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 más en esta página","search.result.more.other":"# más en esta página","search.result.none":"No se encontraron documentos","search.result.one":"1 documento encontrado","search.result.other":"# documentos encontrados","search.result.placeholder":"Teclee para comenzar búsqueda","search.result.term.missing":"Falta","select.version":"Seleccionar versión"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
+      
+    
+  </body>
+</html>
