@@ -172,7 +172,7 @@ class DocumentMetadata(BaseModel):
     )
 
     @classmethod
-    def from_cache_entry(cls, entry: "CacheEntry") -> "DocumentMetadata":
+    def from_cache_entry(cls, entry: CacheEntry) -> DocumentMetadata:
         """Metadatos de un documento a partir de su entrada de caché, sin leer ni rehashear el fichero (G25, 1.1.0).
 
         Pensado para buscar duplicados con `DeduplicationManager.find_duplicates` desde la caché. `display_name` es
@@ -448,7 +448,7 @@ class DirectoryTreeNode(BaseModel):
     type: str = Field(..., description="'file' o 'dir'")
     path: str = Field(..., description="Ruta relativa o absoluta")
     size_bytes: int | None = Field(default=None, description="Tamaño del fichero (si type='file')")
-    children: list["DirectoryTreeNode"] = Field(default_factory=list, description="Nodos hijos (si type='dir')")
+    children: list[DirectoryTreeNode] = Field(default_factory=list, description="Nodos hijos (si type='dir')")
 
 
 DirectoryTreeNode.model_rebuild()  # Necesario para un modelo autorreferencial
@@ -1263,7 +1263,7 @@ class ClassificationDecision(BaseModel):
     revoke_reason: str | None = Field(default=None, description="Por qué se revocó; 'replaced' si la sustituyó otra")
 
     @model_validator(mode="after")
-    def _check_axes(self) -> "ClassificationDecision":
+    def _check_axes(self) -> ClassificationDecision:
         if self.action == "set_axis" and len(self.axes) != 1:
             raise ValueError("set_axis decide exactamente un eje")
         if self.action == "confirm" and not self.axes:
@@ -1335,7 +1335,7 @@ class Context(BaseModel):
         ),
     )
     project_name: str = Field(..., description="Nombre del proyecto propietario de este contexto")
-    taxonomy_axes: "list[TaxonomyAxis]" = Field(
+    taxonomy_axes: list[TaxonomyAxis] = Field(
         default_factory=list,
         description="Ejes con los que se clasificó (2.0.0), sin `keywords` ni `examples`; sin manifiesto, solo `domains`",
     )
@@ -1418,7 +1418,7 @@ class Context(BaseModel):
     superseded_documents: list[str] = Field(
         default_factory=list, description='Versiones antiguas que no entraron en el contexto (`versions="current_only"`)'
     )
-    ai_provenance: "list[PromptProvenance]" = Field(
+    ai_provenance: list[PromptProvenance] = Field(
         default_factory=list, description="Prompt y modelo de cada tarea de IA que llegó a enviar algo (2.0.0, G1)"
     )
     ai_redact_credentials: bool = Field(
@@ -1493,12 +1493,12 @@ class Context(BaseModel):
             )
         return data
 
-    def model_for_task(self, task: "AiTask") -> str | None:
+    def model_for_task(self, task: AiTask) -> str | None:
         """Modelo con el que se hizo `task` en esta construcción (de `ai_provenance`), o `None`."""
         return next((item.model for item in self.ai_provenance if item.task == task), None)
 
     @model_validator(mode="after")
-    def _migrate_v1(self) -> "Context":
+    def _migrate_v1(self) -> Context:
         """Un contexto de 1.x (o creado a mano sin `schema_version`) pasa a 2: ejes y clasificación desde sus campos."""
         if self.schema_version >= CONTEXT_SCHEMA_VERSION:
             return self
@@ -1715,7 +1715,7 @@ class TaxonomyAxis(BaseModel):
         return entries
 
     @model_validator(mode="after")
-    def _check_organizing(self) -> "TaxonomyAxis":
+    def _check_organizing(self) -> TaxonomyAxis:
         if self.organizes is not None and self.multiple:
             raise ValueError(f"el eje '{self.key}' organiza carpetas ({self.organizes}) y no puede ser de varios valores")
         if self.organizes is not None and not self.rules:
@@ -1757,7 +1757,7 @@ class ProjectProfile(BaseModel):
         """Sin nada que decir al modelo."""
         return not (self.context or self.tie_breakers or self.glossary or self.examples)
 
-    def merged(self, other: "ProjectProfile | None") -> "ProjectProfile":
+    def merged(self, other: ProjectProfile | None) -> ProjectProfile:
         """Este perfil con lo de `other` añadido detrás (D11: el del proyecto añade al de la plantilla)."""
         if other is None:
             return self

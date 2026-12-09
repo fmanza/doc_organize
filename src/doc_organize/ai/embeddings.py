@@ -99,7 +99,7 @@ class EmbeddingIndex:
             index = json.loads(index_path.read_text(encoding="utf-8"))
             dimension, rows = int(index["dimension"]), {str(key): int(row) for key, row in dict(index["rows"]).items()}
             values = np.fromfile(vectors_path, dtype=np.float32)
-        except (OSError, ValueError, KeyError, TypeError):
+        except OSError, ValueError, KeyError, TypeError:
             return empty  # índice dañado: se vuelve a pedir lo que haga falta
         if index.get("format") != _FORMAT or dimension <= 0 or values.size != dimension * len(rows):
             return empty
@@ -167,7 +167,7 @@ def embedding_index_info(project_root: str | Path) -> list[EmbeddingIndexInfo]:
         try:
             index = json.loads((folder / "index.json").read_text(encoding="utf-8"))
             model, vectors, dimension = index.get("model"), len(index.get("rows", {})), index.get("dimension")
-        except (OSError, ValueError, AttributeError):
+        except OSError, ValueError, AttributeError:
             model, vectors, dimension = None, 0, None
         found.append(EmbeddingIndexInfo(model=model, folder=folder.name, vectors=vectors, dimension=dimension, size_bytes=size))
     return found

@@ -306,7 +306,7 @@ def _served_model(response: httpx.Response) -> str | None:
     """El modelo que dice la respuesta que contestó (campo `model` del formato OpenAI), si lo dice (2.2.0)."""
     try:
         model = response.json().get("model")
-    except (ValueError, AttributeError):
+    except ValueError, AttributeError:
         return None
     return model if isinstance(model, str) and model.strip() else None
 
@@ -322,7 +322,7 @@ async def _truncates(client: httpx.AsyncClient, endpoint: AiEndpoint, headers: M
         response = await client.post("/embeddings", json={"model": endpoint.model, "input": texts}, headers=dict(headers))
         data = sorted(response.json()["data"], key=lambda item: item["index"])
         first, second = (list(map(float, item["embedding"])) for item in data[:2])
-    except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
+    except httpx.HTTPError, KeyError, IndexError, TypeError, ValueError:
         return None
     return first == second
 
@@ -372,7 +372,7 @@ async def _check_embedding(endpoint: AiEndpoint, transport: httpx.AsyncBaseTrans
         )
     try:
         dimension = len(response.json()["data"][0]["embedding"])
-    except (KeyError, IndexError, TypeError, ValueError):
+    except KeyError, IndexError, TypeError, ValueError:
         return EnvironmentCheck(
             name=name, status="error", detail=f"{endpoint.model}: la respuesta no trae un vector", remedy="¿Es un modelo de embeddings?"
         )

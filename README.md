@@ -76,7 +76,7 @@ con Zensical, también para verlo sin conexión, y un paquete para subir a un ch
 
 ## Requisitos
 
-- Python 3.12+
+- Python 3.14+
 - Para convertir Excel legado (`.xls`, distinto de `.xlsx`): LibreOffice
   instalado y accesible en el `PATH` como `soffice` — ver
   [instalación](docs/guides/installation.md#excel-legado-xls-libreoffice-opcional).
@@ -90,7 +90,7 @@ pip install doc_organize[context]   # + contexto documental (manifiestos, planti
 pip install doc_organize[ai]        # + IA vía LiteLLM Proxy (ver docs/guides/litellm_proxy_setup.md)
 pip install doc_organize[site]      # + sitio navegable con Zensical
 pip install doc_organize[ocr-gpu]   # + OCR acelerado por GPU NVIDIA (EasyOCR)
-pip install doc_organize[av]        # + audio/vídeo (Whisper; requiere ffmpeg y Python 3.12-3.13)
+pip install doc_organize[av]        # + audio/vídeo (Whisper; requiere ffmpeg)
 ```
 
 ### Desarrollo

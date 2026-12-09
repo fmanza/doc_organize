@@ -139,30 +139,6 @@ pip install opencv-python-headless
 
 Ver también [Instalación → Aceleración GPU](installation.md#aceleracion-gpu-para-ocr-opcional).
 
-## `pip install .[av]` falla por `numba`/`llvmlite` en Python 3.14
-
-El extra `[av]` arrastra Whisper (`docling[asr]`), y Whisper depende de
-`numba`/`llvmlite`. A fecha de esta revisión, esas dos librerías todavía no
-publican wheels precompilados para Python 3.14, así que `pip` falla al
-resolver la instalación en ese intérprete.
-
-**No es un bug de `doc_organize`** — revisa `src/doc_organize/utils/av_detector.py`:
-no importa ni depende de `numba` en ningún punto, solo comprueba
-`find_spec("whisper")` y `shutil.which("ffmpeg")`. Es un problema de
-resolución de dependencias de `pip`/Whisper en un intérprete todavía no
-soportado por esas librerías, no de la lógica de `doc_organize`.
-
-Soluciones (de entorno, no de código):
-
-1. Crea el entorno virtual con **Python 3.12 o 3.13** (doc_organize exige 3.12+) e
-   instala `[av]` ahí — el resto del proyecto no impone esta restricción, solo este extra.
-2. Si no necesitas transcribir audio/vídeo, no instales `[av]` ni actives
-   `--include-audio-video` (CLI) / la opción equivalente de doc_organize_web. El resto de
-   `doc_organize` (scan, convert, dedup, cache, OCR) funciona sin restricción
-   en Python 3.14.
-
-Ver también [Instalación → Formato extendido: audio/vídeo](installation.md#formato-extendido-audiovideo-opcional).
-
 ## `scan --include-audio-video` falla antes de escanear nada
 
 Es el pre-check de `detect_av_status()` (`utils/av_detector.py`, mismo patrón

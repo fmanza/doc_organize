@@ -239,7 +239,7 @@ def _read_records(path: Path) -> list[ContextBuildRecord]:
                     continue
                 try:
                     records.append(ContextBuildRecord.model_validate_json(line))
-                except (json.JSONDecodeError, ValidationError):
+                except json.JSONDecodeError, ValidationError:
                     logger.warning(f"Línea inválida en '{path}'; se ignora.")
     except FileNotFoundError:
         return []

@@ -71,7 +71,7 @@ class ProjectLayout:
     state_root: Path | None = None
 
     @classmethod
-    def for_project(cls, project: Project, *, state_root: Path | None = None) -> "ProjectLayout":
+    def for_project(cls, project: Project, *, state_root: Path | None = None) -> ProjectLayout:
         """Rutas de ``project`` (``project.root_path`` es la raíz de salidas)."""
         return cls(Path(project.root_path), state_root=state_root)
 

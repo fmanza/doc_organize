@@ -465,7 +465,7 @@ class ScanCommand:
         *,
         options: ScanOptions | None = None,
         cancel_token: CancelToken | None = None,
-    ) -> AsyncGenerator[ScanEvent, None]:
+    ) -> AsyncGenerator[ScanEvent]:
         """Orquesta escaneo + caché + conversión, emitiendo progreso.
 
         Fase D-2b (`§2.7.3`): misma orquestación que antes vivía solo en `run()`,
@@ -947,7 +947,7 @@ class ScanCommand:
         cancel_token: CancelToken | None = None,
         io_retries: int = 0,
         io_retry_backoff_s: float = 1.0,
-    ) -> AsyncGenerator[DedupEvent, None]:
+    ) -> AsyncGenerator[DedupEvent]:
         """Busca y mueve duplicados en `paths`, a petición explícita del usuario,
         emitiendo progreso (mismo criterio que `run_streaming()` para Escanear:
         un método de orquestación por evento, sin una variante síncrona

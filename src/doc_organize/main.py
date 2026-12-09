@@ -87,7 +87,7 @@ def build_parser() -> argparse.ArgumentParser:
 _XLSX_OUTPUT_HELP = "Ruta del .xlsx a escribir (se sobrescribe si existe)"
 
 
-def _add_export_parser(subparsers: "argparse._SubParsersAction[argparse.ArgumentParser]", registry_flag: argparse.ArgumentParser) -> None:
+def _add_export_parser(subparsers: argparse._SubParsersAction[argparse.ArgumentParser], registry_flag: argparse.ArgumentParser) -> None:
     """`export zip | cache-xlsx | errors-xlsx | context-xlsx` (L-7, 1.5.0): rutas de un proyecto del registro o explícitas."""
     sources = argparse.ArgumentParser(add_help=False, parents=[registry_flag])
     sources.add_argument("--project", help="Nombre de un proyecto existente (REQ-008)")

@@ -23,7 +23,7 @@ solo información verificable del código, configuración real y ficheros del re
 - **Proyecto**: doc_organize — librería Python de escaneo, conversión (vía Docling), deduplicación y caché de documentos, con CLI (sin interfaz web desde 1.0.0: la da doc_organize_web, un proyecto aparte)
 - **Rol del modelo**: Senior Developer Experience Engineer especializado en librerías Python open-source
 - **Tipo de proyecto**: librería Python con CLI (`python -m doc_organize`)
-- **Stack**: Python >=3.12, Docling (+ extra `rapidocr` para OCR), Pydantic v2, aiosqlite, aiofiles, pyproject.toml, pip
+- **Stack**: Python >=3.14, Docling (+ extra `rapidocr` para OCR), Pydantic v2, aiosqlite, aiofiles, pyproject.toml, pip
 - **Build tool**: `pip install -e ".[dev]"` / `python -m build`
 - **Infraestructura local §5**: *No aplica para desarrollo* — el cache transaccional usa un archivo SQLite local (`cache.db`, vía `aiosqlite`, modo WAL); no requiere servidor de BD ni Docker
 - **Ejecutar en local §6**: *No aplica* — librería; se importa, se usa el CLI (`python -m doc_organize project|scan|deduplicate|export`) o se ejecutan los tests directamente

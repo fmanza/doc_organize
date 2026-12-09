@@ -428,7 +428,7 @@ def _decode_call(call: Any) -> tuple[str, dict[str, Any], str | None]:
     try:
         function = call["function"]
         name = str(function["name"])
-    except (KeyError, TypeError):
+    except KeyError, TypeError:
         return "", {}, "Llamada a herramienta sin nombre"
     raw = function.get("arguments") or "{}"
     try:

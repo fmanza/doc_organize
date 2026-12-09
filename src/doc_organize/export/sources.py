@@ -78,7 +78,7 @@ def load_scan_error_history(history_logs: Iterable[str | Path]) -> list[ScanErro
                     continue
                 try:
                     file_reports.append(ScanErrorReport.model_validate_json(line))
-                except (json.JSONDecodeError, ValidationError):
+                except json.JSONDecodeError, ValidationError:
                     logger.warning(f"Línea inválida en '{path}'; se ignora.")
         file_reports.reverse()
         reports.extend(file_reports)
