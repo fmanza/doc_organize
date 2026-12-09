@@ -381,7 +381,7 @@ def _score(value: Any) -> float | None:
     `None` si es NaN o no es un número (JSON no admite NaN)."""
     try:
         number = float(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
     return None if math.isnan(number) or math.isinf(number) else round(number, 6)
 

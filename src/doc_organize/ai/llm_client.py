@@ -793,7 +793,7 @@ class LlmClient:
         temperature: float = 0.0,
         chunk_timeout_s: float | None = None,
         on_redacted: Callable[[dict[str, int]], None] | None = None,
-    ) -> AsyncGenerator[LlmStreamEvent, None]:
+    ) -> AsyncGenerator[LlmStreamEvent]:
         """Pide texto a `task` y lo entrega según llega (3.1.0, G66): varios `LlmTextDelta` y un `LlmStreamEnd`.
 
         Usa `POST /chat/completions` del LiteLLM Proxy con `stream: true` y `stream_options.include_usage`, con el
@@ -884,7 +884,7 @@ class LlmClient:
         schema_name: str | None = None,
         chunk_timeout_s: float | None = None,
         on_redacted: Callable[[dict[str, int]], None] | None = None,
-    ) -> AsyncGenerator[LlmTextDelta | LlmJsonEnd[T], None]:
+    ) -> AsyncGenerator[LlmTextDelta | LlmJsonEnd[T]]:
         """Pide una respuesta JSON para `task` y la entrega según llega (3.4.0): `LlmTextDelta` y un `LlmJsonEnd`.
 
         Es `complete_json` en streaming: la misma petición (mensajes redactados, `json_schema` estricto, temperatura 0 y
@@ -1038,7 +1038,7 @@ class LlmClient:
         limit: int | None,
         *,
         fence_ok: bool,
-    ) -> AsyncGenerator[LlmTextDelta | LlmStreamEnd | _NotJsonStart, None]:
+    ) -> AsyncGenerator[LlmTextDelta | LlmStreamEnd | _NotJsonStart]:
         """Los eventos de `_stream_events`, sin entregar nada hasta saber si el texto empieza como JSON (paso 3); la
         valla de un bloque de código solo cuenta como JSON si `fence_ok` (G74)."""
         pending: list[str] = []
@@ -1088,7 +1088,7 @@ class LlmClient:
     @staticmethod
     async def _stream_events(
         task: AiTask, model: str, response: httpx.Response, gap_s: float, redacted: dict[str, int], limit: int | None = None
-    ) -> AsyncGenerator[LlmStreamEvent, None]:
+    ) -> AsyncGenerator[LlmStreamEvent]:
         """Los eventos de un stream ya abierto (formato SSE de OpenAI, L1–L4); `limit` es el `max_tokens` enviado."""
         state = _StreamState()
         async with aclosing(_sse_data(response, gap_s, task)) as events:
@@ -1309,7 +1309,7 @@ def _check_stream_args(messages: Sequence[Message], max_tokens: int | None, chun
         raise ValueError("chunk_timeout_s debe ser un número positivo finito")
 
 
-async def _sse_data(response: httpx.Response, gap_s: float, task: AiTask) -> AsyncGenerator[str, None]:
+async def _sse_data(response: httpx.Response, gap_s: float, task: AiTask) -> AsyncGenerator[str]:
     """El `data` de cada evento SSE de `response` (L1, L2): sin comentarios (`: ping`) y con sus líneas `data:` unidas.
 
     Raises:

@@ -107,12 +107,12 @@ class AxisRequest:
         return [option.slug for option in self.options]
 
     @classmethod
-    def from_slugs(cls, key: str, slugs: Sequence[str]) -> "AxisRequest":
+    def from_slugs(cls, key: str, slugs: Sequence[str]) -> AxisRequest:
         """Un eje del que solo se conocen los slugs (sin manifiesto: los dominios)."""
         return cls(key=key, options=[AxisOption(slug) for slug in slugs])
 
     @classmethod
-    def from_axis(cls, axis: TaxonomyAxis, slugify: Callable[[str], str] = str) -> "AxisRequest":
+    def from_axis(cls, axis: TaxonomyAxis, slugify: Callable[[str], str] = str) -> AxisRequest:
         """Un eje del manifiesto; `slugify` sanea los slugs como lo hace quien aplica la respuesta."""
         options = {}
         for entry in axis.entries:
@@ -548,7 +548,7 @@ def _draft_profile(raw: Any) -> ProjectProfile | None:
 def _confidence(raw: Any) -> float:
     try:
         value = float(raw)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return 0.0
     return max(0.0, min(1.0, value))
 

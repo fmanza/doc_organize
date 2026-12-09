@@ -32,7 +32,7 @@ def _load_malloc_trim() -> Callable[[int], int] | None:
     try:
         libc = ctypes.CDLL(ctypes.util.find_library("c") or "libc.so.6")
         trim: Callable[[int], int] = libc.malloc_trim
-    except (OSError, AttributeError):  # musl u otra libc sin malloc_trim
+    except OSError, AttributeError:  # musl u otra libc sin malloc_trim
         return None
     return trim
 

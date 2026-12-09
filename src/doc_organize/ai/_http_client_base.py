@@ -258,6 +258,6 @@ class AiHttpClientBase:
             except ValueError:
                 try:
                     delay = float((parsedate_to_datetime(header) - datetime.now(UTC)).total_seconds())
-                except (TypeError, ValueError, IndexError):
+                except TypeError, ValueError, IndexError:
                     pass
         return float(min(max(delay, 0.0), self._max_retry_wait_s))

@@ -54,7 +54,7 @@ class EntryFilter:
     patterns: tuple[str, ...] = ()
 
     @classmethod
-    def build(cls, exclude_paths: Iterable[str | Path] = (), ignore_patterns: Iterable[str] = ()) -> "EntryFilter":
+    def build(cls, exclude_paths: Iterable[str | Path] = (), ignore_patterns: Iterable[str] = ()) -> EntryFilter:
         return cls(
             excluded=frozenset(_key(resolve_exclusion(path)) for path in exclude_paths),
             patterns=tuple(pattern.lower() for pattern in ignore_patterns),

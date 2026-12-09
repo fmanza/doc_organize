@@ -78,7 +78,7 @@ class AiResultCache:
             if path.is_symlink():
                 return None
             entry = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except OSError, ValueError:
             return None
         if not isinstance(entry, dict) or entry.get("v") != CACHE_FORMAT_VERSION or "data" not in entry:
             return None

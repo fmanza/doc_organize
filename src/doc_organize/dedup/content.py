@@ -327,7 +327,7 @@ class ContentDuplicateFinder:
             async with semaphore:
                 try:
                     markdown = await asyncio.to_thread(Path(path).read_text, encoding="utf-8")
-                except (OSError, UnicodeDecodeError):
+                except OSError, UnicodeDecodeError:
                     logger.warning(f"No se pudo leer la conversión de '{document.metadata.display_name}': no se compara")
                     return None
             plain = plain_text(markdown)

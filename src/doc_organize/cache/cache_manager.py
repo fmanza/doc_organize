@@ -745,7 +745,7 @@ class CacheManager:
             return []
         deleted: list[str] = []
         async with self._transaction():
-            for batch in batched(wanted, _DELETE_BATCH):
+            for batch in batched(wanted, _DELETE_BATCH, strict=False):
                 marks = ", ".join("?" * len(batch))  # solo marcadores: las rutas van como parámetros
                 async with self._connection.execute(f"SELECT file_path FROM cache_entries WHERE file_path IN ({marks})", batch) as cursor:
                     deleted.extend([str(row[0]) async for row in cursor])
