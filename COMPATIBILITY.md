@@ -22,7 +22,8 @@ instalables desde fuera.
 
 | Versión | Python | Dependencias clave | Estado |
 |---|---|---|---|
-| 3.4.3 | `>=3.12` | Mismas dependencias que 3.4.2. Corrección: `check_context_freshness` ya no da como nuevos los documentos excluidos por una persona (`Context.excluded_documents`) | ✅ Activa |
+| 3.5.0 | `>=3.14` | Mismas dependencias que 3.4.3; Python mínimo 3.14 (antes 3.12) y CI solo en 3.14. El extra `[av]` ya instala en 3.14. Corrección: `complete_json` y `stream_json` aceptan el bloque de código con JSON aunque el modelo escriba texto alrededor (G76) | ✅ Activa |
+| 3.4.3 | `>=3.12` | Mismas dependencias que 3.4.2. Corrección: `check_context_freshness` ya no da como nuevos los documentos excluidos por una persona (`Context.excluded_documents`) | ❌ EOL |
 | 3.4.2 | `>=3.12` | Mismas dependencias que 3.4.1. Correcciones con Claude por GitHub Copilot: JSON propio en un bloque de código se repite con el esquema en el mensaje del sistema (G74) y `complete_with_tools` une las `choices` repartidas (G75) | ❌ EOL |
 | 3.4.1 | `>=3.12` | Mismas dependencias que 3.4.0. Corrección: `check_context_freshness` ya no da como nuevas las versiones antiguas (`Context.superseded_documents`) | ❌ EOL |
 | 3.4.0 | `>=3.12` | Mismas dependencias que 3.3.0. API ampliada sin cambios incompatibles: `LlmClient.stream_json`, `LlmJsonEnd`, `LlmJsonStreamEvent` y `parse_partial_json` | ❌ EOL |
