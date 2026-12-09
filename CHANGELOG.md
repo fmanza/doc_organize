@@ -6,6 +6,8 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-09
+
 ### Changed
 
 - **Python 3.14 o superior** (antes 3.12): `requires-python = ">=3.14"`, CI solo en 3.14 y ruff/mypy con
