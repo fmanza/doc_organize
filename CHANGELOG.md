@@ -6,6 +6,11 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Changed
+
+- **Dependabot sin plazo mínimo**: se retira el `cooldown` de 14 días (pip y Actions), como en doc_organize_web desde
+  el 2026-12-05. Sin cambios en el paquete.
+
 ## [3.5.0] - 2026-12-09
 
 ### Changed
