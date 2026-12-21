@@ -6,8 +6,21 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [3.5.1] - 2026-12-21
+
+Sin cambios en la API pública ni en las dependencias: los imports de siempre (`doc_organize.core.models`,
+`doc_organize.scan`) siguen funcionando igual.
+
 ### Changed
 
+- **`core/models` pasa a ser un paquete** (#183, #184, #185): `core/models.py` (2196 líneas) se reparte en
+  `enums`, `documents`, `dedup`, `scan`, `events`, `project`, `environment`, `usage`, `taxonomy`, `ai` y `context`.
+  `core/models/__init__.py` solo reexporta; un test fija los 81 nombres de `__all__`.
+- **`ScanCommand` más pequeño** (#179–#182): ayudantes sin estado a `scan/_support.py`, OCR a `scan/_ocr_stage.py`,
+  informe de errores a `scan/_error_report.py`; fases `_discover` y `_plan_changes` y un solo `_run_report`.
+  `scan_command.py` baja de 1537 a 1290 líneas. Nuevo test de la secuencia de eventos del escaneo.
+- **Logging perezoso** (#177): las llamadas a `logging` usan `%s` en lugar de f-strings; ruff activa la familia `G`.
+- **Tipado** (#178): menos `Any` en `ai/` y `converter/` (`object` o `DoclingDocument`).
 - **Dependabot sin plazo mínimo**: se retira el `cooldown` de 14 días (pip y Actions), como en doc_organize_web desde
   el 2026-12-05. Sin cambios en el paquete.
 

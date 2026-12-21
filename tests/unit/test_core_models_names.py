@@ -9,7 +9,7 @@ import pytest
 
 from doc_organize.core import models
 
-#: `__all__` de `doc_organize.core.models` (3.5.0).
+#: `__all__` de `doc_organize.core.models` (3.5.1).
 EXPECTED_ALL = frozenset(
     (
         "AI_TASKS",
