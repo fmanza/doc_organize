@@ -532,7 +532,7 @@ _DRAFT_PROFILE_FIELDS = ("context", "tie_breakers", "glossary")
 _DRAFT_PROFILE_FIELD_CHARS = 1500
 
 
-def _draft_profile(raw: Any) -> ProjectProfile | None:
+def _draft_profile(raw: object) -> ProjectProfile | None:
     """El perfil inicial del borrador, con cada sección limpia y acotada; `None` si no trae nada."""
     if not isinstance(raw, dict):
         return None

@@ -20,6 +20,7 @@ from docling.document_converter import DocumentConverter as DoclingConverter, Im
 from docling_core.transforms.chunker.doc_chunk import DocChunk
 from docling_core.transforms.chunker.hierarchical_chunker import HierarchicalChunker
 from docling_core.types.doc.base import ImageRefMode
+from docling_core.types.doc.document import DoclingDocument
 from docling_core.types.doc.items.node import DocItem
 from docling_core.types.doc.items.picture.picture import PictureItem
 from docling_core.types.doc.items.table.table import TableItem
@@ -514,7 +515,7 @@ class DocumentConverter:
         return markdown_path, json_path, images_dir
 
     @staticmethod
-    def _save_markdown(document: Any, markdown_path: Path, description_model: str | None, page_markers: bool = False) -> None:
+    def _save_markdown(document: DoclingDocument, markdown_path: Path, description_model: str | None, page_markers: bool = False) -> None:
         """Markdown con placeholders de imagen y, si se describieron las imágenes (`description_model`), las
         descripciones automáticas rotuladas (G57). Con `page_markers`, con los marcadores de página (G58)."""
         with mark_descriptions_for_markdown(document, description_model) if description_model else nullcontext():
@@ -523,7 +524,7 @@ class DocumentConverter:
 
     @staticmethod
     def _save_referenced_markdown(
-        document: Any, markdown_path: Path, relative_images_dir: Path, description_model: str | None, page_markers: bool = False
+        document: DoclingDocument, markdown_path: Path, relative_images_dir: Path, description_model: str | None, page_markers: bool = False
     ) -> None:
         """Markdown con las imágenes guardadas en `relative_images_dir`, referencias con `/` (G59) y descripciones rotuladas.
 
@@ -605,10 +606,9 @@ class DocumentConverter:
         candidate_dir.rmdir()
         return None
 
-    # `document: Any` -- objeto real de Docling (DoclingDocument), mismo motivo
-    # que `docling_result: Any` en `_write_outputs` (`follow_imports = "skip"`
-    # para `docling.*`).
-    def _build_chunks(self, document: Any, include_picture_descriptions: bool = False, description_model: str | None = None) -> list[dict[str, Any]]:
+    def _build_chunks(
+        self, document: DoclingDocument, include_picture_descriptions: bool = False, description_model: str | None = None
+    ) -> list[dict[str, Any]]:
         """Trocea `document` en chunks por seccion, sin geometria (REQ-003), en el formato 2 (2.17.0).
 
         Usa `HierarchicalChunker` en vez de `HybridChunker`: no necesita un
@@ -681,7 +681,7 @@ class DocumentConverter:
                 descriptions.extend(picture_descriptions(item, default_model))
         return descriptions
 
-    # `docling_result: Any` -- mismo motivo que en `_write_outputs`/`_build_chunks`
+    # `docling_result: Any` -- mismo motivo que en `_write_outputs`
     # (objeto real de Docling, `follow_imports = "skip"` para `docling.*`).
     @staticmethod
     def _needs_ocr(docling_result: Any) -> bool:

@@ -1258,7 +1258,7 @@ def _is_fenced(payload: Any) -> bool:
     return isinstance(content, str) and bool(_fenced_body(content))
 
 
-def _assistant_message(task: AiTask, payload: Any) -> Message:
+def _assistant_message(task: AiTask, payload: object) -> Message:
     """El mensaje del asistente de `complete_with_tools`, con las `choices` repartidas unidas (G75).
 
     Raises:
@@ -1409,7 +1409,7 @@ def _stream_chunk(task: AiTask, data: str) -> dict[str, Any]:
     return chunk
 
 
-def _stream_error(task: AiTask, error: Any) -> AiError:
+def _stream_error(task: AiTask, error: object) -> AiError:
     """La excepción de un error a mitad de stream (L4): con su código y su tipo, nunca con su texto."""
     details = error if isinstance(error, dict) else {}
     code = _safe_token(details.get("code"))
@@ -1419,7 +1419,7 @@ def _stream_error(task: AiTask, error: Any) -> AiError:
     return AiAuthError(message) if code in {"401", "403"} else AiError(message)
 
 
-def _safe_token(value: Any) -> str | None:
+def _safe_token(value: object) -> str | None:
     """`value` como texto si es un código o tipo corto y sin espacios (`_SAFE_ERROR_TOKEN`); si no, `None`."""
     if isinstance(value, int) and not isinstance(value, bool):
         value = str(value)
@@ -1441,7 +1441,7 @@ def _finish_reason(reported: str | None, usage: LlmUsage, limit: int | None) -> 
     return reported
 
 
-def _usage(payload: Any) -> LlmUsage:
+def _usage(payload: object) -> LlmUsage:
     usage = payload.get("usage") if isinstance(payload, dict) else None
     if not isinstance(usage, dict):
         return LlmUsage()
@@ -1464,7 +1464,7 @@ def _common_flag(infos: Sequence[Mapping[str, Any]], key: str) -> bool | None:
     return all(values)
 
 
-def _served_model(payload: Any) -> str | None:
+def _served_model(payload: object) -> str | None:
     """El campo `model` de una respuesta del proxy (formato OpenAI), si viene y no está vacío."""
     model = payload.get("model") if isinstance(payload, dict) else None
     return model if isinstance(model, str) and model.strip() else None

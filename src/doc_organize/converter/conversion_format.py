@@ -78,7 +78,7 @@ class PictureDescription:
     picture_ref: str
 
 
-def _is_description(annotation: Any) -> bool:
+def _is_description(annotation: object) -> bool:
     return getattr(annotation, "kind", None) == "description"
 
 
@@ -386,12 +386,12 @@ def _score(value: Any) -> float | None:
     return None if math.isnan(number) or math.isinf(number) else round(number, 6)
 
 
-def _grade(value: Any) -> str | None:
+def _grade(value: object) -> str | None:
     grade = getattr(value, "value", value)
     return grade if isinstance(grade, str) and grade else None
 
 
-def _scores(scores: Any) -> dict[str, Any]:
+def _scores(scores: object) -> dict[str, Any]:
     return {
         "mean_grade": _grade(getattr(scores, "mean_grade", None)),
         "low_grade": _grade(getattr(scores, "low_grade", None)),
@@ -404,21 +404,21 @@ def _scores(scores: Any) -> dict[str, Any]:
     }
 
 
-def _page_offset(pages: dict[int, Any]) -> int:
+def _page_offset(pages: dict[int, object]) -> int:
     """Docling numera las páginas de `confidence.pages` desde 1 en las versiones recientes y desde 0 en las antiguas."""
     return 1 if 0 in pages else 0
 
 
-def confidence_block(confidence: Any) -> dict[str, Any]:
+def confidence_block(confidence: object) -> dict[str, Any]:
     """`confidence` de Docling (nota global y por página, con la página contada desde 1); NaN → `None`."""
-    pages: dict[int, Any] = dict(getattr(confidence, "pages", {}) or {})
+    pages: dict[int, object] = dict(getattr(confidence, "pages", {}) or {})
     offset = _page_offset(pages)
     block = _scores(confidence)
     block["pages"] = {str(number + offset): _scores(scores) for number, scores in sorted(pages.items())}
     return block
 
 
-def page_inventory(confidence: Any, total: int) -> dict[str, Any]:
+def page_inventory(confidence: object, total: int) -> dict[str, Any]:
     """Páginas con texto nativo, con OCR y sin texto según las notas por página de la conversión (L-23, G53).
 
     - `native_text`: la página tiene capa de texto (`parse_score` es un número mayor que 0).
@@ -431,7 +431,7 @@ def page_inventory(confidence: Any, total: int) -> dict[str, Any]:
     del pase con OCR cuando lo hubo). Límites: una capa de texto invisible o basura cuenta como nativa; una página con
     texto nativo y además texto de OCR en sus imágenes cuenta como nativa.
     """
-    pages: dict[int, Any] = dict(getattr(confidence, "pages", {}) or {})
+    pages: dict[int, object] = dict(getattr(confidence, "pages", {}) or {})
     offset = _page_offset(pages)
     by_number = {number + offset: scores for number, scores in pages.items()}
     inventory: dict[str, list[int]] = {"native_text": [], "ocr": [], "without_text": [], "unknown": []}
