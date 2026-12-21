@@ -11,8 +11,9 @@ from typing import Any
 from pydantic import ValidationError
 
 from doc_organize.core.constants import CONTEXT_FILE_NAME, DOMAINS_FOLDER_NAME, UNCLASSIFIED_FILE_NAME
-from doc_organize.core.exceptions import ContextError, ContextNotFoundError, DomainNotFoundError
+from doc_organize.core.exceptions import ContextError, ContextNotFoundError, DomainNotFoundError, InvalidPathError
 from doc_organize.core.models import Context, Domain, DomainDocument, Project, UnclassifiedDocument
+from doc_organize.core.output_folder import validate_path_segment
 from doc_organize.utils.atomic_write import write_text_atomic
 from doc_organize.utils.logging import get_logger
 from doc_organize.utils.path_utils import remove_tree
@@ -157,6 +158,10 @@ class ContextRegistry:
             if not isinstance(summary, dict) or not isinstance(summary.get("slug"), str):
                 raise ContextError(f"El contexto del proyecto está corrupto (dominio sin 'slug'): {context_path}")
             slug = summary["slug"]
+            try:
+                validate_path_segment(slug)  # 3.5.2: antes de leer `domains/<slug>/index.json`
+            except InvalidPathError as exc:
+                raise ContextError(f"El contexto del proyecto tiene un slug de dominio inválido: {context_path}") from exc
 
             documents = await self._load_domain_documents(project, slug)
             try:

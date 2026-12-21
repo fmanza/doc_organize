@@ -190,6 +190,23 @@ class DomainDocument(BaseModel):
         ),
     )
 
+    @field_validator("document_type", "material_type")
+    @classmethod
+    def _validate_folder_segment(cls, value: str | None) -> str | None:
+        """3.5.2: son tramos de la ruta reorganizada (`<dominio>/<tipo>/…`); con `..` se copiaría fuera de ella."""
+        return None if value is None else _path_segment(value)
+
+
+def _path_segment(value: str) -> str:
+    """`validate_path_segment` como `ValueError` (lo que Pydantic convierte en `ValidationError`)."""
+    from doc_organize.core.exceptions import InvalidPathError
+    from doc_organize.core.output_folder import validate_path_segment
+
+    try:
+        return validate_path_segment(value)
+    except InvalidPathError as exc:
+        raise ValueError(str(exc)) from exc
+
 
 UnclassifiedReason = Literal["incomplete_artifacts", "below_threshold"]
 """Por qué un documento quedó sin clasificar (`UnclassifiedDocument.reason`, 1.6.0).
@@ -249,6 +266,13 @@ class Domain(BaseModel):
     status: DomainStatus = Field(default=DomainStatus.DRAFT, description="Estado del dominio")
     predefined: bool = Field(default=False, description="Si el dominio fue predefinido por el usuario (catálogo) o descubierto automáticamente")
     documents: list[DomainDocument] = Field(default_factory=list, description="Documentos clasificados en este dominio")
+
+    @field_validator("slug")
+    @classmethod
+    def _validate_slug(cls, value: str) -> str:
+        """3.5.2: es la carpeta del dominio, que `Reorganizer` borra entera al reconstruir; con `..` sería la del
+        proyecto. Un `context.json` manipulado no se carga."""
+        return _path_segment(value)
 
     @property
     def is_placeholder(self) -> bool:

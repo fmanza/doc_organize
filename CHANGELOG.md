@@ -6,6 +6,16 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Security
+
+- **`Reorganizer` ya no copia ni borra fuera de la carpeta reorganizada**: `Domain.slug`,
+  `DomainDocument.document_type` y `DomainDocument.material_type` se validan como tramo de carpeta simple
+  (`doc_organize.core.output_folder.validate_path_segment`, mismo criterio que `output_folder_name` sin reservados).
+  Con un `context.json` manipulado o un `Context` construido por un consumidor, `slug=".."` hacía que
+  `Reorganizer.reorganize()` borrara la carpeta del proyecto entera. `Reorganizer` vuelve a comprobar cada tramo antes
+  de tocar nada (`InvalidPathError`). Los slugs que genera `ContextBuilder` (kebab-case, con tildes) no cambian; un
+  `context.json` con un tramo inválido deja de cargarse (`ContextError`).
+
 ## [3.5.1] - 2026-12-21
 
 Sin cambios en la API pública ni en las dependencias: los imports de siempre (`doc_organize.core.models`,

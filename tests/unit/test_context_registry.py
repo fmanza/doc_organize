@@ -189,3 +189,19 @@ def test_context_json_with_legacy_tenant_id_is_still_read() -> None:
 
     assert context.project_name == "P"
     assert "tenant_id" not in context.model_dump()
+
+
+@pytest.mark.asyncio
+async def test_load_rejects_domain_slug_with_traversal_before_reading_its_index(tmp_path):
+    project_dir = tmp_path / "proyecto"
+    project_dir.mkdir()
+    project = _make_project(project_dir)
+    registry = ContextRegistry()
+    await registry.save_context(project, _make_context(project, [Domain(slug="calidad", name="Calidad")]))
+    context_path = project_dir / "context.json"
+    payload = json.loads(context_path.read_text(encoding="utf-8"))
+    payload["domains"][0]["slug"] = "../.."
+    context_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(ContextError, match="slug de dominio inválido"):
+        await registry.load_context(project)
