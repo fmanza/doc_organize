@@ -70,7 +70,7 @@ class ProjectValidator:
         if PROJECT_NAME_RESERVED_PATTERN.match(stripped):
             return self._invalid("El nombre coincide con un nombre reservado del sistema (CON, PRN, AUX, NUL, COM1-9, LPT1-9).")
 
-        self.logger.info(f"Nombre de proyecto válido: '{stripped}'")
+        self.logger.info("Nombre de proyecto válido: '%s'", stripped)
         return ProjectNameValidation(is_valid=True, warnings=[], normalized_name=stripped)
 
     @staticmethod

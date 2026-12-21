@@ -125,7 +125,7 @@ class TaxonomyTemplateRegistry:
         if await asyncio.to_thread(user_template_path.is_file):
             return await self._load_from_dir(self.templates_dir, name)
         manifest = await asyncio.to_thread(load_builtin_template, name)
-        logger.info(f"Plantilla de taxonomía '{name}' cargada de la biblioteca empaquetada (sin override de usuario en '{self.templates_dir}')")
+        logger.info("Plantilla de taxonomía '%s' cargada de la biblioteca empaquetada (sin override de usuario en '%s')", name, self.templates_dir)
         return manifest
 
     async def _load_from_dir(self, directory: Path, name: str) -> TaxonomyManifest:
@@ -159,7 +159,7 @@ class TaxonomyTemplateRegistry:
         tmp_path = template_path.with_suffix(".tmp")
         await asyncio.to_thread(tmp_path.write_text, content, encoding="utf-8")
         await asyncio.to_thread(os.replace, tmp_path, template_path)
-        logger.info(f"Plantilla de taxonomía '{name}' guardada en '{template_path}'")
+        logger.info("Plantilla de taxonomía '%s' guardada en '%s'", name, template_path)
 
     async def delete_template(self, name: str) -> None:
         """Borra la plantilla de usuario `name` de `templates_dir`.
@@ -177,7 +177,7 @@ class TaxonomyTemplateRegistry:
         if not await asyncio.to_thread(template_path.is_file):
             raise TaxonomyTemplateError(f"No existe ninguna plantilla de usuario llamada '{name}' en '{self.templates_dir}' que se pueda eliminar.")
         await asyncio.to_thread(template_path.unlink)
-        logger.info(f"Plantilla de taxonomía '{name}' eliminada de '{template_path}'")
+        logger.info("Plantilla de taxonomía '%s' eliminada de '%s'", name, template_path)
 
 
 __all__ = ["TEMPLATE_FILE_EXTENSION", "TaxonomyTemplateRegistry", "default_templates_dir"]

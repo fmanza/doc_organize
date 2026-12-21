@@ -57,7 +57,7 @@ def _period_start(info: dict[str, Any], today: str) -> str:
     if reset_at is not None and duration is not None:
         return (reset_at - duration).astimezone(UTC).date().isoformat()
     if info.get("budget_duration") and duration is None:
-        logger.warning(f"Duración de presupuesto de LiteLLM no reconocida ({info.get('budget_duration')!r}); periodo desde la creación de la clave")
+        logger.warning("Duración de presupuesto de LiteLLM no reconocida (%r); periodo desde la creación de la clave", info.get("budget_duration"))
     created_at = _parse_datetime(info.get("created_at"))
     return created_at.astimezone(UTC).date().isoformat() if created_at is not None else today
 

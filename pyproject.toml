@@ -131,7 +131,7 @@ line-length = 150
 target-version = "py314"
 
 [tool.ruff.lint]
-extend-select = ["E", "W", "F", "I", "B", "C4", "UP", "N"]
+extend-select = ["E", "W", "F", "I", "B", "C4", "UP", "N", "G"]
 ignore = ["E501"]
 
 [tool.ruff.lint.isort]

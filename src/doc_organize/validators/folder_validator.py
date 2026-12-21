@@ -77,7 +77,7 @@ class FolderValidator:
             kept.append((raw, candidate))
 
         clean_paths = [str(candidate) for _, candidate in kept]
-        self.logger.info(f"Validación de carpetas: {len(clean_paths)} de {len(paths)} carpetas retenidas")
+        self.logger.info("Validación de carpetas: %s de %s carpetas retenidas", len(clean_paths), len(paths))
         return ValidationResult(is_valid=True, warnings=warnings, clean_paths=clean_paths)
 
 

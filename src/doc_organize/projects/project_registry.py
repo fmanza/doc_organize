@@ -132,13 +132,16 @@ class ProjectRegistry:
                 # Capturamos Exception amplia para robustecer ante errores inesperados
                 # (I/O, validación, JSON, etc.), pero siempre hacemos cleanup.
                 self.logger.warning(
-                    f"Error al crear proyecto '{normalized_name}' en '{project_root}': {exc}. Limpiando carpeta de creación incompleta...",
+                    "Error al crear proyecto '%s' en '%s': %s. Limpiando carpeta de creación incompleta...",
+                    normalized_name,
+                    project_root,
+                    exc,
                     exc_info=True,
                 )
                 await asyncio.to_thread(shutil.rmtree, project_root, ignore_errors=True)
                 raise
 
-        self.logger.info(f"Proyecto creado: '{normalized_name}' en '{project_root}'")
+        self.logger.info("Proyecto creado: '%s' en '%s'", normalized_name, project_root)
         return project
 
     async def list_projects(self) -> list[Project]:
@@ -204,7 +207,7 @@ class ProjectRegistry:
             remaining = [p for p in projects if p is not project]
             await self._save(remaining)
 
-        self.logger.info(f"Proyecto eliminado: '{name}', carpeta '{root_path}' borrada")
+        self.logger.info("Proyecto eliminado: '%s', carpeta '%s' borrada", name, root_path)
 
     async def move_project_root(self, name: str, destination_parent: str | Path) -> Project:
         """Mueve la carpeta raíz de `name` a `<destination_parent>/<name>/`.
@@ -282,12 +285,12 @@ class ProjectRegistry:
                 # la carpeta a su ubicación anterior. Captura Exception amplia para robustecer
                 # ante errores inesperados (I/O, JSON, etc.), pero siempre hace rollback.
                 self.logger.warning(
-                    f"Error al guardar proyecto '{name}' tras mover a '{new_root}': {exc}. Revirtiendo cambios de ubicación...", exc_info=True
+                    "Error al guardar proyecto '%s' tras mover a '%s': %s. Revirtiendo cambios de ubicación...", name, new_root, exc, exc_info=True
                 )
                 await asyncio.to_thread(move_tree, new_root, old_root)
                 raise
 
-        self.logger.info(f"Proyecto '{name}' movido de '{old_root}' a '{new_root}'")
+        self.logger.info("Proyecto '%s' movido de '%s' a '%s'", name, old_root, new_root)
         return updated
 
     async def _load(self) -> list[Project]:

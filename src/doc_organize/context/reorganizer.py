@@ -227,7 +227,7 @@ class Reorganizer:
                     await self._copy_document(output_root, organized_path, document)
                 except OSError as exc:
                     failed.append(document.source_path)
-                    self.logger.warning(f"No se pudo reorganizar '{document.source_path}': {exc}")
+                    self.logger.warning("No se pudo reorganizar '%s': %s", document.source_path, exc)
                     if on_document_failed is not None:
                         await on_document_failed(index, total, document.source_path, str(exc))
                     continue
@@ -261,7 +261,7 @@ class Reorganizer:
         stale_dirs = await asyncio.to_thread(self._list_stale_domain_dirs, output_root, current_slugs)
         for stale_dir in stale_dirs:
             await asyncio.to_thread(_remove_dir_or_link, stale_dir)
-            self.logger.info(f"Copia obsoleta eliminada tras reorganizar: {stale_dir}")
+            self.logger.info("Copia obsoleta eliminada tras reorganizar: %s", stale_dir)
 
     @staticmethod
     def _list_stale_domain_dirs(output_root: Path, current_slugs: set[str]) -> list[Path]:

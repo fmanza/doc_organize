@@ -258,7 +258,7 @@ class DocumentScanner:
         )
 
         duration = time.monotonic() - start
-        self.logger.info(f"Escaneo completado: {len(documents)} documentos en {duration:.2f}s")
+        self.logger.info("Escaneo completado: %s documentos en %.2fs", len(documents), duration)
         return ScanResult(
             documents=documents,
             summary=summary,
@@ -287,7 +287,7 @@ class DocumentScanner:
             # Solo ocurre si la propia raiz desaparece entre la validacion previa
             # (FolderValidator) y este recorrido -- caso extremo; se degrada a un
             # nodo vacio en vez de propagar `None` (AUDIT_CODE, sesion 2026-09-03).
-            self.logger.warning(f"La carpeta raíz '{root}' desapareció antes de poder escanearla.")
+            self.logger.warning("La carpeta raíz '%s' desapareció antes de poder escanearla.", root)
             node = DirectoryTreeNode(name=root.name or str(root), type="dir", path=str(root), children=[])
             unreadable.append(str(root))
         return node, files, unreadable
@@ -315,10 +315,10 @@ class DocumentScanner:
         try:
             st = retry_io(path.lstat, retries=self._io_retries, backoff_s=self._io_retry_backoff_s, what=f"leer '{path}'")
         except FileNotFoundError as exc:
-            self.logger.warning(f"No se pudo leer '{path}' (¿se eliminó durante el escaneo?): {exc}")
+            self.logger.warning("No se pudo leer '%s' (¿se eliminó durante el escaneo?): %s", path, exc)
             return None
         except OSError as exc:
-            self.logger.warning(f"No se pudo leer '{path}': {exc}")
+            self.logger.warning("No se pudo leer '%s': %s", path, exc)
             if unreadable_files is not None and extension in allowed_extensions:
                 unreadable_files[str(path)] = f"No se pudieron leer sus metadatos: {exc}"
             return None
@@ -352,7 +352,7 @@ class DocumentScanner:
         except OSError as exc:
             # Se sigue con el resto del arbol (una subcarpeta sin permisos no debe abortar el escaneo), pero se anota:
             # sus documentos no aparecen y no deben tratarse como eliminados (L-10d, G19).
-            self.logger.warning(f"No se pudo listar '{path}': {exc}")
+            self.logger.warning("No se pudo listar '%s': %s", path, exc)
             if unreadable is not None:
                 unreadable.append(str(path))
             return []
@@ -365,10 +365,10 @@ class DocumentScanner:
         try:
             stat = retry_io(path.stat, retries=self._io_retries, backoff_s=self._io_retry_backoff_s, what=f"leer '{path}'")
         except FileNotFoundError as exc:
-            self.logger.warning(f"No se pudo leer '{path}' (¿se eliminó durante el escaneo?): {exc}")
+            self.logger.warning("No se pudo leer '%s' (¿se eliminó durante el escaneo?): %s", path, exc)
             return None
         except OSError as exc:
-            self.logger.warning(f"No se pudo leer '{path}': {exc}")
+            self.logger.warning("No se pudo leer '%s': %s", path, exc)
             if unreadable_files is not None and extension in allowed_extensions:
                 unreadable_files[str(path)] = f"No se pudieron leer sus metadatos: {exc}"
             return None
@@ -410,11 +410,11 @@ class DocumentScanner:
                         # TOCTOU: el fichero desapareció entre el recorrido de directorios y
                         # esta fase de hashing -- se omite del resultado en vez de abortar TODO
                         # el escaneo por un único fichero (AUDIT_CODE, sesión 2026-09-03).
-                        self.logger.warning(f"No se pudo calcular el hash de '{item.full_path}' (¿se eliminó durante el escaneo?): {exc}")
+                        self.logger.warning("No se pudo calcular el hash de '%s' (¿se eliminó durante el escaneo?): %s", item.full_path, exc)
                         return None
                     except OSError as exc:
                         # G11: sigue ahí pero no se pudo leer (p. ej. corte de red que agotó los reintentos).
-                        self.logger.warning(f"No se pudo calcular el hash de '{item.full_path}': {exc}")
+                        self.logger.warning("No se pudo calcular el hash de '%s': %s", item.full_path, exc)
                         unreadable_files[str(item.full_path)] = f"No se pudo calcular su hash: {exc}"
                         return None
             return DocumentMetadata(

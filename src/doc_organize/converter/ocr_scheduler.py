@@ -117,7 +117,7 @@ class OCRScheduler:
         async with DocumentConverter(artifacts_path=self._artifacts_path, allow_model_downloads=self._allow_model_downloads) as converter:
             for index, doc in enumerate(docs, start=1):
                 if cancel_token is not None and cancel_token.cancelled:
-                    self.logger.info(f"OCR cancelado tras {index - 1} de {total} documentos")
+                    self.logger.info("OCR cancelado tras %s de %s documentos", index - 1, total)
                     break
                 if max_documents is not None and index > max_documents:
                     break
@@ -141,7 +141,7 @@ class OCRScheduler:
         release_memory()
 
         succeeded = sum(1 for result in results if result.success)
-        self.logger.info(f"OCR procesado: {succeeded}/{len(results)} documentos convertidos correctamente ({total} candidatos)")
+        self.logger.info("OCR procesado: %s/%s documentos convertidos correctamente (%s candidatos)", succeeded, len(results), total)
         return results
 
 

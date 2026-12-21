@@ -199,7 +199,7 @@ def apply_decisions(
     for slug in [slug for slug, docs in classified.items() if not docs]:
         del classified[slug]  # sin esto, `build()` crearía un `Domain` vacío
     if outcome.stale or outcome.orphan:
-        logger.info(f"Decisiones sin aplicar: {len(outcome.stale)} desfasadas, {len(outcome.orphan)} de documentos ausentes")
+        logger.info("Decisiones sin aplicar: %s desfasadas, %s de documentos ausentes", len(outcome.stale), len(outcome.orphan))
     return outcome
 
 

@@ -47,7 +47,7 @@ def release_memory() -> None:
         try:
             _MALLOC_TRIM(0)
         except OSError as exc:  # pragma: no cover - libc inesperada
-            _logger.debug(f"malloc_trim falló: {exc}")
+            _logger.debug("malloc_trim falló: %s", exc)
 
 
 class MemoryReleaser:

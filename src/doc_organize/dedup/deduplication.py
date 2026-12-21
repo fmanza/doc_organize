@@ -126,7 +126,7 @@ class DeduplicationManager:
             remaining = [doc for doc in unique_hash_docs if doc.full_path not in grouped_paths]
             groups.extend(self._build_fuzzy_groups(remaining, fuzzy_threshold))
 
-        self.logger.info(f"Deduplicación: {len(groups)} grupos detectados sobre {len(docs)} documentos")
+        self.logger.info("Deduplicación: %s grupos detectados sobre %s documentos", len(groups), len(docs))
         return groups
 
     async def move_group(
@@ -190,7 +190,7 @@ class DeduplicationManager:
                 else:
                     await self._move_to_duplicates(Path(doc.full_path), duplicates_dir, doc.sha256_hash, **extra)
             except OSError as exc:
-                self.logger.warning(f"No se pudo {'copiar' if mode == 'copy' else 'mover'} '{doc.full_path}' a duplicados: {exc}")
+                self.logger.warning("No se pudo %s '%s' a duplicados: %s", "copiar" if mode == "copy" else "mover", doc.full_path, exc)
                 failed_paths.append(doc.full_path)
                 continue
             moved += 1
@@ -216,7 +216,7 @@ class DeduplicationManager:
             try:
                 await self._move_to_duplicates(path, target, sha256_hash, **extra)
             except OSError as exc:
-                self.logger.warning(f"No se pudo mover la conversión '{path}' a duplicados: {exc}")
+                self.logger.warning("No se pudo mover la conversión '%s' a duplicados: %s", path, exc)
                 failed.append(str(path))
 
         for artifact in (conversion.markdown_path, conversion.json_path):
@@ -349,8 +349,10 @@ class DeduplicationManager:
             mode=mode,
         )
         self.logger.info(
-            f"Deduplicación resuelta: {exact_moved} duplicados exactos, {version_resolved} conflictos de versión"
-            + (f", {len(failed_paths)} fallidos" if failed_paths else "")
+            "Deduplicación resuelta: %s duplicados exactos, %s conflictos de versión%s",
+            exact_moved,
+            version_resolved,
+            f", {len(failed_paths)} fallidos" if failed_paths else "",
         )
         return report
 

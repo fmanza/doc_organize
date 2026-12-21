@@ -504,7 +504,7 @@ class ContextBuilder:
                 try:
                     on_progress(ProgressEvent(operation="context_build", phase=phase, processed=index, total=total, current=source_path))
                 except Exception as exc:  # noqa: BLE001 - un callback del consumidor nunca debe parar la operación
-                    self.logger.warning(f"El callback de progreso falló: {type(exc).__name__}: {exc}")
+                    self.logger.warning("El callback de progreso falló: %s: %s", type(exc).__name__, exc)
             checkpoint(cancel_token)  # L-2: parada entre documentos de una fase de IA
 
         async def _ai_progress(index: int, total: int, source_path: str) -> None:
@@ -627,7 +627,9 @@ class ContextBuilder:
         checkpoint(cancel_token)  # nunca se persiste un contexto a medias
         if persist:
             await self._save_and_record(project, context)
-        self.logger.info(f"Contexto construido para '{project.name}': {len(domains)} dominio(s), {len(unclassified)} documento(s) sin clasificar")
+        self.logger.info(
+            "Contexto construido para '%s': %s dominio(s), %s documento(s) sin clasificar", project.name, len(domains), len(unclassified)
+        )
         return context
 
     async def _read_conversions[T](
@@ -994,7 +996,7 @@ class ContextBuilder:
             try:
                 return await ClassificationDecisionStore(project.root_path).load()
             except (OSError, ValueError) as exc:
-                self.logger.warning(f"No se pudieron leer las decisiones del proyecto: {type(exc).__name__}: {exc}")
+                self.logger.warning("No se pudieron leer las decisiones del proyecto: %s: %s", type(exc).__name__, exc)
                 return []
         return list(decisions)
 
@@ -1051,7 +1053,7 @@ class ContextBuilder:
             if cached:
                 run.sent += 1  # la entrada desapareció entre la comprobación y la llamada: fue una llamada de verdad
             run.record_failure(exc)
-            self.logger.warning(f"{failure} '{document.source_path}': {exc}")
+            self.logger.warning("%s '%s': %s", failure, document.source_path, exc)
             return None
         if result.cached:
             run.cached += 1
@@ -1248,7 +1250,7 @@ class ContextBuilder:
         except ContextNotFoundError:
             previous = None
         except ContextError as exc:
-            self.logger.warning(f"No se pudo leer el contexto anterior de '{project.name}' para el histórico: {exc}")
+            self.logger.warning("No se pudo leer el contexto anterior de '%s' para el histórico: %s", project.name, exc)
             previous = None
 
         if previous is not None:
@@ -1257,7 +1259,7 @@ class ContextBuilder:
         try:
             await append_context_build(ProjectLayout.for_project(project).context_history, build_record(previous, context), self.history_policy)
         except OSError as exc:
-            self.logger.warning(f"No se pudo añadir la construcción al histórico del contexto de '{project.name}': {exc}")
+            self.logger.warning("No se pudo añadir la construcción al histórico del contexto de '%s': %s", project.name, exc)
 
     def _describe_unclassified(self, unclassified: list[ConversionResult], reads: _BuildReads) -> list[UnclassifiedDocument]:
         """Motivo, título, propuesta de las reglas e idioma de cada documento sin clasificar (1.6.0, G42), en el orden de
@@ -1362,7 +1364,7 @@ class ContextBuilder:
             first, *others = errors.exceptions
             for other in others:
                 if type(other) is not type(first):
-                    self.logger.warning(f"Otro error a la vez que {type(first).__name__}: {type(other).__name__}: {other}")
+                    self.logger.warning("Otro error a la vez que %s: %s: %s", type(first).__name__, type(other).__name__, other)
             raise first from None
 
     async def _enrich_with_ai(
@@ -1425,7 +1427,9 @@ class ContextBuilder:
         run.stop_logged = True
         if run.stopped == "budget":
             remaining += 1  # el documento que topó con el presupuesto tampoco se envió
-        self.logger.warning(f"{stage} ({run.stopped}) tras {run.sent} documento(s) enviado(s): {remaining} documento(s) pendiente(s) {outcome}")
+        self.logger.warning(
+            "%s (%s) tras %s documento(s) enviado(s): %s documento(s) pendiente(s) %s", stage, run.stopped, run.sent, remaining, outcome
+        )
 
 
 __all__ = ["ContextBuilder"]

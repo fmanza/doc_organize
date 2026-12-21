@@ -85,10 +85,10 @@ def _break_if_stale(lock: Path, stale_after: float) -> bool:
     try:
         after = tombstone.lstat()
         if after.st_mtime_ns != before.st_mtime_ns:
-            logger.warning(f"El bloqueo '{lock}' cambió mientras se rompía por huérfano; se libera igualmente.")
+            logger.warning("El bloqueo '%s' cambió mientras se rompía por huérfano; se libera igualmente.", lock)
     finally:
         tombstone.unlink(missing_ok=True)
-    logger.warning(f"Bloqueo huérfano roto en '{lock}' ({age:.0f} s de antigüedad).")
+    logger.warning("Bloqueo huérfano roto en '%s' (%.0f s de antigüedad).", lock, age)
     return True
 
 

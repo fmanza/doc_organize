@@ -222,7 +222,7 @@ async def append_context_build(history_path: Path, record: ContextBuildRecord, p
                 try:
                     _rotate(history_path, policy.backups)
                 except OSError as exc:
-                    logger.warning(f"No se pudo girar '{history_path}'; la construcción se añade al fichero actual: {exc}")
+                    logger.warning("No se pudo girar '%s'; la construcción se añade al fichero actual: %s", history_path, exc)
             _append_line(history_path, line)
 
     await asyncio.to_thread(_append)
@@ -240,7 +240,7 @@ def _read_records(path: Path) -> list[ContextBuildRecord]:
                 try:
                     records.append(ContextBuildRecord.model_validate_json(line))
                 except json.JSONDecodeError, ValidationError:
-                    logger.warning(f"Línea inválida en '{path}'; se ignora.")
+                    logger.warning("Línea inválida en '%s'; se ignora.", path)
     except FileNotFoundError:
         return []
     return records

@@ -252,7 +252,7 @@ class _CacheCheckpoint:
         try:
             await self._cache.save_entries(entries[self._saved :])
         except Exception as exc:  # noqa: BLE001 - guardado intermedio: el final sí propaga
-            logger.warning(f"No se pudo guardar la caché a mitad del escaneo (se reintentará): {type(exc).__name__}: {exc}")
+            logger.warning("No se pudo guardar la caché a mitad del escaneo (se reintentará): %s: %s", type(exc).__name__, exc)
         else:
             self._saved = len(entries)
         self._last_save = time.monotonic()
@@ -317,7 +317,7 @@ class _ProgressTracker:
                 )
             )
         except Exception as exc:  # noqa: BLE001 - un callback del consumidor nunca debe parar la operación
-            self._logger.warning(f"El callback de progreso falló: {type(exc).__name__}: {exc}")
+            self._logger.warning("El callback de progreso falló: %s: %s", type(exc).__name__, exc)
 
 
 class ScanCommand:
@@ -683,7 +683,7 @@ class ScanCommand:
                             yield event
                     if summary.remaining:
                         summary.stopped_reason = "max_documents"
-                        self.logger.info(f"Escaneo parado al llegar a max_documents={opts.max_documents}: quedan {summary.remaining}")
+                        self.logger.info("Escaneo parado al llegar a max_documents=%s: quedan %s", opts.max_documents, summary.remaining)
                 except OperationCancelledError:
                     # L-2: lo ya convertido se guarda (un escaneo posterior continúa desde ahí; los pendientes de OCR
                     # quedan con `ocr_pending`); el `finally` registra la ejecución como incompleta. L-10d: también los
@@ -692,7 +692,7 @@ class ScanCommand:
                     await self._write_error_report(
                         error_log_path, scan_run_id, summary, entries, error_retries_capped_paths, cached_entries, unreadable_files
                     )
-                    self.logger.info(f"Escaneo cancelado tras {summary.converted} documentos convertidos")
+                    self.logger.info("Escaneo cancelado tras %s documentos convertidos", summary.converted)
                     yield ScanEvent(event=ScanEventType.CANCELLED, data=asdict(summary))
                     return
                 except BaseException:
@@ -753,10 +753,10 @@ class ScanCommand:
         try:
             await cache.save_entries(entries)
         except Exception as exc:  # noqa: BLE001 - la excepción que se está propagando es la que importa
-            self.logger.warning(f"No se pudo guardar la caché tras interrumpirse el escaneo: {type(exc).__name__}: {exc}")
+            self.logger.warning("No se pudo guardar la caché tras interrumpirse el escaneo: %s: %s", type(exc).__name__, exc)
         else:
             if entries:
-                self.logger.info(f"Escaneo interrumpido: {len(entries)} entradas guardadas en caché")
+                self.logger.info("Escaneo interrumpido: %s entradas guardadas en caché", len(entries))
 
     async def _write_error_report(
         self,
@@ -833,7 +833,7 @@ class ScanCommand:
         try:
             await append_scan_run(history_log_path, report)
         except OSError as exc:
-            self.logger.warning(f"No se pudo persistir el histórico de escaneo en '{history_log_path}': {exc}")
+            self.logger.warning("No se pudo persistir el histórico de escaneo en '%s': %s", history_log_path, exc)
 
     async def _resolve_scan_paths(self, paths: list[str], folders_json: Path) -> tuple[list[str], list[str]]:
         """Valida `paths`, persiste el resultado en `folders_json`, devuelve
@@ -888,7 +888,7 @@ class ScanCommand:
                 try:
                     await asyncio.to_thread(shutil.rmtree, images_dir)
                 except OSError as exc:
-                    logger.warning(f"No se pudo borrar '{images_dir}' (huérfana): {exc}")
+                    logger.warning("No se pudo borrar '%s' (huérfana): %s", images_dir, exc)
 
     async def deduplicate_streaming(
         self,
@@ -1015,7 +1015,7 @@ class ScanCommand:
             for index, group in enumerate(groups, start=1):
                 if cancel_token is not None and cancel_token.cancelled:
                     # L-2: parada entre grupos; el `finally` persiste el informe con los grupos ya movidos.
-                    self.logger.info(f"Deduplicación cancelada tras {index - 1} de {total} grupos")
+                    self.logger.info("Deduplicación cancelada tras %s de %s grupos", index - 1, total)
                     yield DedupEvent(event=DedupEventType.CANCELLED, data={"index": index - 1, "total": total})
                     return
                 yield DedupEvent(event=DedupEventType.GROUP_STARTED, data={"index": index, "total": total, "reason": group.reason.value})
@@ -1070,7 +1070,7 @@ class ScanCommand:
                         mode=mode,
                     )
                 except OSError as exc:
-                    self.logger.warning(f"No se pudo persistir el histórico de deduplicación tras un aborto: {exc}")
+                    self.logger.warning("No se pudo persistir el histórico de deduplicación tras un aborto: %s", exc)
 
     async def _convert_documents(
         self,
@@ -1439,7 +1439,7 @@ class ScanCommand:
         try:
             await cache.save_entries(stale)
         except Exception as exc:  # noqa: BLE001 - es un refresco; la conversión no depende de él
-            self.logger.warning(f"No se pudieron actualizar los metadatos de fichero en la caché: {type(exc).__name__}: {exc}")
+            self.logger.warning("No se pudieron actualizar los metadatos de fichero en la caché: %s: %s", type(exc).__name__, exc)
 
     @staticmethod
     def _build_entry(
@@ -1531,7 +1531,7 @@ class ScanCommand:
 
             await asyncio.to_thread(_append)
         except OSError as exc:
-            self.logger.warning(f"No se pudo persistir el histórico de errores de escaneo en '{error_log_path}': {exc}")
+            self.logger.warning("No se pudo persistir el histórico de errores de escaneo en '%s': %s", error_log_path, exc)
 
 
 __all__ = ["DeduplicationSummary", "ScanCommand", "ScanSummary"]

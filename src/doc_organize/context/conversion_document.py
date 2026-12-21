@@ -278,9 +278,9 @@ async def read_conversion_document(json_path: str) -> ConversionDocument | None:
         raw = await asyncio.to_thread(Path(json_path).read_text, encoding="utf-8")
         return parse_conversion_document(json.loads(raw))
     except OSError:
-        logger.warning(f"No se pudo leer el .json de conversión: {json_path}")
+        logger.warning("No se pudo leer el .json de conversión: %s", json_path)
     except json.JSONDecodeError:
-        logger.warning(f"El .json de conversión no es válido: {json_path}")
+        logger.warning("El .json de conversión no es válido: %s", json_path)
     return None
 
 

@@ -406,7 +406,7 @@ def _notify(callback: StepCallback | None, step: AgentStep, max_steps: int) -> N
     try:
         callback(step, max_steps)
     except Exception as exc:  # noqa: BLE001 - un callback del consumidor nunca debe parar el agente
-        logger.warning(f"El callback de progreso del agente falló: {type(exc).__name__}: {exc}")
+        logger.warning("El callback de progreso del agente falló: %s: %s", type(exc).__name__, exc)
 
 
 def _no_handler(arguments: dict[str, Any]) -> Any:  # pragma: no cover - `finish` nunca se ejecuta como herramienta

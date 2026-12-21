@@ -59,7 +59,7 @@ async def load_taxonomy_manifest(project: Project) -> TaxonomyManifest | None:
 
     raw = await asyncio.to_thread(manifest_path.read_text, encoding="utf-8")
     manifest = manifest_from_text(raw, str(manifest_path), TaxonomyManifestError)
-    logger.info(f"Manifiesto de taxonomía cargado de '{manifest_path}': {_describe_axes(manifest)}")
+    logger.info("Manifiesto de taxonomía cargado de '%s': %s", manifest_path, _describe_axes(manifest))
     return manifest
 
 
@@ -97,7 +97,7 @@ async def save_taxonomy_manifest(project: Project, raw_markdown: str) -> Taxonom
 
     # L-8e (G31): temporal con nombre aleatorio y creado en exclusiva, nunca `taxonomy_manifest.tmp` de nombre fijo.
     await asyncio.to_thread(write_text_atomic, manifest_path, raw_markdown)
-    logger.info(f"Manifiesto de taxonomía guardado en '{manifest_path}': {_describe_axes(manifest)}")
+    logger.info("Manifiesto de taxonomía guardado en '%s': %s", manifest_path, _describe_axes(manifest))
     return manifest
 
 

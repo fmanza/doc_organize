@@ -66,7 +66,7 @@ def read_document_properties(path: str | Path) -> DocumentProperties:
         if extension in _OOXML_EXTENSIONS:
             return _read_ooxml(path)
     except (OSError, ValueError, zipfile.BadZipFile, ElementTree.ParseError) as exc:
-        _logger.debug(f"No se pudieron leer las propiedades de '{path}': {exc}")
+        _logger.debug("No se pudieron leer las propiedades de '%s': %s", path, exc)
     return DocumentProperties()
 
 
@@ -95,7 +95,7 @@ def _read_pdf(path: Path) -> DocumentProperties:
         try:
             pdf = pdfium.PdfDocument(source)
         except pdfium.PdfiumError as exc:  # dañado o cifrado
-            _logger.debug(f"PDFium no pudo abrir '{path}': {exc}")
+            _logger.debug("PDFium no pudo abrir '%s': %s", path, exc)
             return DocumentProperties()
         try:
             info = pdf.get_metadata_dict(skip_empty=True)
@@ -127,7 +127,7 @@ def count_pages(path: str | Path) -> int | None:
             return None
         source = _pdf_bytes_or_path(path)
     except OSError as exc:
-        _logger.debug(f"No se pudo leer '{path}' para contar sus páginas: {exc}")
+        _logger.debug("No se pudo leer '%s' para contar sus páginas: %s", path, exc)
         return None
     import pypdfium2 as pdfium
 
@@ -135,7 +135,7 @@ def count_pages(path: str | Path) -> int | None:
         try:
             pdf = pdfium.PdfDocument(source)
         except pdfium.PdfiumError as exc:  # dañado o cifrado
-            _logger.debug(f"PDFium no pudo abrir '{path}' para contar sus páginas: {exc}")
+            _logger.debug("PDFium no pudo abrir '%s' para contar sus páginas: %s", path, exc)
             return None
         try:
             return len(pdf)
@@ -159,7 +159,7 @@ def _read_ooxml(path: Path) -> DocumentProperties:
         except KeyError:
             return DocumentProperties()
         if member.file_size > _MAX_CORE_XML_BYTES:
-            _logger.debug(f"'{_CORE_XML}' de '{path}' ocupa {member.file_size} bytes: se ignora")
+            _logger.debug("'%s' de '%s' ocupa %s bytes: se ignora", _CORE_XML, path, member.file_size)
             return DocumentProperties()
         root = ElementTree.fromstring(archive.read(member))
     description = root.findtext("dc:description", namespaces=_NAMESPACES) or root.findtext("dc:subject", namespaces=_NAMESPACES)

@@ -699,7 +699,7 @@ class CacheManager:
             else:
                 unchanged_files.append(doc.full_path)
 
-        self.logger.info(f"Cambios detectados: {len(new_files)} nuevos, {len(modified_files)} modificados, {len(unchanged_files)} sin cambios")
+        self.logger.info("Cambios detectados: %s nuevos, %s modificados, %s sin cambios", len(new_files), len(modified_files), len(unchanged_files))
         return new_files, modified_files, unchanged_files
 
     async def clear(self) -> None:
@@ -750,7 +750,7 @@ class CacheManager:
                 async with self._connection.execute(f"SELECT file_path FROM cache_entries WHERE file_path IN ({marks})", batch) as cursor:
                     deleted.extend([str(row[0]) async for row in cursor])
                 await self._connection.execute(f"DELETE FROM cache_entries WHERE file_path IN ({marks})", batch)
-        self.logger.info(f"Caché: {len(deleted)} entradas borradas por ruta")
+        self.logger.info("Caché: %s entradas borradas por ruta", len(deleted))
         return sorted(deleted)
 
     async def delete_excluded(self, exclude: CacheExclusions) -> list[str]:
@@ -789,7 +789,7 @@ class CacheManager:
                     deleted = [str(row[0]) async for row in cursor]
                 # Por clave primaria: no vuelve a pasar cada fila por `py_excluded`.
                 await self._connection.executemany("DELETE FROM cache_entries WHERE file_path = ?", [(path,) for path in deleted])
-        self.logger.info(f"Caché: {len(deleted)} entradas excluidas borradas")
+        self.logger.info("Caché: %s entradas excluidas borradas", len(deleted))
         return sorted(deleted)
 
     @asynccontextmanager
@@ -827,7 +827,7 @@ class CacheManager:
         ]
         await self._connection.executemany(_UPSERT, rows)
         await self._connection.commit()
-        self.logger.info(f"Cache actualizado: {len(entries)} entradas")
+        self.logger.info("Cache actualizado: %s entradas", len(entries))
 
 
 def _values_of(paths: Iterable[str]) -> list[str]:
