@@ -542,16 +542,7 @@ class ScanCommand:
                 # reaccionar al evento.
                 await self._persist_scan_run(
                     history_log_path,
-                    ScanRunReport(
-                        scan_run_id=scan_run_id,
-                        started_at=started_at,
-                        finished_at=datetime.now(UTC).isoformat(),
-                        duration_seconds=summary.duration_seconds,
-                        total_scanned=summary.scanned,
-                        completed=True,
-                        discovery_duration_seconds=summary.discovery_duration_seconds,
-                        total_conversion_seconds=summary.total_conversion_seconds,
-                    ),
+                    self._run_report(scan_run_id, started_at, summary.duration_seconds, summary, completed=True),
                 )
             completed_ok = True
             yield ScanEvent(event=ScanEventType.COMPLETED, data=asdict(summary))
@@ -559,17 +550,9 @@ class ScanCommand:
             # Solo cubre el camino de aborto (excepción antes de completar): el
             # camino de éxito ya persistió su `ScanRunReport` más arriba.
             if history_log_path is not None and not completed_ok:
-                run_report = ScanRunReport(
-                    scan_run_id=scan_run_id,
-                    started_at=started_at,
-                    finished_at=datetime.now(UTC).isoformat(),
-                    duration_seconds=time.monotonic() - start,
-                    total_scanned=summary.scanned,
-                    completed=False,
-                    discovery_duration_seconds=summary.discovery_duration_seconds,
-                    total_conversion_seconds=summary.total_conversion_seconds,
+                await self._persist_scan_run(
+                    history_log_path, self._run_report(scan_run_id, started_at, time.monotonic() - start, summary, completed=False)
                 )
-                await self._persist_scan_run(history_log_path, run_report)
 
     async def _discover(
         self, paths: list[str], output_dir: Path, cache_db: Path, folders_json: Path, opts: ScanOptions, summary: ScanSummary
@@ -754,6 +737,20 @@ class ScanCommand:
         if len(collisions) > _MAX_COLLISION_WARNINGS:
             warnings.append(f"… y {len(collisions) - _MAX_COLLISION_WARNINGS} salidas más compartidas entre carpetas escaneadas.")
         return warnings
+
+    @staticmethod
+    def _run_report(scan_run_id: str, started_at: str, duration_seconds: float, summary: ScanSummary, *, completed: bool) -> ScanRunReport:
+        """La línea del histórico de tiempos de esta ejecución, terminada ahora (`completed=False` si se abortó)."""
+        return ScanRunReport(
+            scan_run_id=scan_run_id,
+            started_at=started_at,
+            finished_at=datetime.now(UTC).isoformat(),
+            duration_seconds=duration_seconds,
+            total_scanned=summary.scanned,
+            completed=completed,
+            discovery_duration_seconds=summary.discovery_duration_seconds,
+            total_conversion_seconds=summary.total_conversion_seconds,
+        )
 
     async def _persist_scan_run(self, history_log_path: Path, report: ScanRunReport) -> None:
         """Añade `report` al histórico de duración de ejecuciones (`append_scan_run`),
