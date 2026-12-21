@@ -443,7 +443,7 @@ def _decode_call(call: Any) -> tuple[str, dict[str, Any], str | None]:
 _FENCE = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL)
 
 
-def _calls_from_text(content: Any, known: set[str]) -> list[dict[str, Any]]:
+def _calls_from_text(content: object, known: set[str]) -> list[dict[str, Any]]:
     """Llamadas a herramientas escritas como JSON en el texto (`{"name", "arguments"}`, `{"function": {...}}`, una
     lista de ellas o `{"tool_calls": [...]}`), con el formato de `tool_calls`. Solo si **todas** son de herramientas
     conocidas; si no, ninguna (el texto es una respuesta)."""
@@ -490,7 +490,7 @@ def _compact(messages: list[Message], keep: int | None) -> list[Message]:
     return [{**message, "content": _OMITTED} if index in old else message for index, message in enumerate(messages)]
 
 
-def _tool_message(call: Any, content: str) -> Message:
+def _tool_message(call: object, content: str) -> Message:
     call_id = call.get("id") if isinstance(call, dict) else None
     return {"role": "tool", "tool_call_id": call_id or "", "content": content}
 
