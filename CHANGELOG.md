@@ -6,6 +6,10 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [3.5.2] - 2026-12-22
+
+Mismas dependencias que 3.5.1.
+
 ### Security
 
 - **`Reorganizer` ya no copia ni borra fuera de la carpeta reorganizada**: `Domain.slug`,
