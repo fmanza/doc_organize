@@ -149,7 +149,7 @@ lines-between-types = 1
 # sobre estos enums. Ruff lo marca como "unsafe fix" por esta misma razón;
 # decisión deliberada de no aplicarlo sin una revisión propia (maturity-assessment,
 # sesión 2026-09-03) -- no una omisión.
-"src/doc_organize/core/models/__init__.py" = ["UP042"]
+"src/doc_organize/core/models/enums.py" = ["UP042"]
 
 [tool.ruff.format]
 quote-style = "double"
