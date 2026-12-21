@@ -571,3 +571,52 @@ async def test_copy_error_of_one_document_does_not_stop_the_rest(tmp_path, monke
     assert not (output_root / "calidad" / "pdf" / "roto").exists()  # se borra la copia parcial (roto.pdf)
     assert (output_root / "calidad" / "pdf" / "normal" / "normal.md").is_file()
     assert context.reorganize_failed_documents == [broken.source_path]
+
+
+# --- 3.5.2: tramos de ruta con `..` (auditoría de seguridad 2026-12-21) ---------------------------------------------
+
+
+@pytest.mark.parametrize("slug", ["..", ".", "a/..", "..\\x", "/abs", "", " "])
+def test_domain_rejects_slug_that_is_not_a_simple_folder_name(slug):
+    with pytest.raises(ValueError, match="Tramo de ruta inválido"):
+        Domain(slug=slug, name="X")
+
+
+@pytest.mark.parametrize("field", ["material_type", "document_type"])
+def test_domain_document_rejects_folder_segments_with_traversal(tmp_path, field):
+    data = _document(tmp_path, "doc").model_dump()
+    data[field] = "../../fuera"
+    with pytest.raises(ValueError, match="Tramo de ruta inválido"):
+        DomainDocument.model_validate(data)
+
+
+def test_domain_keeps_accented_slugs_from_the_classifier():
+    assert Domain(slug="gestión-de-calidad", name="Gestión de calidad").slug == "gestión-de-calidad"
+
+
+@pytest.mark.asyncio
+async def test_tampered_domain_slug_does_not_delete_the_project_folder(tmp_path):
+    project = _project_dir(tmp_path)
+    (tmp_path / "proyecto" / "organizado").mkdir()
+    (tmp_path / "proyecto" / "valioso.txt").write_bytes(b"VALIOSO")
+    domain = Domain(slug="calidad", name="Calidad", documents=[_document(tmp_path, "doc")])
+    domain.slug = ".."  # mutado tras validar (o `model_construct`): el modelo ya no lo frena
+    context = _make_context(project, [domain])
+
+    with pytest.raises(InvalidPathError):
+        await Reorganizer().reorganize(project, context)
+
+    assert (tmp_path / "proyecto" / "valioso.txt").read_bytes() == b"VALIOSO"
+
+
+@pytest.mark.asyncio
+async def test_tampered_material_type_is_rejected_before_copying(tmp_path):
+    project = _project_dir(tmp_path)
+    document = _document(tmp_path, "doc")
+    document.material_type = "../../fuera"
+    context = _make_context(project, [Domain(slug="calidad", name="Calidad", documents=[document])])
+
+    with pytest.raises(InvalidPathError):
+        await Reorganizer().reorganize(project, context)
+
+    assert not (tmp_path / "fuera").exists()

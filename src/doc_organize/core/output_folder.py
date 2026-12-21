@@ -92,4 +92,28 @@ def validate_output_folder_name(name: str) -> str:
     return candidate
 
 
-__all__ = ["RESERVED_OUTPUT_FOLDER_NAMES", "SCANNED_FOLDERS_JSON_NAME", "folder_key", "validate_output_folder_name"]
+def validate_path_segment(name: str) -> str:
+    """Valida ``name`` como un tramo de carpeta dentro de la carpeta reorganizada y lo devuelve sin cambios (3.5.2).
+
+    Mismo criterio de nombre simple que ``validate_output_folder_name`` (letras, dígitos, ``_``, ``.``, ``-`` y
+    espacios; ni separadores de ruta, ni ``.``/``..``), sin la lista de reservados. Lo usan ``Domain.slug``,
+    ``DomainDocument.document_type``/``material_type`` y ``Reorganizer``: un tramo ``..`` haría que se copiara o
+    **borrara** fuera de la carpeta reorganizada.
+
+    Raises:
+        InvalidPathError: Si el nombre está vacío, solo tiene puntos o espacios, o no es simple.
+
+    Example:
+        >>> validate_path_segment("gestión-de-calidad")
+        'gestión-de-calidad'
+        >>> validate_path_segment("..")
+        Traceback (most recent call last):
+            ...
+        doc_organize.core.exceptions.InvalidPathError: Tramo de ruta inválido: '..'.
+    """
+    if not folder_key(name) or not _OUTPUT_FOLDER_NAME_PATTERN.fullmatch(name):
+        raise InvalidPathError(f"Tramo de ruta inválido: '{name}'.")
+    return name
+
+
+__all__ = ["RESERVED_OUTPUT_FOLDER_NAMES", "SCANNED_FOLDERS_JSON_NAME", "folder_key", "validate_output_folder_name", "validate_path_segment"]

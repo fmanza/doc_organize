@@ -12,6 +12,7 @@ from pathlib import Path, PurePosixPath
 
 from doc_organize.core.exceptions import IncompleteConversionArtifactsError, InvalidPathError
 from doc_organize.core.models import Context, Domain, DomainDocument, Project
+from doc_organize.core.output_folder import validate_path_segment
 from doc_organize.projects.layout import validate_output_folder_name
 from doc_organize.utils.logging import get_logger
 from doc_organize.utils.path_utils import copy_file_nofollow, copy_tree_nofollow, ensure_no_symlinks, ensure_tree_has_no_symlinks, remove_tree
@@ -199,8 +200,9 @@ class Reorganizer:
         queda su `.md` (L-8d), también la de los que fallan (es donde habría quedado).
 
         Raises:
-            InvalidPathError: Si `context.output_folder_name` no es válido (L-8f) o la carpeta de salida es o pasa
-                por un enlace — antes de tocar nada.
+            InvalidPathError: Si `context.output_folder_name` no es válido (L-8f), algún slug de dominio, tipo o
+                nombre de documento no es un tramo de carpeta simple (3.5.2: `..` copiaría o borraría fuera de la
+                carpeta reorganizada) o la carpeta de salida es o pasa por un enlace — antes de tocar nada.
             IncompleteConversionArtifactsError: Si a algún documento le falta el
                 original, el `.md` o el `.json` en disco — antes de tocar nada.
         """
@@ -208,7 +210,12 @@ class Reorganizer:
         await asyncio.to_thread(self.check_output_root, output_root)
 
         for domain in context.domains:
+            # 3.5.2: cada tramo de `<dominio>/<tipo>/<carpeta>/` se valida antes de borrar nada; el modelo ya lo
+            # valida al crearse, pero se puede mutar después o construir sin validar (`model_construct`).
+            validate_path_segment(domain.slug)
             for document in domain.documents:
+                for segment in resolve_document_slug_parts(document):
+                    validate_path_segment(segment)
                 self._validate_artifacts(document)
 
         current_slugs = {domain.slug for domain in context.domains}
