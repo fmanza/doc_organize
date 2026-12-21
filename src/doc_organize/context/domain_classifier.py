@@ -34,12 +34,12 @@ async def read_conversion_json(json_path: str) -> tuple[str, str | None] | None:
     try:
         raw = await asyncio.to_thread(Path(json_path).read_text, encoding="utf-8")
     except OSError:
-        logger.warning(f"No se pudo leer el .json de conversión, documento sin clasificar: {json_path}")
+        logger.warning("No se pudo leer el .json de conversión, documento sin clasificar: %s", json_path)
         return None
     try:
         payload = json.loads(raw)
     except json.JSONDecodeError:
-        logger.warning(f"El .json de conversión no es válido, documento sin clasificar: {json_path}")
+        logger.warning("El .json de conversión no es válido, documento sin clasificar: %s", json_path)
         return None
 
     chunks = payload.get("chunks", [])

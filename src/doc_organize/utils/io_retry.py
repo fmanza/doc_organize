@@ -73,7 +73,7 @@ def retry_io[T](func: Callable[[], T], *, retries: int, backoff_s: float, what: 
                 raise
             delay = _delay(attempt, backoff_s)
             attempt += 1
-            _logger.warning(f"Error de E/S en {what} ({exc}); reintento {attempt}/{retries} en {delay:.1f}s")
+            _logger.warning("Error de E/S en %s (%s); reintento %s/%s en %.1fs", what, exc, attempt, retries, delay)
             time.sleep(delay)
 
 
@@ -95,5 +95,5 @@ async def retry_io_async[T](func: Callable[[], Awaitable[T]], *, retries: int, b
                 raise
             delay = _delay(attempt, backoff_s)
             attempt += 1
-            _logger.warning(f"Error de E/S en {what} ({exc}); reintento {attempt}/{retries} en {delay:.1f}s")
+            _logger.warning("Error de E/S en %s (%s); reintento %s/%s en %.1fs", what, exc, attempt, retries, delay)
             await asyncio.sleep(delay)

@@ -42,7 +42,7 @@ async def load_cache_entries(cache_dbs: Iterable[str | Path]) -> list[CacheEntry
     for cache_db in cache_dbs:
         path = Path(cache_db)
         if not path.is_file():
-            logger.debug(f"Caché inexistente, se omite: '{path}'")
+            logger.debug("Caché inexistente, se omite: '%s'", path)
             continue
         async with CacheManager(path) as cache:
             merged.update(await cache.load_cache())
@@ -79,7 +79,7 @@ def load_scan_error_history(history_logs: Iterable[str | Path]) -> list[ScanErro
                 try:
                     file_reports.append(ScanErrorReport.model_validate_json(line))
                 except json.JSONDecodeError, ValidationError:
-                    logger.warning(f"Línea inválida en '{path}'; se ignora.")
+                    logger.warning("Línea inválida en '%s'; se ignora.", path)
         file_reports.reverse()
         reports.extend(file_reports)
     # Orden estable: con timestamps iguales se conserva el orden inverso de escritura de cada fichero.

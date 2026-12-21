@@ -61,7 +61,7 @@ def format_datetime(value: str | datetime | None, *, pattern: str | None = None,
         resolved_pattern = pattern or os.environ.get(_ENV_VAR_DATE_FORMAT) or _DEFAULT_DATE_FORMAT
         return parsed.astimezone(resolved_tz).strftime(resolved_pattern)
     except (ValueError, TypeError, ZoneInfoNotFoundError) as exc:
-        logger.warning(f"No se pudo formatear el timestamp '{value}': {exc}")
+        logger.warning("No se pudo formatear el timestamp '%s': %s", value, exc)
         return str(value)
 
 

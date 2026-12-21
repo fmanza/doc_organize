@@ -306,7 +306,7 @@ class DocumentConverter:
         if source_doc.extension == "xls":
             office_status = detect_office_status()
             if not office_status.libreoffice_installed:
-                self.logger.warning(f"Omitiendo conversion de '{source_doc.full_path}': {office_status.instructions}")
+                self.logger.warning("Omitiendo conversion de '%s': %s", source_doc.full_path, office_status.instructions)
                 return ConversionResult(
                     source_path=source_doc.full_path,
                     markdown_path=None,
@@ -371,7 +371,7 @@ class DocumentConverter:
                 cause_hint = self._root_cause_hint(exc, error_message)
                 if cause_hint:
                     error_message = f"{error_message} (causa: {cause_hint})"
-            self.logger.warning(f"Error convirtiendo '{source_doc.full_path}': {error_message}", exc_info=True)
+            self.logger.warning("Error convirtiendo '%s': %s", source_doc.full_path, error_message, exc_info=True)
             return ConversionResult(
                 source_path=source_doc.full_path,
                 markdown_path=None,
@@ -385,7 +385,7 @@ class DocumentConverter:
             )
 
         duration = time.monotonic() - start
-        self.logger.info(f"Convertido '{source_doc.full_path}' en {duration:.2f}s (ocr_required={ocr_required})")
+        self.logger.info("Convertido '%s' en %.2fs (ocr_required=%s)", source_doc.full_path, duration, ocr_required)
         return ConversionResult(
             source_path=source_doc.full_path,
             markdown_path=str(markdown_path),

@@ -88,7 +88,7 @@ class ProjectHistoryCleaner:
             project.model_dump_json(indent=2),
             encoding="utf-8",
         )
-        self.logger.info(f"Histórico del proyecto '{project.name}' vaciado por completo")
+        self.logger.info("Histórico del proyecto '%s' vaciado por completo", project.name)
 
 
 __all__ = ["ProjectHistoryCleaner"]

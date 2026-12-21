@@ -98,7 +98,7 @@ class AiResultCache:
                 return
             write_text_atomic(path, json.dumps({"v": CACHE_FORMAT_VERSION, "response_format": response_format, "data": data}, ensure_ascii=False))
         except OSError as exc:
-            logger.warning(f"No se pudo guardar un resultado en la caché de IA: {type(exc).__name__}")
+            logger.warning("No se pudo guardar un resultado en la caché de IA: %s", type(exc).__name__)
 
 
 def prune_ai_cache(project_root: Path | str, *, max_age_days: float = 90.0) -> int:

@@ -290,8 +290,10 @@ class ContentDuplicateFinder:
             remaining = [text for text in texts if text.document.metadata.full_path not in grouped]
             report.groups.extend(await self._semantic_groups(remaining, report))
         logger.info(
-            f"Duplicados por contenido: {len(report.groups)} grupo(s) entre {report.compared} documento(s)"
-            + (f", {len(report.not_compared)} sin comparar" if report.not_compared else "")
+            "Duplicados por contenido: %s grupo(s) entre %s documento(s)%s",
+            len(report.groups),
+            report.compared,
+            f", {len(report.not_compared)} sin comparar" if report.not_compared else "",
         )
         return report
 
@@ -328,7 +330,7 @@ class ContentDuplicateFinder:
                 try:
                     markdown = await asyncio.to_thread(Path(path).read_text, encoding="utf-8")
                 except OSError, UnicodeDecodeError:
-                    logger.warning(f"No se pudo leer la conversión de '{document.metadata.display_name}': no se compara")
+                    logger.warning("No se pudo leer la conversión de '%s': no se compara", document.metadata.display_name)
                     return None
             plain = plain_text(markdown)
             words = normalized_words(plain)

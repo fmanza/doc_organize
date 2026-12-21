@@ -73,7 +73,7 @@ def list_scan_runs(history_path: Path) -> list[ScanRunReport]:
         try:
             reports.append(ScanRunReport.model_validate_json(line))
         except json.JSONDecodeError, ValidationError:
-            logger.warning(f"Línea inválida en '{history_path}'; se ignora.")
+            logger.warning("Línea inválida en '%s'; se ignora.", history_path)
     reports.reverse()
     return reports
 

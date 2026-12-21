@@ -101,7 +101,7 @@ class ExportProgress:
         try:
             self._callback(ProgressEvent(operation="export", phase=phase, processed=processed, total=self._total, current=current))
         except Exception as exc:  # noqa: BLE001 - un callback del consumidor nunca debe parar la operación
-            self._logger.warning(f"El callback de progreso falló: {type(exc).__name__}: {exc}")
+            self._logger.warning("El callback de progreso falló: %s: %s", type(exc).__name__, exc)
 
 
 __all__ = ["CancelToken", "Phase", "ProgressCallback", "ProgressEvent", "checkpoint"]

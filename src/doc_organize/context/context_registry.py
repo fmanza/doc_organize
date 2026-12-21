@@ -193,8 +193,10 @@ class ContextRegistry:
         aligned = [by_path[source_path] for source_path in unclassified_documents if source_path in by_path]
         if len(aligned) != len(details) or len(aligned) != len(unclassified_documents):
             self.logger.warning(
-                f"'{path}' no coincide con 'unclassified_documents' de context.json (¿guardado interrumpido o contexto "
-                f"editado?): se conservan {len(aligned)} de {len(unclassified_documents)} detalles"
+                "'%s' no coincide con 'unclassified_documents' de context.json (¿guardado interrumpido o contexto editado?): se conservan %s de %s detalles",
+                path,
+                len(aligned),
+                len(unclassified_documents),
             )
         return aligned
 
@@ -250,7 +252,7 @@ class ContextRegistry:
         stale_dirs = await asyncio.to_thread(self._list_stale_domain_dirs, domains_root, current_slugs)
         for stale_dir in stale_dirs:
             await asyncio.to_thread(remove_tree, stale_dir)
-            self.logger.info(f"Dominio obsoleto eliminado tras reconstruir el contexto: {stale_dir}")
+            self.logger.info("Dominio obsoleto eliminado tras reconstruir el contexto: %s", stale_dir)
 
     @staticmethod
     def _list_stale_domain_dirs(domains_root: Path, current_slugs: set[str]) -> list[Path]:

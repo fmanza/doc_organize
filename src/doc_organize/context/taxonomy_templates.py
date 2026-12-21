@@ -105,7 +105,7 @@ def list_builtin_templates() -> list[TaxonomyTemplateSummary]:
         try:
             manifest = load_builtin_template(name)
         except TaxonomyTemplateError as exc:
-            logger.warning(f"Plantilla de taxonomía empaquetada '{name}' omitida: {exc}")
+            logger.warning("Plantilla de taxonomía empaquetada '%s' omitida: %s", name, exc)
             continue
         summaries.append(TaxonomyTemplateSummary(name=name, title=manifest.title, description=manifest.description))
     return summaries
@@ -127,7 +127,7 @@ def load_builtin_template(name: str) -> TaxonomyManifest:
     """
     if name in DEPRECATED_BUILTIN_ALIASES:
         replacement = DEPRECATED_BUILTIN_ALIASES[name]
-        logger.warning(f"La plantilla de taxonomía '{name}' ahora se llama '{replacement}'; el nombre antiguo se retira en 3.0.")
+        logger.warning("La plantilla de taxonomía '%s' ahora se llama '%s'; el nombre antiguo se retira en 3.0.", name, replacement)
         name = replacement
     template_path = template_file(_BUILTIN_TEMPLATES_DIR, name)
     if not template_path.is_file():

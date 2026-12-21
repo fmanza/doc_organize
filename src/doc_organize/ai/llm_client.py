@@ -514,7 +514,9 @@ class LlmClient:
                 reason = "no devolvió JSON"
             self._schema_in_prompt.add(model)
             # Sin el contenido de la respuesta: puede traer texto de los documentos.
-            logger.warning(f"El modelo '{model}' de '{task}' {reason} con {response_format}: se repite con el esquema en el mensaje del sistema")
+            logger.warning(
+                "El modelo '%s' de '%s' %s con %s: se repite con el esquema en el mensaje del sistema", model, task, reason, response_format
+            )
         reply = await self._chat_schema_in_prompt(task, model, sent, schema, schema_name)
         data = self._json_content(task, reply.payload, self.settings.max_tokens_for(task), embedded=True)
         if isinstance(data, _NotJson):
@@ -538,7 +540,7 @@ class LlmClient:
         try:
             return LlmResult(value=self._parse(task, data, parse), model=model, response_format=response_format, cached=True)
         except AiResponseError:
-            logger.warning(f"Una entrada de la caché de IA de '{task}' ya no es válida: se vuelve a preguntar")
+            logger.warning("Una entrada de la caché de IA de '%s' ya no es válida: se vuelve a preguntar", task)
             return None
 
     async def _chat_with_fallback(
@@ -549,7 +551,7 @@ class LlmClient:
         reply = await self._chat(task, model, sent, self._format(response_format, schema, schema_name))
         if reply is None:
             self._no_schema.add(model)
-            logger.warning(f"El modelo '{model}' no admite la salida json_schema estricta: se usa json_object con validación")
+            logger.warning("El modelo '%s' no admite la salida json_schema estricta: se usa json_object con validación", model)
             response_format = "json_object"
             reply = await self._chat(task, model, sent, self._format(response_format, schema, schema_name))
             if reply is None:
@@ -875,7 +877,7 @@ class LlmClient:
         async with self._open_stream(task, body, gap_s, allow_bad_request=False) as response:
             if wants_usage:
                 self._no_stream_usage.add(model)
-                logger.warning(f"El modelo '{model}' no admite stream_options: sus streams de '{task}' van sin el uso final")
+                logger.warning("El modelo '%s' no admite stream_options: sus streams de '%s' van sin el uso final", model, task)
             async with aclosing(self._stream_events(task, model, response, gap_s, redacted, body.get("max_tokens"))) as events:
                 async for event in events:
                     yield event
@@ -1003,8 +1005,9 @@ class LlmClient:
             in_prompt = True
             # Sin el contenido de la respuesta: puede traer texto de los documentos.
             logger.warning(
-                f"El modelo '{model}' de '{task}' no empezó con JSON (o lo hizo con un bloque de código) en streaming: se repite con el esquema "
-                "en el mensaje del sistema"
+                "El modelo '%s' de '%s' no empezó con JSON (o lo hizo con un bloque de código) en streaming: se repite con el esquema en el mensaje del sistema",
+                model,
+                task,
             )
 
     @asynccontextmanager
@@ -1028,11 +1031,11 @@ class LlmClient:
                     return
             if response_format == "json_schema":
                 self._no_schema.add(model)
-                logger.warning(f"El modelo '{model}' no admite la salida json_schema estricta en streaming: se usa json_object con validación")
+                logger.warning("El modelo '%s' no admite la salida json_schema estricta en streaming: se usa json_object con validación", model)
                 response_format = "json_object"
             else:
                 self._no_stream_usage.add(model)
-                logger.warning(f"El modelo '{model}' no admite stream_options: sus streams de '{task}' van sin el uso final")
+                logger.warning("El modelo '%s' no admite stream_options: sus streams de '%s' van sin el uso final", model, task)
                 usage = False
 
     @classmethod

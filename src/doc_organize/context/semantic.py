@@ -107,7 +107,7 @@ async def classify_semantic(
     try:
         vectors = await index.vectors(llm, [text for _, _, text in catalog] + [excerpt for _, excerpt in readable])
     except AiError as exc:
-        logger.warning(f"Falló la clasificación semántica: {exc}")
+        logger.warning("Falló la clasificación semántica: %s", exc)
         stats.failed = len(pending)
         return stats
     entry_vectors: dict[str, list[tuple[str, list[float]]]] = {}
@@ -169,7 +169,7 @@ async def ai_hints(
     try:
         vectors = await index.vectors(llm, [entry_text(axis, entry) for axis, entry in catalog] + [excerpt for _, excerpt in readable])
     except AiError as exc:
-        logger.warning(f"Sin ejemplos ni preselección para la IA: falló el modelo de embeddings: {exc}")
+        logger.warning("Sin ejemplos ni preselección para la IA: falló el modelo de embeddings: %s", exc)
         return {}
     by_document = {id(document): vector for (document, _), vector in zip(readable, vectors[len(catalog) :], strict=True)}
     entry_vectors: dict[str, list[tuple[str, list[float]]]] = {}

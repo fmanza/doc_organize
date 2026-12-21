@@ -197,7 +197,7 @@ class AiHttpClientBase:
             rate_limited += 1
             self._cooldown_until = max(self._cooldown_until, self._now() + delay)
             # Sin la URL: puede llevar parámetros sensibles; el código basta para diagnosticar.
-            self.logger.warning(f"HTTP {response.status_code} en {method}; reintento {rate_limited}/{self._rate_limit_retries} en {delay:g} s")
+            self.logger.warning("HTTP %s en %s; reintento %s/%s en %g s", response.status_code, method, rate_limited, self._rate_limit_retries, delay)
 
     def _raise_for_status(self, response: httpx.Response, auth_message: str, error_message: str, allow_statuses: frozenset[int]) -> None:
         """401/403 → `auth_error_cls`; cualquier otro error que no esté en `allow_statuses` → `generic_error_cls`."""
@@ -234,7 +234,7 @@ class AiHttpClientBase:
                     delay = self._backoff_s * (2**attempt)
                     attempt += 1
                     # Sin la URL: puede llevar parámetros sensibles; `type(exc)` basta para diagnosticar.
-                    self.logger.warning(f"{type(exc).__name__} en {method} {url}; reintento {attempt}/{max_retries} en {delay:g} s")
+                    self.logger.warning("%s en %s %s; reintento %s/%s en %g s", type(exc).__name__, method, url, attempt, max_retries, delay)
                     await asyncio.sleep(delay)
                     continue
                 message = timeout_message if isinstance(exc, httpx.TimeoutException) else connection_message

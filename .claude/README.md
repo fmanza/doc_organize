@@ -14,6 +14,10 @@ Configuración global de hooks y comportamiento de Claude Code.
 - `mypy src` — Type checking (opcional, puede omitirse si es lento)
 - `pytest --collect-only` — Test recolección sin ejecución (opcional)
 
+Los hooks usan el intérprete de `.venv` si existe (`.venv/Scripts/python` en Windows, `.venv/bin/python` en el resto) y
+`python` del PATH si no; así mypy encuentra httpx, aiosqlite, rapidfuzz y docling en lugar de dar errores
+`import-not-found`.
+
 **Uso**: No editar directamente; usar `.claude/settings.local.json` para customizaciones locales.
 
 ```json

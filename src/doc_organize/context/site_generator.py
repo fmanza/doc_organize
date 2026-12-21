@@ -576,7 +576,7 @@ def _exclude_oversized_from_search(output_root: Path, pages: list[str]) -> tuple
     excluded: list[str] = []
     for page, (_, biggest) in profiles.items():
         if biggest > threshold and _mark_excluded_from_search(output_root, page):
-            logger.info(f"'{page}' sale del buscador del sitio: una sección de ~{biggest} palabras supera el límite ({max_positions})")
+            logger.info("'%s' sale del buscador del sitio: una sección de ~%s palabras supera el límite (%s)", page, biggest, max_positions)
             excluded.append(page)
     return tuple(excluded)
 
@@ -607,7 +607,7 @@ def _neutralize_pages(output_root: Path, pages: list[str]) -> tuple[tuple[str, .
         totals.update(result.counts)
         changed.append(page)
     if changed:
-        logger.info(f"Sitio sin conexión: contenido activo neutralizado en {len(changed)} página(s): {dict(totals)}")
+        logger.info("Sitio sin conexión: contenido activo neutralizado en %s página(s): %s", len(changed), dict(totals))
     return tuple(changed), dict(sorted(totals.items()))
 
 
@@ -643,9 +643,9 @@ def _redact_pages(output_root: Path, pages: list[str]) -> tuple[str, ...]:
             ensure_no_symlinks(path.parent)
             write_text_atomic(path, result.text, newline="")
         except OSError as exc:
-            logger.warning(f"No se pudieron redactar las credenciales de '{page}' ({exc}): no se publica redactada")
+            logger.warning("No se pudieron redactar las credenciales de '%s' (%s): no se publica redactada", page, exc)
             continue
-        logger.info(f"'{page}': {len(result.findings)} credencial(es) redactada(s) antes de publicar el sitio")
+        logger.info("'%s': %s credencial(es) redactada(s) antes de publicar el sitio", page, len(result.findings))
         redacted.append(page)
     return tuple(redacted)
 
@@ -657,7 +657,7 @@ def _mark_excluded_from_search(output_root: Path, page: str) -> bool:
         return False
     new_text = _with_search_exclusion(text)
     if new_text is None:
-        logger.warning(f"'{page}' supera el límite del buscador de Zensical y su cabecera ya define 'search': no se toca")
+        logger.warning("'%s' supera el límite del buscador de Zensical y su cabecera ya define 'search': no se toca", page)
         return False
     if new_text == text:
         return True
@@ -666,7 +666,7 @@ def _mark_excluded_from_search(output_root: Path, page: str) -> bool:
         ensure_no_symlinks(path.parent)  # mismo criterio que `Reorganizer`: nunca escribir a través de un enlace
         write_text_atomic(path, new_text, newline="")
     except OSError as exc:
-        logger.warning(f"No se pudo sacar '{page}' del buscador ({exc}): el build puede fallar por el límite del índice")
+        logger.warning("No se pudo sacar '%s' del buscador (%s): el build puede fallar por el límite del índice", page, exc)
         return False
     return True
 
@@ -679,7 +679,7 @@ def _read_page(output_root: Path, page: str) -> str | None:
             return None
         return path.read_bytes().decode("utf-8")
     except (OSError, UnicodeDecodeError) as exc:
-        logger.warning(f"No se pudo leer '{page}' para estimar su tamaño en el buscador: {exc}")
+        logger.warning("No se pudo leer '%s' para estimar su tamaño en el buscador: %s", page, exc)
         return None
 
 

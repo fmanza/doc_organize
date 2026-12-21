@@ -139,7 +139,7 @@ if sys.platform == "win32":
             path, _SE_FILE_OBJECT, _OWNER_SECURITY_INFORMATION, ctypes.byref(owner), None, None, None, ctypes.byref(descriptor)
         )
         if error:
-            _logger.debug(f"No se pudo leer el propietario de '{path}' (error {error})")
+            _logger.debug("No se pudo leer el propietario de '%s' (error %s)", path, error)
             return None
         try:
             key = _sid_string(owner)
