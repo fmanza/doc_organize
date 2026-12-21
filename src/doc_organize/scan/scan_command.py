@@ -185,6 +185,31 @@ def resolve_scan_options(
 _FILE_METADATA_FIELDS: Final = ("size_bytes", "created_time", "mime_type", "file_permissions", "owner_name")
 
 
+@dataclass(frozen=True)
+class _Discovery:
+    """Resultado de `ScanCommand._discover`: qué hay en disco y qué no se pudo leer."""
+
+    clean_paths: list[str]
+    path_warnings: list[str]
+    documents: list[DocumentMetadata]
+    known_entries: dict[str, CacheEntry] | None
+    unreadable_dirs: list[str]
+    unreadable_files: dict[str, str]
+
+
+@dataclass(frozen=True)
+class _ChangeSet:
+    """Resultado de `ScanCommand._plan_changes`: la caché vigente y lo que hay que convertir."""
+
+    cached_entries: dict[str, CacheEntry]
+    docs_by_path: dict[str, DocumentMetadata]
+    new_set: set[str]
+    modified_set: set[str]
+    already_converting: set[str]
+    error_retries_capped_paths: set[str]
+    docs_to_process: list[DocumentMetadata]
+
+
 class ScanCommand:
     """Orquesta escaneo + caché + conversión, y deduplicación bajo demanda (Fase D-1, Fase D-2b).
 
@@ -386,8 +411,7 @@ class ScanCommand:
             extract_images=extract_images,
             use_picture_description=use_picture_description,
         )
-        use_ocr, use_gpu, force = opts.use_ocr, opts.use_gpu, opts.force
-        include_audio_video, extract_images = opts.include_audio_video, opts.extract_images
+        use_ocr, use_gpu, extract_images = opts.use_ocr, opts.use_gpu, opts.extract_images
         use_picture_description = opts.use_picture_description
         scan_run_id = uuid.uuid4().hex
         started_at = datetime.now(UTC).isoformat()
@@ -397,82 +421,16 @@ class ScanCommand:
         try:
             yield ScanEvent(event=ScanEventType.STARTED, data={})
 
-            clean_paths, path_warnings = await self._resolve_scan_paths(paths, folders_json)
-
-            # G11: con `reuse_unchanged_hashes`, la caché se lee antes del recorrido para no rehashear lo que no cambió.
-            known_entries: dict[str, CacheEntry] | None = None
-            scan_kwargs: dict[str, Any] = {}
-            if opts.reuse_unchanged_hashes and not force:
-                async with CacheManager(cache_db) as cache:
-                    known_entries = await cache.load_cache()
-                scan_kwargs["known_entries"] = known_entries
-            # G41: solo si hay exclusiones, para que quien sustituye `scan_folders` siga recibiendo la llamada de antes.
-            if opts.exclude_paths:
-                scan_kwargs["exclude_paths"] = opts.exclude_paths
-            if opts.ignore_patterns:
-                scan_kwargs["ignore_patterns"] = opts.ignore_patterns
-
-            async with DocumentScanner(
-                io_retries=opts.io_retries, io_retry_backoff_s=opts.io_retry_backoff_s, capture_owner=opts.capture_owner
-            ) as scanner:
-                # exclude_dir=output_dir: sin esto, si una de `clean_paths` contiene el
-                # `output_dir` de un escaneo previo con `extract_images=True`, el escaneo
-                # redescubre las imagenes ya extraidas (`img/<stem>/*.png`) como
-                # documentos nuevos; una reconversion posterior en el mismo pase borra esa
-                # carpeta (`shutil.rmtree` en `DocumentConverter._write_outputs`) y la
-                # "conversion" de esa imagen falla con FileNotFoundError.
-                scan_result = await scanner.scan_folders(
-                    clean_paths, include_audio_video=include_audio_video, exclude_dir=output_dir.resolve(), **scan_kwargs
-                )
-            summary.scanned = len(scan_result.documents)
-            summary.discovery_duration_seconds = scan_result.scan_duration_seconds
-            unreadable_dirs = scan_result.unreadable_dirs
-            unreadable_files = scan_result.unreadable_files
-            summary.io_errors = len(unreadable_files)
-            path_warnings = [
-                *path_warnings,
-                *(f"No se pudo leer la carpeta '{folder}': sus documentos no se procesan en este escaneo." for folder in unreadable_dirs),
-                *(f"No se pudo leer '{path}': {error}. No se procesa en este escaneo." for path, error in unreadable_files.items()),
-                *self._output_collision_warnings(scan_result.documents, output_dir, clean_paths, opts),
-            ]
+            discovery = await self._discover(paths, output_dir, cache_db, folders_json, opts, summary)
+            clean_paths, path_warnings = discovery.clean_paths, discovery.path_warnings
+            unreadable_files = discovery.unreadable_files
 
             async with CacheManager(cache_db) as cache:
-                cached_entries = known_entries if known_entries is not None else await cache.load_cache()
-                if opts.exclude_paths or opts.ignore_patterns:
-                    # G41: lo excluido no aparece en el recorrido; sin `force` su entrada sigue en la caché (no se toca)
-                    # y con `force` cuenta como huérfano más abajo, igual que un fichero borrado.
-                    entry_filter = EntryFilter.build(opts.exclude_paths, opts.ignore_patterns)
-                    resolved_roots = [str(Path(root).expanduser().resolve()) for root in clean_paths]
-                    summary.excluded_cached = sum(1 for path in cached_entries if entry_filter.covers_cached(path, resolved_roots))
-                if force:
-                    current_paths = {doc.full_path for doc in scan_result.documents}
-                    orphaned_paths = set(cached_entries) - current_paths
-                    # L-10d: lo que cuelga de una carpeta que no se pudo listar no ha desaparecido (p. ej. un montaje de
-                    # red caído): ni se borra su salida ni se pierde su entrada de caché.
-                    # G11: lo mismo con un fichero que no se pudo leer.
-                    unlisted_paths = {path for path in orphaned_paths if _is_under_any(path, unreadable_dirs) or path in unreadable_files}
-                    await self._delete_orphaned_outputs(
-                        orphaned_paths - unlisted_paths, output_dir, clean_paths, include_root_name=opts.root_name_in_output
-                    )
-                    await cache.clear()
-                    await cache.save_entries([cached_entries[path] for path in sorted(unlisted_paths)])
-                    cached_entries = {}
-                new_files, modified_files, unchanged_files = cache.get_changes(cached_entries, scan_result.documents)
-                summary.new, summary.modified, summary.unchanged = (
-                    len(new_files),
-                    len(modified_files),
-                    len(unchanged_files),
-                )
-                new_set = set(new_files)
-                modified_set = set(modified_files)
-                to_process_paths = new_set | modified_set
-                docs_by_path = {doc.full_path: doc for doc in scan_result.documents}
-                await self._refresh_file_metadata(cache, cached_entries, docs_by_path, unchanged_files)
-                error_retry_paths, error_retries_capped_paths = self._collect_stale_error_paths(cached_entries, docs_by_path, to_process_paths)
-                summary.error_retries = len(error_retry_paths)
-                summary.error_retries_capped = len(error_retries_capped_paths)
-                already_converting = to_process_paths | error_retry_paths
-                docs_to_process = [docs_by_path[path] for path in already_converting if path in docs_by_path]
+                changes = await self._plan_changes(cache, discovery, output_dir, opts, summary)
+                cached_entries, docs_by_path = changes.cached_entries, changes.docs_by_path
+                new_set, modified_set = changes.new_set, changes.modified_set
+                already_converting, error_retries_capped_paths = changes.already_converting, changes.error_retries_capped_paths
+                docs_to_process = changes.docs_to_process
                 yield ScanEvent(
                     event=ScanEventType.SCANNED,
                     data={
@@ -612,6 +570,115 @@ class ScanCommand:
                     total_conversion_seconds=summary.total_conversion_seconds,
                 )
                 await self._persist_scan_run(history_log_path, run_report)
+
+    async def _discover(
+        self, paths: list[str], output_dir: Path, cache_db: Path, folders_json: Path, opts: ScanOptions, summary: ScanSummary
+    ) -> _Discovery:
+        """Fase 1 del escaneo: rutas válidas, caché previa (G11), filtros (G41), recorrido del disco y avisos.
+
+        Rellena en `summary` lo descubierto (`scanned`, `discovery_duration_seconds`, `io_errors`).
+        """
+        clean_paths, path_warnings = await self._resolve_scan_paths(paths, folders_json)
+
+        # G11: con `reuse_unchanged_hashes`, la caché se lee antes del recorrido para no rehashear lo que no cambió.
+        known_entries: dict[str, CacheEntry] | None = None
+        scan_kwargs: dict[str, Any] = {}
+        if opts.reuse_unchanged_hashes and not opts.force:
+            async with CacheManager(cache_db) as cache:
+                known_entries = await cache.load_cache()
+            scan_kwargs["known_entries"] = known_entries
+        # G41: solo si hay exclusiones, para que quien sustituye `scan_folders` siga recibiendo la llamada de antes.
+        if opts.exclude_paths:
+            scan_kwargs["exclude_paths"] = opts.exclude_paths
+        if opts.ignore_patterns:
+            scan_kwargs["ignore_patterns"] = opts.ignore_patterns
+
+        async with DocumentScanner(
+            io_retries=opts.io_retries, io_retry_backoff_s=opts.io_retry_backoff_s, capture_owner=opts.capture_owner
+        ) as scanner:
+            # exclude_dir=output_dir: sin esto, si una de `clean_paths` contiene el
+            # `output_dir` de un escaneo previo con `extract_images=True`, el escaneo
+            # redescubre las imagenes ya extraidas (`img/<stem>/*.png`) como
+            # documentos nuevos; una reconversion posterior en el mismo pase borra esa
+            # carpeta (`shutil.rmtree` en `DocumentConverter._write_outputs`) y la
+            # "conversion" de esa imagen falla con FileNotFoundError.
+            scan_result = await scanner.scan_folders(
+                clean_paths, include_audio_video=opts.include_audio_video, exclude_dir=output_dir.resolve(), **scan_kwargs
+            )
+        summary.scanned = len(scan_result.documents)
+        summary.discovery_duration_seconds = scan_result.scan_duration_seconds
+        unreadable_dirs = scan_result.unreadable_dirs
+        unreadable_files = scan_result.unreadable_files
+        summary.io_errors = len(unreadable_files)
+        path_warnings = [
+            *path_warnings,
+            *(f"No se pudo leer la carpeta '{folder}': sus documentos no se procesan en este escaneo." for folder in unreadable_dirs),
+            *(f"No se pudo leer '{path}': {error}. No se procesa en este escaneo." for path, error in unreadable_files.items()),
+            *self._output_collision_warnings(scan_result.documents, output_dir, clean_paths, opts),
+        ]
+        return _Discovery(
+            clean_paths=clean_paths,
+            path_warnings=path_warnings,
+            documents=scan_result.documents,
+            known_entries=known_entries,
+            unreadable_dirs=unreadable_dirs,
+            unreadable_files=unreadable_files,
+        )
+
+    async def _plan_changes(
+        self, cache: CacheManager, discovery: _Discovery, output_dir: Path, opts: ScanOptions, summary: ScanSummary
+    ) -> _ChangeSet:
+        """Fase 2 del escaneo: compara lo descubierto con la caché y decide qué convertir.
+
+        Con `force` borra la salida de lo desaparecido y vacía la caché (salvo lo que cuelga de carpetas o ficheros
+        ilegibles, L-10d); refresca los metadatos de fichero de lo que no cambió y añade los reintentos de errores.
+        Rellena en `summary` los recuentos (`new`, `modified`, `unchanged`, `excluded_cached`, `error_retries`...).
+        """
+        cached_entries = discovery.known_entries if discovery.known_entries is not None else await cache.load_cache()
+        if opts.exclude_paths or opts.ignore_patterns:
+            # G41: lo excluido no aparece en el recorrido; sin `force` su entrada sigue en la caché (no se toca)
+            # y con `force` cuenta como huérfano más abajo, igual que un fichero borrado.
+            entry_filter = EntryFilter.build(opts.exclude_paths, opts.ignore_patterns)
+            resolved_roots = [str(Path(root).expanduser().resolve()) for root in discovery.clean_paths]
+            summary.excluded_cached = sum(1 for path in cached_entries if entry_filter.covers_cached(path, resolved_roots))
+        if opts.force:
+            current_paths = {doc.full_path for doc in discovery.documents}
+            orphaned_paths = set(cached_entries) - current_paths
+            # L-10d: lo que cuelga de una carpeta que no se pudo listar no ha desaparecido (p. ej. un montaje de
+            # red caído): ni se borra su salida ni se pierde su entrada de caché.
+            # G11: lo mismo con un fichero que no se pudo leer.
+            unlisted_paths = {path for path in orphaned_paths if _is_under_any(path, discovery.unreadable_dirs) or path in discovery.unreadable_files}
+            await self._delete_orphaned_outputs(
+                orphaned_paths - unlisted_paths, output_dir, discovery.clean_paths, include_root_name=opts.root_name_in_output
+            )
+            await cache.clear()
+            await cache.save_entries([cached_entries[path] for path in sorted(unlisted_paths)])
+            cached_entries = {}
+        new_files, modified_files, unchanged_files = cache.get_changes(cached_entries, discovery.documents)
+        summary.new, summary.modified, summary.unchanged = (
+            len(new_files),
+            len(modified_files),
+            len(unchanged_files),
+        )
+        new_set = set(new_files)
+        modified_set = set(modified_files)
+        to_process_paths = new_set | modified_set
+        docs_by_path = {doc.full_path: doc for doc in discovery.documents}
+        await self._refresh_file_metadata(cache, cached_entries, docs_by_path, unchanged_files)
+        error_retry_paths, error_retries_capped_paths = self._collect_stale_error_paths(cached_entries, docs_by_path, to_process_paths)
+        summary.error_retries = len(error_retry_paths)
+        summary.error_retries_capped = len(error_retries_capped_paths)
+        already_converting = to_process_paths | error_retry_paths
+        docs_to_process = [docs_by_path[path] for path in already_converting if path in docs_by_path]
+        return _ChangeSet(
+            cached_entries=cached_entries,
+            docs_by_path=docs_by_path,
+            new_set=new_set,
+            modified_set=modified_set,
+            already_converting=already_converting,
+            error_retries_capped_paths=error_retries_capped_paths,
+            docs_to_process=docs_to_process,
+        )
 
     async def _save_entries_best_effort(self, cache: CacheManager, entries: list[CacheEntry]) -> None:
         """Guarda `entries` en el camino de aborto (L-10a); un fallo se registra y no sustituye al error original."""
