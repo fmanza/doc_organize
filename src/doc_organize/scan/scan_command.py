@@ -27,9 +27,9 @@ from pathlib import Path
 from typing import Any, Final
 
 from doc_organize.cache import CacheManager
-from doc_organize.converter import DocumentConverter, OCRScheduler
+from doc_organize.converter import DocumentConverter
 from doc_organize.core.constants import MAX_AUTO_ERROR_RETRIES
-from doc_organize.core.exceptions import DocOrganizeError, OperationCancelledError
+from doc_organize.core.exceptions import OperationCancelledError
 from doc_organize.core.models import (
     CacheEntry,
     ConversionResult,
@@ -50,6 +50,8 @@ from doc_organize.core.models import (
 from doc_organize.core.progress import CancelToken, ProgressCallback, checkpoint
 from doc_organize.dedup import DeduplicationManager
 from doc_organize.projects.layout import resolve_images_dir, resolve_output_paths
+from doc_organize.scan._error_report import collect_error_entries, collect_stale_error_paths
+from doc_organize.scan._ocr_stage import collect_stale_ocr_candidates, stream_ocr_batch
 from doc_organize.scan._support import (
     _CacheCheckpoint,
     _conversion_kwargs,
@@ -1102,150 +1104,11 @@ class ScanCommand:
         # Los modelos de la primera pasada se sueltan antes de cargar los del OCR.
         release_memory()
 
-    @staticmethod
-    def _collect_stale_error_paths(
-        cached_entries: dict[str, CacheEntry],
-        docs_by_path: dict[str, DocumentMetadata],
-        to_process_paths: set[str],
-    ) -> tuple[set[str], set[str]]:
-        """Devuelve `(reintentables, límite_agotado)`: rutas de documentos sin
-        cambios cuya conversión anterior quedó en `ERROR`, separadas según si ya
-        acumulan `MAX_AUTO_ERROR_RETRIES` fallos consecutivos.
+    _collect_stale_error_paths = staticmethod(collect_stale_error_paths)
 
-        Sin esto, `get_changes()` clasifica estos ficheros como `unchanged` (su
-        hash no varió) y quedarían excluidos de `docs_to_process` para siempre,
-        obligando a "forzar rescan completo" (que reprocesa todo el proyecto)
-        para poder reintentar un único fichero fallido. El límite evita que un
-        fichero irrecuperable (p.ej. cifrado) se reprocese en cada escaneo para
-        siempre; las rutas con límite agotado se devuelven igualmente (no se
-        descartan sin más) para que el llamante las refleje en
-        `ScanSummary.error_retries_capped` — el límite no debe volver a excluir
-        ficheros del resumen en silencio, que es justo el bug que este método
-        resuelve para el caso general.
-        """
-        retryable: set[str] = set()
-        capped: set[str] = set()
-        for entry in cached_entries.values():
-            if entry.conversion_status != ConversionStatus.ERROR:
-                continue
-            if entry.file_path in to_process_paths or entry.file_path not in docs_by_path:
-                continue
-            if entry.error_retry_count >= MAX_AUTO_ERROR_RETRIES:
-                capped.add(entry.file_path)
-            else:
-                retryable.add(entry.file_path)
-        return retryable, capped
+    _collect_stale_ocr_candidates = staticmethod(collect_stale_ocr_candidates)
 
-    @staticmethod
-    def _collect_stale_ocr_candidates(
-        cached_entries: dict[str, CacheEntry],
-        docs_by_path: dict[str, DocumentMetadata],
-        to_process_paths: set[str],
-        ocr_candidates: list[DocumentMetadata],
-    ) -> None:
-        """Añade (in-place) documentos sin cambios que quedaron `OCR_PENDING` en una
-        ejecución anterior, para que `--use-ocr` los recoja aunque no se hayan vuelto
-        a escanear como nuevos/modificados en esta pasada."""
-        already_candidate_paths = {doc.full_path for doc in ocr_candidates}
-        for entry in cached_entries.values():
-            if (
-                entry.conversion_status == ConversionStatus.OCR_PENDING
-                and entry.file_path not in to_process_paths
-                and entry.file_path not in already_candidate_paths
-                and entry.file_path in docs_by_path
-            ):
-                ocr_candidates.append(docs_by_path[entry.file_path])
-
-    @staticmethod
-    async def _stream_ocr_batch(
-        ocr_candidates: list[DocumentMetadata],
-        output_dir: Path,
-        use_gpu: bool,
-        extract_images: bool,
-        use_picture_description: bool,
-        scan_roots: Sequence[str],
-        *,
-        options: ScanOptions | None = None,
-        cancel_token: CancelToken | None = None,
-        max_documents: int | None = None,
-    ) -> AsyncGenerator[ScanEvent | list[ConversionResult]]:
-        """Ejecuta `OCRScheduler.process_with_ocr()` en paralelo, yieldeando un
-        `OCR_FILE_STARTED` según arranca cada documento y terminando con la lista de
-        `ConversionResult` del batch completo como último elemento yieldeado.
-
-        `process_with_ocr()` es una única llamada bloqueante que procesa todo el batch
-        de un tirón (a diferencia de `_convert_documents`, que yieldea entre documento y
-        documento porque itera ella misma) -- para poder yieldear progreso en vivo
-        mientras ese `await` sigue en curso, se lanza como una `asyncio.Task` en
-        paralelo cuyo `progress_callback` empuja eventos a una cola que este generador
-        va drenando en orden FIFO. La propia tarea empuja al final el resultado (o la
-        excepción, para no dejar la cola esperando para siempre si `process_with_ocr`
-        falla) como último elemento -- así se garantiza que todo el progreso ya se
-        yiendeó antes de que el llamador lea el resultado final. Si este generador se
-        cierra antes de que la tarea termine (p. ej. el cliente WebSocket se desconecta
-        a mitad del OCR), el `finally` cancela la tarea -- deja de esperarla y de
-        consumir sus eventos -- en vez de dejarla huérfana enviando progreso que ya
-        nadie escucha. Ojo: esto NO interrumpe el documento que `DocumentConverter`
-        esté procesando en ese instante -- `convert_document()` delega el parseo real
-        a un hilo (`asyncio.to_thread`, ver `converter.py`), y ese hilo sigue corriendo
-        en segundo plano hasta terminar por su cuenta aunque cancelemos la `Task` que
-        lo esperaba; mismo comportamiento que ya tenía el `await` bloqueante original.
-        """
-        options = options or ScanOptions()
-        progress_queue: asyncio.Queue[ScanEvent | list[ConversionResult] | Exception] = asyncio.Queue()
-        # G38: parada entre documentos dentro del lote (cancelación o tope); solo si se piden, para no cambiar la
-        # llamada de siempre (compatibilidad con quien sustituye `process_with_ocr`).
-        stop_kwargs: dict[str, Any] = {}
-        if cancel_token is not None:
-            stop_kwargs["cancel_token"] = cancel_token
-        if max_documents is not None:
-            stop_kwargs["max_documents"] = max_documents
-
-        async def _on_progress(doc: DocumentMetadata, index: int, total: int) -> None:
-            await progress_queue.put(ScanEvent(event=ScanEventType.OCR_FILE_STARTED, data={"path": doc.full_path, "index": index, "total": total}))
-
-        async def _run_batch() -> None:
-            try:
-                scheduler = OCRScheduler(artifacts_path=options.artifacts_path, allow_model_downloads=options.allow_model_downloads)
-                batch_results = await scheduler.process_with_ocr(
-                    ocr_candidates,
-                    output_dir,
-                    use_gpu=use_gpu,
-                    extract_images=extract_images,
-                    use_picture_description=use_picture_description,
-                    scan_roots=scan_roots,
-                    progress_callback=_on_progress,
-                    **_conversion_kwargs(options),
-                    **stop_kwargs,
-                )
-            except (
-                OSError,
-                ValueError,
-                RuntimeError,
-                TypeError,
-                DocOrganizeError,
-            ) as exc:  # reenviado tal cual al consumidor de la cola; `asyncio.CancelledError`
-                # (BaseException, no Exception) se deja propagar sin capturar aquí a propósito: si esta tarea se
-                # cancela desde `_stream_ocr_batch` (cliente desconectado a mitad de OCR), debe completarse como
-                # "cancelada" de verdad, no como "terminada con éxito y un CancelledError metido en la cola".
-                await progress_queue.put(exc)
-                return
-            await progress_queue.put(batch_results)
-
-        task = asyncio.create_task(_run_batch())
-        try:
-            while True:
-                item = await progress_queue.get()
-                if isinstance(item, Exception):
-                    raise item
-                yield item
-                if not isinstance(item, ScanEvent):
-                    return
-        finally:
-            if not task.done():
-                task.cancel()
-                with contextlib.suppress(asyncio.CancelledError):
-                    await task
+    _stream_ocr_batch = staticmethod(stream_ocr_batch)
 
     async def _process_ocr(
         self,
@@ -1400,46 +1263,7 @@ class ScanCommand:
             owner_name=doc.owner_name,
         )
 
-    @staticmethod
-    def _collect_error_entries(
-        entries: list[CacheEntry],
-        capped_paths: set[str],
-        cached_entries: dict[str, CacheEntry],
-    ) -> list[ScanErrorEntry]:
-        """Construye los `ScanErrorEntry` de esta ejecución: ficheros reprocesados que
-        siguen en `ERROR` (`entries`) más los que agotaron `MAX_AUTO_ERROR_RETRIES` y
-        no se reintentaron en esta pasada (`capped_paths`) — su `error_message`/
-        `error_retry_count` se leen de la caché anterior (`cached_entries`), ya que
-        `_collect_stale_error_paths` los excluye deliberadamente de `entries`.
-
-        Ordena el resultado por `file_path` (AUDIT_CODE): `entries` recorre
-        `docs_to_process`, cuyo orden depende de la iteración de un `set`
-        (`already_converting`, en `run_streaming`) — sin este orden explícito, el
-        orden de los ficheros dentro de un mismo `ScanErrorReport` persistido sería
-        no determinista entre ejecuciones idénticas.
-        """
-        error_entries = [
-            ScanErrorEntry(
-                file_path=entry.file_path,
-                error_message=entry.error_message or "",
-                error_retry_count=entry.error_retry_count,
-                capped=False,
-            )
-            for entry in entries
-            if entry.conversion_status == ConversionStatus.ERROR
-        ]
-        for path in capped_paths:
-            cached = cached_entries.get(path)
-            if cached is not None:
-                error_entries.append(
-                    ScanErrorEntry(
-                        file_path=path,
-                        error_message=cached.error_message or "",
-                        error_retry_count=cached.error_retry_count,
-                        capped=True,
-                    )
-                )
-        return sorted(error_entries, key=lambda entry: entry.file_path)
+    _collect_error_entries = staticmethod(collect_error_entries)
 
     async def _persist_error_report(self, error_log_path: Path, report: ScanErrorReport) -> None:
         """Añade `report` como una línea JSON a `error_log_path` (crea la carpeta
