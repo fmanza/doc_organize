@@ -14,7 +14,7 @@ from doc_organize.converter import OCRScheduler
 from doc_organize.core.exceptions import DocOrganizeError
 from doc_organize.core.models import CacheEntry, ConversionResult, ConversionStatus, DocumentMetadata, ScanEvent, ScanEventType, ScanOptions
 from doc_organize.core.progress import CancelToken
-from doc_organize.scan._support import _conversion_kwargs
+from doc_organize.scan._support import _conversion_kwargs, _ocr_kwargs
 
 
 def collect_stale_ocr_candidates(
@@ -96,6 +96,7 @@ async def stream_ocr_batch(
                 scan_roots=scan_roots,
                 progress_callback=_on_progress,
                 **_conversion_kwargs(options),
+                **_ocr_kwargs(options),
                 **stop_kwargs,
             )
         except (

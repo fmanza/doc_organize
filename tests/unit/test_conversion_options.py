@@ -402,9 +402,9 @@ async def test_images_scale_reaches_pipeline_only_with_extract_images() -> None:
 
     assert scaled is not default
     assert ignored is plain  # sin extract_images, la escala no separa modos
-    assert options[(False, False, True, False, 2.0)].images_scale == 2.0
-    assert options[(False, False, True, False, 1.0)].images_scale == 1.0
-    assert options[(False, False, False, False, 1.0)].images_scale == 1.0
+    assert options[converter_module._Mode(extract_images=True, images_scale=2.0)].images_scale == 2.0
+    assert options[converter_module._Mode(extract_images=True)].images_scale == 1.0
+    assert options[converter_module._Mode()].images_scale == 1.0
     assert scaled.format_to_options[InputFormat.IMAGE].pipeline_options.images_scale == 2.0
     assert len(options) == 3
 

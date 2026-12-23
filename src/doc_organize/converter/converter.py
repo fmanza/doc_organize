@@ -5,16 +5,19 @@ Conversion de documentos a Markdown + JSON via Docling (REQ-003).
 import asyncio
 import json
 import math
+import re
 import shutil
 import time
+import uuid
 
 from collections.abc import Sequence
 from contextlib import nullcontext
+from functools import partial
 from pathlib import Path
-from typing import Any, Literal, Self, cast
+from typing import Any, Literal, NamedTuple, Self, cast
 
 from docling.datamodel.base_models import FormatToExtensions, InputFormat
-from docling.datamodel.pipeline_options import EasyOcrOptions, PdfPipelineOptions, smolvlm_picture_description
+from docling.datamodel.pipeline_options import EasyOcrOptions, OcrOptions, PdfPipelineOptions, RapidOcrOptions, smolvlm_picture_description
 from docling.datamodel.settings import settings as docling_settings
 from docling.document_converter import DocumentConverter as DoclingConverter, ImageFormatOption, PdfFormatOption
 from docling_core.transforms.chunker.doc_chunk import DocChunk
@@ -29,9 +32,11 @@ from doc_organize import __version__
 from doc_organize.converter.conversion_format import (
     FORMAT_VERSION,
     ChunkSerializerProvider,
+    ConversionOutcome,
     PictureDescription,
     clean_chunk_text,
     confidence_block,
+    conversion_outcome,
     document_title,
     mark_descriptions_for_markdown,
     package_version,
@@ -48,17 +53,43 @@ from doc_organize.converter.conversion_format import (
     with_saved_pictures,
 )
 from doc_organize.core.exceptions import ConversionError, ModelsNotAvailableError
-from doc_organize.core.models import MAX_IMAGES_SCALE, ConversionResult, DocumentMetadata
+from doc_organize.core.models import MAX_IMAGES_SCALE, ConversionResult, DocumentMetadata, OcrBackend, OcrEngine
+from doc_organize.core.models.scan import validate_ocr_options
 from doc_organize.projects.layout import relative_source_path, resolve_images_dir, resolve_output_paths
+from doc_organize.utils.atomic_write import write_text_atomic
 from doc_organize.utils.logging import get_logger
 from doc_organize.utils.office_detector import detect_office_status
+
+_BYTES_PER_MB = 1_048_576
 
 #: Extensiones que Docling convierte con el pipeline PDF/imagen, el único que usa modelos (layout, tablas, OCR).
 _MODEL_PIPELINE_EXTENSIONS = frozenset(FormatToExtensions[InputFormat.PDF] + FormatToExtensions[InputFormat.IMAGE])
 
-#: Modo de conversión, clave de los convertidores de Docling y de sus opciones: OCR, GPU, extraer imágenes, describirlas
-#: y escala de las imágenes (G60; 1.0 sin extraer imágenes, donde no cuenta).
-type _Mode = tuple[bool, bool, bool, bool, float]
+#: Comienzo del error de un documento que supera `max_pages` o `max_file_size_mb` (3.6.0). El escaneo lo usa para no
+#: sumarle intentos fallidos: al subir el límite, el siguiente escaneo lo convierte.
+INPUT_LIMIT_ERROR_PREFIX = "Supera el límite de entrada"
+
+#: Margen mínimo (segundos) de la espera externa sobre el límite que ya aplica Docling a PDF e imágenes: carga de los
+#: modelos la primera vez y parada ordenada de sus hilos.
+_WATCHDOG_MARGIN_S = 60.0
+
+_PAGE_LIMIT_MESSAGE = re.compile(r"Document has (\d+) pages, exceeding the max_num_pages limit")
+
+
+class _Mode(NamedTuple):
+    """Modo de conversión, clave de los convertidores de Docling y de sus opciones."""
+
+    use_ocr: bool = False
+    use_gpu: bool = False
+    extract_images: bool = False
+    use_picture_description: bool = False
+    #: 1.0 sin extraer imágenes, donde no cuenta (G60).
+    images_scale: float = 1.0
+    #: Límite de tiempo que aplica Docling (3.6.0); `None` fuera de PDF e imágenes, donde lo aplica la espera externa.
+    document_timeout_s: float | None = None
+    ocr_engine: OcrEngine | None = None
+    ocr_backend: OcrBackend | None = None
+    ocr_batch_size: int | None = None
 
 
 class DocumentConverter:
@@ -144,27 +175,32 @@ class DocumentConverter:
         extract_images: bool = False,
         use_picture_description: bool = False,
         images_scale: float = 1.0,
+        **mode_options: Any,
     ) -> DoclingConverter:
         if self._docling_by_mode is None:
             raise ConversionError("DocumentConverter debe usarse como context manager async ('async with').")
 
-        key = self._mode(use_ocr, use_gpu, extract_images, use_picture_description, images_scale)
+        key = self._mode(use_ocr, use_gpu, extract_images, use_picture_description, images_scale, **mode_options)
         if key not in self._docling_by_mode:
             options = PdfPipelineOptions()
             options.do_ocr = use_ocr
             if self.artifacts_path is not None:
                 options.artifacts_path = self.artifacts_path
-            if use_ocr and use_gpu:
-                # RapidOCR (default, via onnxruntime) es CPU-only. EasyOCR soporta
-                # aceleracion GPU (torch/cuda) — se activa solo si el llamante lo pide
-                # explicitamente; no es un requisito para que el OCR funcione (AUDIT_PLAN rev. 5).
-                options.ocr_options = EasyOcrOptions(use_gpu=True)
+            if key.document_timeout_s is not None:
+                # Docling corta entre lotes, conserva las páginas hechas y no deja hilos trabajando (3.6.0).
+                options.document_timeout = key.document_timeout_s
+            if use_ocr:
+                ocr_options = self._ocr_options(key)
+                if ocr_options is not None:
+                    options.ocr_options = ocr_options
+                if key.ocr_batch_size is not None:
+                    options.ocr_batch_size = key.ocr_batch_size
             if extract_images:
                 options.generate_picture_images = True
                 # Solo aquí (G60): el preprocesado renderiza cada página también a esta escala, aunque no se guarde
                 # ninguna imagen, así que fuera de `extract_images` encarecería todos los PDF sin ningún efecto.
-                if key[4] != 1.0:
-                    options.images_scale = key[4]
+                if key.images_scale != 1.0:
+                    options.images_scale = key.images_scale
             if use_picture_description:
                 # smolvlm_picture_description (HuggingFaceTB/SmolVLM-256M-Instruct) en vez
                 # del preset granite: mismo patron que EasyOCR/RapidOCR, se prioriza el
@@ -190,9 +226,44 @@ class DocumentConverter:
         return self._docling_by_mode[key]
 
     @staticmethod
-    def _mode(use_ocr: bool, use_gpu: bool, extract_images: bool, use_picture_description: bool, images_scale: float) -> _Mode:
-        """Clave del modo de conversión: sin `extract_images`, la escala de las imágenes no cuenta (G60)."""
-        return (use_ocr, use_gpu, extract_images, use_picture_description, images_scale if extract_images else 1.0)
+    def _ocr_options(mode: _Mode) -> OcrOptions | None:
+        """Opciones de OCR de Docling para `mode`; `None` deja las suyas (elige el motor según lo instalado).
+
+        Sin `ocr_engine`, lo de siempre: con `use_gpu`, EasyOCR en la GPU; sin ella, lo que elija Docling (RapidOCR con
+        onnxruntime si está instalado). RapidOCR también puede usar la GPU, según el backend: el dispositivo lo decide
+        Docling (`DOCLING_DEVICE`), no `use_gpu`.
+        """
+        if mode.ocr_engine == "rapidocr":
+            return RapidOcrOptions(backend=mode.ocr_backend) if mode.ocr_backend is not None else RapidOcrOptions()
+        if mode.ocr_engine == "easyocr" or (mode.ocr_engine is None and mode.use_gpu):
+            return EasyOcrOptions(use_gpu=mode.use_gpu)
+        return None
+
+    @staticmethod
+    def _mode(
+        use_ocr: bool,
+        use_gpu: bool,
+        extract_images: bool,
+        use_picture_description: bool,
+        images_scale: float,
+        *,
+        document_timeout_s: float | None = None,
+        ocr_engine: OcrEngine | None = None,
+        ocr_backend: OcrBackend | None = None,
+        ocr_batch_size: int | None = None,
+    ) -> _Mode:
+        """Clave del modo de conversión: sin `extract_images` no cuenta la escala (G60), ni sin OCR sus opciones."""
+        return _Mode(
+            use_ocr=use_ocr,
+            use_gpu=use_gpu,
+            extract_images=extract_images,
+            use_picture_description=use_picture_description,
+            images_scale=images_scale if extract_images else 1.0,
+            document_timeout_s=document_timeout_s,
+            ocr_engine=ocr_engine if use_ocr else None,
+            ocr_backend=ocr_backend if use_ocr else None,
+            ocr_batch_size=ocr_batch_size if use_ocr else None,
+        )
 
     async def _ensure_models(self, docling_converter: DoclingConverter, key: _Mode, extension: str) -> None:
         """Con descargas prohibidas, carga los modelos del pipeline PDF/imagen antes del primer documento (L-10b).
@@ -230,6 +301,12 @@ class DocumentConverter:
         ocr_trigger: Literal["requested", "ocr_required"] = "requested",
         page_markers: bool = False,
         images_scale: float = 1.0,
+        include_extension: bool = False,
+        max_pages: int | None = None,
+        max_file_size_mb: int | None = None,
+        ocr_engine: OcrEngine | None = None,
+        ocr_backend: OcrBackend | None = None,
+        ocr_batch_size: int | None = None,
     ) -> ConversionResult:
         """Convierte `source_doc` a Markdown + JSON bajo `output_dir`.
 
@@ -268,12 +345,13 @@ class DocumentConverter:
                 desde 0.12.0, ruta relativa a la raiz escaneada, sin rutas del
                 servidor, G23) o `"absolute"` (la ruta completa, como antes).
             timeout_s: Segundos maximos para que Docling convierta el documento
-                (G11, 1.1.0). Si se superan, el resultado es un error con esa causa
-                y no se escribe salida. El hilo de Docling no se puede interrumpir:
-                sigue hasta terminar en segundo plano y su resultado se descarta;
-                el convertidor de ese modo se descarta tambien, para que el
-                siguiente documento no comparta instancia con ese hilo (vuelve a
-                cargar los modelos). `None` (por defecto): sin limite.
+                (G11, 1.1.0). `None` (por defecto): sin limite. En PDF e imagenes lo
+                aplica Docling (3.6.0): para, y las paginas hechas se guardan con
+                `partial=True`; si no dio tiempo a ninguna, es un error. No cuenta la
+                carga de los modelos. En el resto de formatos, y si Docling no para a
+                tiempo, el resultado es un error y no se escribe salida: el hilo de
+                Docling no se puede interrumpir y sigue en segundo plano, asi que el
+                convertidor de ese modo se descarta y el siguiente documento usa otro.
             ocr_trigger: Por qué se pide el OCR, para el bloque `conversion` del `.json` (2.17.0, L-23):
                 `"requested"` (por defecto, lo pidió quien llama) u `"ocr_required"` (segundo pase automático porque
                 la primera conversión dio `ocr_required`, lo que hace `OCRScheduler`). No cambia la conversión.
@@ -284,19 +362,37 @@ class DocumentConverter:
             images_scale: Escala de las imágenes extraídas de PDF e imágenes (G60, 3.3.0): 1.0 (por defecto) son
                 72 ppp; 2.0, el doble de resolución. Solo cuenta con `extract_images=True`. Entre 0 (excluido) y
                 `MAX_IMAGES_SCALE` (4.0).
+            include_extension: Conserva la extensión en el nombre de la salida (`acta.pdf.md`; 3.6.0, ver
+                `resolve_output_paths`), para que `acta.pdf` y `acta.docx` no vayan a la misma. Por defecto `False`.
+            max_pages: Páginas máximas (diapositivas en PowerPoint, hojas en Excel) del documento (3.6.0); con más, es
+                un error y no se convierte nada. `None` (por defecto): sin límite.
+            max_file_size_mb: Tamaño máximo en MB (de 1 048 576 bytes) del documento (3.6.0); por encima, es un error y
+                ni se abre. `None` (por defecto): sin límite.
+            ocr_engine: Motor de OCR (3.6.0): `"rapidocr"`, `"easyocr"` o `"auto"` (el que elija Docling). `None` (por
+                defecto): EasyOCR con `use_gpu`; sin ella, `"auto"`.
+            ocr_backend: Backend de RapidOCR (3.6.0); exige `ocr_engine="rapidocr"` y tenerlo instalado.
+            ocr_batch_size: Páginas por lote del OCR (3.6.0). `None`: el valor de Docling.
 
         Returns:
             ConversionResult con las rutas de salida, si tuvo exito, y si el
-            documento requiere OCR (para REQ-004).
+            documento requiere OCR (para REQ-004). Con `partial=True` (3.6.0) hay
+            salida, pero incompleta: `partial_reason` dice que paginas faltan.
 
         Raises:
             ModelsNotAvailableError: `allow_model_downloads=False` y faltan modelos
                 de Docling (se comprueba con el primer PDF/imagen de cada modo).
-            ValueError: `images_scale` fuera de rango.
+            ValueError: `images_scale` fuera de rango, u opciones de OCR que no se pueden combinar.
         """
         if not 0 < images_scale <= MAX_IMAGES_SCALE:
             raise ValueError(f"images_scale debe ser mayor que 0 y como mucho {MAX_IMAGES_SCALE:g}: {images_scale!r}")
+        validate_ocr_options(ocr_engine, ocr_backend, ocr_batch_size)
         start = time.monotonic()
+
+        if max_file_size_mb is not None and source_doc.size_bytes > max_file_size_mb * _BYTES_PER_MB:
+            size_mb = source_doc.size_bytes / _BYTES_PER_MB
+            error = f"{INPUT_LIMIT_ERROR_PREFIX}: el documento ocupa {size_mb:.1f} MB y el máximo es {max_file_size_mb} MB"
+            self.logger.warning("No se convierte '%s': %s", source_doc.full_path, error)
+            return self._failed(source_doc, error, start)
 
         # Corte temprano para .xls: Docling delega en LibreOffice (binario
         # externo, no instalado via pip) la conversion a .xlsx antes de poder
@@ -308,28 +404,27 @@ class DocumentConverter:
             office_status = detect_office_status()
             if not office_status.libreoffice_installed:
                 self.logger.warning("Omitiendo conversion de '%s': %s", source_doc.full_path, office_status.instructions)
-                return ConversionResult(
-                    source_path=source_doc.full_path,
-                    markdown_path=None,
-                    json_path=None,
-                    success=False,
-                    error=office_status.instructions,
-                    ocr_required=False,
-                    duration_seconds=time.monotonic() - start,
-                    images_dir=None,
-                    picture_description_applied=False,
-                )
+                return self._failed(source_doc, office_status.instructions or "LibreOffice no está instalado", start)
 
         output_dir = Path(output_dir)
         # _get_docling() valida el uso como context manager; ese error de programacion
         # se propaga (no se atrapa como fallo de conversion de este documento).
-        mode = self._mode(use_ocr, use_gpu, extract_images, use_picture_description, images_scale)
-        docling_converter = self._get_docling(use_ocr, use_gpu, extract_images, use_picture_description, images_scale)
+        mode_options: dict[str, Any] = {
+            "document_timeout_s": timeout_s if source_doc.extension in _MODEL_PIPELINE_EXTENSIONS else None,
+            "ocr_engine": ocr_engine,
+            "ocr_backend": ocr_backend,
+            "ocr_batch_size": ocr_batch_size,
+        }
+        mode = self._mode(use_ocr, use_gpu, extract_images, use_picture_description, images_scale, **mode_options)
+        docling_converter = self._get_docling(use_ocr, use_gpu, extract_images, use_picture_description, images_scale, **mode_options)
         await self._ensure_models(docling_converter, mode, source_doc.extension)
 
         try:
-            docling_result = await self._run_docling(docling_converter, source_doc.full_path, mode, timeout_s)
-            ocr_required = self._needs_ocr(docling_result)
+            docling_result = await self._run_docling(docling_converter, source_doc.full_path, mode, timeout_s, max_pages)
+            outcome = conversion_outcome(docling_result)
+            if outcome.nothing_converted:
+                raise TimeoutError(_timeout_message(timeout_s)) if outcome.timed_out else ConversionError(outcome.reason or "Sin páginas convertidas")
+            ocr_required = self._needs_ocr(docling_result, outcome.missing_pages)
             # do_picture_description solo se configura para InputFormat.PDF/IMAGE en
             # _get_docling (StandardPdfPipeline) — el resto de formatos usan SimplePipeline,
             # que no tiene ese paso, asi que el flag pedido por el llamante no tuvo efecto.
@@ -347,6 +442,8 @@ class DocumentConverter:
                 mode=mode,
                 ocr_trigger=ocr_trigger,
                 page_markers=page_markers,
+                include_extension=include_extension,
+                outcome=outcome,
             )
         # Excepcion amplia deliberada: cualquier fallo de conversion o de escritura de
         # salida (incluida la limpieza de img/<stem>/, AUDIT_CODE) se reporta en
@@ -365,27 +462,21 @@ class DocumentConverter:
                 # presion de memoria del sistema en ese instante) como pista util en
                 # vez del fallback generico (bug real: informe ZAP de ~60 MB, sesion
                 # 2026-09-05).
-                size_mb = source_doc.size_bytes / 1_048_576
+                size_mb = source_doc.size_bytes / _BYTES_PER_MB
                 error_message = f"Memoria insuficiente durante la conversion (documento de {size_mb:.1f} MB)"
+            elif max_pages is not None and (page_limit := _PAGE_LIMIT_MESSAGE.search(str(exc))):
+                error_message = f"{INPUT_LIMIT_ERROR_PREFIX}: el documento tiene {page_limit[1]} páginas y el máximo es {max_pages}"
             else:
                 error_message = str(exc) or f"{type(exc).__name__} sin mensaje de error"
                 cause_hint = self._root_cause_hint(exc, error_message)
                 if cause_hint:
                     error_message = f"{error_message} (causa: {cause_hint})"
             self.logger.warning("Error convirtiendo '%s': %s", source_doc.full_path, error_message, exc_info=True)
-            return ConversionResult(
-                source_path=source_doc.full_path,
-                markdown_path=None,
-                json_path=None,
-                success=False,
-                error=error_message,
-                ocr_required=False,
-                duration_seconds=time.monotonic() - start,
-                images_dir=None,
-                picture_description_applied=False,
-            )
+            return self._failed(source_doc, error_message, start)
 
         duration = time.monotonic() - start
+        if outcome.partial:
+            self.logger.warning("Conversión parcial de '%s': %s", source_doc.full_path, outcome.reason)
         self.logger.info("Convertido '%s' en %.2fs (ocr_required=%s)", source_doc.full_path, duration, ocr_required)
         return ConversionResult(
             source_path=source_doc.full_path,
@@ -397,22 +488,38 @@ class DocumentConverter:
             duration_seconds=duration,
             images_dir=str(images_dir) if images_dir else None,
             picture_description_applied=picture_description_applied,
+            partial=outcome.partial,
+            partial_reason=outcome.reason if outcome.partial else None,
         )
 
-    async def _run_docling(self, docling_converter: DoclingConverter, full_path: str, key: _Mode, timeout_s: float | None) -> Any:
+    @staticmethod
+    def _failed(source_doc: DocumentMetadata, error: str, start: float) -> ConversionResult:
+        """El resultado de un documento que no se convirtió, sin ninguna salida."""
+        return ConversionResult(source_path=source_doc.full_path, success=False, error=error, duration_seconds=time.monotonic() - start)
+
+    async def _run_docling(
+        self, docling_converter: DoclingConverter, full_path: str, key: _Mode, timeout_s: float | None, max_pages: int | None = None
+    ) -> Any:
         """`docling_converter.convert(full_path)` en un hilo, con limite de tiempo opcional (G11).
 
-        `asyncio.wait` en vez de `wait_for` para no confundir un `TimeoutError` lanzado por el propio Docling con el
-        limite de tiempo.
+        Si el límite ya lo aplica Docling (`key.document_timeout_s`), la espera externa es solo una red de seguridad y
+        lleva un margen. `asyncio.wait` en vez de `wait_for` para no confundir un `TimeoutError` lanzado por el propio
+        Docling con el limite de tiempo.
 
         Raises:
             TimeoutError: Se supero `timeout_s`; el convertidor de `key` se descarta.
         """
+        convert = (
+            partial(docling_converter.convert, full_path, max_num_pages=max_pages)
+            if max_pages is not None
+            else partial(docling_converter.convert, full_path)
+        )
         if timeout_s is None:
-            return await asyncio.to_thread(docling_converter.convert, full_path)
-        task = asyncio.ensure_future(asyncio.to_thread(docling_converter.convert, full_path))
+            return await asyncio.to_thread(convert)
+        wait_s = timeout_s if key.document_timeout_s is None else timeout_s + max(_WATCHDOG_MARGIN_S, timeout_s)
+        task = asyncio.ensure_future(asyncio.to_thread(convert))
         try:
-            done, _pending = await asyncio.wait({task}, timeout=timeout_s)
+            done, _pending = await asyncio.wait({task}, timeout=wait_s)
         except BaseException:
             task.cancel()
             raise
@@ -421,15 +528,15 @@ class DocumentConverter:
             if self._docling_by_mode is not None:
                 self._docling_by_mode.pop(key, None)
             self._initialized_modes.discard(key)
-            raise TimeoutError(f"Superado el tiempo máximo de conversión por documento ({timeout_s:g} s)")
+            raise TimeoutError(_timeout_message(timeout_s))
         return task.result()
 
     @staticmethod
     def resolve_output_paths(
-        full_path: str, output_dir: Path, scan_roots: Sequence[str] = (), *, include_root_name: bool = False
+        full_path: str, output_dir: Path, scan_roots: Sequence[str] = (), *, include_root_name: bool = False, include_extension: bool = False
     ) -> tuple[Path, Path]:
         """Alias de `doc_organize.projects.layout.resolve_output_paths` (movida en 0.12.0 a un módulo sin Docling, G20)."""
-        return resolve_output_paths(full_path, output_dir, scan_roots, include_root_name=include_root_name)
+        return resolve_output_paths(full_path, output_dir, scan_roots, include_root_name=include_root_name, include_extension=include_extension)
 
     @staticmethod
     def resolve_images_dir(markdown_path: Path) -> Path:
@@ -450,11 +557,15 @@ class DocumentConverter:
         *,
         include_root_name: bool = False,
         json_source_path: Literal["relative", "absolute"] = "relative",
-        mode: _Mode = (False, False, False, False, 1.0),
+        mode: _Mode,
         ocr_trigger: Literal["requested", "ocr_required"] = "requested",
         page_markers: bool = False,
+        include_extension: bool = False,
+        outcome: ConversionOutcome,
     ) -> tuple[Path, Path, Path | None]:
-        markdown_path, json_path = resolve_output_paths(source_doc.full_path, output_dir, scan_roots, include_root_name=include_root_name)
+        markdown_path, json_path = resolve_output_paths(
+            source_doc.full_path, output_dir, scan_roots, include_root_name=include_root_name, include_extension=include_extension
+        )
         await asyncio.to_thread(markdown_path.parent.mkdir, parents=True, exist_ok=True)
         document = docling_result.document
         description_model = self._picture_description_model() if picture_description_applied else None
@@ -492,7 +603,7 @@ class DocumentConverter:
 
         document_json = {
             "source_path": (source_doc.full_path if json_source_path == "absolute" else relative_source_path(source_doc.full_path, scan_roots)),
-            "title": markdown_path.stem,
+            "title": Path(source_doc.full_path).stem.rstrip(" ."),
             "size_bytes": source_doc.size_bytes,
             "sha256_hash": source_doc.sha256_hash,
             "modified_time": source_doc.modified_time,
@@ -505,11 +616,12 @@ class DocumentConverter:
                 picture_description_applied=picture_description_applied,
                 description_model=description_model,
                 markdown_sha256=markdown_sha256,
+                outcome=outcome,
             ),
             "chunks": chunks,
         }
 
-        await asyncio.to_thread(json_path.write_text, json.dumps(document_json, indent=2, ensure_ascii=False), encoding="utf-8")
+        await asyncio.to_thread(write_text_atomic, json_path, json.dumps(document_json, indent=2, ensure_ascii=False))
         return markdown_path, json_path, images_dir
 
     @staticmethod
@@ -518,7 +630,7 @@ class DocumentConverter:
         descripciones automáticas rotuladas (G57). Con `page_markers`, con los marcadores de página (G58)."""
         with mark_descriptions_for_markdown(document, description_model) if description_model else nullcontext():
             markdown_text = page_marked_markdown(document) if page_markers else document.export_to_markdown()
-        markdown_path.write_text(markdown_text, encoding="utf-8")
+        write_text_atomic(markdown_path, markdown_text)
 
     @staticmethod
     def _save_referenced_markdown(
@@ -528,18 +640,25 @@ class DocumentConverter:
 
         Con `page_markers` (G58), las figuras las guarda `with_saved_pictures` con los mismos nombres y bytes que
         `save_as_markdown`, y el Markdown lleva los marcadores de página.
+
+        `save_as_markdown` escribe el fichero él mismo, así que lo hace en un temporal junto al definitivo (las
+        referencias son relativas a esa carpeta) y luego se pone en su sitio de forma atómica (3.6.0).
         """
-        with mark_descriptions_for_markdown(document, description_model) if description_model else nullcontext():
-            if page_markers:
+        if page_markers:
+            with mark_descriptions_for_markdown(document, description_model) if description_model else nullcontext():
                 referenced = with_saved_pictures(document, markdown_path.parent, relative_images_dir)
-                markdown_path.write_text(page_marked_markdown(referenced, image_mode=ImageRefMode.REFERENCED), encoding="utf-8")
-            else:
-                document.save_as_markdown(markdown_path, artifacts_dir=relative_images_dir, image_mode=ImageRefMode.REFERENCED)
+                markdown_text = page_marked_markdown(referenced, image_mode=ImageRefMode.REFERENCED)
+            write_text_atomic(markdown_path, posix_image_links(markdown_text))
+            return
+        temporary = markdown_path.with_name(f".{uuid.uuid4().hex}.tmp")
+        try:
+            with mark_descriptions_for_markdown(document, description_model) if description_model else nullcontext():
+                document.save_as_markdown(temporary, artifacts_dir=relative_images_dir, image_mode=ImageRefMode.REFERENCED)
+            markdown_text = temporary.read_text(encoding="utf-8", newline="")
+        finally:
+            temporary.unlink(missing_ok=True)
         # docling-core < 2.94 escribía en Windows `img\<stem>\…`; el resolvedor de la web solo admite `/`.
-        markdown_text = markdown_path.read_text(encoding="utf-8")
-        posix_text = posix_image_links(markdown_text)
-        if posix_text != markdown_text:
-            markdown_path.write_text(posix_text, encoding="utf-8")
+        write_text_atomic(markdown_path, posix_image_links(markdown_text), newline="")
 
     def _picture_description_model(self) -> str | None:
         """Modelo configurado para describir imágenes (el de `_get_docling`)."""
@@ -555,17 +674,17 @@ class DocumentConverter:
         picture_description_applied: bool,
         description_model: str | None,
         markdown_sha256: str,
+        outcome: ConversionOutcome,
     ) -> dict[str, Any]:
         """Bloque `conversion` del `.json` (formato 2, L-23): versiones, opciones efectivas, calidad y páginas.
 
         Todo sale de la conversión o de las opciones con que se hizo; lo que no aplica al formato es `None`. Sin
         rutas ni datos personales. Solo `converted_at` cambia entre dos conversiones iguales.
         """
-        use_ocr, _use_gpu, extract_images, _use_picture_description, images_scale = mode
         input_format = docling_result.input.format
         model_pipeline = input_format in (InputFormat.PDF, InputFormat.IMAGE)
         options = self._pipeline_options.get(mode) if model_pipeline else None
-        ocr_enabled = bool(use_ocr and model_pipeline)
+        ocr_enabled = bool(mode.use_ocr and model_pipeline)
         ocr_engine = str(getattr(options.ocr_options, "kind", "")) or None if ocr_enabled and options is not None else None
         table_options = getattr(options, "table_structure_options", None) if options is not None else None
         table_mode = getattr(getattr(table_options, "mode", None), "value", None) if getattr(options, "do_table_structure", False) else None
@@ -576,20 +695,23 @@ class DocumentConverter:
             "docling": package_version("docling"),
             "docling_core": package_version("docling-core"),
             "converted_at": utc_now_iso(),
+            # 3.6.0 (claves opcionales): si la conversión quedó a medias y por qué.
+            "status": "partial_success" if outcome.partial else "success",
+            "errors": [error.as_dict() for error in outcome.errors],
             "input_format": getattr(input_format, "value", str(input_format)),
             "document_title": document_title(docling_result.document),
             "markdown_sha256": markdown_sha256,
             "options": {
                 "ocr": {"enabled": ocr_enabled, "engine": ocr_engine, "automatic": ocr_enabled and ocr_trigger == "ocr_required"},
                 "picture_description": {"enabled": picture_description_applied, "model": description_model},
-                "extract_images": extract_images,
+                "extract_images": mode.extract_images,
                 "table_mode": table_mode,
                 # 3.3.0 (claves opcionales): la opción pedida, y la escala efectiva o `None` si no se aplicó (G58, G60).
                 "page_markers": page_markers,
-                "images_scale": images_scale if extract_images and model_pipeline else None,
+                "images_scale": mode.images_scale if mode.extract_images and model_pipeline else None,
             },
             "confidence": confidence_block(confidence) if confidence is not None else None,
-            "pages": page_inventory(confidence, int(docling_result.input.page_count or 0)) if confidence is not None else None,
+            "pages": page_inventory(confidence, int(docling_result.input.page_count or 0), outcome.missing_pages) if confidence is not None else None,
         }
 
     @staticmethod
@@ -682,7 +804,7 @@ class DocumentConverter:
     # `docling_result: Any` -- mismo motivo que en `_write_outputs`
     # (objeto real de Docling, `follow_imports = "skip"` para `docling.*`).
     @staticmethod
-    def _needs_ocr(docling_result: Any) -> bool:
+    def _needs_ocr(docling_result: Any, missing_pages: Sequence[int] = ()) -> bool:
         """`True` si el documento es PDF/imagen y no tiene capa de texto nativa
         (`parse_score` es `NaN`) — señal confirmada empiricamente en el spike de REQ-004.
 
@@ -693,13 +815,15 @@ class DocumentConverter:
         Docling agrega el `parse_score` global con `np.nanquantile` sobre
         `confidence.pages`, descartando las paginas `NaN`: un PDF mixto (paginas
         nativas + escaneadas) tiene un global numerico. Por eso tambien basta con que
-        una pagina de `confidence.pages` tenga `parse_score` `NaN` (sin texto nativo)."""
+        una pagina de `confidence.pages` tenga `parse_score` `NaN` (sin texto nativo).
+
+        Las páginas que no se llegaron a convertir (`missing_pages`, 3.6.0) no cuentan: su nota no dice si tienen texto."""
         if docling_result.input.format not in (InputFormat.PDF, InputFormat.IMAGE):
             return False
         confidence = docling_result.confidence
         if math.isnan(confidence.parse_score):
             return True
-        return any(math.isnan(page.parse_score) for page in confidence.pages.values())
+        return any(math.isnan(page.parse_score) for number, page in confidence.pages.items() if number not in missing_pages)
 
     @staticmethod
     def _root_cause_hint(exc: BaseException, error_message: str) -> str | None:
@@ -727,4 +851,8 @@ class DocumentConverter:
         return None
 
 
-__all__ = ["DocumentConverter"]
+def _timeout_message(timeout_s: float | None) -> str:
+    return f"Superado el tiempo máximo de conversión por documento ({timeout_s:g} s)" if timeout_s is not None else "Docling agotó su tiempo"
+
+
+__all__ = ["INPUT_LIMIT_ERROR_PREFIX", "DocumentConverter"]

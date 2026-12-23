@@ -106,9 +106,13 @@ de 1.0.
 | `artifacts_path` | `Path \| None` | `None` | Carpeta de modelos de Docling |
 | `allow_model_downloads` | `bool` | `True` | Permitir que Docling descargue modelos |
 | `root_name_in_output` | `bool` | `False` | Incluir el nombre de la carpeta escaneada en la ruta de salida |
+| `extension_in_output` | `bool` | `False` | **3.6.0.** Conservar la extensión en el nombre de la salida (`acta.pdf.md`); ver [Salidas compartidas](#salidas-compartidas-360) |
 | `json_source_path` | `"relative" \| "absolute"` | `"relative"` | `source_path` del JSON de cada documento |
 | `max_documents` | `int ≥ 1 \| None` | `None` | **1.1.0.** Parar de forma ordenada tras N conversiones de Docling |
 | `document_timeout_s` | `float > 0 \| None` | `None` | **1.1.0.** Segundos máximos por documento y pasada |
+| `max_pages` | `int ≥ 1 \| None` | `None` | **3.6.0.** Páginas máximas de un documento (diapositivas, hojas) |
+| `max_file_size_mb` | `int ≥ 1 \| None` | `None` | **3.6.0.** Tamaño máximo de un documento, en MB de 1 048 576 bytes |
+| `ocr_engine`, `ocr_backend`, `ocr_batch_size` | | `None` | **3.6.0.** Motor, backend y lote del OCR; ver [Opciones de OCR](converter.md#opciones-de-ocr-360) |
 | `io_retries` | `int ≥ 0` | `0` | **1.1.0.** Reintentos ante errores de E/S transitorios |
 | `io_retry_backoff_s` | `float ≥ 0` | `1.0` | **1.1.0.** Espera antes del primer reintento; se duplica en cada uno |
 | `reuse_unchanged_hashes` | `bool` | `False` | **1.1.0.** Reutilizar el hash de la caché si coinciden tamaño y fecha |
@@ -157,16 +161,54 @@ convertido, y lo ya procesado con OCR, se guarda en la caché; el resto de candi
     - no se da por eliminado: con `force`, ni se borra su salida ni se pierde su entrada de caché.
 
   Un fichero que desaparece durante el escaneo se omite sin más, como en 1.0.
-- **Timeout por documento**: el documento que tarda más de `document_timeout_s` queda en `ERROR` con la causa
-  («Superado el tiempo máximo de conversión por documento») y el escaneo sigue con el siguiente. El hilo de Docling no
-  se puede interrumpir: sigue hasta terminar en segundo plano y su resultado se descarta. El convertidor de ese modo se
-  descarta también y el siguiente documento vuelve a cargar los modelos, así que hay un pico de memoria temporal.
+- **Timeout por documento**: un PDF o una imagen que tarda más de `document_timeout_s` se guarda con las páginas que dio
+  tiempo a convertir y queda [a medias](#conversiones-a-medias-360) (3.6.0; antes quedaba en error). Si no dio tiempo a
+  ninguna, queda en `ERROR` con la causa («Superado el tiempo máximo de conversión por documento»). El límite lo aplica
+  Docling y no cuenta la carga de los modelos. En el resto de formatos queda siempre en `ERROR`: el hilo de Docling no se
+  puede interrumpir, sigue hasta terminar en segundo plano y su resultado se descarta. En los dos casos el escaneo sigue
+  con el siguiente documento.
 - **Sin rehashear lo que no cambia**: con `reuse_unchanged_hashes=True`, un fichero cuya caché tiene el mismo
   `size_bytes` y la misma fecha de modificación (`timestamp`) reutiliza su hash sin leerlo. No detecta un cambio que
   conserve tamaño y fecha. Las entradas anteriores a 1.1.0 no tienen tamaño y se rehashean una vez. Con `force` se
   rehashea todo.
 - **Enlaces**: los enlaces simbólicos, y desde 1.1.0 las *junctions* de Windows, no se siguen. Solo se resuelve la
   carpeta raíz indicada.
+
+#### Salidas compartidas (3.6.0)
+
+La salida de un documento sale de su nombre sin la extensión, así que `acta.pdf` y `acta.docx` de una misma carpeta irían
+los dos a `acta.md`. Antes, el último sobrescribía al otro y los dos constaban como correctos. Ahora el escaneo lo
+comprueba antes de convertir:
+
+- **Se convierte uno solo**: el que ya tiene la salida (figura en su `.json`). Si no la tiene nadie, el que menos veces ha
+  fallado y, con empate, el primero por ruta.
+- **Los demás quedan en `ERROR`** con el motivo y el nombre del otro. Cuentan en `ScanSummary.output_collisions`, no en
+  `conversion_errors`, y no suman intentos: se vuelven a comprobar en cada escaneo y se convierten en cuanto la salida queda
+  libre.
+- **Un documento excluido, o de una carpeta que no se pudo leer, conserva su salida**: nadie se la quita.
+- Dos nombres que solo difieren en mayúsculas comparten salida si la carpeta de destino no las distingue.
+
+Para convertirlos todos, activa `extension_in_output`: cada documento tiene su salida (`acta.pdf.md`, `acta.docx.md`). Es
+una opción de todo el proyecto, haya choques o no, para que quien calcule las rutas con `resolve_output_paths` no tenga
+que saber si los hubo. Si la cambias en un proyecto ya convertido, escanea con `force`: reconvierte todo y borra las
+salidas con el nombre anterior.
+
+#### Conversiones a medias (3.6.0)
+
+Docling puede terminar sin haber convertido todas las páginas, porque se agotó el tiempo o porque alguna falló. Ese
+documento queda en `SUCCESS`, porque el texto que hay es válido, con `CacheEntry.partial=True`. El motivo está en
+`ConversionResult.partial_reason` y las páginas que faltan, en `conversion.pages.unknown` del `.json`.
+`ScanSummary.partial` cuenta los de ese escaneo, y `CacheManager.load_cache_page(partial=True)` los lista.
+
+No se reintentan solos, porque podría costar minutos para acabar igual. Se reconvierten con `force` o cuando cambia el
+fichero. Si un PDF necesitó OCR, el resultado es el del pase con OCR, que tarda más: con un límite de tiempo justo puede
+tener menos páginas que el primero.
+
+#### Límites de entrada (`max_pages`, `max_file_size_mb`, 3.6.0)
+
+Un documento por encima de un límite queda en `ERROR` («Supera el límite de entrada: …») y no se convierte. El de tamaño
+se comprueba sin abrir el fichero. El de páginas lo comprueba Docling al abrirlo y solo cuenta en los formatos con
+páginas. No suma intentos: al subir el límite, el siguiente escaneo lo convierte. Sin indicarlos no hay límite.
 
 #### Exclusiones (`exclude_paths`, `ignore_patterns`, G41)
 
@@ -228,6 +270,8 @@ class ScanSummary:
     remaining: int = 0                # 1.1.0: conversiones pendientes por max_documents (G38)
     stopped_reason: str | None = None # 1.1.0: "max_documents" o None
     excluded_cached: int = 0          # 1.3.0: entradas de la caché bajo exclusiones o patrones (G41)
+    partial: int = 0                  # 3.6.0: documentos convertidos a medias
+    output_collisions: int = 0        # 3.6.0: documentos sin convertir porque su salida es la de otro
 
     def render(self) -> str           # resumen legible, el que imprime el CLI
 ```

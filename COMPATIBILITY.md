@@ -22,7 +22,8 @@ instalables desde fuera.
 
 | Versión | Python | Dependencias clave | Estado |
 |---|---|---|---|
-| 3.5.4 | `>=3.14` | Retiradas `pandas`, `pillow`, `python-magic` y `python-magic-bin`, que la librería no importaba (`pandas` y `pillow` siguen llegando con Docling); el resto, igual que 3.5.3. Sin cambios de API ni de comportamiento | ✅ Activa |
+| 3.6.0 | `>=3.14` | Mismas dependencias que 3.5.4. Nuevas opciones de escaneo (`extension_in_output`, `max_pages`, `max_file_size_mb`, motor de OCR) y conversiones a medias marcadas. La caché gana una columna opcional (`partial`): se añade sola y la 3.5.x la ignora | ✅ Activa |
+| 3.5.4 | `>=3.14` | Retiradas `pandas`, `pillow`, `python-magic` y `python-magic-bin`, que la librería no importaba (`pandas` y `pillow` siguen llegando con Docling); el resto, igual que 3.5.3. Sin cambios de API ni de comportamiento | ❌ EOL |
 | 3.5.3 | `>=3.14` | Mismas dependencias que 3.5.2. Seguridad: el sitio sin conexión no interpreta HTML de los documentos y rechaza scripts ajenos al tema; una página que no se puede redactar para la generación. Corrección: `force` no borra las conversiones de una carpeta que aparece vacía | ❌ EOL |
 | 3.5.2 | `>=3.14` | Mismas dependencias que 3.5.1. Seguridad: `Domain.slug`, `DomainDocument.document_type` y `material_type` se validan como tramo de carpeta simple; `Reorganizer` ya no copia ni borra fuera de la carpeta reorganizada | ❌ EOL |
 | 3.5.1 | `>=3.14` | Mismas dependencias que 3.5.0. Solo refactors internos: `core/models` y `scan_command` repartidos en submódulos, logging perezoso con `%s`, menos `Any`; la API pública no cambia | ❌ EOL |

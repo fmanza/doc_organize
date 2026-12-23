@@ -6,6 +6,45 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-23
+
+Mismas dependencias que 3.5.4. API ampliada y compatible: todo lo nuevo es opcional. **Tres cosas cambian al actualizar**,
+aunque no actives nada:
+
+- Si dos documentos comparten salida, el segundo pasa a constar en error. Ya se estaba perdiendo; ahora se dice.
+- El primer escaneo convierte los `.tif`, `.webp`, `.gif`, `.dotx` y `.xltx` que antes se ignoraban, así que puede tardar más.
+- Con `document_timeout_s`, un PDF que agota el tiempo se guarda con las páginas hechas en lugar de quedar en error.
+
+### Added
+
+- **`ScanOptions.extension_in_output`** (`include_extension` en `resolve_output_paths`, `convert_document` y
+  `process_with_ocr`): la salida conserva la extensión (`acta.pdf.md`), y `acta.pdf` y `acta.docx` tienen cada uno la suya.
+  En un proyecto ya convertido hay que activarla con `force`, que borra las salidas con el nombre anterior.
+- **Conversiones a medias**: `ConversionResult.partial` y `partial_reason`, `CacheEntry.partial`, filtro `partial` en
+  `CacheManager.count_entries` y `load_cache_page`, `ScanSummary.partial`, y `status` y `errors` en el bloque `conversion`
+  del `.json` (`format_version` sigue en 2) y en `ConversionInfo`.
+- **Límites de entrada**: `ScanOptions.max_pages` y `max_file_size_mb`. Un documento que los supera queda en error, sin sumar
+  intentos: al subir el límite, el siguiente escaneo lo convierte.
+- **OCR configurable**: `ScanOptions.ocr_engine`, `ocr_backend` y `ocr_batch_size`. Los valores por defecto no cambian.
+- Formatos `tif`, `webp`, `gif`, `dotx` y `xltx`. Siguen fuera los que llevan macros, y `ppsx`, que Docling no consigue abrir.
+- `ScanSummary.output_collisions`.
+
+### Changed
+
+- `document_timeout_s`: en PDF e imágenes el límite lo aplica Docling, que para y conserva las páginas hechas (`partial`). Si no
+  dio tiempo a ninguna, sigue siendo un error. El plazo ya no incluye la carga de los modelos. El resto de formatos, igual que
+  antes.
+- El aviso de salidas compartidas del evento `SCANNED` cubre también los documentos de una misma carpeta.
+
+### Fixed
+
+- **Dos documentos con el mismo nombre y distinta extensión se sobrescribían** y los dos constaban como correctos. Ahora se
+  convierte uno, el que ya tenía la salida o el primero, y el otro queda en error con el motivo. No suma intentos y se convierte
+  en cuanto la salida queda libre. Los proyectos escaneados con versiones anteriores se corrigen en el siguiente escaneo.
+- **`force` borraba una salida que otro documento seguía usando** cuando desaparecía uno de los que la compartían.
+- **Una conversión incompleta de Docling constaba como correcta**, sin decir qué páginas faltaban.
+- El `.md` y el `.json` se escriben de forma atómica: un corte a mitad ya no deja un fichero dañado.
+
 ## [3.5.4] - 2026-12-23
 
 Misma API pública y mismo comportamiento que 3.5.3. Cambian las dependencias declaradas y el CI.

@@ -69,6 +69,8 @@ Va en la raíz del `.json`. Si no está, el `.json` es del formato 1, es decir, 
 | `format_version` | Entero. Vale `2` desde 2.17.0 y sube cuando cambia lo que significa una clave o cómo se trocea el documento. No sube cuando se añade una clave opcional |
 | `doc_organize`, `docling`, `docling_core` | Versiones instaladas al convertir |
 | `converted_at` | Fecha y hora UTC en ISO 8601 (`2026-12-05T10:42:47Z`). Es lo único que cambia entre dos conversiones iguales |
+| `status` | 3.6.0. `success`, o `partial_success` si faltan páginas o Docling anotó errores al convertir. No está en los `.json` anteriores |
+| `errors` | 3.6.0. Los errores que anotó Docling (hasta 20), cada uno con `page` (o `null`), `category` y `message`. Los mensajes van recortados y sin rutas |
 | `input_format` | Formato según Docling: `pdf`, `docx`, `xlsx`, `pptx`, `image`, `html`… |
 | `document_title` | Primer título o encabezado de sección del documento, en orden de lectura y con 300 caracteres como máximo. Es el primer `#` del Markdown. Vale `null` si el documento no tiene títulos, y entonces se usa el nombre del fichero. `title`, en la raíz, sigue siendo el nombre del fichero |
 | `markdown_sha256` | SHA-256 de los bytes del Markdown hermano tal como se escribió. Sirve para saber si el `.md` y el `.json` son de la misma conversión |
@@ -92,7 +94,7 @@ pase.
 | `native_text` | La página tiene capa de texto: `parse_score` es un número mayor que 0 |
 | `ocr` | El texto lo dio el OCR: `ocr_score` es un número, y la capa de texto falta o Docling la dio por rota (`parse_score` 0) |
 | `without_text` | No hay capa de texto ni texto de OCR, por ejemplo una página escaneada convertida sin OCR |
-| `unknown` | Páginas del fichero sin notas en la conversión |
+| `unknown` | Páginas del fichero sin notas en la conversión o que no se llegaron a convertir (`status` = `partial_success`) |
 
 Límites: una capa de texto invisible o basura cuenta como nativa. Una página con capa de texto que además tiene texto
 de OCR en sus imágenes cuenta como nativa. `PageInventory.complete` en el tipo público vale `True` si todas las páginas

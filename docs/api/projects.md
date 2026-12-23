@@ -203,7 +203,8 @@ que `DocumentConverter`, que las conserva como alias (`DocumentConverter.resolve
 
 ```python
 def resolve_output_paths(
-    full_path: str, output_dir: Path, scan_roots: Sequence[str] = (), *, include_root_name: bool = False
+    full_path: str, output_dir: Path, scan_roots: Sequence[str] = (), *,
+    include_root_name: bool = False, include_extension: bool = False,   # include_extension: 3.6.0
 ) -> tuple[Path, Path]          # (.md, .json)
 def resolve_images_dir(markdown_path: Path) -> Path   # img/<stem>/ junto al .md
 def relative_source_path(full_path: str, scan_roots: Sequence[str] = ()) -> str   # POSIX, nunca absoluta
@@ -215,6 +216,9 @@ def relative_source_path(full_path: str, scan_roots: Sequence[str] = ()) -> str 
   `2024/x/a.md` y `2025/x/a.md` en lugar de compartir `x/a.md`. Dos raíces con el mismo nombre (`a/2024`, `b/2024`)
   siguen colisionando. En `ScanCommand` es `ScanOptions.root_name_in_output`; cambiarla en un proyecto ya convertido
   mueve las salidas (usa `force`).
+- `include_extension=True` (3.6.0) conserva la extensión en el nombre: `acta.pdf` y `acta.docx` van a `acta.pdf.md` y
+  `acta.docx.md` en lugar de compartir `acta.md`. En `ScanCommand` es `ScanOptions.extension_in_output`; cambiarla en un
+  proyecto ya convertido también exige `force`.
 - `relative_source_path` es el `source_path` del JSON de cada documento desde 0.12.0.
 
 #### Raíz de salidas y raíz de estado (`ProjectLayout`)

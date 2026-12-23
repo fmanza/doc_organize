@@ -12,7 +12,7 @@ import hashlib
 import math
 import re
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -21,6 +21,7 @@ from io import BytesIO
 from pathlib import Path
 from typing import Any, Final, override
 
+from docling.datamodel.base_models import InputFormat
 from docling_core.transforms.chunker.hierarchical_chunker import ChunkingDocSerializer
 from docling_core.transforms.serializer.base import BaseDocSerializer, BaseSerializerProvider, BaseTableSerializer, SerializationResult
 from docling_core.transforms.serializer.common import create_ser_result
@@ -418,14 +419,14 @@ def confidence_block(confidence: object) -> dict[str, Any]:
     return block
 
 
-def page_inventory(confidence: object, total: int) -> dict[str, Any]:
+def page_inventory(confidence: object, total: int, missing: Sequence[int] = ()) -> dict[str, Any]:
     """Páginas con texto nativo, con OCR y sin texto según las notas por página de la conversión (L-23, G53).
 
     - `native_text`: la página tiene capa de texto (`parse_score` es un número mayor que 0).
     - `ocr`: el texto lo dio el OCR (`ocr_score` es un número y la capa de texto falta o Docling la dio por rota,
       `parse_score` 0).
     - `without_text`: ni capa de texto ni texto de OCR.
-    - `unknown`: páginas del fichero sin notas en la conversión (no se procesaron).
+    - `unknown`: páginas del fichero sin notas en la conversión o que no se llegaron a convertir (`missing`, 3.6.0).
 
     `parse_score` mide la capa de texto del PDF, haya o no OCR, así que basta la conversión que escribe el `.json` (la
     del pase con OCR cuando lo hubo). Límites: una capa de texto invisible o basura cuenta como nativa; una página con
@@ -437,7 +438,7 @@ def page_inventory(confidence: object, total: int) -> dict[str, Any]:
     inventory: dict[str, list[int]] = {"native_text": [], "ocr": [], "without_text": [], "unknown": []}
     for number in range(1, max(total, max(by_number, default=0)) + 1):
         scores = by_number.get(number)
-        if scores is None:
+        if scores is None or number in missing:
             inventory["unknown"].append(number)
             continue
         parse = _score(getattr(scores, "parse_score", None))
@@ -459,6 +460,112 @@ def package_version(name: str) -> str | None:
         return None
 
 
+#: Topes de lo que se guarda de los errores de Docling (3.6.0).
+_MAX_CONVERSION_ERRORS = 20
+_ERROR_MESSAGE_MAX_CHARS = 300
+
+#: Rutas absolutas en un mensaje de error: entre comillas (con espacios) o sueltas; de Windows, de red o POSIX.
+_QUOTED_PATH = re.compile(r"""(['"])(?:[A-Za-z]:[\\/]|\\\\|/)[^'"\n]*\1""")
+_BARE_PATH = re.compile(r"""(?<![\w.:/\\<])(?:[A-Za-z]:[\\/]|\\\\[^\s\\]+\\|/(?=[^\s/]+/))[^\s'",;)]*""")
+
+
+@dataclass(frozen=True)
+class PageError:
+    """Un error que Docling anotó al convertir (3.6.0), sin rutas del servidor."""
+
+    message: str
+    page: int | None = None
+    category: str | None = None
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"page": self.page, "category": self.category, "message": self.message}
+
+
+@dataclass(frozen=True)
+class ConversionOutcome:
+    """Cómo terminó una conversión de Docling (3.6.0).
+
+    Attributes:
+        partial (bool): Docling devolvió `partial_success`: hay documento, pero incompleto o con errores.
+        reason (str | None): Qué falta y por qué, en una línea.
+        missing_pages (tuple[int, ...]): Páginas que no se convirtieron (solo PDF e imágenes).
+        timed_out (bool): Se agotó el tiempo de Docling.
+        nothing_converted (bool): No se convirtió ninguna página.
+        errors (tuple[PageError, ...]): Los primeros errores que anotó.
+    """
+
+    partial: bool = False
+    reason: str | None = None
+    missing_pages: tuple[int, ...] = ()
+    timed_out: bool = False
+    nothing_converted: bool = False
+    errors: tuple[PageError, ...] = ()
+
+
+def clean_error_message(message: str) -> str:
+    """Mensaje de Docling en una línea, sin rutas absolutas y recortado: acaba en el `.json` y en la caché.
+
+    Example:
+        >>> clean_error_message("No se pudo leer '/srv/datos/mi carpeta/a.pdf' (página 3)")
+        "No se pudo leer '…' (página 3)"
+        >>> clean_error_message("fallo en C:\\\\datos\\\\a.pdf: vacío")
+        'fallo en … vacío'
+    """
+    text = _BARE_PATH.sub("…", _QUOTED_PATH.sub(r"\1…\1", " ".join(message.split())))
+    return text if len(text) <= _ERROR_MESSAGE_MAX_CHARS else text[: _ERROR_MESSAGE_MAX_CHARS - 1] + "…"
+
+
+def page_ranges(pages: Sequence[int]) -> str:
+    """Páginas en tramos, para un mensaje.
+
+    Example:
+        >>> page_ranges([1, 2, 3, 7, 9, 10])
+        '1-3, 7, 9-10'
+    """
+    ranges: list[list[int]] = []
+    for page in sorted(set(pages)):
+        if ranges and page == ranges[-1][1] + 1:
+            ranges[-1][1] = page
+        else:
+            ranges.append([page, page])
+    return ", ".join(str(first) if first == last else f"{first}-{last}" for first, last in ranges)
+
+
+def conversion_outcome(docling_result: Any) -> ConversionOutcome:
+    """Lee `status` y `errors` del resultado de Docling (3.6.0): si quedó a medias, qué páginas faltan y por qué."""
+    status = getattr(docling_result, "status", None)
+    if getattr(status, "value", status) != "partial_success":
+        return ConversionOutcome()
+    raw_errors = list(getattr(docling_result, "errors", None) or [])
+    errors = tuple(
+        PageError(
+            message=clean_error_message(str(getattr(error, "error_message", "") or "")),
+            page=getattr(error, "page_no", None),
+            category=getattr(getattr(error, "category", None), "value", None),
+        )
+        for error in raw_errors
+    )
+    timed_out = any(error.category == "timeout" for error in errors)
+    total = int(getattr(docling_result.input, "page_count", 0) or 0)
+    missing: tuple[int, ...] = ()
+    if docling_result.input.format in (InputFormat.PDF, InputFormat.IMAGE) and total:
+        converted = {page.page_no for page in docling_result.pages}
+        missing = tuple(number for number in range(1, total + 1) if number not in converted)
+    cause = "se agotó el tiempo máximo" if timed_out else next((error.message for error in errors if error.message), "Docling no dio la causa")
+    if missing:
+        reason = clean_error_message(f"Faltan {len(missing)} de {total} páginas ({page_ranges(missing)}): {cause}")
+    else:
+        reason = clean_error_message(f"Docling anotó errores al convertir: {cause}")
+    return ConversionOutcome(
+        partial=True,
+        reason=reason,
+        missing_pages=missing,
+        timed_out=timed_out,
+        nothing_converted=bool(missing) and len(missing) == total,
+        errors=errors[:_MAX_CONVERSION_ERRORS],
+    )
+
+
 def sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -473,14 +580,19 @@ __all__ = [
     "GENERATED_DESCRIPTION_LABEL",
     "TABLE_PART_MAX_CHARS",
     "ChunkSerializerProvider",
+    "ConversionOutcome",
+    "PageError",
     "PictureDescription",
     "clean_chunk_text",
+    "clean_error_message",
     "confidence_block",
+    "conversion_outcome",
     "document_title",
     "mark_descriptions_for_markdown",
     "marked_description",
     "package_version",
     "page_inventory",
+    "page_ranges",
     "picture_descriptions",
     "posix_image_links",
     "sha256_hex",

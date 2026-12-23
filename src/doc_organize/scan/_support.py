@@ -37,6 +37,20 @@ def _conversion_kwargs(options: ScanOptions) -> dict[str, Any]:
         kwargs["page_markers"] = True
     if options.extract_images and options.images_scale != 1.0:
         kwargs["images_scale"] = options.images_scale
+    if options.extension_in_output:
+        kwargs["include_extension"] = True
+    for name in ("max_pages", "max_file_size_mb"):
+        if (value := getattr(options, name)) is not None:
+            kwargs[name] = value
+    return kwargs
+
+
+def _ocr_kwargs(options: ScanOptions) -> dict[str, Any]:
+    """Argumentos de `process_with_ocr` que solo cuentan en la pasada con OCR (3.6.0), si se indicaron."""
+    kwargs: dict[str, Any] = {}
+    for name in ("ocr_engine", "ocr_backend", "ocr_batch_size"):
+        if (value := getattr(options, name)) is not None:
+            kwargs[name] = value
     return kwargs
 
 

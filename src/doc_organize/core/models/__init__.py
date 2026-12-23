@@ -108,6 +108,8 @@ from doc_organize.core.models.project import (
 from doc_organize.core.models.scan import (
     MAX_IGNORE_PATTERN_LENGTH as MAX_IGNORE_PATTERN_LENGTH,
     MAX_IMAGES_SCALE as MAX_IMAGES_SCALE,
+    OcrBackend as OcrBackend,
+    OcrEngine as OcrEngine,
     ScanErrorEntry as ScanErrorEntry,
     ScanErrorReport as ScanErrorReport,
     ScanOptions as ScanOptions,

@@ -142,7 +142,7 @@ async def test_convert_document_error_without_message_gets_fallback_text(monkeyp
     )
     output_dir = tmp_path / "Conversión"
 
-    def _boom(_docling_result: object) -> bool:
+    def _boom(*_args: object) -> bool:
         raise Exception()  # noqa: TRY002 -- excepcion deliberadamente sin mensaje
 
     monkeypatch.setattr(converter_module.DocumentConverter, "_needs_ocr", staticmethod(_boom))
@@ -175,7 +175,7 @@ async def test_convert_document_memory_error_reports_size_in_message(monkeypatch
     )
     output_dir = tmp_path / "Conversión"
 
-    def _boom(_docling_result: object) -> bool:
+    def _boom(*_args: object) -> bool:
         raise MemoryError()
 
     monkeypatch.setattr(converter_module.DocumentConverter, "_needs_ocr", staticmethod(_boom))
@@ -212,7 +212,7 @@ async def test_convert_document_error_includes_root_cause_from_exception_chain(m
     )
     output_dir = tmp_path / "Conversión"
 
-    def _boom(_docling_result: object) -> bool:
+    def _boom(*_args: object) -> bool:
         # Reproduce la cadena real de Docling (document_converter.py) para un
         # .xlsx corrupto: ConversionError <- DocumentLoadError <- BadZipFile.
         try:
