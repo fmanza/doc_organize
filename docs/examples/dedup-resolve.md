@@ -33,7 +33,7 @@ from doc_organize.scanner import DocumentScanner
 def write(path: Path, content: bytes, mtime: float) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(content)
-    os.utime(path, (mtime, mtime))  # Fecha fija: el canónico es el más antiguo
+    os.utime(path, (mtime, mtime))  # Fecha fija: de dos copias iguales se conserva la más antigua
 
 
 async def main() -> None:
@@ -44,7 +44,7 @@ async def main() -> None:
         write(source / "doc1.pdf", b"contenido A", 1_700_000_000)
         write(source / "backup" / "doc1.pdf", b"contenido A", 1_700_100_000)  # Mismo hash: duplicado exacto
         write(source / "informe.pdf", b"contenido B", 1_700_000_000)
-        write(source / "informe_v2.pdf", b"contenido B2", 1_700_200_000)  # Mismo nombre base: conflicto de versión
+        write(source / "informe_v2.pdf", b"contenido B2", 1_700_200_000)  # Misma carpeta y nombre con marca: conflicto de versión
 
         async with DocumentScanner() as scanner:
             docs = (await scanner.scan_folders([str(source)])).documents
@@ -193,8 +193,8 @@ if __name__ == "__main__":
 
 ## 3. Explicación del Código
 
-1. **Detección** (síncrono): `find_duplicates()` agrupa por hash (`exact_duplicate`) y, entre los de hash único, por nombre base + extensión (`version_conflict`: sufijos `_v2`, `final`, `draft`)
-2. **Selección**: Se elige canónico = documento más antiguo (`modified_time`); `user_choice` lo sustituye
+1. **Detección** (síncrono): `find_duplicates()` agrupa por hash (`exact_duplicate`) y, entre los de hash único, las versiones de la misma carpeta (`version_conflict`: marcas como `_v2`, `final`, `borrador` o `- copia`)
+2. **Selección**: Se conserva el documento más antiguo (`modified_time`) y, en `version_conflict`, la versión más nueva (4.0.0); `user_choice` lo sustituye
 3. **Resolución** (async): `resolve_duplicates()` mueve los no canónicos a `duplicates_dir` (`mode="copy"` copia y `"report_only"` no toca nada); un fichero que no se puede mover va a `failed_paths` sin abortar el resto
 4. **Estructura**: Se replica la ruta del original bajo `duplicates_dir`: la relativa a `relative_to` o, sin él, la absoluta
 5. **Auditoría**: Se escribe `DEDUP_REPORT.json` (último run) y se añade una línea a `DEDUP_HISTORY.jsonl`
@@ -208,12 +208,12 @@ if __name__ == "__main__":
 $ python dedup_example.py
 Grupos detectados: 2
   exact_duplicate: conserva doc1.pdf, descarta ['backup/doc1.pdf']
-  version_conflict: conserva informe.pdf, descarta ['informe_v2.pdf']
+  version_conflict: conserva informe_v2.pdf, descarta ['informe.pdf']
 Duplicados exactos movidos: 1
 Conflictos de versión movidos: 1
 Fallidos: []
 Informe: DEDUP_REPORT.json
-En duplicados: ['DEDUP_HISTORY.jsonl', 'DEDUP_REPORT.json', 'backup/doc1.pdf', 'informe_v2.pdf']
+En duplicados: ['DEDUP_HISTORY.jsonl', 'DEDUP_REPORT.json', 'backup/doc1.pdf', 'informe.pdf']
 ```
 
 ```bash

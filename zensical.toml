@@ -29,6 +29,7 @@ nav = [
     { "De la web integrada a doc_organize_web" = "guides/migracion_web.md" },
     { "De 1.x a 2.0" = "guides/migracion_2_0.md" },
     { "Hacia 3.0" = "guides/migracion_3_0.md" },
+    { "De 3.x a 4.0" = "guides/migracion_4_0.md" },
   ] },
   { "Funcionalidad" = [
     { "Descripción general" = "functional/index.md" },

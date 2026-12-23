@@ -14,8 +14,6 @@ persona con una decisión `set_current_version` (R-F5-2).
 
 from __future__ import annotations
 
-import re
-
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
@@ -33,19 +31,7 @@ from doc_organize.core.models import (
     UnclassifiedDocument,
     VersionsMode,
 )
-from doc_organize.utils.folding import fold
-
-#: Marcador de versión: la palabra (`v`, `ver`, `version`, `versión`, `rev`, `revision`, `revisión`, `ed`, `edicion`,
-#: `edición`), pegada al número o con un punto y/o un espacio (`v1.2`, `ver 3`, `ed. 2`; no `ED_2`), seguida del
-#: número (`1`, `1.2`, `1.2.3`), y separada del resto del nombre por un separador o el principio/fin del nombre.
-_MARKER = re.compile(
-    r"(?:^|(?<=[\s_\-.()\[\]]))"
-    r"(?P<word>v|ver|version|versi[oó]n|rev|revision|revisi[oó]n|ed|edicion|edici[oó]n)"
-    r"\.?\s?(?P<number>\d+(?:[.,]\d+){0,3})"
-    r"(?=$|[\s_\-()\[\]]|\.(?!\d))",
-    re.IGNORECASE,
-)
-_YEAR = range(1900, 2101)
+from doc_organize.utils.version_names import comparable_version, parse_version
 
 
 class VersionMember(BaseModel):
@@ -75,31 +61,6 @@ class VersionGroup(BaseModel):
         return self.model_copy(update={"members": members, "current": source_path})
 
 
-def parse_version(file_name: str) -> tuple[str, tuple[int, ...], str] | None:
-    """El nombre sin el marcador de versión (normalizado), la versión como números y como texto; `None` si el nombre no
-    lleva un marcador explícito (o lleva más de uno, o el número parece un año).
-
-    Example:
-        >>> parse_version("Manual_Calidad_v1.2.docx")
-        ('manual calidad', (1, 2), '1.2')
-        >>> parse_version("ISO_9001_v2015.pdf") is None, parse_version("Acta_2023.docx") is None
-        (True, True)
-    """
-    stem = PurePosixPath(file_name.replace("\\", "/")).stem
-    matches = list(_MARKER.finditer(stem))
-    if len(matches) != 1:
-        return None
-    match = matches[0]
-    text = match.group("number").replace(",", ".")
-    numbers = tuple(int(part) for part in text.split("."))
-    if len(numbers) == 1 and numbers[0] in _YEAR:
-        return None
-    base = fold(stem[: match.start()] + " " + stem[match.end() :])
-    if not base:
-        return None
-    return base, numbers, text
-
-
 def detect_document_versions(source_paths: Iterable[str], *, across_extensions: bool = False) -> list[VersionGroup]:
     """Los grupos de versiones entre `source_paths` (solo grupos de dos o más ficheros con versiones distintas).
 
@@ -123,9 +84,9 @@ def detect_document_versions(source_paths: Iterable[str], *, across_extensions: 
         candidates.setdefault((str(path.parent).lower(), base, extension), []).append((numbers, text, source_path))
     groups = []
     for (folder, base, extension), members in sorted(candidates.items()):
-        if len({_padded(numbers) for numbers, _, _ in members}) < 2:
+        if len({comparable_version(numbers) for numbers, _, _ in members}) < 2:
             continue  # una sola versión (o la misma en dos formatos): nada que elegir
-        members.sort(key=lambda member: (_padded(member[0]), member[2]))
+        members.sort(key=lambda member: (comparable_version(member[0]), member[2]))
         current = members[-1][2]
         groups.append(
             VersionGroup(
@@ -221,8 +182,8 @@ def resolve_versions(
 def _current_members(group: VersionGroup) -> list[str]:
     """La vigente y los ficheros con su misma versión (la misma en otro formato, 2.5.0)."""
     current = next(member for member in group.members if member.source_path == group.current)
-    level = _padded(_member_numbers(current))
-    return [member.source_path for member in group.members if _padded(_member_numbers(member)) == level]
+    level = comparable_version(_member_numbers(current))
+    return [member.source_path for member in group.members if comparable_version(_member_numbers(member)) == level]
 
 
 def _member_numbers(member: VersionMember) -> tuple[int, ...]:
@@ -260,14 +221,6 @@ def _version_issue(decision: ClassificationDecision, document: ConversionResult 
     if document.source_path not in grouped:
         return issue("not_versioned")
     return None
-
-
-def _padded(numbers: tuple[int, ...]) -> tuple[int, ...]:
-    """`(1, 2)` y `(1, 2, 0)` son la misma versión."""
-    trimmed = list(numbers)
-    while len(trimmed) > 1 and trimmed[-1] == 0:
-        trimmed.pop()
-    return tuple(trimmed)
 
 
 __all__ = [

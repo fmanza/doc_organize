@@ -1,7 +1,7 @@
 # Duplicados por contenido (2.2.0)
 
-`DeduplicationManager.find_duplicates` encuentra duplicados por el **fichero**: el mismo hash, versiones del mismo
-nombre o nombres parecidos. `ContentDuplicateFinder` los busca por lo que **dicen** los documentos, sobre el Markdown
+`DeduplicationManager.find_duplicates` encuentra duplicados por el **fichero**: el mismo hash, versiones
+(`manual_v1` y `manual_v2` en la misma carpeta) o nombres parecidos. `ContentDuplicateFinder` los busca por lo que **dicen** los documentos, sobre el Markdown
 que generó la conversión (`Conversión/`). Así aparecen:
 
 - el mismo documento en dos formatos (un `.docx` y el `.pdf` que se exportó de él);

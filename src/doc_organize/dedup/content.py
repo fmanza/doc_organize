@@ -393,8 +393,7 @@ class ContentDuplicateFinder:
             for offset, row in enumerate(similarity):
                 i = start + offset
                 row[i] = -1.0
-                nearest = np.argsort(-row, kind="stable")[: self.neighbours]
-                pairs.update((min(i, int(j)), max(i, int(j))) for j in nearest if row[j] >= floor)
+                pairs.update((min(i, j), max(i, j)) for j in _nearest(row, self.neighbours) if row[j] >= floor)
         return sorted(pairs)
 
 
@@ -405,7 +404,19 @@ def _normalize(matrix: np.ndarray) -> np.ndarray:
 
 
 def _blocks_by_document(matrix: np.ndarray, owners: np.ndarray, count: int) -> list[np.ndarray]:
-    return [matrix[owners == position] for position in range(count)]
+    """Las filas de cada documento. `owners` llega ordenado: basta con cortar donde cambia (4.0.0)."""
+    return np.split(matrix, np.searchsorted(owners, np.arange(1, count)))
+
+
+def _nearest(row: np.ndarray, count: int) -> list[int]:
+    """Las posiciones de los `count` valores más altos de `row`, sin ordenar la fila entera (4.0.0). Entre valores
+    iguales entran los de posición menor."""
+    if count >= len(row):
+        return list(range(len(row)))
+    limit = np.partition(row, len(row) - count)[len(row) - count]
+    above = np.flatnonzero(row > limit)
+    tied = np.flatnonzero(row == limit)[: count - len(above)]
+    return [int(position) for position in (*above, *tied)]
 
 
 def _pairs(members: Sequence[int]) -> list[tuple[int, int]]:

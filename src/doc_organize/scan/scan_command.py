@@ -150,18 +150,25 @@ class DeduplicationSummary:
     duration_seconds: float = 0.0
     warnings: list[str] = field(default_factory=list)
     failed_paths: list[str] = field(default_factory=list)
+    #: Modo aplicado (4.0.0): con `copy` y `report_only`, `moved` son los copiados o los que se moverían.
+    mode: DedupMode = "move"
 
     def render(self) -> str:
+        done = {
+            "move": "Archivos movidos a duplicados/",
+            "copy": "Archivos copiados a duplicados/",
+            "report_only": "Archivos que se apartarían (no se ha movido nada)",
+        }[self.mode]
         lines = [
             f"Grupos de duplicados detectados: {self.groups_found}",
-            f"Archivos movidos a duplicados/: {self.moved}",
+            f"{done}: {self.moved}",
             f"Tiempo de ejecución: {format_duration(self.duration_seconds)}",
         ]
         if self.warnings:
             lines.append(f"Avisos ({len(self.warnings)}):")
             lines.extend(f"  - {warning}" for warning in self.warnings)
         if self.failed_paths:
-            lines.append(f"No se pudieron mover ({len(self.failed_paths)}):")
+            lines.append(f"No se pudieron {'copiar' if self.mode == 'copy' else 'mover'} ({len(self.failed_paths)}):")
             lines.extend(f"  - {path}" for path in self.failed_paths)
         return "\n".join(lines)
 
@@ -990,7 +997,7 @@ class ScanCommand:
             async with DocumentScanner(io_retries=io_retries, io_retry_backoff_s=io_retry_backoff_s) as scanner:
                 scan_result = await scanner.scan_folders(clean_paths)
 
-            groups = dedup_manager.find_duplicates(scan_result.documents)
+            groups = await asyncio.to_thread(dedup_manager.find_duplicates, scan_result.documents)
             yield DedupEvent(event=DedupEventType.DUPLICATES_FOUND, data={"groups_found": len(groups), "warnings": warnings})
 
             if mode != "report_only":

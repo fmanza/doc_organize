@@ -6,6 +6,34 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-23
+
+**Incompatible (MAJOR)** solo en la búsqueda de duplicados: las firmas no cambian, el resultado sí. Mismas dependencias y mismos
+formatos en disco que 3.7.0. Guía: [De 3.x a 4.0](docs/guides/migracion_4_0.md).
+
+### Changed
+
+- **La orden `deduplicate` solo informa** si no se indica otra cosa: lista qué se conservaría y qué se apartaría. Para mover,
+  `--mode move --yes`; para copiar, `--mode copy --yes`. Sin `--yes` pide confirmación y, si no hay terminal, termina con error.
+  `ScanCommand.deduplicate_streaming` y `DeduplicationManager` siguen moviendo por defecto.
+- **Un conflicto de versión exige la misma carpeta** y que el nombre solo difiera en una marca de versión. Antes,
+  `2023/enero.pdf` y `2024/enero.pdf` se tomaban por versiones del mismo documento.
+- **De dos versiones se conserva la nueva**, no la más antigua: el número más alto o, si alguna no lleva número, la fecha.
+  En los duplicados exactos se sigue conservando el más antiguo.
+- **Nombre parecido con memoria acotada**: se compara por bloques, con los mismos grupos. Con 4000 nombres, de 110 a 19 MiB.
+- **Contenido parecido más rápido** al preparar los vectores y elegir vecinos, con el mismo resultado. Con 20 000 documentos, el
+  reparto de vectores pasa de 1,4 a 0,01 s.
+
+### Added
+
+- Se reconocen más marcas de versión en los duplicados: `v1.2`, `rev 3`, `ed. 2`, `borrador`, `- copia` y `(1)`.
+- `utils.version_names`: el reconocedor común de la deduplicación y el contexto. `detect_document_versions` da los mismos grupos.
+- `DeduplicationSummary.mode`, para que el resumen diga si se movió, se copió o solo se informó.
+
+### Removed
+
+- `core.constants.VERSION_SUFFIX_PATTERN`; usa `utils.version_names.read_version_name`.
+
 ## [3.7.0] - 2026-12-23
 
 API ampliada y compatible. **Al actualizar**, el primer escaneo marca como borrados los documentos de la caché cuyo original

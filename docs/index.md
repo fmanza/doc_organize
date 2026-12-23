@@ -52,8 +52,8 @@ Ver [Instalación](guides/installation.md) para el detalle de cada extra, y
 
 ## Compatibilidad
 
-- Versión actual: **3.7.0**. Python 3.14 o superior.
+- Versión actual: **4.0.0**. Python 3.14 o superior.
 - La API pública estable son los nombres de `doc_organize.__all__`, con SemVer:
   ver [API pública y compatibilidad](api/publica.md).
-- Cambios de versión: [De 1.x a 2.0](guides/migracion_2_0.md) y
-  [Hacia 3.0](guides/migracion_3_0.md) (lo obsoleto en 2.x).
+- Cambios de versión: [De 1.x a 2.0](guides/migracion_2_0.md),
+  [Hacia 3.0](guides/migracion_3_0.md) (lo obsoleto en 2.x) y [De 3.x a 4.0](guides/migracion_4_0.md) (duplicados).
