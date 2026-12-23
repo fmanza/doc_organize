@@ -312,9 +312,9 @@ for ruta in borradas:
 ```
 
 `scan_roots` e `include_root_name` tienen que ser los del escaneo que escribió esas salidas. Dos documentos con el mismo
-nombre y otra extensión en la misma carpeta (`acta.pdf` y `acta.docx`) comparten `acta.md`, como avisa el escaneo:
-antes de borrar una salida, comprueba que ningún documento que siga en la caché la usa (`resolve_output_paths` sobre
-lo que queda).
+nombre y otra extensión en la misma carpeta (`acta.pdf` y `acta.docx`) comparten `acta.md` y el escaneo no avisa
+de ello (solo avisa de choques entre carpetas escaneadas distintas). Antes de borrar una salida, comprueba que ningún
+documento que siga en la caché la usa (`resolve_output_paths` sobre lo que queda).
 
 ---
 

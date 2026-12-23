@@ -6,7 +6,7 @@
 
 ## Requisitos
 
-- Python **≥3.12** (`pyproject.toml`: `requires-python`; classifiers declaran 3.12–3.14)
+- Python **≥3.14** (`pyproject.toml`: `requires-python`)
 - Sin Docker ni servicios externos para los tests: no dependen de bases de datos reales ni de un LiteLLM Proxy.
 - La IA (opcional) necesita un **LiteLLM Proxy** accesible; ver `docs/guides/litellm_proxy_setup.md` y
   `deploy/litellm/`.
@@ -20,13 +20,13 @@ python -m venv .venv
 source .venv/bin/activate        # Linux/macOS
 # .venv\Scripts\activate          # Windows
 
-pip install -e ".[dev,docs]"     # CI de tests instala solo ".[dev]"
+pip install -e ".[dev,docs]"     # CI de tests instala ".[dev,site]"
 ```
 
 Extras declarados en `pyproject.toml`:
 
-- `dev`: build, pytest (+cov, asyncio), httpx, ruff (`<0.18`), mypy y stubs, openpyxl, black, matplotlib (fixtures
-  de PDF).
+- `dev`: build, pytest (+cov, asyncio), httpx, ruff (`<0.18`), mypy y stubs, openpyxl, matplotlib y pillow (fixtures
+  de PDF e imágenes).
 - `docs`: zensical + mkdocstrings-python — para `zensical build` de la documentación del proyecto.
 - `ai`: `httpx` — `LlmClient` y clientes de uso (`ai/`).
 - `context`: `pyyaml` — front matter de `taxonomy_manifest.md` y plantillas (`context/`).
@@ -70,11 +70,11 @@ python -m doc_organize export context-xlsx --project "Mi Proyecto" -o contexto.x
 
 ## CI real (`.github/workflows/`)
 
-- `tests.yml`: matriz `os: [ubuntu-latest, windows-latest]` × `python-version: ["3.12", "3.13", "3.14"]` —
-  `pip install -e ".[dev]"`, `ruff check src/ tests/`, `mypy src`, doctests de `src`,
+- `tests.yml`: matriz `os: [ubuntu-latest, windows-latest]` × `python-version: ["3.14"]` —
+  `pip install -e ".[dev,site]"`, `ruff check src/ tests/`, `ruff format --check src/ tests/`, `mypy src`, doctests de `src`,
   `pytest tests/ -m "not slow" --cov`.
-- `docs.yml`: Python 3.12, `pip install -e ".[docs]"` + `zensical build --strict`.
-- Además: `release.yml`, `docs-zip-release.yml` y `doc_agents.yml` (agentes de documentación).
+- `docs.yml`: Python 3.14, `pip install -e ".[docs]"` + `zensical build --strict`.
+- Además: `release.yml` y `docs-zip-release.yml`. Las acciones de terceros van fijadas por SHA (Dependabot las sube).
 
 ## Variables de entorno
 

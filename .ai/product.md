@@ -18,7 +18,7 @@ vuelve a importar FastAPI/Starlette/uvicorn/Jinja2/`python-multipart` o si reapa
 estructura de carpetas original ni duplicar trabajo entre ejecuciones, y dejarlos organizados y listos para personas
 y asistentes de IA.
 
-**Versión**: 3.0.0 (`pyproject.toml`) | **Python**: ≥3.12 (`requires-python`; classifiers 3.12–3.14) |
+**Versión**: la de `pyproject.toml` | **Python**: ≥3.14 (`requires-python`) |
 **API pública (SemVer)**: los nombres de `doc_organize.__all__` (= claves de `_EXPORTS` en
 `src/doc_organize/__init__.py`, importadas bajo demanda, PEP 562); ver `docs/api/publica.md`.
 
@@ -132,8 +132,8 @@ Detalle: `.ai/architecture.md`, `.github/SHARED_INSTRUCTIONS.md` («Arquitectura
 | **Pydantic v2** | Modelos y validación |
 | **aiosqlite** | Backend de `CacheManager` |
 | **aiofiles** | I/O async (p. ej. `hash_file()`) |
-| **pandas, numpy, rapidfuzz** | Tablas/Excel, matrices de embeddings (numpy directo desde 2.2.0), similitud de nombres |
-| **pillow, pypdfium2, py3langid, python-magic(-bin), tzdata** | Imágenes, metadatos PDF, idioma, tipo MIME, zonas horarias |
+| **numpy, rapidfuzz** | Matrices de embeddings (numpy directo desde 2.2.0), similitud de nombres |
+| **pypdfium2, py3langid, tzdata** | Metadatos PDF, idioma, zonas horarias |
 | **httpx** (extra `ai`) | `LlmClient` y clientes de uso contra el LiteLLM Proxy |
 | **pyyaml** (extra `context`) | Front matter de `taxonomy_manifest.md` y plantillas |
 | **openpyxl** (extra `export`) | Excel de `doc_organize.export` |

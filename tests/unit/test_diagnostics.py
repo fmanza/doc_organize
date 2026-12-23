@@ -31,6 +31,16 @@ async def test_basic_checks_run_without_network_and_with_no_paths(monkeypatch, t
     assert str(tmp_path) not in json.dumps(report.model_dump())
 
 
+@pytest.mark.parametrize(("version", "status"), [((3, 13, 9), "error"), ((3, 14, 0), "ok")])
+def test_python_minimum_matches_the_package(monkeypatch, version, status) -> None:
+    monkeypatch.setattr(diagnostics.sys, "version_info", version)
+
+    check = diagnostics._check_python()
+
+    assert check.status == status
+    assert ("Python 3.14" in (check.remedy or "")) is (status == "error")
+
+
 @pytest.mark.asyncio
 async def test_docling_models_folder_and_cache(monkeypatch, tmp_path) -> None:
     empty = tmp_path / "vacia"

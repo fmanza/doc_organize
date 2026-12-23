@@ -1,5 +1,8 @@
 # CURRENT STATE — doc_organize
 
+> **Nota (2026-12-23, 3.5.4)**: el estado vigente está en `CHANGELOG.md`, `COMPATIBILITY.md` y
+> `.github/SHARED_INSTRUCTIONS.md`. Python mínimo 3.14 desde la 3.5.0. Todo lo de abajo, notas incluidas, es histórico.
+
 > **Nota (2026-11-20, 2.0.0)**: lo de abajo es histórico (estado de 2026-09, antes de la 1.0: la web y la
 > autenticación ya no están en esta librería desde 1.0.0). Estado actual: **doc_organize 2.0.0**, librería pura;
 > taxonomía por ejes, IA con un solo cliente por tarea, decisiones y cola de revisión, evaluación, versiones,

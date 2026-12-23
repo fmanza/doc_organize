@@ -64,7 +64,7 @@ descripción. La revisión por personas, la evaluación contra una referencia y 
 ### Límites y Restricciones
 
 ❌ No pagina los documentos del proyecto — carga todo `cache.db` en memoria (aceptable para el volumen típico de un proyecto; a revisar si se vuelve un cuello de botella)  
-❌ Dos documentos distintos con el mismo nombre de fichero (`stem`) en el mismo dominio/tipo se sobrescriben entre sí en `organizado/` — sin desambiguación todavía  
+✅ Dos documentos distintos con el mismo nombre de fichero (`stem`) en el mismo dominio/tipo no se sobrescriben en `organizado/`: cada uno va a su carpeta `<stem>-<8 hex>`  
 ❌ La Sub-fase B nunca se ejecuta en CI de este repo (queda fuera de alcance del despliegue Docker documentado, que es solo para desarrollo local)
 
 ## 3. Casos de Uso

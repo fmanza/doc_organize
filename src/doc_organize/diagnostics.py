@@ -29,7 +29,7 @@ from doc_organize.core.models import EMBEDDING_TASKS, AiTask, EnvironmentCheck, 
 #: Versiones de Zensical con las que se ha probado el sitio del contexto: [mínima, máxima). Fuera del rango puede
 #: funcionar, pero el formato de `zensical.toml` y el límite del buscador se comprobaron con estas.
 ZENSICAL_TESTED_RANGE: tuple[tuple[int, ...], tuple[int, ...]] = ((0, 1, 1), (0, 2))
-_MIN_PYTHON = (3, 12)
+_MIN_PYTHON = (3, 14)
 #: Modelos de docling que usa el pipeline de PDF e imágenes, en la caché de Hugging Face.
 _DOCLING_MODEL_REPOS = ("models--docling-project--docling-layout-heron", "models--docling-project--docling-models", "models--ds4sd--docling-models")
 _AI_TIMEOUT_S = 60.0
@@ -126,7 +126,7 @@ def _version_tuple(version: str) -> tuple[int, ...]:
 def _check_python() -> EnvironmentCheck:
     version = ".".join(str(part) for part in sys.version_info[:3])
     if sys.version_info[:2] < _MIN_PYTHON:
-        return EnvironmentCheck(name="python", status="error", detail=f"Python {version}", remedy="doc_organize necesita Python 3.12 o posterior")
+        return EnvironmentCheck(name="python", status="error", detail=f"Python {version}", remedy="doc_organize necesita Python 3.14 o posterior")
     return EnvironmentCheck(name="python", status="ok", detail=f"Python {version}")
 
 

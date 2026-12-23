@@ -75,7 +75,6 @@ Registro de agentes especializados en `.github/agents/` para orquestación del f
 - **Invocable**: Sí (generación activa, escribe archivos)
 - **Diferencia con Reviewer**: Reviewer audita, Generator crea contenido nuevo
 - **Prompts base**: `.github/prompts/functional_doc.prompt.md` + `.github/prompts/technical_doc.prompt.md`
-- **Workflow CI/CD**: `.github/workflows/doc_agents.yml` (Anthropic / OpenAI)
 
 ### 7. **Config Reviewer** (`config-reviewer.agent.md`) ⭐ **NUEVO**
 - **Propósito**: Revisar y consolidar ficheros de configuración IA, eliminando duplicación entre plataformas
@@ -225,8 +224,6 @@ Personalizaciones por contexto:
 - **Prompts**: `.github/prompts/*.prompt.md` — instrucciones por slash command (17 prompts; 8 equivalentes a `.claude/commands/` + 6 arquetipos de documentación `functional_doc`/`technical_doc`/`guide_doc`/`example_doc`/`architecture_doc`/`landing_doc` + `documentation_review` + `config_review` + `bootstrap_ai_config`)
 - **Instrucciones**: `.github/instructions/*.instructions.md` — reglas por tipo de archivo
 - **Hooks**: `.claude/settings.json` — comandos pre/post tool (lint, format, type-check)
-- **Workflow IA**: `.github/workflows/doc_agents.yml` — generación automática vía Anthropic/OpenAI
-- **Script**: `.github/scripts/generate_docs.py` — invocado por `doc_agents.yml`
 
 Modificar un agente: editar su archivo `.agent.md` en `.github/agents/`.
 

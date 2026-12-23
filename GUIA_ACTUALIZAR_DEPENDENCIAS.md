@@ -67,7 +67,7 @@ pip install --upgrade nombre-paquete
 
 **Ejemplo**:
 ```bash
-pip install --upgrade docling pandas pytest
+pip install --upgrade docling pydantic pytest
 ```
 
 ---
@@ -112,8 +112,8 @@ En PowerShell:
 # 2. Actualizar pip y herramientas
 python -m pip install --upgrade pip setuptools wheel
 
-# 3. Instalar todas las dependencias (incluyendo dev, web y docs)
-pip install -e ".[dev,web,docs]"
+# 3. Instalar todas las dependencias (incluyendo dev y docs)
+pip install -e ".[dev,docs]"
 
 # 4. Verificar instalación
 pip list
@@ -132,24 +132,19 @@ ruff check src tests
 ### Dependencias por grupo en doc_organize
 
 **Dependencias principales**:
-- `docling[rapidocr]>=2.0.0` — Extracción de contenido de documentos
+- `docling[rapidocr]>=2.156.0` y `docling-core>=2.109.0` — Extracción de contenido de documentos
 - `pydantic>=2.0` — Validación de datos
 - `aiofiles>=23.0` — Operaciones async de archivos
 - `aiosqlite>=0.19` — SQLite asincrónico
-- `pillow>=10.0` — Procesamiento de imágenes
-- `pandas>=2.0` — Análisis de datos
 - `rapidfuzz>=3.0` — Similitud aproximada de nombres de archivo (deduplicación difusa, `DuplicateReason.FUZZY_NAME_MATCH`)
-- `python-magic-bin>=0.4` (Windows) / `python-magic>=0.4` (Unix)
+- `numpy>=1.26` — Matrices de la comparación por contenido y del índice semántico
+- `pypdfium2>=4.0` — Propiedades de los PDF
+- `py3langid>=0.4` — Idioma de cada documento
 - `tzdata>=2024.1` — Información de zonas horarias
 
 **Grupo dev** (desarrollo y testing):
 ```bash
 pip install -e ".[dev]"
-```
-
-**Grupo web** (servidor web):
-```bash
-pip install -e ".[web]"
 ```
 
 **Grupo docs** (generación de documentación):
@@ -273,10 +268,10 @@ pytest
 .\.venv\Scripts\Activate.ps1
 
 # Instalar todo
-pip install -e ".[dev,web,docs]"
+pip install -e ".[dev,docs]"
 
 # Actualizar todo
-pip install --upgrade -e ".[dev,web,docs]"
+pip install --upgrade -e ".[dev,docs]"
 
 # Listar paquetes
 pip list
