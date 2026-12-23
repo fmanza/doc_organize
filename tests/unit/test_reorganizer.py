@@ -435,6 +435,19 @@ def _all_bytes_under(root) -> list[bytes]:
 
 
 @pytest.mark.asyncio
+async def test_documents_that_keep_the_extension_in_the_output_get_their_own_folder(tmp_path):
+    """`ScanOptions.extension_in_output` (3.6.0): `acta.pdf.md` y `acta.docx.md` van a carpetas distintas."""
+    project = _project_dir(tmp_path)
+    documents = [_document(tmp_path, stem) for stem in ("acta.pdf", "acta.docx")]
+    context = _make_context(project, [Domain(name="Actas", slug="actas", documents=documents)])
+
+    await Reorganizer().reorganize(project, context)
+
+    folders = {path.parent.name for path in Path(project.root_path).rglob("acta.*.md")}
+    assert folders == {"acta.pdf", "acta.docx"}
+
+
+@pytest.mark.asyncio
 async def test_document_whose_original_is_a_link_fails_alone_without_copying(tmp_path):
     project = _project_dir(tmp_path)
     secret_dir = _secret(tmp_path)

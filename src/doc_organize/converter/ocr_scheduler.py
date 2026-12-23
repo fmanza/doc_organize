@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from doc_organize.converter.converter import DocumentConverter
-from doc_organize.core.models import ConversionResult, DocumentMetadata
+from doc_organize.core.models import ConversionResult, DocumentMetadata, OcrBackend, OcrEngine
 from doc_organize.core.progress import CancelToken
 from doc_organize.utils.logging import get_logger
 from doc_organize.utils.memory import MemoryReleaser, release_memory
@@ -67,6 +67,12 @@ class OCRScheduler:
         max_documents: int | None = None,
         page_markers: bool = False,
         images_scale: float = 1.0,
+        include_extension: bool = False,
+        max_pages: int | None = None,
+        max_file_size_mb: int | None = None,
+        ocr_engine: OcrEngine | None = None,
+        ocr_backend: OcrBackend | None = None,
+        ocr_batch_size: int | None = None,
     ) -> list[ConversionResult]:
         """Reconvierte `docs` con OCR activado y escribe los resultados en `output_dir`.
 
@@ -99,6 +105,10 @@ class OCRScheduler:
             max_documents: procesa como mucho estos documentos (G38, 1.1.0); `None`, todos.
             page_markers: igual que en `DocumentConverter.convert_document` (G58, 3.3.0).
             images_scale: igual que en `DocumentConverter.convert_document` (G60, 3.3.0).
+            include_extension: igual que en `DocumentConverter.convert_document` (3.6.0); debe coincidir con la primera
+                pasada.
+            max_pages, max_file_size_mb: igual que en `DocumentConverter.convert_document` (3.6.0).
+            ocr_engine, ocr_backend, ocr_batch_size: igual que en `DocumentConverter.convert_document` (3.6.0).
 
         Returns:
             Un `ConversionResult` por documento procesado, en el orden de `docs`. Con `cancel_token` o
@@ -113,6 +123,16 @@ class OCRScheduler:
             extra["page_markers"] = True
         if images_scale != 1.0:
             extra["images_scale"] = images_scale
+        if include_extension:
+            extra["include_extension"] = True
+        optional = {
+            "max_pages": max_pages,
+            "max_file_size_mb": max_file_size_mb,
+            "ocr_engine": ocr_engine,
+            "ocr_backend": ocr_backend,
+            "ocr_batch_size": ocr_batch_size,
+        }
+        extra.update({name: value for name, value in optional.items() if value is not None})
         releaser = MemoryReleaser()  # G38: los ciclos que deja cada documento se liberan cada pocos documentos
         async with DocumentConverter(artifacts_path=self._artifacts_path, allow_model_downloads=self._allow_model_downloads) as converter:
             for index, doc in enumerate(docs, start=1):

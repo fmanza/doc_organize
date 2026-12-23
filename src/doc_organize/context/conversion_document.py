@@ -123,6 +123,8 @@ class ConversionInfo:
             `table_mode` y, desde 3.3.0, `page_markers` e `images_scale`), de solo lectura.
         confidence (Mapping[str, Any] | None): Notas de calidad de Docling (global y `pages`), de solo lectura;
             `None` fuera de PDF e imágenes.
+        status (str | None): `"success"` o `"partial_success"` si faltan páginas o hubo errores (3.6.0; `None` antes).
+        errors (tuple[str, ...]): Los errores que anotó Docling (3.6.0), sin rutas.
     """
 
     format_version: int | None = None
@@ -133,6 +135,8 @@ class ConversionInfo:
     pages: PageInventory | None = None
     options: Mapping[str, Any] = field(default=_EMPTY)
     confidence: Mapping[str, Any] | None = None
+    status: str | None = None
+    errors: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -237,6 +241,10 @@ def _conversion(raw: Any) -> ConversionInfo | None:
         pages=_inventory(raw.get("pages")),
         options=MappingProxyType(dict(options)) if isinstance(options, dict) else _EMPTY,
         confidence=MappingProxyType(dict(confidence)) if isinstance(confidence, dict) else None,
+        status=_str_or_none(raw.get("status")),
+        errors=tuple(str(error["message"]) for error in raw.get("errors") or [] if isinstance(error, dict) and isinstance(error.get("message"), str))
+        if isinstance(raw.get("errors"), list)
+        else (),
     )
 
 

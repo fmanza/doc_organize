@@ -1,9 +1,9 @@
 """Opciones del escaneo e históricos de errores y tiempos."""
 
 from pathlib import Path
-from typing import Final, Literal
+from typing import Final, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class ScanErrorEntry(BaseModel):
@@ -65,6 +65,23 @@ MAX_IGNORE_PATTERN_LENGTH: Final = 64
 MAX_IMAGES_SCALE: Final = 4.0
 
 
+#: Motores y backends de OCR que se pueden elegir (3.6.0); los backends son los de RapidOCR en Docling.
+type OcrEngine = Literal["auto", "rapidocr", "easyocr"]
+type OcrBackend = Literal["onnxruntime", "openvino", "paddle", "torch"]
+
+
+def validate_ocr_options(engine: str | None, backend: str | None, batch_size: int | None) -> None:
+    """Comprueba que las opciones de OCR se pueden combinar (3.6.0).
+
+    Raises:
+        ValueError: `backend` sin `engine="rapidocr"`, o `batch_size` menor que 1.
+    """
+    if backend is not None and engine != "rapidocr":
+        raise ValueError('ocr_backend solo se puede elegir con ocr_engine="rapidocr"')
+    if batch_size is not None and batch_size < 1:
+        raise ValueError(f"ocr_batch_size debe ser 1 o más: {batch_size!r}")
+
+
 class ScanOptions(BaseModel):
     """Opciones de un escaneo (G13): sustituyen a los indicadores sueltos de `ScanCommand.run`/`run_streaming`.
 
@@ -106,6 +123,13 @@ class ScanOptions(BaseModel):
         default=True, description="Permitir que Docling descargue modelos; con `False` falta un modelo → `ModelsNotAvailableError`"
     )
     root_name_in_output: bool = Field(default=False, description="Incluir el nombre de la carpeta escaneada en la ruta de salida")
+    extension_in_output: bool = Field(
+        default=False,
+        description=(
+            "Conservar la extensión del original en el nombre de la salida (`acta.pdf.md` en lugar de `acta.md`; 3.6.0), para que "
+            "`acta.pdf` y `acta.docx` de una misma carpeta tengan cada uno la suya. Cambiarla en un proyecto ya convertido exige `force`"
+        ),
+    )
     json_source_path: Literal["relative", "absolute"] = Field(
         default="relative", description="`source_path` del JSON de cada documento: relativo a la carpeta escaneada o absoluto"
     )
@@ -118,8 +142,31 @@ class ScanOptions(BaseModel):
         ),
     )
     document_timeout_s: float | None = Field(
-        default=None, gt=0, description="Segundos máximos por documento y pasada; el que los supera queda en error (G11). None: sin límite"
+        default=None,
+        gt=0,
+        description=(
+            "Segundos máximos por documento y pasada (G11). Un PDF o una imagen que los supera se guarda con las páginas hechas y "
+            "`partial=True` (3.6.0), o queda en error si no dio tiempo a ninguna; el resto de formatos queda en error. None: sin límite"
+        ),
     )
+    max_pages: int | None = Field(
+        default=None,
+        ge=1,
+        description="Páginas máximas de un documento (diapositivas, hojas; 3.6.0); con más, queda en error sin convertirse. None: sin límite",
+    )
+    max_file_size_mb: int | None = Field(
+        default=None,
+        ge=1,
+        description="Tamaño máximo en MB (1 048 576 bytes) de un documento (3.6.0); por encima, queda en error sin abrirse. None: sin límite",
+    )
+    ocr_engine: OcrEngine | None = Field(
+        default=None,
+        description=("Motor de OCR (3.6.0): `rapidocr`, `easyocr` o `auto` (el que elija Docling). None: EasyOCR con `use_gpu`; sin ella, `auto`"),
+    )
+    ocr_backend: OcrBackend | None = Field(
+        default=None, description='Backend de RapidOCR (3.6.0); exige `ocr_engine="rapidocr"` y tenerlo instalado. None: el de Docling'
+    )
+    ocr_batch_size: int | None = Field(default=None, ge=1, description="Páginas por lote del OCR (3.6.0). None: el valor de Docling")
     io_retries: int = Field(
         default=0, ge=0, description="Reintentos ante errores de E/S transitorios al listar, leer, hashear y copiar (G11). 0: ninguno"
     )
@@ -172,3 +219,8 @@ class ScanOptions(BaseModel):
             if len(pattern) > MAX_IGNORE_PATTERN_LENGTH:
                 raise ValueError(f"ignore_patterns admite hasta {MAX_IGNORE_PATTERN_LENGTH} caracteres: {pattern!r}")
         return patterns
+
+    @model_validator(mode="after")
+    def _compatible_ocr_options(self) -> Self:
+        validate_ocr_options(self.ocr_engine, self.ocr_backend, self.ocr_batch_size)
+        return self

@@ -180,6 +180,7 @@ Lee una página de `cache_entries`, ordenada por `file_path` (o por `order_by`, 
 | `order_by` | `CacheOrderBy` | Columna de orden (1.2.0): `"file_path"` (por defecto), `"timestamp"`, `"conversion_status"`, `"status"`, `"size_bytes"` o `"error_retry_count"`; desde 1.6.0 también `"mime_type"`, `"created_time"` y `"owner_name"` |
 | `descending` | `bool` | Orden descendente de `order_by` (1.2.0). Por defecto `False` |
 | `mime_type` | `str \| Sequence[str] \| None` | Igual que en `count_entries` (1.6.0) |
+| `partial` | `bool \| None` | 3.6.0, también en `count_entries`. `True`: solo las [conversiones a medias](scan.md#conversiones-a-medias-360); `False`: el resto, con las entradas anteriores a 3.6.0. `None` no filtra |
 
 | Retorno | Tipo | Descripción |
 |---|---|---|
@@ -305,16 +306,17 @@ from doc_organize import resolve_images_dir, resolve_output_paths
 async with CacheManager(cache_db) as cache:
     borradas = await cache.delete_excluded(exclusiones)
 for ruta in borradas:
-    markdown, json_path = resolve_output_paths(ruta, output_dir, scan_roots, include_root_name=include_root_name)
+    markdown, json_path = resolve_output_paths(ruta, output_dir, scan_roots, include_root_name=include_root_name, include_extension=include_extension)
     markdown.unlink(missing_ok=True)
     json_path.unlink(missing_ok=True)
     shutil.rmtree(resolve_images_dir(markdown), ignore_errors=True)
 ```
 
-`scan_roots` e `include_root_name` tienen que ser los del escaneo que escribió esas salidas. Dos documentos con el mismo
-nombre y otra extensión en la misma carpeta (`acta.pdf` y `acta.docx`) comparten `acta.md` y el escaneo no avisa
-de ello (solo avisa de choques entre carpetas escaneadas distintas). Antes de borrar una salida, comprueba que ningún
-documento que siga en la caché la usa (`resolve_output_paths` sobre lo que queda).
+`scan_roots`, `include_root_name` e `include_extension` tienen que ser los del escaneo que escribió esas salidas. Sin
+`include_extension`, dos documentos con el mismo nombre y otra extensión en la misma carpeta (`acta.pdf` y `acta.docx`)
+tienen la misma salida, `acta.md`: es de uno solo, y el otro está en error (ver
+[Salidas compartidas](scan.md#salidas-compartidas-360)). Antes de borrar una salida, comprueba que ningún documento que
+siga en la caché la usa (`resolve_output_paths` sobre lo que queda).
 
 ---
 
@@ -387,6 +389,7 @@ class CacheEntry(BaseModel):
     mime_type: str | None = None
     file_permissions: str | None = None
     owner_name: str | None = None
+    partial: bool | None = None  # 3.6.0: conversión a medias; None en entradas anteriores
 ```
 
 Los metadatos de fichero de 1.5.0 (ver [Scanner](scanner.md#metadatos-de-fichero-150)) se guardan con cada documento
@@ -413,12 +416,13 @@ CREATE TABLE cache_entries (
     created_time REAL,   -- 1.5.0
     mime_type TEXT,      -- 1.5.0
     file_permissions TEXT,  -- 1.5.0
-    owner_name TEXT      -- 1.5.0
+    owner_name TEXT,     -- 1.5.0
+    partial INTEGER      -- 3.6.0
 );
 ```
 
 Al abrirla en escritura, una caché anterior gana las columnas que le falten (`ALTER TABLE ... ADD COLUMN`, migración
-aditiva). En solo lectura no se migra: una caché sin `size_bytes` o sin las columnas de 1.5.0 se abre igual y esas
+aditiva). En solo lectura no se migra: una caché sin `size_bytes`, `partial` o las columnas de 1.5.0 se abre igual y esas
 columnas se leen como `None`.
 
 **Pragmas**:

@@ -77,7 +77,7 @@ reales. Si vuelve a pasar, mide con tus documentos (`DOC_ORGANIZE_MEMORY_TEST=1`
   esperando 1 s, luego 2 s y luego 4 s. El fichero que agota los reintentos no aborta la carpeta: sale en los avisos
   del evento `SCANNED`, en `ScanSummary.io_errors` y en el informe de errores, y no se da por eliminado.
   `ScanCommand.deduplicate_streaming(io_retries=...)` hace lo mismo al buscar duplicados y al copiar (`mode="copy"`).
-- `ScanOptions(document_timeout_s=600)` deja en error el documento que tarde más de 10 minutos y sigue con el
+- `ScanOptions(document_timeout_s=600)` corta el documento que tarde más de 10 minutos (un PDF conserva las páginas hechas) y sigue con el
   siguiente.
 - `ScanOptions(reuse_unchanged_hashes=True)` no vuelve a leer los ficheros cuyo tamaño y fecha coinciden con la
   caché, así que un escaneo incremental de una carpeta de red grande no la lee entera.

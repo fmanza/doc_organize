@@ -20,7 +20,7 @@ import shutil
 import time
 import uuid
 
-from collections.abc import AsyncGenerator, AsyncIterator, Sequence
+from collections.abc import AsyncGenerator, AsyncIterator, Collection, Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -28,6 +28,7 @@ from typing import Any, Final
 
 from doc_organize.cache import CacheManager
 from doc_organize.converter import DocumentConverter
+from doc_organize.converter.converter import INPUT_LIMIT_ERROR_PREFIX
 from doc_organize.core.constants import MAX_AUTO_ERROR_RETRIES
 from doc_organize.core.exceptions import InvalidPathError, OperationCancelledError
 from doc_organize.core.models import (
@@ -49,9 +50,10 @@ from doc_organize.core.models import (
 )
 from doc_organize.core.progress import CancelToken, ProgressCallback, checkpoint
 from doc_organize.dedup import DeduplicationManager
-from doc_organize.projects.layout import resolve_images_dir, resolve_output_paths
+from doc_organize.projects.layout import resolve_images_dir
 from doc_organize.scan._error_report import collect_error_entries, collect_stale_error_paths
 from doc_organize.scan._ocr_stage import collect_stale_ocr_candidates, stream_ocr_batch
+from doc_organize.scan._output_collisions import delete_outputs, find_output_collisions
 from doc_organize.scan._support import (
     _CacheCheckpoint,
     _conversion_kwargs,
@@ -68,9 +70,6 @@ from doc_organize.utils.memory import MemoryReleaser, release_memory
 from doc_organize.validators import FolderValidator
 
 logger = get_logger(__name__)
-
-#: Máximo de avisos de salidas compartidas entre raíces en el evento `SCANNED` (G18).
-_MAX_COLLISION_WARNINGS = 20
 
 
 @dataclass
@@ -100,6 +99,12 @@ class ScanSummary:
     #: Entradas de la caché anterior al escaneo bajo `ScanOptions.exclude_paths` o que encajan con `ignore_patterns`
     #: (G41, 1.3.0): sin `force` se conservan; con `force` se han borrado. Se cuenta desde la caché, sin recorrer el disco.
     excluded_cached: int = 0
+    #: Documentos de este escaneo con salida, pero incompleta (`ConversionResult.partial`, 3.6.0). Cuentan en `converted`
+    #: o en `ocr_processed`.
+    partial: int = 0
+    #: Documentos que no se convierten porque su salida es la de otro (3.6.0): en error, sin contar en
+    #: `conversion_errors`. Se vuelven a comprobar en cada escaneo.
+    output_collisions: int = 0
 
     def render(self) -> str:
         lines = [
@@ -108,6 +113,10 @@ class ScanSummary:
             f"Convertidos: {self.converted} (errores: {self.conversion_errors}, reintentos de errores previos: {self.error_retries})",
             f"Requieren OCR: {self.ocr_required} (procesados con OCR: {self.ocr_processed})",
         ]
+        if self.partial:
+            lines.append(f"Convertidos a medias (faltan páginas o hubo errores): {self.partial}")
+        if self.output_collisions:
+            lines.append(f"Sin convertir porque irían a la misma salida que otro documento: {self.output_collisions}")
         if self.error_retries_capped:
             lines.append(f"Sin reintentar (límite de {MAX_AUTO_ERROR_RETRIES} reintentos alcanzado): {self.error_retries_capped}")
         if self.io_errors:
@@ -210,6 +219,8 @@ class _ChangeSet:
     already_converting: set[str]
     error_retries_capped_paths: set[str]
     docs_to_process: list[DocumentMetadata]
+    collision_entries: list[CacheEntry]
+    collision_warnings: list[str]
 
 
 class ScanCommand:
@@ -462,11 +473,11 @@ class ScanCommand:
                         # guardada que ya no exista en disco se descarta en silencio si
                         # no se retransmite aquí — el cliente ya muestra cada evento tal
                         # cual en el cuadro de progreso.
-                        "warnings": path_warnings,
+                        "warnings": [*path_warnings, *changes.collision_warnings],
                     },
                 )
 
-                entries: list[CacheEntry] = []
+                entries: list[CacheEntry] = list(changes.collision_entries)
                 ocr_candidates: list[DocumentMetadata] = []
                 cache_checkpoint = _CacheCheckpoint(cache, opts.cache_save_every, opts.cache_save_seconds)
                 budget = _DocumentBudget(opts.max_documents)
@@ -508,6 +519,7 @@ class ScanCommand:
                             budget=budget,
                         ):
                             yield event
+                    summary.partial = sum(1 for entry in entries if entry.partial)
                     if summary.remaining:
                         summary.stopped_reason = "max_documents"
                         self.logger.info("Escaneo parado al llegar a max_documents=%s: quedan %s", opts.max_documents, summary.remaining)
@@ -515,6 +527,7 @@ class ScanCommand:
                     # L-2: lo ya convertido se guarda (un escaneo posterior continúa desde ahí; los pendientes de OCR
                     # quedan con `ocr_pending`); el `finally` registra la ejecución como incompleta. L-10d: también los
                     # errores de lo procesado.
+                    summary.partial = sum(1 for entry in entries if entry.partial)
                     await cache.save_entries(entries)
                     await self._write_error_report(
                         error_log_path, scan_run_id, summary, entries, error_retries_capped_paths, cached_entries, unreadable_files
@@ -601,7 +614,6 @@ class ScanCommand:
             *path_warnings,
             *(f"No se pudo leer la carpeta '{folder}': sus documentos no se procesan en este escaneo." for folder in unreadable_dirs),
             *(f"No se pudo leer '{path}': {error}. No se procesa en este escaneo." for path, error in unreadable_files.items()),
-            *self._output_collision_warnings(scan_result.documents, output_dir, clean_paths, opts),
         ]
         return _Discovery(
             clean_paths=clean_paths,
@@ -639,11 +651,24 @@ class ScanCommand:
             unlisted_paths = {path for path in orphaned_paths if _is_under_any(path, discovery.unreadable_dirs) or path in discovery.unreadable_files}
             self._refuse_emptied_roots(resolved_roots, current_paths, orphaned_paths - unlisted_paths - excluded_paths)
             await self._delete_orphaned_outputs(
-                orphaned_paths - unlisted_paths, output_dir, discovery.clean_paths, include_root_name=opts.root_name_in_output
+                orphaned_paths - unlisted_paths,
+                output_dir,
+                discovery.clean_paths,
+                options=opts,
+                kept_paths=current_paths | unlisted_paths,
+                renamed_paths=set(cached_entries) - unlisted_paths,
             )
             await cache.clear()
-            await cache.save_entries([cached_entries[path] for path in sorted(unlisted_paths)])
+            unlisted_entries = {path: cached_entries[path] for path in sorted(unlisted_paths)}
+            await cache.save_entries(list(unlisted_entries.values()))
             cached_entries = {}
+            preserved_entries = unlisted_entries
+        else:
+            preserved_entries = {
+                path: entry
+                for path, entry in cached_entries.items()
+                if path in excluded_paths or path in discovery.unreadable_files or _is_under_any(path, discovery.unreadable_dirs)
+            }
         new_files, modified_files, unchanged_files = cache.get_changes(cached_entries, discovery.documents)
         summary.new, summary.modified, summary.unchanged = (
             len(new_files),
@@ -655,7 +680,29 @@ class ScanCommand:
         to_process_paths = new_set | modified_set
         docs_by_path = {doc.full_path: doc for doc in discovery.documents}
         await self._refresh_file_metadata(cache, cached_entries, docs_by_path, unchanged_files)
-        error_retry_paths, error_retries_capped_paths = self._collect_stale_error_paths(cached_entries, docs_by_path, to_process_paths)
+        collisions = await asyncio.to_thread(
+            find_output_collisions,
+            discovery.documents,
+            cached_entries | preserved_entries,
+            output_dir,
+            discovery.clean_paths,
+            opts,
+            preserved=set(preserved_entries) - set(docs_by_path),
+        )
+        summary.output_collisions = len(collisions.errors)
+        collision_entries: list[CacheEntry] = []
+        for path, message in sorted(collisions.errors.items()):
+            status = DocumentStatus.NEW if path in new_set else DocumentStatus.MODIFIED if path in modified_set else DocumentStatus.UNCHANGED
+            failed = ConversionResult(source_path=path, success=False, error=message)
+            # Sin sumar intentos: no es un fallo del documento, y en cuanto la salida quede libre se convierte.
+            entry = self._build_entry(docs_by_path[path], failed, status, ocr_pending=False).model_copy(update={"error_retry_count": 0})
+            cached_entries[path] = entry
+            collision_entries.append(entry)
+        to_process_paths |= collisions.reconvert
+        error_retry_paths, error_retries_capped_paths = self._collect_stale_error_paths(
+            cached_entries, docs_by_path, to_process_paths | set(collisions.errors)
+        )
+        to_process_paths -= set(collisions.errors)
         summary.error_retries = len(error_retry_paths)
         summary.error_retries_capped = len(error_retries_capped_paths)
         already_converting = to_process_paths | error_retry_paths
@@ -668,6 +715,8 @@ class ScanCommand:
             already_converting=already_converting,
             error_retries_capped_paths=error_retries_capped_paths,
             docs_to_process=docs_to_process,
+            collision_entries=collision_entries,
+            collision_warnings=collisions.warnings,
         )
 
     async def _save_entries_best_effort(self, cache: CacheManager, entries: list[CacheEntry]) -> None:
@@ -713,37 +762,6 @@ class ScanCommand:
                 entries=error_entries,
             )
             await self._persist_error_report(error_log_path, report)
-
-    @staticmethod
-    def _output_collision_warnings(
-        documents: Sequence[DocumentMetadata], output_dir: Path, scan_roots: Sequence[str], options: ScanOptions
-    ) -> list[str]:
-        """Avisos de documentos de distintas raíces que irían a la misma salida (G18).
-
-        Solo con varias raíces y `root_name_in_output=False`: entonces `2024/x/a.pdf` y `2025/x/a.pdf` acaban en
-        `x/a.md` y el último convertido sobrescribe al otro. Solo se avisa de lo que la opción resolvería (documentos
-        de raíces distintas, no `a.pdf` y `a.docx` de la misma carpeta), hasta `_MAX_COLLISION_WARNINGS` avisos.
-        """
-        if len(scan_roots) < 2 or options.root_name_in_output:
-            return []
-        sources_by_output: dict[Path, list[tuple[str, Path]]] = {}
-        for doc in documents:
-            markdown_path, _json_path = resolve_output_paths(doc.full_path, output_dir, scan_roots)
-            with_root, _json_path = resolve_output_paths(doc.full_path, output_dir, scan_roots, include_root_name=True)
-            sources_by_output.setdefault(markdown_path, []).append((doc.full_path, with_root))
-        collisions = [
-            (markdown_path, sorted(path for path, _ in sources))
-            for markdown_path, sources in sorted(sources_by_output.items())
-            if len({with_root for _, with_root in sources}) > 1
-        ]
-        warnings = [
-            f"Varios documentos van a la misma salida '{markdown_path}': {', '.join(paths)}. "
-            "Activa `root_name_in_output` para separar las carpetas escaneadas."
-            for markdown_path, paths in collisions[:_MAX_COLLISION_WARNINGS]
-        ]
-        if len(collisions) > _MAX_COLLISION_WARNINGS:
-            warnings.append(f"… y {len(collisions) - _MAX_COLLISION_WARNINGS} salidas más compartidas entre carpetas escaneadas.")
-        return warnings
 
     @staticmethod
     def _run_report(scan_run_id: str, started_at: str, duration_seconds: float, summary: ScanSummary, *, completed: bool) -> ScanRunReport:
@@ -810,7 +828,13 @@ class ScanCommand:
 
     @staticmethod
     async def _delete_orphaned_outputs(
-        orphaned_paths: set[str], output_dir: Path, scan_roots: Sequence[str] = (), *, include_root_name: bool = False
+        orphaned_paths: set[str],
+        output_dir: Path,
+        scan_roots: Sequence[str] = (),
+        *,
+        options: ScanOptions | None = None,
+        kept_paths: Collection[str] = (),
+        renamed_paths: Collection[str] = (),
     ) -> None:
         """Borra el `.md`/`.json`/`img/<stem>/` de `orphaned_paths` bajo `output_dir`, si existen.
 
@@ -822,27 +846,29 @@ class ScanCommand:
         (AUDIT_CODE): sin esto, la carpeta de imágenes de un documento borrado con
         `extract_images=True` quedaba huérfana para siempre.
 
-        `scan_roots` debe ser el mismo `clean_paths` de esta ejecución (las
-        carpetas raíz vigentes), para que `resolve_output_paths` recalcule la
-        misma ruta relativa que usó `DocumentConverter` al generar la salida
-        original (ver su docstring) — no la ruta absoluta completa del disco.
+        `scan_roots` y `options` deben ser los de esta ejecución, para recalcular la
+        misma ruta que usó `DocumentConverter`. La salida que comparte un documento de
+        `kept_paths` no se borra (3.6.0): `acta.md` sigue siendo de `acta.docx` aunque
+        `acta.pdf` ya no esté. `renamed_paths`: ver `delete_outputs`.
         """
-        for path in orphaned_paths:
-            markdown_path, json_path = resolve_output_paths(path, output_dir, scan_roots, include_root_name=include_root_name)
+
+        def _remove(markdown_path: Path, json_path: Path) -> None:
             for artifact in (markdown_path, json_path):
-                if await asyncio.to_thread(artifact.exists):
-                    await asyncio.to_thread(artifact.unlink)
+                if artifact.exists():
+                    artifact.unlink()
             images_dir = resolve_images_dir(markdown_path)
             # Sin ignore_errors=True (AUDIT_CODE): un fallo real (permiso denegado,
             # fichero bloqueado) debe quedar registrado, no silenciado — coherente con
             # que el `.unlink()` de arriba tampoco traga errores. `images_dir` puede no
             # existir (documento nunca convertido con extract_images=True); eso es
             # normal y no se loguea como fallo.
-            if await asyncio.to_thread(images_dir.exists):
+            if images_dir.exists():
                 try:
-                    await asyncio.to_thread(shutil.rmtree, images_dir)
+                    shutil.rmtree(images_dir)
                 except OSError as exc:
                     logger.warning("No se pudo borrar '%s' (huérfana): %s", images_dir, exc)
+
+        await asyncio.to_thread(delete_outputs, orphaned_paths, renamed_paths, output_dir, scan_roots, options or ScanOptions(), kept_paths, _remove)
 
     async def deduplicate_streaming(
         self,
@@ -1267,7 +1293,9 @@ class ScanCommand:
     ) -> CacheEntry:
         if not result.success:
             conversion_status = ConversionStatus.ERROR
-            error_retry_count = previous_retry_count + 1
+            # Un documento por encima de un límite no ha fallado: al subir el límite se tiene que volver a intentar (3.6.0).
+            over_limit = (result.error or "").startswith(INPUT_LIMIT_ERROR_PREFIX)
+            error_retry_count = previous_retry_count if over_limit else previous_retry_count + 1
         else:
             error_retry_count = 0
             conversion_status = ConversionStatus.OCR_PENDING if ocr_pending else ConversionStatus.SUCCESS
@@ -1284,6 +1312,7 @@ class ScanCommand:
             mime_type=doc.mime_type,
             file_permissions=doc.file_permissions,
             owner_name=doc.owner_name,
+            partial=result.partial if result.success else None,
         )
 
     _collect_error_entries = staticmethod(collect_error_entries)

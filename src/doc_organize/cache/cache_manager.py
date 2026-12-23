@@ -32,16 +32,17 @@ CREATE TABLE IF NOT EXISTS cache_entries (
     created_time REAL,
     mime_type TEXT,
     file_permissions TEXT,
-    owner_name TEXT
+    owner_name TEXT,
+    partial INTEGER
 )
 """
 
 _UPSERT = """
 INSERT INTO cache_entries (
     file_path, sha256_hash, timestamp, status, conversion_status, error_message, error_retry_count,
-    size_bytes, created_time, mime_type, file_permissions, owner_name
+    size_bytes, created_time, mime_type, file_permissions, owner_name, partial
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(file_path) DO UPDATE SET
     sha256_hash=excluded.sha256_hash,
     timestamp=excluded.timestamp,
@@ -53,10 +54,11 @@ ON CONFLICT(file_path) DO UPDATE SET
     created_time=excluded.created_time,
     mime_type=excluded.mime_type,
     file_permissions=excluded.file_permissions,
-    owner_name=excluded.owner_name
+    owner_name=excluded.owner_name,
+    partial=excluded.partial
 """
 
-#: Columnas añadidas después del esquema de 1.0 (`size_bytes` en 1.1.0, el resto en 1.5.0) y su tipo: en escritura se
+#: Columnas añadidas después del esquema de 1.0 (`size_bytes` en 1.1.0, `partial` en 3.6.0, el resto en 1.5.0) y su tipo: en escritura se
 #: añaden si faltan; en solo lectura, una que falte se lee como `NULL`.
 _OPTIONAL_COLUMNS: dict[str, str] = {
     "size_bytes": "INTEGER",
@@ -64,6 +66,7 @@ _OPTIONAL_COLUMNS: dict[str, str] = {
     "mime_type": "TEXT",
     "file_permissions": "TEXT",
     "owner_name": "TEXT",
+    "partial": "INTEGER",
 }
 
 
@@ -348,6 +351,7 @@ class CacheManager:
         mime_type: str | Sequence[str] | None = None,
         folder: str | None = None,
         excluded_token: str | None = None,
+        partial: bool | None = None,
     ) -> tuple[str, list[object]]:
         """Clausula `WHERE` (o cadena vacia) y parametros comunes a `count_entries`, `load_cache_page`, `list_mime_types`
         y `list_subfolders`. `excluded_token` es la ficha de `_excluding` (G47).
@@ -387,6 +391,11 @@ class CacheManager:
                 params.extend(mime_types)
             else:
                 conditions.append("0")  # caché anterior a 1.5.0 en solo lectura: ninguna entrada tiene tipo
+        if partial is not None:
+            if "partial" in self._optional_present:
+                conditions.append("partial = 1" if partial else "partial IS NOT 1")
+            elif partial:
+                conditions.append("0")  # caché anterior a 3.6.0 en solo lectura: ninguna entrada está marcada
         if excluded_token is not None:
             # La última: SQLite evalúa las condiciones en orden y las demás son más baratas que una función Python.
             conditions.append("NOT py_excluded(file_path, ?)")
@@ -423,6 +432,7 @@ class CacheManager:
             mime_type,
             file_permissions,
             owner_name,
+            partial,
         ) = row
         return CacheEntry(
             file_path=file_path,
@@ -437,6 +447,7 @@ class CacheManager:
             mime_type=mime_type,
             file_permissions=file_permissions,
             owner_name=owner_name,
+            partial=bool(partial) if partial is not None else None,
         )
 
     async def count_entries(
@@ -448,6 +459,7 @@ class CacheManager:
         mime_type: str | Sequence[str] | None = None,
         folder: str | None = None,
         exclude: CacheExclusions | None = None,
+        partial: bool | None = None,
     ) -> int:
         """Cuenta entradas de `cache_entries`, opcionalmente filtradas.
 
@@ -467,6 +479,8 @@ class CacheManager:
                 `relative_to`.
             exclude (CacheExclusions | None): Deja fuera las entradas que cubren estas exclusiones (3.2.0, G47); `None`
                 o vacías no filtran. El filtro lo hace SQLite, sin leer la caché entera.
+            partial (bool | None): `True`, solo las entradas con salida incompleta (`CacheEntry.partial`, 3.6.0);
+                `False`, solo las que no lo están (también las anteriores a 3.6.0); `None` no filtra.
 
         Returns:
             int: Numero de entradas que coinciden.
@@ -485,7 +499,7 @@ class CacheManager:
             0
         """
         with self._excluding(exclude) as token:
-            where, params = self._build_filters(search, relative_to, conversion_status, mime_type, folder, token)
+            where, params = self._build_filters(search, relative_to, conversion_status, mime_type, folder, token, partial)
             async with self._connection.execute("SELECT COUNT(*) FROM cache_entries" + where, params) as cursor:
                 row = await cursor.fetchone()
                 return int(row[0]) if row else 0
@@ -598,6 +612,7 @@ class CacheManager:
         mime_type: str | Sequence[str] | None = None,
         folder: str | None = None,
         exclude: CacheExclusions | None = None,
+        partial: bool | None = None,
     ) -> list[CacheEntry]:
         """Lee una pagina de `cache_entries`, ordenada por `file_path` (o por `order_by`) para paginacion estable.
 
@@ -624,6 +639,7 @@ class CacheManager:
             folder (str | None): Igual que en `count_entries` (2.9.0).
             exclude (CacheExclusions | None): Igual que en `count_entries` (3.2.0, G47): las entradas excluidas no
                 ocupan sitio en ninguna página.
+            partial (bool | None): Igual que en `count_entries` (3.6.0).
 
         Returns:
             list[CacheEntry]: Entradas de la pagina solicitada, en ese orden.
@@ -643,7 +659,7 @@ class CacheManager:
         """
         order_clause = self._order_clause(order_by, descending)
         with self._excluding(exclude) as token:
-            where, params = self._build_filters(search, relative_to, conversion_status, mime_type, folder, token)
+            where, params = self._build_filters(search, relative_to, conversion_status, mime_type, folder, token, partial)
             if order_by == "file_path":
                 query = f"SELECT {self._select_columns()} FROM cache_entries{where} ORDER BY {order_clause} LIMIT ? OFFSET ?"
             else:
@@ -822,6 +838,7 @@ class CacheManager:
                 entry.mime_type,
                 entry.file_permissions,
                 entry.owner_name,
+                int(entry.partial) if entry.partial is not None else None,
             )
             for entry in entries
         ]

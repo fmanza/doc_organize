@@ -222,7 +222,9 @@ def _match_scan_root(full_path: str, scan_roots: Sequence[str]) -> tuple[Path | 
     return best_root, relative_parts
 
 
-def resolve_output_paths(full_path: str, output_dir: Path, scan_roots: Sequence[str] = (), *, include_root_name: bool = False) -> tuple[Path, Path]:
+def resolve_output_paths(
+    full_path: str, output_dir: Path, scan_roots: Sequence[str] = (), *, include_root_name: bool = False, include_extension: bool = False
+) -> tuple[Path, Path]:
     """Deriva ``(markdown_path, json_path)`` para el fichero fuente ``full_path`` bajo ``output_dir``.
 
     Determinista y basado solo en la ruta del fichero fuente (nunca en su hash). Si ``full_path`` cuelga de alguna de
@@ -242,21 +244,59 @@ def resolve_output_paths(full_path: str, output_dir: Path, scan_roots: Sequence[
         scan_roots: Carpetas raíz del escaneo (``clean_paths`` de ``ScanCommand``).
         include_root_name: Antepone el nombre de la raíz a la ruta relativa (``2024/x/a.md`` en lugar de ``x/a.md``),
             para que varias raíces no colisionen (L-10c, G18). Por defecto ``False``: la ruta de siempre.
+        include_extension: Conserva la extensión del original en el nombre (``a.pdf.md`` en lugar de ``a.md``; 3.6.0),
+            para que ``a.pdf`` y ``a.docx`` no compartan salida. Por defecto ``False``.
 
     Example:
         >>> from pathlib import Path
         >>> md, js = resolve_output_paths("/d/2024/x/a.pdf", Path("/out"), ["/d/2024"], include_root_name=True)
         >>> md.as_posix(), js.name
         ('/out/2024/x/a.md', 'a.json')
+        >>> resolve_output_paths("/d/a.pdf", Path("/out"), ["/d"], include_extension=True)[0].as_posix()
+        '/out/a.pdf.md'
     """
     root, relative_parts = _match_scan_root(full_path, scan_roots)
+    file_name = relative_parts[-1] if relative_parts else Path(full_path).resolve().name
+    return _output_paths(root, relative_parts, file_name, output_dir, include_root_name=include_root_name, include_extension=include_extension)
+
+
+def _output_paths(
+    root: Path | None, relative_parts: tuple[str, ...], file_name: str, output_dir: Path, *, include_root_name: bool, include_extension: bool
+) -> tuple[Path, Path]:
+    """Las rutas de ``resolve_output_paths`` a partir de la raíz y la ruta relativa a ella, sin tocar el disco."""
     if include_root_name and root is not None and root.name:
         relative_parts = (root.name, *relative_parts)
-    stem = Path(relative_parts[-1]).stem if relative_parts else Path(full_path).resolve().stem
-    stem = stem.rstrip(" .")
+    stem = (file_name if include_extension else Path(file_name).stem).rstrip(" .")
     dir_parts = [part.rstrip(" .") for part in relative_parts[:-1]]
     target_dir = output_dir.joinpath(*dir_parts) if dir_parts else output_dir
     return target_dir / f"{stem}.md", target_dir / f"{stem}.json"
+
+
+class OutputPathResolver:
+    """``resolve_output_paths`` para muchos documentos de un mismo escaneo, sin consultar el disco por cada uno (3.6.0).
+
+    Las rutas de los documentos tienen que venir ya resueltas, como las da ``DocumentScanner``. Módulo interno.
+    """
+
+    def __init__(self, output_dir: Path, scan_roots: Sequence[str] = (), *, include_root_name: bool = False, include_extension: bool = False) -> None:
+        self._output_dir = output_dir
+        # La más profunda primero: es la que gana en `resolve_output_paths`.
+        self._roots = sorted((Path(root).resolve() for root in scan_roots), key=lambda root: len(root.parts), reverse=True)
+        self._include_root_name = include_root_name
+        self._include_extension = include_extension
+
+    def __call__(self, full_path: str) -> tuple[Path, Path]:
+        path = Path(full_path)
+        root = next((root for root in self._roots if path.is_relative_to(root)), None)
+        relative_parts = path.relative_to(root).parts if root is not None else ()
+        return _output_paths(
+            root,
+            relative_parts,
+            relative_parts[-1] if relative_parts else path.name,
+            self._output_dir,
+            include_root_name=self._include_root_name,
+            include_extension=self._include_extension,
+        )
 
 
 def resolve_images_dir(markdown_path: Path) -> Path:

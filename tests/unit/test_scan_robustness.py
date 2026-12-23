@@ -284,8 +284,8 @@ async def test_cancel_writes_error_report_of_processed_documents(tmp_path: Path,
 
 
 @pytest.mark.asyncio
-async def test_same_stem_in_one_root_is_not_reported_as_root_collision(tmp_path: Path, fake: FakeConversion) -> None:
-    """`a.pdf` y `a.docx` de una misma carpeta ya compartían salida antes; `root_name_in_output` no lo resuelve."""
+async def test_same_stem_in_one_root_recommends_keeping_the_extension(tmp_path: Path, fake: FakeConversion) -> None:
+    """`a.pdf` y `a.png` de una misma carpeta comparten salida (3.6.0): `root_name_in_output` no lo resuelve."""
     base = tmp_path.resolve() / "datos"
     _write_pdfs(base / "2024", "a.pdf", "a.png")
     _write_pdfs(base / "2025", "b.pdf")
@@ -293,7 +293,8 @@ async def test_same_stem_in_one_root_is_not_reported_as_root_collision(tmp_path:
     events = await _collect(ProjectLayout(tmp_path / "p"), [base / "2024", base / "2025"], ScanOptions(use_ocr=False))
 
     scanned = next(event for event in events if event.event is ScanEventType.SCANNED)
-    assert not any("misma salida" in warning for warning in scanned.data["warnings"])
+    (warning,) = [warning for warning in scanned.data["warnings"] if "misma salida" in warning]
+    assert "extension_in_output" in warning and "root_name_in_output" not in warning
 
 
 @pytest.mark.asyncio

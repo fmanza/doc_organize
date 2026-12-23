@@ -114,6 +114,12 @@ class ConversionResult(BaseModel):
         description="Si `use_picture_description=True` tuvo efecto real en esta conversión (solo aplica al pipeline PDF/imagen; se ignora en silencio para el resto de formatos)",
     )
 
+    partial: bool = Field(
+        default=False,
+        description="Si hay salida, pero incompleta (3.6.0): faltan páginas o Docling avisó de errores al convertir. Va siempre con `success=True`",
+    )
+    partial_reason: str | None = Field(default=None, description="Qué falta y por qué, si `partial` (3.6.0)")
+
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
@@ -126,6 +132,8 @@ class ConversionResult(BaseModel):
                 "duration_seconds": 2.5,
                 "images_dir": None,
                 "picture_description_applied": False,
+                "partial": False,
+                "partial_reason": None,
             }
         }
     )
@@ -148,6 +156,9 @@ class CacheEntry(BaseModel):
     mime_type: str | None = Field(default=None, description="`DocumentMetadata.mime_type` (1.5.0; None en entradas anteriores)")
     file_permissions: str | None = Field(default=None, description="`DocumentMetadata.file_permissions` (1.5.0; None en entradas anteriores)")
     owner_name: str | None = Field(default=None, description="`DocumentMetadata.owner_name` (1.5.0; None en entradas anteriores)")
+    partial: bool | None = Field(
+        default=None, description="`ConversionResult.partial` de la última conversión con salida (3.6.0; None en error y en entradas anteriores)"
+    )
 
 
 class CacheExportSnapshot(BaseModel):

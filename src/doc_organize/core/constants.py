@@ -13,12 +13,16 @@ import re
 #: identificado (latex, boxnote, dclx, mets_gbs, json_docling) y audio/video, que
 #: siguen siendo opt-in via `include_audio_video` (ver `AV_SUPPORTED_EXTENSIONS`)
 #: por requerir el extra `av` (Whisper + ffmpeg) para convertirse.
+#: 3.6.0: `tif`, `webp`, `gif`, `dotx` y `xltx`, probados con Docling. Fuera, los formatos con macros (`docm`, `xlsm`,
+#: `pptm`…), `ppsx` (Docling lo declara, pero no lo abre) y `md` (recogeria las propias salidas).
 SUPPORTED_EXTENSIONS: frozenset[str] = frozenset(
     {
         "pdf",
         "docx",
+        "dotx",
         "doc",
         "xlsx",
+        "xltx",
         "xls",
         "pptx",
         "ppt",
@@ -26,7 +30,10 @@ SUPPORTED_EXTENSIONS: frozenset[str] = frozenset(
         "jpg",
         "jpeg",
         "tiff",
+        "tif",
         "bmp",
+        "webp",
+        "gif",
         "html",
         "htm",
         "xhtml",

@@ -66,12 +66,20 @@ class DocumentConverter:
         ocr_trigger: Literal["requested", "ocr_required"] = "requested",  # 2.17.0
         page_markers: bool = False,  # 3.3.0
         images_scale: float = 1.0,   # 3.3.0
+        # 3.6.0
+        include_extension: bool = False,
+        max_pages: int | None = None,
+        max_file_size_mb: int | None = None,
+        ocr_engine: Literal["auto", "rapidocr", "easyocr"] | None = None,
+        ocr_backend: Literal["onnxruntime", "openvino", "paddle", "torch"] | None = None,
+        ocr_batch_size: int | None = None,
     ) -> ConversionResult
     
     # Alias de doc_organize.projects.layout (desde 0.12.0, sin Docling)
     @staticmethod
     def resolve_output_paths(
-        full_path: str, output_dir: Path, scan_roots: Sequence[str] = (), *, include_root_name: bool = False
+        full_path: str, output_dir: Path, scan_roots: Sequence[str] = (), *,
+        include_root_name: bool = False, include_extension: bool = False
     ) -> tuple[Path, Path]
     @staticmethod
     def resolve_images_dir(markdown_path: Path) -> Path
@@ -94,7 +102,11 @@ fallo de un documento). Word, Excel, HTML… no usan modelos y no se comprueban.
 | `scan_roots` | `Sequence[str]` | Carpetas raíz indicadas por el usuario al escanear. Si `source_doc.full_path` cuelga de alguna, `output_dir` replica esa jerarquía relativa a la raíz (no la ruta absoluta completa del disco de origen). Vacío por defecto: sin ninguna raíz conocida, la salida se aplana a `output_dir/<stem>` |
 | `include_root_name` | `bool` | Antepone el nombre de la raíz a la ruta de salida (`2024/x/a.md`), para que varias raíces no colisionen (0.12.0). Por defecto `False` |
 | `json_source_path` | `"relative" \| "absolute"` | `source_path` del `.json`: relativo a la raíz escaneada, en POSIX (por defecto desde 0.12.0), o la ruta absoluta (lo de antes) |
-| `timeout_s` | `float \| None` | 1.1.0. Segundos máximos de Docling para este documento. Si se superan, el resultado es `success=False` con esa causa y no se escribe salida. El hilo de Docling sigue hasta terminar en segundo plano (no se puede interrumpir) y su resultado se descarta; el convertidor de ese modo se descarta también y el siguiente documento vuelve a cargar los modelos. `None`: sin límite |
+| `timeout_s` | `float \| None` | 1.1.0. Segundos máximos de Docling para este documento, sin contar la carga de los modelos. En PDF e imágenes (3.6.0) lo aplica Docling: para, y las páginas hechas se guardan con `partial=True`; si no dio tiempo a ninguna, `success=False`. En el resto de formatos, `success=False` sin escribir salida: el hilo de Docling sigue en segundo plano hasta terminar y el siguiente documento usa otro convertidor. `None`: sin límite |
+| `include_extension` | `bool` | 3.6.0. Conserva la extensión en el nombre de la salida (`acta.pdf.md`). Por defecto `False` |
+| `max_pages` | `int \| None` | 3.6.0. Páginas máximas (diapositivas, hojas). Con más, `success=False` y no se convierte. `None`: sin límite |
+| `max_file_size_mb` | `int \| None` | 3.6.0. Tamaño máximo en MB de 1 048 576 bytes. Por encima, `success=False` y ni se abre. `None`: sin límite |
+| `ocr_engine`, `ocr_backend`, `ocr_batch_size` | | 3.6.0. Ver [Opciones de OCR](#opciones-de-ocr-360) |
 | `ocr_trigger` | `"requested" \| "ocr_required"` | 2.17.0. Por qué se pide el OCR, para `conversion.options.ocr.automatic` del `.json`: `"requested"` (lo pidió quien llama) u `"ocr_required"` (segundo pase automático; lo pasa `OCRScheduler`). No cambia la conversión |
 | `page_markers` | `bool` | 3.3.0 (G58). Marca en el `.md` el comienzo de cada página con una línea `<!-- page: N -->`, en PDF, imágenes, PowerPoint (una página por diapositiva) y Excel (una por hoja). Contrato en [Marcadores de página](formato_conversion.md#marcadores-de-pagina-g58-330). Por defecto `False`: el `.md` de siempre |
 | `images_scale` | `float` | 3.3.0 (G60). Escala de las imágenes extraídas de PDF e imágenes: 1.0 (por defecto) son 72 ppp. Solo cuenta con `extract_images=True`. Mayor que 0 y como mucho `MAX_IMAGES_SCALE` (4.0); fuera de rango, `ValueError`. Coste medido en [Escala de las imágenes](#escala-de-las-imagenes-g60-330) |
@@ -111,6 +123,8 @@ fallo de un documento). Word, Excel, HTML… no usan modelos y no se comprueban.
 | `source_sha256` | `str \| None` | 2.0.0. SHA-256 del original según la caché, para `check_context_freshness`; no lo rellena `convert_document` |
 | `images_dir` | `str \| None` | Carpeta con las imágenes extraídas (`img/<stem>/`), si `extract_images=True` y el documento tenía alguna |
 | `picture_description_applied` | `bool` | `True` si `use_picture_description=True` tuvo efecto real (solo PDF/imagen) |
+| `partial` | `bool` | 3.6.0. Hay salida, pero incompleta: faltan páginas o Docling anotó errores. Va siempre con `success=True` |
+| `partial_reason` | `str \| None` | 3.6.0. Qué falta y por qué: «Faltan 4 de 10 páginas (4-6, 10): se agotó el tiempo máximo» |
 
 **Salida (formato 2, 2.17.0)**: el `.json` lleva el bloque `conversion` (versión del formato y de las librerías,
 opciones efectivas, calidad de Docling, inventario de páginas, título del documento y huella del Markdown) y, por
@@ -121,7 +135,21 @@ fuera de `text`. Ver [Formato del `.json` de conversión](formato_conversion.md)
 - No relanza los fallos de un documento; devuelve resultado con `success=False`
 - `ConversionError` si se usa fuera de `async with` (error de programación, se propaga)
 - `ModelsNotAvailableError` con `allow_model_downloads=False` si faltan modelos (0.12.0)
-- `ValueError` si `images_scale` está fuera de rango (3.3.0; error de programación, se propaga)
+- `ValueError` si `images_scale` está fuera de rango (3.3.0) o las opciones de OCR no se pueden combinar (3.6.0); es un
+  error de programación y se propaga
+
+#### Opciones de OCR (3.6.0)
+
+| Parámetro | Valores | Por defecto |
+|---|---|---|
+| `ocr_engine` | `"rapidocr"`, `"easyocr"` o `"auto"` (el que elija Docling según lo instalado) | EasyOCR con `use_gpu`; sin ella, `"auto"` |
+| `ocr_backend` | Solo con `"rapidocr"`: `"onnxruntime"`, `"openvino"`, `"paddle"` o `"torch"` | El de Docling (`"onnxruntime"`) |
+| `ocr_batch_size` | Páginas por lote, 1 o más | El de Docling (4) |
+
+El backend elegido tiene que estar instalado: doc_organize solo instala `onnxruntime`. Si falta, cada documento con OCR
+queda en error con esa causa. RapidOCR también puede usar la GPU según el backend; el dispositivo lo decide Docling
+(variable `DOCLING_DEVICE`), no `use_gpu`. Los valores por defecto son los de siempre: no hay una medida con GPU que
+justifique cambiarlos.
 
 #### Escala de las imágenes (G60, 3.3.0)
 
@@ -169,6 +197,7 @@ class OCRScheduler:
         max_documents: int | None = None,         # 1.1.0
         page_markers: bool = False,               # 3.3.0
         images_scale: float = 1.0,                # 3.3.0
+        # 3.6.0: include_extension, max_pages, max_file_size_mb, ocr_engine, ocr_backend, ocr_batch_size
     ) -> list[ConversionResult]
 ```
 
@@ -186,6 +215,7 @@ class OCRScheduler:
 | `cancel_token` | `CancelToken \| None` | 1.1.0. Si se cancela, para **entre documentos** sin lanzar excepción: el documento en curso termina |
 | `max_documents` | `int \| None` | 1.1.0. Procesa como mucho estos documentos |
 | `page_markers`, `images_scale` | | 3.3.0. Igual que en `convert_document`. Solo se pasan a `convert_document` si no son los de por defecto |
+| `include_extension`, `max_pages`, `max_file_size_mb`, `ocr_engine`, `ocr_backend`, `ocr_batch_size` | | 3.6.0. Igual que en `convert_document`. `include_extension` debe coincidir con la primera pasada |
 
 | Retorno | Tipo | Descripción |
 |---|---|---|
@@ -197,7 +227,8 @@ class OCRScheduler:
 |---|---|---|
 | Uso como `async with` | `_get_docling` | `ConversionError` (se propaga) |
 | Documento legible y formato soportado | Docling | `success=False` y `error` en el resultado |
-| Tiempo por documento | `timeout_s` | `success=False` con la causa del límite |
+| Tiempo por documento | `timeout_s` | PDF e imágenes: `partial=True` con las páginas hechas, o `success=False` si no hay ninguna. Resto: `success=False` |
+| Páginas y tamaño (3.6.0) | `max_pages`, `max_file_size_mb` | `success=False`; no se convierte nada |
 
 #### Salida
 
@@ -213,6 +244,8 @@ class ConversionResult(BaseModel):  # doc_organize.core.models
     duration_seconds: float = 0.0
     images_dir: str | None = None
     picture_description_applied: bool = False
+    partial: bool = False              # 3.6.0
+    partial_reason: str | None = None  # 3.6.0
 ```
 
 ## 3. Componentes y Clases
@@ -225,7 +258,7 @@ class ConversionResult(BaseModel):  # doc_organize.core.models
 
 ### Notas Internas
 
-- **Pool de convertidores**: Cachea por `(use_ocr, use_gpu, extract_images, use_picture_description, images_scale)` para evitar reinicialización. Sin `extract_images`, la escala no cuenta (vale 1.0 en la clave), así que no separa modos
+- **Pool de convertidores**: Cachea por `(use_ocr, use_gpu, extract_images, use_picture_description, images_scale)` y, desde 3.6.0, el límite de tiempo de Docling y las opciones de OCR, para evitar reinicialización. Sin `extract_images`, la escala no cuenta (vale 1.0 en la clave), así que no separa modos
 - **Non-blocking**: Usa `asyncio.to_thread()` para I/O CPU-intensivo
 - **Detección OCR**: Si el documento es PDF/imagen (`InputFormat.PDF`/`IMAGE`) y `parse_score == NaN`, marca `ocr_required=True`. El resto de formatos (docx, xlsx, pptx, html…) usan `SimplePipeline`, que no calcula `parse_score` (queda `NaN` por defecto): nunca requieren OCR (desde 1.0.1)
 - **Errores capturados**: Nunca relanza en `convert_document()`
