@@ -6,6 +6,30 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [3.5.3] - 2026-12-23
+
+Mismas dependencias que 3.5.2 y misma API pública. **Si has entregado sitios sin conexión hechos con documentos de
+terceros, vuelve a generarlos**: los ya construidos no se corrigen solos.
+
+### Security
+
+- **El sitio sin conexión no interpreta HTML de los documentos**: `neutralize_untrusted_markdown` tomaba por código
+  algunos textos que Python-Markdown no considera código, y un `<script>` de un documento podía llegar activo a la
+  página. Con `generate(offline=True)`, `zensical build` usa ahora una extensión propia que no deja pasar HTML del texto.
+  Lo que genera el Markdown (tablas, código, enlaces) se ve igual.
+- **`check_site_offline` y `write_site_zip` rechazan más contenido activo**: scripts en línea que no sean del tema,
+  `<iframe>`, `<object>`, `<embed>`, `<base>`, `srcdoc` y redirecciones `<meta refresh>` (`active_content`).
+- **Una página que no se puede redactar no se publica**: si falla la lectura o la escritura al quitar credenciales,
+  `SiteGenerator.generate` lanza `SiteBuildError`. Antes lo registraba y publicaba la página sin redactar.
+
+### Fixed
+
+- **`force` ya no borra las conversiones de una carpeta que aparece vacía** (una unidad de red desmontada): si una
+  carpeta no da ningún documento y la caché tenía documentos suyos, el escaneo lanza `InvalidPathError` antes de borrar
+  nada. Si la has vaciado a propósito, borra la caché y vuelve a escanear.
+- **`ProjectRegistry` y `ScannedFoldersStore`** leen, cambian y guardan bajo un bloqueo entre procesos (`<fichero>.lock`)
+  y con temporal único: dos procesos a la vez podían perder un alta o fallar al escribir.
+
 ## [3.5.2] - 2026-12-22
 
 Mismas dependencias que 3.5.1.

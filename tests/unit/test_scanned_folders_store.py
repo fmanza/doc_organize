@@ -1,6 +1,9 @@
 """Tests unitarios de ScannedFoldersStore (menú Escaneo: lista persistente de carpetas)."""
 
+import asyncio
 import json
+import subprocess
+import sys
 
 from datetime import UTC, datetime
 
@@ -163,3 +166,26 @@ async def test_list_folders_breaks_timestamp_ties_by_insertion_order(tmp_path, m
     folders = await store.list_folders(project)
     assert len({f.added_at for f in folders}) == 1
     assert [f.path for f in folders] == [str((tmp_path / name).resolve()) for name in reversed(names)]
+
+
+_FOLDERS_WORKER = """
+import asyncio, sys
+from pathlib import Path
+from doc_organize.core.models import Project
+from doc_organize.projects.scanned_folders_store import ScannedFoldersStore
+async def main(base, tag):
+    project = Project(name="P", root_path=str(base), created_at="2026-01-01T00:00:00+00:00")
+    for index in range(15):
+        await ScannedFoldersStore().mark_used(project, [str(base / f"{tag}{index}")])
+asyncio.run(main(Path(sys.argv[1]), sys.argv[2]))
+"""
+
+
+@pytest.mark.slow
+def test_two_processes_do_not_lose_folders(tmp_path) -> None:
+    """3.5.3: leer, cambiar y guardar va bajo un bloqueo entre procesos: no se pierde ninguna alta."""
+    workers = [subprocess.Popen([sys.executable, "-c", _FOLDERS_WORKER, str(tmp_path), tag]) for tag in ("a", "b")]
+    assert [worker.wait(timeout=120) for worker in workers] == [0, 0]
+    folders = asyncio.run(ScannedFoldersStore().list_folders(Project(name="P", root_path=str(tmp_path), created_at="")))
+    assert len(folders) == 30
+    assert not list(tmp_path.glob("*.tmp")) and not list(tmp_path.glob("*.lock"))

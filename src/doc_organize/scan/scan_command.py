@@ -29,7 +29,7 @@ from typing import Any, Final
 from doc_organize.cache import CacheManager
 from doc_organize.converter import DocumentConverter
 from doc_organize.core.constants import MAX_AUTO_ERROR_RETRIES
-from doc_organize.core.exceptions import OperationCancelledError
+from doc_organize.core.exceptions import InvalidPathError, OperationCancelledError
 from doc_organize.core.models import (
     CacheEntry,
     ConversionResult,
@@ -388,7 +388,9 @@ class ScanCommand:
                 salida al reconvertirlos, en el mismo path derivado de su ruta.
                 Los documentos de carpetas que no se pudieron listar
                 (`ScanResult.unreadable_dirs`) no cuentan como desaparecidos: se
-                conservan su salida y su entrada de caché (L-10d, G19).
+                conservan su salida y su entrada de caché (L-10d, G19). Si una carpeta
+                aparece sin ningún documento y la caché tenía documentos suyos, se lanza
+                `InvalidPathError` sin borrar nada (3.5.3): suele ser una unidad desmontada.
             error_log_path: Si se indica y esta ejecución produce algún error de
                 conversión/OCR, se añade una línea `ScanErrorReport` a este fichero
                 JSONL (append-only, se crea la carpeta si falta). `None` (por
@@ -620,12 +622,14 @@ class ScanCommand:
         Rellena en `summary` los recuentos (`new`, `modified`, `unchanged`, `excluded_cached`, `error_retries`...).
         """
         cached_entries = discovery.known_entries if discovery.known_entries is not None else await cache.load_cache()
+        resolved_roots = [str(Path(root).expanduser().resolve()) for root in discovery.clean_paths]
+        excluded_paths: set[str] = set()
         if opts.exclude_paths or opts.ignore_patterns:
             # G41: lo excluido no aparece en el recorrido; sin `force` su entrada sigue en la caché (no se toca)
             # y con `force` cuenta como huérfano más abajo, igual que un fichero borrado.
             entry_filter = EntryFilter.build(opts.exclude_paths, opts.ignore_patterns)
-            resolved_roots = [str(Path(root).expanduser().resolve()) for root in discovery.clean_paths]
-            summary.excluded_cached = sum(1 for path in cached_entries if entry_filter.covers_cached(path, resolved_roots))
+            excluded_paths = {path for path in cached_entries if entry_filter.covers_cached(path, resolved_roots)}
+            summary.excluded_cached = len(excluded_paths)
         if opts.force:
             current_paths = {doc.full_path for doc in discovery.documents}
             orphaned_paths = set(cached_entries) - current_paths
@@ -633,6 +637,7 @@ class ScanCommand:
             # red caído): ni se borra su salida ni se pierde su entrada de caché.
             # G11: lo mismo con un fichero que no se pudo leer.
             unlisted_paths = {path for path in orphaned_paths if _is_under_any(path, discovery.unreadable_dirs) or path in discovery.unreadable_files}
+            self._refuse_emptied_roots(resolved_roots, current_paths, orphaned_paths - unlisted_paths - excluded_paths)
             await self._delete_orphaned_outputs(
                 orphaned_paths - unlisted_paths, output_dir, discovery.clean_paths, include_root_name=opts.root_name_in_output
             )
@@ -784,6 +789,24 @@ class ScanCommand:
             encoding="utf-8",
         )
         return validation.clean_paths, validation.warnings
+
+    @staticmethod
+    def _refuse_emptied_roots(roots: Sequence[str], current_paths: set[str], missing_paths: set[str]) -> None:
+        """Para el `force` si una raíz no da ningún documento y la caché tenía documentos suyos (ESC-5, 3.5.3).
+
+        Un punto de montaje cuya unidad de red se ha caído existe, se lee sin error y está vacío: sin esto, `force` daba
+        todo por borrado y eliminaba sus conversiones. No distingue una carpeta vaciada a propósito.
+
+        Raises:
+            InvalidPathError: Alguna raíz está así; no se ha borrado nada.
+        """
+        for root in roots:
+            lost = sum(1 for path in missing_paths if _is_under_any(path, [root]))
+            if lost and not any(_is_under_any(path, [root]) for path in current_paths):
+                raise InvalidPathError(
+                    f"La carpeta '{root}' aparece sin documentos y la caché tiene {lost} suyos: no se fuerza el escaneo, porque borraría "
+                    "sus conversiones. Comprueba que la unidad está montada; si la has vaciado a propósito, borra la caché y vuelve a escanear."
+                )
 
     @staticmethod
     async def _delete_orphaned_outputs(

@@ -54,6 +54,36 @@ _PAGES_ONLY_EXCLUDE_DOCS = f"""
 !/{_OFFLINE_ASSETS_DIR}/**
 """
 _VENDOR_DIR = Path(__file__).parent / "site_assets" / "vendor"
+#: Extensión propia del sitio sin conexión (3.5.3): no interpreta HTML del texto. Se carga por `PYTHONPATH`.
+_MARKDOWN_EXT_DIR = Path(__file__).parent / "site_assets" / "markdown_ext"
+_NO_RAW_HTML_EXTENSION = "doc_organize_no_raw_html"
+#: Extensiones de Markdown que Zensical usa por defecto. Declarar `markdown_extensions` las sustituye, así que el sitio
+#: sin conexión las repite antes de la suya; un test las compara con las de la versión instalada. Las opciones de
+#: `pymdownx.emoji` son funciones y no caben en TOML: Zensical las pone solo.
+ZENSICAL_DEFAULT_EXTENSIONS: dict[str, dict[str, Any]] = {
+    "abbr": {},
+    "admonition": {},
+    "attr_list": {},
+    "def_list": {},
+    "footnotes": {},
+    "md_in_html": {},
+    "toc": {"permalink": True},
+    "pymdownx.arithmatex": {"generic": True},
+    "pymdownx.betterem": {},
+    "pymdownx.caret": {},
+    "pymdownx.details": {},
+    "pymdownx.emoji": {},
+    "pymdownx.highlight": {"anchor_linenums": True, "line_spans": "__span", "pygments_lang_class": True},
+    "pymdownx.inlinehilite": {},
+    "pymdownx.keys": {},
+    "pymdownx.magiclink": {},
+    "pymdownx.mark": {},
+    "pymdownx.smartsymbols": {},
+    "pymdownx.superfences": {"custom_fences": [{"name": "mermaid", "class": "mermaid"}]},
+    "pymdownx.tabbed": {"alternate_style": True, "combine_header_slug": True},
+    "pymdownx.tasklist": {"custom_checkbox": True},
+    "pymdownx.tilde": {},
+}
 _CONFIG_HEADER = "# Generado por doc_organize (SiteGenerator): se reescribe en cada reconstrucción del contexto.\n"
 #: Máximo de caracteres de la salida de error de `zensical build` que se incluyen en `SiteBuildError`.
 _STDERR_TAIL = 2000
@@ -204,7 +234,8 @@ class SiteGenerator:
         Raises:
             InvalidPathError: `site_dir` o `work_dir` no son válidos, o la carpeta reorganizada es o pasa por un
                 enlace simbólico (antes de escribir nada).
-            SiteBuildError: Falta `zensical`, el build falla o se pasa de `timeout` (la configuración ya está escrita).
+            SiteBuildError: Falta `zensical`, el build falla o se pasa de `timeout` (la configuración ya está escrita);
+                o una página no se pudo leer o reescribir para redactarla o neutralizarla (3.5.3, antes de construir).
         """
         layout = ProjectLayout.for_project(project)
         folder_name = validate_output_folder_name(context.output_folder_name)
@@ -282,11 +313,14 @@ class SiteGenerator:
         if command is None:
             reason = "zensical no está instalado (extra 'doc_organize[site]')"
             raise SiteBuildError(f"{reason}: '{config_path}' escrito, sin sitio navegable.", cause=reason)
+        # Siempre, no solo con `offline`: `build_site` construye una configuración ya escrita, que puede pedir la extensión.
+        python_path = os.pathsep.join(filter(None, [str(_MARKDOWN_EXT_DIR), os.environ.get("PYTHONPATH")]))
         try:
             result = await asyncio.to_thread(
                 subprocess.run,
                 [*command, "build", "-f", str(config_path)],
                 cwd=cwd,
+                env={**os.environ, "PYTHONPATH": python_path},
                 capture_output=True,
                 text=True,
                 encoding="utf-8",
@@ -364,6 +398,12 @@ class SiteGenerator:
             config["project"]["extra_javascript"] = [f"{_OFFLINE_ASSETS_DIR}/mermaid/mermaid.min.js"]
             config["project"]["extra"] = {"polyfills": [f"{_OFFLINE_ASSETS_DIR}/iframe-worker/shim.js"]}
             config["project"]["plugins"] = {"offline": {"enabled": True}}
+            # 3.5.3: la neutralización trata como código texto que Python-Markdown interpreta (acentos graves escapados,
+            # tablas…). La última extensión quita al build la capacidad de dejar pasar HTML del texto.
+            config["project"]["markdown_extensions"] = [
+                *({name: options} if options else name for name, options in ZENSICAL_DEFAULT_EXTENSIONS.items()),
+                _NO_RAW_HTML_EXTENSION,
+            ]
         return config
 
     def _build_domain_nav(self, domain: Domain, taxonomy_manifest_used: bool, project_root: str, *, redact: bool = True) -> list[Any]:
@@ -589,21 +629,18 @@ def _page_url(organized: str, *, offline: bool) -> str:
 
 
 def _neutralize_pages(output_root: Path, pages: list[str]) -> tuple[tuple[str, ...], dict[str, int]]:
-    """Neutraliza el contenido activo de las `pages` (D6); devuelve las que cambiaron y el total por tipo. Mismo
-    criterio de escritura que `_redact_pages`, pero un fallo **sí** para la generación: una página sin neutralizar no
-    puede ir a un sitio sin conexión."""
+    """Neutraliza el contenido activo de las `pages` (D6); devuelve las que cambiaron y el total por tipo. Como en
+    `_redact_pages`, un fallo para la generación: una página sin neutralizar no puede ir a un sitio sin conexión."""
     changed: list[str] = []
     totals: Counter[str] = Counter()
     for page in dict.fromkeys(pages):
-        text = _read_page(output_root, page)
+        text = _read_page_or_fail(output_root, page)
         if text is None:
             continue
         result = neutralize_untrusted_markdown(text)
         if not result.changed:
             continue
-        path = output_root.joinpath(*PurePosixPath(page).parts)
-        ensure_no_symlinks(path.parent)
-        write_text_atomic(path, result.text, newline="")
+        _rewrite_page(output_root, page, result.text)
         totals.update(result.counts)
         changed.append(page)
     if changed:
@@ -627,24 +664,20 @@ def _sync_offline_assets(output_root: Path, offline: bool) -> None:
 def _redact_pages(output_root: Path, pages: list[str]) -> tuple[str, ...]:
     """Redacta las credenciales de las `pages` (rutas relativas a `output_root`); devuelve las que cambiaron.
 
-    Mismo criterio de escritura que `_mark_excluded_from_search`: nunca a través de un enlace, y un fallo se registra
-    sin parar la generación (sin el valor encontrado).
+    Nunca escribe a través de un enlace. Un fallo para la generación (3.5.3): seguir publicaría la credencial.
+
+    Raises:
+        SiteBuildError: Una página no se pudo leer o reescribir (sin el valor encontrado).
     """
     redacted: list[str] = []
     for page in dict.fromkeys(pages):
-        text = _read_page(output_root, page)
+        text = _read_page_or_fail(output_root, page)
         if text is None:
             continue
         result = credentials.redact_credentials(text)
         if not result.findings:
             continue
-        path = output_root.joinpath(*PurePosixPath(page).parts)
-        try:
-            ensure_no_symlinks(path.parent)
-            write_text_atomic(path, result.text, newline="")
-        except OSError as exc:
-            logger.warning("No se pudieron redactar las credenciales de '%s' (%s): no se publica redactada", page, exc)
-            continue
+        _rewrite_page(output_root, page, result.text)
         logger.info("'%s': %s credencial(es) redactada(s) antes de publicar el sitio", page, len(result.findings))
         redacted.append(page)
     return tuple(redacted)
@@ -669,6 +702,42 @@ def _mark_excluded_from_search(output_root: Path, page: str) -> bool:
         logger.warning("No se pudo sacar '%s' del buscador (%s): el build puede fallar por el límite del índice", page, exc)
         return False
     return True
+
+
+def _read_page_or_fail(output_root: Path, page: str) -> str | None:
+    """Como `_read_page`, pero un error de lectura para la generación: no se sabe qué se publicaría.
+
+    Una página que no es UTF-8 se deja como está (`None`): `zensical build` la rechaza y no llega a publicarse.
+
+    Raises:
+        SiteBuildError: La página existe pero no se puede leer.
+    """
+    path = output_root.joinpath(*PurePosixPath(page).parts)
+    try:
+        if path.is_symlink() or not path.is_file():
+            return None
+        return path.read_bytes().decode("utf-8")
+    except UnicodeDecodeError:
+        logger.warning("'%s' no es UTF-8: no se revisa y Zensical no podrá construir el sitio", page)
+        return None
+    except OSError as exc:
+        reason = f"No se pudo leer '{page}' para revisarla antes de publicar ({type(exc).__name__})"
+        raise SiteBuildError(f"{reason}: el sitio no se construye.", cause=reason) from exc
+
+
+def _rewrite_page(output_root: Path, page: str, text: str) -> None:
+    """Reescribe la página, nunca a través de un enlace.
+
+    Raises:
+        SiteBuildError: No se pudo escribir: publicarla dejaría a la vista lo que había que quitar.
+    """
+    path = output_root.joinpath(*PurePosixPath(page).parts)
+    try:
+        ensure_no_symlinks(path.parent)
+        write_text_atomic(path, text, newline="")
+    except OSError as exc:
+        reason = f"No se pudo reescribir '{page}' antes de publicar ({type(exc).__name__})"
+        raise SiteBuildError(f"{reason}: el sitio no se construye.", cause=reason) from exc
 
 
 def _read_page(output_root: Path, page: str) -> str | None:

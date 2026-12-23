@@ -3,6 +3,8 @@
 import asyncio
 import json
 import shutil
+import subprocess
+import sys
 
 from pathlib import Path
 
@@ -361,3 +363,45 @@ async def test_move_project_root_raises_when_not_found(tmp_path) -> None:
     async with ProjectRegistry(tmp_path / "projects.json") as registry:
         with pytest.raises(ProjectNotFoundError):
             await registry.move_project_root("No Existe", destination)
+
+
+_REGISTRY_WORKER = """
+import asyncio, sys
+from pathlib import Path
+from doc_organize.projects.project_registry import ProjectRegistry
+async def main(base, tag):
+    async with ProjectRegistry(base / "projects.json") as registry:
+        for index in range(15):
+            await registry.create_project(f"{tag}{index}", base)
+asyncio.run(main(Path(sys.argv[1]), sys.argv[2]))
+"""
+
+
+@pytest.mark.slow
+def test_two_processes_do_not_lose_projects(tmp_path) -> None:
+    """3.5.3: leer, cambiar y guardar va bajo un bloqueo entre procesos: no se pierde ninguna alta."""
+    workers = [subprocess.Popen([sys.executable, "-c", _REGISTRY_WORKER, str(tmp_path), tag]) for tag in ("a", "b")]
+    assert [worker.wait(timeout=120) for worker in workers] == [0, 0]
+    projects = asyncio.run(ProjectRegistry(tmp_path / "projects.json").list_projects())
+    assert len(projects) == 30
+    assert not list(tmp_path.glob("*.tmp")) and not list(tmp_path.glob("*.lock"))
+
+
+@pytest.mark.asyncio
+async def test_move_keeps_projects_registered_meanwhile(tmp_path, monkeypatch) -> None:
+    """Mover tarda: lo que otro proceso registra durante el movimiento no se pierde al guardar."""
+    from doc_organize.projects import project_registry as module
+
+    destination = tmp_path / "destino"
+    destination.mkdir()
+    real_move = module.move_tree
+
+    def _move(source: Path, target: Path) -> None:
+        real_move(source, target)
+        asyncio.run(ProjectRegistry(tmp_path / "projects.json").create_project("Otro", tmp_path))
+
+    async with ProjectRegistry(tmp_path / "projects.json") as registry:
+        await registry.create_project("Movil", tmp_path)
+        monkeypatch.setattr(module, "move_tree", _move)
+        await registry.move_project_root("Movil", destination)
+        assert sorted(project.name for project in await registry.list_projects()) == ["Movil", "Otro"]

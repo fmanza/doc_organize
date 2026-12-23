@@ -4,7 +4,6 @@ Registro local de proyectos (REQ-008).
 
 import asyncio
 import json
-import os
 import shutil
 
 from datetime import UTC, datetime
@@ -18,6 +17,8 @@ from doc_organize.core.exceptions import (
     ProjectNotFoundError,
 )
 from doc_organize.core.models import Project
+from doc_organize.projects._registry_lock import registry_lock
+from doc_organize.utils.atomic_write import write_text_atomic
 from doc_organize.utils.logging import get_logger
 from doc_organize.utils.path_utils import move_tree, remove_tree, safe_path_join
 from doc_organize.validators.project_validator import ProjectValidator
@@ -31,9 +32,9 @@ class ProjectRegistry:
     Vive en `~/.doc_organize/projects.json` por defecto — fuera de cualquier
     proyecto concreto, porque cada proyecto puede estar en una ubicación distinta
     elegida por el usuario. Las escrituras son poco frecuentes (crear un proyecto es
-    una acción deliberada y rara, no un hot path como `cache.db`), así que un
-    `asyncio.Lock` en proceso + escritura atómica (fichero temporal + `os.replace`)
-    es proporcionado.
+    una acción deliberada y rara, no un hot path como `cache.db`): un `asyncio.Lock` en
+    proceso, un bloqueo entre procesos (`projects.json.lock`) mientras se lee, se cambia y
+    se guarda, y escritura atómica (3.5.3: antes, dos procesos podían perder un alta).
 
     Desde 1.0.0 no hay tenants (L-12): la unicidad del nombre es de todo el registro. Un
     `projects.json` antiguo con `tenant_id` se sigue leyendo (el campo se ignora y desaparece
@@ -100,7 +101,7 @@ class ProjectRegistry:
         if not base_path.is_dir():
             raise ProjectError(f"La ubicación base no existe o no es una carpeta: {base_location}")
 
-        async with self._lock:
+        async with self._lock, registry_lock(self.registry_path):
             projects = await self._load()
             if any(p.name.lower() == normalized_name.lower() for p in projects):
                 raise ProjectAlreadyExistsError(normalized_name)
@@ -204,8 +205,9 @@ class ProjectRegistry:
                 except OSError as exc:
                     raise ProjectError(f"No se pudo eliminar la carpeta del proyecto '{root_path}': {exc}") from exc
 
-            remaining = [p for p in projects if p is not project]
-            await self._save(remaining)
+            # Borrar puede tardar minutos: el registro se relee ya con el bloqueo, por si otro proceso lo cambió.
+            async with registry_lock(self.registry_path):
+                await self._save([p for p in await self._load() if (p.name, p.root_path) != (project.name, project.root_path)])
 
         self.logger.info("Proyecto eliminado: '%s', carpeta '%s' borrada", name, root_path)
 
@@ -255,13 +257,9 @@ class ProjectRegistry:
 
         async with self._lock:
             projects = await self._load()
-            index = next(
-                (i for i, p in enumerate(projects) if p.name.lower() == name.lower()),
-                None,
-            )
-            if index is None:
+            project = next((p for p in projects if p.name.lower() == name.lower()), None)
+            if project is None:
                 raise ProjectNotFoundError(name)
-            project = projects[index]
 
             old_root = Path(project.root_path)
             new_root = safe_path_join(destination_base, project.name)
@@ -278,8 +276,14 @@ class ProjectRegistry:
                 raise ProjectError(f"No se pudo mover la carpeta del proyecto de '{old_root}' a '{new_root}': {exc}") from exc
             updated = project.model_copy(update={"root_path": str(new_root)})
             try:
-                projects[index] = updated
-                await self._save(projects)
+                # Mover puede tardar minutos: el registro se relee ya con el bloqueo, por si otro proceso lo cambió.
+                async with registry_lock(self.registry_path):
+                    current = await self._load()
+                    index = next((i for i, p in enumerate(current) if (p.name, p.root_path) == (project.name, project.root_path)), None)
+                    if index is None:
+                        raise ProjectNotFoundError(name)
+                    current[index] = updated
+                    await self._save(current)
             except Exception as exc:
                 # Rollback defensivo: si fallar guardar el proyecto actualizado, revertimos
                 # la carpeta a su ubicación anterior. Captura Exception amplia para robustecer
@@ -305,9 +309,7 @@ class ProjectRegistry:
 
     async def _save(self, projects: list[Project]) -> None:
         payload = {"projects": [p.model_dump() for p in projects]}
-        tmp_path = self.registry_path.with_suffix(".tmp")
-        await asyncio.to_thread(tmp_path.write_text, json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-        await asyncio.to_thread(os.replace, tmp_path, self.registry_path)
+        await asyncio.to_thread(write_text_atomic, self.registry_path, json.dumps(payload, indent=2, ensure_ascii=False))
 
 
 __all__ = ["ProjectRegistry"]

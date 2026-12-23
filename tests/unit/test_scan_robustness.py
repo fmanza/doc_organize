@@ -14,6 +14,7 @@ import pytest
 from doc_organize import CancelToken, ProgressEvent, ScanCommand, ScanOptions, resolve_output_paths
 from doc_organize.cache import CacheManager
 from doc_organize.converter import DocumentConverter
+from doc_organize.core.exceptions import InvalidPathError
 from doc_organize.core.models import ConversionResult, DocumentMetadata, ScanEvent, ScanEventType
 from doc_organize.projects import ProjectLayout
 from doc_organize.scanner import DocumentScanner
@@ -316,3 +317,44 @@ async def test_failed_intermediate_save_does_not_stop_the_scan(
 
     assert events[-1].event is ScanEventType.COMPLETED
     assert len(await _cached_paths(layout.cache_db)) == 4
+
+
+# --- 3.5.3 (ESC-5): una raíz que aparece vacía no borra las conversiones ------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_force_over_an_empty_root_stops_before_deleting(tmp_path: Path, two_roots: tuple[Path, Path], fake: FakeConversion) -> None:
+    layout = ProjectLayout(tmp_path / "p")
+    options = ScanOptions(use_ocr=False, root_name_in_output=True)
+    await _collect(layout, list(two_roots), options)
+    cached = await _cached_paths(layout.cache_db)
+    (two_roots[1] / "x" / "a.pdf").unlink()
+    (two_roots[1] / "x").rmdir()  # el punto de montaje existe, vacío
+
+    with pytest.raises(InvalidPathError, match="2025"):
+        await _collect(layout, list(two_roots), options.model_copy(update={"force": True}))
+
+    assert (layout.conversion_dir / "2024" / "x" / "a.md").is_file()
+    assert (layout.conversion_dir / "2025" / "x" / "a.md").is_file()
+    assert await _cached_paths(layout.cache_db) == cached
+
+
+@pytest.mark.asyncio
+async def test_force_over_an_empty_root_without_history_is_allowed(tmp_path: Path, source: Path, fake: FakeConversion) -> None:
+    empty = tmp_path.resolve() / "nueva"
+    empty.mkdir()
+
+    events = await _collect(ProjectLayout(tmp_path / "p"), [source, empty], ScanOptions(use_ocr=False, force=True))
+
+    assert events[-1].event is ScanEventType.COMPLETED
+
+
+@pytest.mark.asyncio
+async def test_force_with_everything_excluded_still_cleans(tmp_path: Path, source: Path, fake: FakeConversion) -> None:
+    """Excluir es a propósito: no se confunde con una carpeta desmontada."""
+    layout = ProjectLayout(tmp_path / "p")
+    await _collect(layout, [source], ScanOptions(use_ocr=False))
+
+    await _collect(layout, [source], ScanOptions(use_ocr=False, force=True, ignore_patterns=["*.pdf"]))
+
+    assert not list(layout.conversion_dir.rglob("*.md"))
