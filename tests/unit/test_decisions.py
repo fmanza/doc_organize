@@ -4,6 +4,7 @@ desfasadas y huérfanas, exclusión y referencia a partir de decisiones."""
 import json
 
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 
@@ -13,8 +14,10 @@ from doc_organize import (
     ClassificationDecision,
     ClassificationDecisionStore,
     ContextBuilder,
+    DecisionsUnreadableError,
     evaluate_classification,
     gold_from_decisions,
+    review_queue,
 )
 from doc_organize.context.decisions import DECISIONS_FILE
 from doc_organize.core.models import ConversionResult, Project, TaxonomyAxis, TaxonomyEntry
@@ -226,7 +229,7 @@ async def test_without_manifest_decisions_are_not_applied(tmp_path) -> None:
 
 
 @pytest.mark.asyncio
-async def test_build_reads_the_project_decisions_by_default_and_survives_a_broken_file(tmp_path) -> None:
+async def test_build_reads_the_project_decisions_by_default(tmp_path) -> None:
     document = _document(tmp_path, "manual")
     await ClassificationDecisionStore(tmp_path).add(_decision("manual", domains=["seguridad"]))
 
@@ -234,10 +237,6 @@ async def test_build_reads_the_project_decisions_by_default_and_survives_a_broke
     assert by_path[document.source_path][0] == "seguridad"
     _, by_path = await _build(tmp_path, [document], False)
     assert by_path[document.source_path][0] == "calidad"
-
-    (tmp_path / DECISIONS_FILE).write_text("{roto", encoding="utf-8")
-    context, by_path = await _build(tmp_path, [document], True)
-    assert by_path[document.source_path][0] == "calidad" and context.decisions_applied == 0
 
 
 @pytest.mark.asyncio
@@ -256,3 +255,149 @@ async def test_decisions_give_a_reference_for_evaluation(tmp_path) -> None:
     assert [label.document for label in gold.labels] == ["Calidad/manual.pdf", "Calidad/politica.pdf"]
     assert (report.axes["domains"].labelled, report.axes["domains"].accuracy) == (2, 0.5)
     assert report.axes["material_types"].accuracy == 1.0
+
+
+# --- Exclusiones firmes y decisiones ilegibles (4.1.0) -----------------------------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_an_exclusion_survives_a_change_in_the_original_and_goes_to_the_review_queue(tmp_path) -> None:
+    kept = _document(tmp_path, "manual")
+    excluded = _document(tmp_path, "borrador", sha="sha-2")  # se excluyó con sha-1
+
+    context, by_path = await _build(tmp_path, [kept, excluded], [_decision("borrador", "exclude")])
+
+    assert list(by_path) == [kept.source_path]
+    assert context.excluded_documents == [excluded.source_path]
+    assert context.decisions_applied == 1
+    [issue] = context.stale_decisions
+    assert (issue.decision_id, issue.reason) == ("d-borrador-exclude", "source_changed")
+    [item] = [item for item in review_queue(context, roots=[str(tmp_path / "entrada")]) if item.reason == "stale_decision"]
+    assert (item.document_key, item.source_path) == ("Calidad/borrador.pdf", excluded.source_path)
+    assert item.detail is not None and item.detail.startswith("source_changed: ") and "excluido" in item.detail
+
+
+@pytest.mark.asyncio
+async def test_an_exclusion_survives_a_change_in_an_original_without_conversion(tmp_path) -> None:
+    broken = _document(tmp_path, "roto", sha="sha-2", json_file=False)
+
+    context, _ = await _build(tmp_path, [broken], [_decision("roto", "exclude")])
+
+    assert (context.excluded_documents, context.unclassified_details) == ([broken.source_path], [])
+    assert [issue.reason for issue in context.stale_decisions] == ["source_changed"]
+
+
+DAMAGED_DECISIONS = {
+    "json": b"{roto",
+    "bytes": b'{"decisions": ["\xff"]}',
+    "lista": b"[]",
+    "sin_decisiones": b"{}",
+    "nulas": b'{"decisions": null}',
+    "revocadas": b'{"decisions": [], "revoked": 3}',
+    "decision": b'{"decisions": [{"action": "exclude"}]}',
+    "anidado": b"[" * 200_000,
+    "vacio": b"",
+}
+
+
+@pytest.mark.parametrize("content", DAMAGED_DECISIONS.values(), ids=DAMAGED_DECISIONS)
+@pytest.mark.asyncio
+async def test_a_damaged_decisions_file_stops_the_build_and_is_never_overwritten(tmp_path, content) -> None:
+    document = _document(tmp_path, "manual")
+    path = tmp_path / DECISIONS_FILE
+    path.parent.mkdir()
+    path.write_bytes(content)
+
+    with pytest.raises(DecisionsUnreadableError, match="decisions=False") as caught:
+        await _build(tmp_path, [document], True)
+    assert str(path) in str(caught.value)
+    assert not (tmp_path / "context.json").exists()
+
+    with pytest.raises(DecisionsUnreadableError):
+        await ClassificationDecisionStore(tmp_path).add(_decision("manual", "exclude"))
+    assert path.read_bytes() == content
+
+    _, by_path = await _build(tmp_path, [document], False)  # construir sin ellas se pide
+    assert list(by_path) == [document.source_path]
+
+
+@pytest.mark.asyncio
+async def test_a_decisions_file_that_cannot_be_opened_stops_the_build(tmp_path, monkeypatch) -> None:
+    document = _document(tmp_path, "manual")
+    await ClassificationDecisionStore(tmp_path).add(_decision("manual", "exclude"))
+    original = Path.read_text
+
+    def denied(self, *args, **kwargs):
+        if self.name == DECISIONS_FILE.name:
+            raise PermissionError(13, "denegado", str(self))
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", denied)
+    with pytest.raises(DecisionsUnreadableError, match="PermissionError"):
+        await _build(tmp_path, [document], True)
+
+
+@pytest.mark.asyncio
+async def test_a_linked_decisions_file_is_not_taken_as_no_decisions(tmp_path, monkeypatch) -> None:
+    document = _document(tmp_path, "manual")
+    await ClassificationDecisionStore(tmp_path).add(_decision("manual", "exclude"))
+    original = Path.is_symlink
+    monkeypatch.setattr(Path, "is_symlink", lambda self: self.name == DECISIONS_FILE.name or original(self))
+
+    with pytest.raises(DecisionsUnreadableError, match="enlace"):
+        await _build(tmp_path, [document], True)
+
+
+# --- `add_many` (4.1.0) ------------------------------------------------------------------------------------------------
+
+
+def _many() -> list[ClassificationDecision]:
+    return [
+        ClassificationDecision(id="1", document_key="a.pdf", action="confirm", axes={"domains": ["calidad"]}),
+        ClassificationDecision(id="2", document_key="b.pdf", action="exclude"),
+        ClassificationDecision(id="3", document_key="a.pdf", action="set_axis", axes={"topics": ["iso-9001"]}, author="ana"),
+        ClassificationDecision(id="4", document_key="a.pdf", action="set_current_version"),
+        ClassificationDecision(id="5", document_key="a.pdf", action="set_axis", axes={"topics": ["auditoria"]}, author="luis"),
+        ClassificationDecision(id="6", document_key="b.pdf", action="set_axis", axes={"domains": ["calidad"]}),
+        ClassificationDecision(id="7", document_key="previo.pdf", action="exclude", author="eva"),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_add_many_leaves_the_same_file_as_adding_one_by_one(tmp_path) -> None:
+    previous = ClassificationDecision(id="0", document_key="previo.pdf", action="confirm", axes={"domains": ["calidad"]})
+    one_by_one, together = ClassificationDecisionStore(tmp_path / "a"), ClassificationDecisionStore(tmp_path / "b")
+    for store in (one_by_one, together):
+        await store.add(previous)
+
+    for decision in _many():
+        await one_by_one.add(decision)
+    saved = await together.add_many(_many())
+
+    assert [decision.id for decision in saved] == ["1", "2", "3", "4", "5", "6", "7"]
+    assert [d.id for d in await together.load()] == [d.id for d in await one_by_one.load()] == ["1", "4", "5", "6", "7"]
+
+    def history(decisions):
+        return [(d.id, d.revoked_by, d.revoke_reason) for d in decisions]
+
+    assert (
+        history(await together.revoked())
+        == history(await one_by_one.revoked())
+        == [("3", "luis", "replaced"), ("2", None, "replaced"), ("0", "eva", "replaced")]
+    )
+
+
+@pytest.mark.asyncio
+async def test_add_many_writes_once_and_gives_new_ids(tmp_path, monkeypatch) -> None:
+    from doc_organize.context import decisions as module
+
+    writes = []
+    original = module.write_text_atomic
+    monkeypatch.setattr(module, "write_text_atomic", lambda path, content: (writes.append(path), original(path, content))[1])
+    store = ClassificationDecisionStore(tmp_path)
+
+    saved = await store.add_many(ClassificationDecision(document_key=f"{n}.pdf", action="exclude") for n in range(3000))
+
+    assert len(writes) == 1 and len({decision.id for decision in saved} - {""}) == 3000
+    assert len(await store.load()) == 3000
+    assert await store.add_many([]) == [] and len(writes) == 1

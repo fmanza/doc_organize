@@ -43,7 +43,7 @@ from pydantic import ValidationError
 from doc_organize.ai.agents import AgentLimits, AgentRun, AgentRunner, AgentTool, StepCallback
 from doc_organize.ai.llm_client import LlmClient
 from doc_organize.ai.prompts import PromptRegistry
-from doc_organize.context.domain_classifier import _DEFAULT_THRESHOLD
+from doc_organize.context.domain_classifier import _DEFAULT_THRESHOLD, KeywordMatch
 from doc_organize.context.taxonomy_check import AxisRulesReport, CorpusDocument, RulesCorpus, TaxonomyRulesReport, check_taxonomy_rules
 from doc_organize.context.taxonomy_templates import render_taxonomy_template
 from doc_organize.core.models import ConversionResult, TaxonomyAxis, TaxonomyEntry, TaxonomyManifest
@@ -156,15 +156,23 @@ class TaxonomyDesignAgent:
         prompts: Prompts (por defecto, los empaquetados); el del agente es `taxonomy_agent`.
         limits: Topes (`DEFAULT_DESIGN_LIMITS`).
         threshold: Umbral de las reglas (el de `ContextBuilder.build`).
+        keyword_match: Cómo comparan las reglas (4.1.0; el de `ContextBuilder.build`).
     """
 
     def __init__(
-        self, llm: LlmClient, *, prompts: PromptRegistry | None = None, limits: AgentLimits | None = None, threshold: float = _DEFAULT_THRESHOLD
+        self,
+        llm: LlmClient,
+        *,
+        prompts: PromptRegistry | None = None,
+        limits: AgentLimits | None = None,
+        threshold: float = _DEFAULT_THRESHOLD,
+        keyword_match: KeywordMatch = "substring",
     ) -> None:
         self.llm = llm
         self.prompts = prompts or PromptRegistry()
         self.limits = limits or DEFAULT_DESIGN_LIMITS
         self.threshold = threshold
+        self.keyword_match = keyword_match
 
     async def propose(
         self,
@@ -194,8 +202,8 @@ class TaxonomyDesignAgent:
         corpus = documents if isinstance(documents, RulesCorpus) else await RulesCorpus.load(documents, roots=roots)
         if not corpus.documents:
             raise ValueError("No hay ningún documento legible para diseñar la taxonomía")
-        base_report = check_taxonomy_rules(base, corpus, threshold=self.threshold) if base is not None else None
-        tools = _Tools(corpus, base, base_report, self.threshold)
+        base_report = check_taxonomy_rules(base, corpus, threshold=self.threshold, keyword_match=self.keyword_match) if base is not None else None
+        tools = _Tools(corpus, base, base_report, self.threshold, self.keyword_match)
         runner = AgentRunner(self.llm, tools.all(), limits=self.limits, answer_schema=ANSWER_SCHEMA, parse_answer=tools.parse_answer)
         messages = self.prompts.get("agent", "taxonomy_agent").render(
             threshold=f"{self.threshold:.2f}".replace(".", ","),
@@ -213,7 +221,7 @@ class TaxonomyDesignAgent:
         return TaxonomyDesignProposal(
             manifest=manifest,
             rationale=rationale,
-            report=check_taxonomy_rules(manifest, corpus, threshold=self.threshold),
+            report=check_taxonomy_rules(manifest, corpus, threshold=self.threshold, keyword_match=self.keyword_match),
             base_report=base_report,
             run=run,
             draft=manifest,
@@ -233,6 +241,7 @@ class _Tools:
     base: TaxonomyManifest | None
     base_report: TaxonomyRulesReport | None
     threshold: float
+    keyword_match: KeywordMatch = "substring"
     history: list[TaxonomyManifest | None] = field(default_factory=list)
     draft: TaxonomyManifest | None = None
 
@@ -392,7 +401,7 @@ class _Tools:
     def _report(self, manifest: TaxonomyManifest, previous: TaxonomyManifest | None = None) -> dict[str, Any]:
         """El informe para el modelo: primero el resumen (si mejora, cifras ahora, antes de la edición y de partida) y
         después el detalle, para que un resultado cortado no pierda lo importante."""
-        report = check_taxonomy_rules(manifest, self.corpus, threshold=self.threshold)
+        report = check_taxonomy_rules(manifest, self.corpus, threshold=self.threshold, keyword_match=self.keyword_match)
         result: dict[str, Any] = {}
         if self.base_report is not None:
             result["improves_on_base"] = report.improves_on(self.base_report)
@@ -400,7 +409,7 @@ class _Tools:
                 self._keep_best(manifest, report)
         result["now"] = {axis.axis: _axis_summary(axis) for axis in report.axes}
         if previous is not None:
-            before = check_taxonomy_rules(previous, self.corpus, threshold=self.threshold)
+            before = check_taxonomy_rules(previous, self.corpus, threshold=self.threshold, keyword_match=self.keyword_match)
             result["before_this_edit"] = {axis.axis: _axis_summary(axis) for axis in before.axes}
         if self.base_report is not None:
             result["base"] = {axis.axis: _axis_summary(axis) for axis in self.base_report.axes}
@@ -411,7 +420,7 @@ class _Tools:
     def _improves(self, manifest: TaxonomyManifest) -> bool:
         if self.base_report is None:
             return True
-        return check_taxonomy_rules(manifest, self.corpus, threshold=self.threshold).improves_on(self.base_report)
+        return check_taxonomy_rules(manifest, self.corpus, threshold=self.threshold, keyword_match=self.keyword_match).improves_on(self.base_report)
 
     def _keep_best(self, manifest: TaxonomyManifest, report: TaxonomyRulesReport) -> None:
         score = sum(axis.covered - axis.conflicts for axis in report.axes)

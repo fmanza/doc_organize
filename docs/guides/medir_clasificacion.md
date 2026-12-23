@@ -78,6 +78,20 @@ infla.
 `agreement`), partición guardada, configuraciones en `.toml`, ablaciones del puntuador, IA sobre toda la referencia,
 repeticiones e informe Markdown. Ver `scripts/benchmark/README.md`.
 
+## Palabra completa o subcadena (4.1.0)
+
+`keyword_match="word"` hace que las reglas de carpeta y subcarpeta solo cuenten palabras completas
+([Palabra completa](../api/context.md#palabra-completa-410)). Medido con este benchmark, solo con reglas, sobre una referencia privada de
+99 documentos:
+
+| Eje | Exactitud, subcadena | Exactitud, palabra | Diferencia (IC 95 %) | Cobertura |
+|---|---|---|---|---|
+| Carpeta (dominio) | 0,202 | 0,212 | +0,010 (−0,061 a +0,071) | 0,889 → 0,879 |
+| Subcarpeta (tipo) | 0,202 | 0,152 | −0,051 (−0,111 a +0,010) | 0,909 → 0,859 |
+
+No cumple la no inferioridad del protocolo, así que el valor por defecto sigue siendo `"substring"`. Es un solo corpus y
+una plantilla escrita para la subcadena: mídelo con los tuyos. En el benchmark, `keyword_match = "word"` en la configuración.
+
 ## Privacidad
 
 La referencia y los informes contienen nombres de documentos reales: guárdalos fuera de cualquier repositorio. El

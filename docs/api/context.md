@@ -317,6 +317,7 @@ class ContextBuilder:
         example_exclusions: Sequence[str] = (),         # 2.0.0
         versions: Literal["all", "mark", "current_only"] = "all",  # 2.0.0
         version_across_extensions: bool = False,        # 2.5.0
+        keyword_match: Literal["substring", "word"] = "substring",  # 4.1.0
         on_progress: ProgressCallback | None = None,
         cancel_token: CancelToken | None = None,
         ai_max_failures: int | None = None,             # 0.14.0
@@ -348,11 +349,13 @@ Orquesta Sub-fase A (reglas, siempre) + Sub-fase B (IA, opt-in) y persiste el `C
 | `scan_roots` | `Sequence[str] \| None` | (2.0.0) Raíces de escaneo para las claves de los documentos en las decisiones; por defecto, la carpeta común de los originales |
 | `versions` | `"all" \| "mark" \| "current_only"` | (2.0.0) Versiones de un mismo documento: `all` (por defecto, como 1.x), `mark` (marca versión y vigente) o `current_only` (solo la vigente entra en el contexto). Ver [Versiones de un documento](versions.md) |
 | `version_across_extensions` | `bool` | (2.5.0) Agrupar versiones aunque cambie el formato (`.docx` con `.pdf`); por defecto no. Ver [Entre formatos](versions.md) |
+| `keyword_match` | `"substring" \| "word"` | (4.1.0) Cómo buscan las reglas las palabras de los ejes que organizan: `"substring"` (por defecto, como siempre) también dentro de otras; `"word"`, solo palabras o frases completas. Ver [Palabra completa](#palabra-completa-410) |
 | `ai_max_failures` | `int \| None` | (0.14.0, L-3a) Detiene una fase de IA tras este número de errores de conexión **seguidos** (`AiPhaseStats.stopped = "connection"`). `None`: nunca para por eso. `< 1` → `ValueError` |
 | `ai_max_documents` | `int \| None` | (0.14.0, L-3b) Tope de documentos enviados en cada fase de IA; al alcanzarlo con documentos pendientes, para con `"budget"`. `None`: sin tope. `< 0` → `ValueError` |
 | `persist` | `bool` | (2.0.0) `False`: devuelve el contexto sin guardarlo ni añadirlo al histórico. Ver [Clasificación de prueba](evaluation.md#clasificacion-de-prueba) |
 
-`ai_scope` o `enrich` sin `llm` lanza `ValueError`.
+`ai_scope` o `enrich` sin `llm` lanza `ValueError`, y también un `keyword_match` desconocido. Un `decisions.json` dañado
+lanza `DecisionsUnreadableError` (4.1.0; ver [Decisiones de personas](decisions.md)).
 
 **Parada y recuento de cada fase de IA (0.14.0, L-3a…L-3c)**: un error de autenticación (401/403, `AiAuthError`)
 detiene la fase en el acto, con o sin `ai_max_failures`: con la clave rechazada se hace **exactamente 1 petición** en
@@ -515,7 +518,7 @@ documento y comprueba `cancel_token` entre ellos.
 
 | Campo | Contenido |
 |---|---|
-| `reason` | `"incomplete_artifacts"`: la conversión falló o falta su `.md` o `.json` (o el `.json` no se puede leer). `"below_threshold"`: las reglas no llegaron al umbral y la IA no lo asignó (desactivada, detenida o sin dominio) |
+| `reason` | `"incomplete_artifacts"`: la conversión falló o falta su `.md` o `.json` (o el `.json` no se puede leer; desde 4.1.0, también si es JSON válido con otra forma, como una lista: antes detenía la construcción). `"below_threshold"`: las reglas no llegaron al umbral y la IA no lo asignó (desactivada, detenida o sin dominio) |
 | `title`, `document_type` | Título del `.json` (o nombre del `.md`; `None` si no hay ninguno) y extensión original |
 | `markdown_path`, `json_path` | Los artefactos que dejó la conversión, o `None` |
 | `rules_domain`, `rules_confidence` | Lo que propusieron las reglas por debajo del umbral; `None` si no propusieron nada |
@@ -550,7 +553,7 @@ que **sale**: las reglas, el idioma y lo que se guarda en `context.json` usan el
 
 ```python
 class DomainClassifier:
-    def __init__(self, candidate_domains: list[str] | None = None, threshold: float = 0.5) -> None
+    def __init__(self, candidate_domains: list[str] | None = None, threshold: float = 0.5, *, whole_words: bool = False) -> None
     async def classify(self, documents: list[ConversionResult]) -> tuple[dict[str, list[DomainDocument]], list[ConversionResult]]
 ```
 
@@ -573,7 +576,7 @@ completos o legibles.
 
 ```python
 class MaterialTypeClassifier:
-    def __init__(self, material_types: list[str], threshold: float = 0.5) -> None
+    def __init__(self, material_types: list[str], threshold: float = 0.5, *, whole_words: bool = False) -> None
     def classify_text(self, *, title: str | None, chunks_text: str) -> tuple[str | None, float]
 ```
 
@@ -588,6 +591,17 @@ aceptan `extra_keywords: dict[str, list[str]] | None` — mapa slug saneado → 
 clave adicionales, poblado por `ContextBuilder._classify_with_manifest` desde
 `TaxonomyEntry.keywords` de cada entrada del manifiesto, sumadas a las
 derivadas del propio slug antes de puntuar.
+
+#### Palabra completa (4.1.0)
+
+Por defecto, los dos ejes que organizan buscan cada palabra **también dentro de otras**: «acta» encaja en «redactar» y
+«red», en «redes». Con `build(keyword_match="word")` (o `whole_words=True` en los clasificadores) solo cuentan palabras o
+frases completas, sin tildes ni mayúsculas, como ya hacen los ejes que solo etiquetan. A cambio, un plural o una
+raíz deja de encajar: hay que poner «proveedores» además de «proveedor».
+
+Es una opción y no el comportamiento por defecto porque, en la única referencia en que se ha medido, no mejora de forma
+clara ([cifras](../guides/medir_clasificacion.md#palabra-completa-o-subcadena-410)). Pruébala con `check_taxonomy_rules(..., keyword_match="word")` antes
+de adoptarla. El contexto no guarda con qué opción se construyó.
 
 ### AxisRuleScorer (ejes que solo etiquetan, 2.0.0)
 

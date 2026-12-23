@@ -10,6 +10,10 @@ Una decisión deja de aplicarse, y queda para revisarla, si el original cambió 
 distinto) o si su eje o su valor ya no están en el catálogo (`Context.stale_decisions`); si el documento no está en la
 construcción, queda en `Context.orphan_decisions`. Una decisión nueva sobre lo mismo sustituye a la anterior, que pasa
 al historial (`revoked`).
+
+Las exclusiones no caducan (4.1.0): si el original cambió, el documento **sigue excluido** y la decisión queda además en
+`Context.stale_decisions` para que alguien la revise. Y un fichero de decisiones que no se puede leer detiene la
+construcción (`DecisionsUnreadableError`): seguir sin él devolvería al contexto lo que una persona sacó.
 """
 
 from __future__ import annotations
@@ -18,12 +22,14 @@ import asyncio
 import json
 import uuid
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from doc_organize.context.evaluation import GoldLabel, GoldStandard, document_keys
+from doc_organize.core.exceptions import DecisionsUnreadableError
 from doc_organize.core.models import (
     AxisValue,
     ClassificationDecision,
@@ -43,6 +49,8 @@ logger = get_logger(__name__)
 #: Fichero de decisiones del proyecto, relativo a su raíz.
 DECISIONS_FILE = Path(".doc_organize") / "decisions.json"
 _SCHEMA = 1
+#: Detalle de una exclusión que se mantiene aunque el original cambió (`source_changed`).
+_STILL_EXCLUDED = "el documento sigue excluido"
 
 
 class ClassificationDecisionStore:
@@ -60,7 +68,12 @@ class ClassificationDecisionStore:
         self.path = Path(project_root) / DECISIONS_FILE
 
     async def load(self) -> list[ClassificationDecision]:
-        """Las decisiones vigentes, en el orden en que se tomaron (vacío si no hay fichero)."""
+        """Las decisiones vigentes, en el orden en que se tomaron (vacío si no hay fichero).
+
+        Raises:
+            DecisionsUnreadableError: El fichero está dañado o es un enlace simbólico (4.1.0; como los demás métodos).
+            OSError: El fichero existe y no se puede abrir.
+        """
         return (await asyncio.to_thread(self._read))[0]
 
     async def revoked(self) -> list[ClassificationDecision]:
@@ -71,8 +84,25 @@ class ClassificationDecisionStore:
         """Guarda `decision` (con `id` nuevo si no lo trae). Sustituye a las vigentes que decidían lo mismo: todas las del
         documento si es `confirm` o `exclude`; si es `set_axis`, la del mismo eje y un `exclude` (un `confirm` anterior
         se conserva: el `set_axis` se aplica después y gana en su eje)."""
-        saved = decision if decision.id else decision.model_copy(update={"id": uuid.uuid4().hex})
-        await asyncio.to_thread(self._update, lambda active: _replace(active, saved))
+        return (await self.add_many([decision]))[0]
+
+    async def add_many(self, decisions: Iterable[ClassificationDecision]) -> list[ClassificationDecision]:
+        """Guarda varias decisiones de una vez (4.1.0): el resultado es el de llamar a `add` con cada una, en el mismo
+        orden, pero el fichero se lee y se escribe una sola vez. O se guardan todas o ninguna.
+
+        Returns:
+            Las decisiones guardadas, en el orden dado y con `id`. Sin decisiones no se toca el fichero.
+
+        Example:
+            >>> import asyncio, tempfile
+            >>> store = ClassificationDecisionStore(tempfile.mkdtemp())
+            >>> out = [ClassificationDecision(document_key=key, action="exclude") for key in ("a.pdf", "b.pdf")]
+            >>> len(asyncio.run(store.add_many(out))), len(asyncio.run(store.load()))
+            (2, 2)
+        """
+        saved = [decision if decision.id else decision.model_copy(update={"id": uuid.uuid4().hex}) for decision in decisions]
+        if saved:
+            await asyncio.to_thread(self._update, lambda active: _replace(active, saved))
         return saved
 
     async def revoke(self, decision_id: str, *, author: str | None = None, reason: str | None = None) -> bool:
@@ -90,13 +120,16 @@ class ClassificationDecisionStore:
         return found
 
     def _read(self) -> tuple[list[ClassificationDecision], list[ClassificationDecision]]:
-        if self.path.is_symlink() or not self.path.is_file():
+        if self.path.is_symlink():
+            raise unreadable_decisions(self.path, "es un enlace simbólico y no se sigue")
+        try:
+            data = json.loads(self.path.read_text(encoding="utf-8"))
+            return _decisions(data, "decisions"), _decisions(data, "revoked", default=[])
+        except FileNotFoundError:
             return [], []
-        data = json.loads(self.path.read_text(encoding="utf-8"))
-        return (
-            [ClassificationDecision.model_validate(item) for item in data.get("decisions", [])],
-            [ClassificationDecision.model_validate(item) for item in data.get("revoked", [])],
-        )
+        except (ValueError, RecursionError) as exc:  # JSON, UTF-8 o modelo no válidos
+            # Sin el texto del error: el de un modelo no válido incluye el contenido del fichero.
+            raise unreadable_decisions(self.path, f"está dañado ({type(exc).__name__})") from exc
 
     def _update(self, change: Callable[[list[ClassificationDecision]], tuple[list[ClassificationDecision], list[ClassificationDecision]]]) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -109,6 +142,22 @@ class ClassificationDecisionStore:
                 "revoked": [decision.model_dump(mode="json", exclude_none=True) for decision in [*revoked, *gone]],
             }
             write_text_atomic(self.path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+
+
+def _decisions(data: Any, key: str, default: list[Any] | None = None) -> list[ClassificationDecision]:
+    """Las decisiones de `data[key]`. Una raíz o una lista que no lo son es un fichero dañado, no uno sin decisiones."""
+    items = data.get(key, default) if isinstance(data, dict) else None
+    if not isinstance(items, list):
+        raise ValueError(f"falta la lista «{key}»")  # noqa: TRY004 - contenido dañado, no un argumento de otro tipo
+    return [ClassificationDecision.model_validate(item) for item in items]
+
+
+def unreadable_decisions(path: Path, why: str) -> DecisionsUnreadableError:
+    """El error de un fichero de decisiones ilegible, con qué hacer."""
+    return DecisionsUnreadableError(
+        f"No se pueden leer las decisiones de '{path}': {why}. Restaura el fichero desde una copia; para construir sin "
+        "decisiones (los documentos excluidos volverían al contexto), usa decisions=False."
+    )
 
 
 def gold_from_decisions(decisions: Sequence[ClassificationDecision]) -> GoldStandard:
@@ -185,7 +234,9 @@ def apply_decisions(
         if issue is not None or target is None:
             if issue is not None:
                 (outcome.orphan if issue.reason == "missing_document" else outcome.stale).append(issue)
-            continue
+            if target is None or issue is None or decision.action != "exclude":
+                continue
+            # 4.1.0: una exclusión se mantiene aunque el original haya cambiado; ante la duda, el documento queda fuera.
         if decision.action == "exclude":
             _exclude(target, classified, unclassified, current_slug)
             outcome.excluded.append(target.source_path)
@@ -199,7 +250,7 @@ def apply_decisions(
     for slug in [slug for slug, docs in classified.items() if not docs]:
         del classified[slug]  # sin esto, `build()` crearía un `Domain` vacío
     if outcome.stale or outcome.orphan:
-        logger.info("Decisiones sin aplicar: %s desfasadas, %s de documentos ausentes", len(outcome.stale), len(outcome.orphan))
+        logger.info("Decisiones por revisar: %s desfasadas, %s de documentos ausentes", len(outcome.stale), len(outcome.orphan))
     return outcome
 
 
@@ -215,7 +266,7 @@ def _issue(
     if target is None or (decision.action != "exclude" and not isinstance(target, DomainDocument)):
         return issue("missing_document", None if target is None else "el documento no tiene conversión")
     if decision.source_sha256 and target.source_sha256 and decision.source_sha256 != target.source_sha256:
-        return issue("source_changed")
+        return issue("source_changed", _STILL_EXCLUDED if decision.action == "exclude" else None)
     for key, values in decision.axes.items():
         axis = manifest.axis(key)
         if axis is None:
@@ -287,21 +338,30 @@ def _revoked(decision: ClassificationDecision, author: str | None, reason: str |
     return decision.model_copy(update={"revoked_at": datetime.now(UTC).isoformat(timespec="seconds"), "revoked_by": author, "revoke_reason": reason})
 
 
-def _replace(active: list[ClassificationDecision], new: ClassificationDecision) -> tuple[list[ClassificationDecision], list[ClassificationDecision]]:
-    """Las vigentes con `new` añadida, y las que `new` sustituye (al historial como `replaced`)."""
+def _replace(
+    active: list[ClassificationDecision], added: Sequence[ClassificationDecision]
+) -> tuple[list[ClassificationDecision], list[ClassificationDecision]]:
+    """Las vigentes con `added` añadidas una tras otra, y las que cada una sustituye (al historial como `replaced`)."""
 
-    def replaced(old: ClassificationDecision) -> bool:
-        if old.document_key != new.document_key:
-            return False
+    def replaced(old: ClassificationDecision, new: ClassificationDecision) -> bool:
         if "set_current_version" in (new.action, old.action):
             return new.action == old.action  # la versión vigente va aparte de la clasificación
         if new.action in ("confirm", "exclude") or old.action == "exclude":
             return True
         return old.axis == new.axis  # un `confirm` anterior se queda: el `set_axis` se aplica después y gana en su eje
 
-    keep = [decision for decision in active if not replaced(decision)]
-    gone = [_revoked(decision, new.author, "replaced") for decision in active if replaced(decision)]
-    return [*keep, new], gone
+    # Por documento, para que guardar miles no compare cada una con todas. La posición conserva el orden.
+    current: dict[str, dict[int, ClassificationDecision]] = {}
+    for position, decision in enumerate(active):
+        current.setdefault(decision.document_key, {})[position] = decision
+    gone = []
+    for position, new in enumerate(added, start=len(active)):
+        same_document = current.setdefault(new.document_key, {})
+        for old_position in [key for key, old in same_document.items() if replaced(old, new)]:
+            gone.append(_revoked(same_document.pop(old_position), new.author, "replaced"))
+        same_document[position] = new
+    kept = {position: decision for decisions in current.values() for position, decision in decisions.items()}
+    return [kept[position] for position in sorted(kept)], gone
 
 
 __all__ = [
@@ -311,4 +371,5 @@ __all__ = [
     "apply_decisions",
     "gold_from_decisions",
     "not_applied_without_manifest",
+    "unreadable_decisions",
 ]

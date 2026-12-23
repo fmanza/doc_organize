@@ -129,7 +129,8 @@ report = await DeduplicationManager().resolve_duplicates(
 Nunca se borra nada. Después de resolver, **reconstruye el contexto**.
 
 `exclude_from_context(project_root, groups, roots=scan_roots)` guarda una decisión `exclude` por cada descartado (con
-la huella del original, revocable como cualquier otra). Como todas las decisiones, solo se aplica al construir con un
+la huella del original, revocable como cualquier otra). Si el descartado cambia después, sigue excluido y sale en la cola
+de revisión (4.1.0): puede que ya no sea un duplicado. Como todas las decisiones, solo se aplica al construir con un
 manifiesto de taxonomía; sin él queda en `Context.stale_decisions`.
 
 ## Privacidad

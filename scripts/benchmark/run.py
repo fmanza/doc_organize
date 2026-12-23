@@ -133,6 +133,8 @@ def _load_config(path: Path) -> dict[str, Any]:
     unknown = [name for name in config["ablation"] if name not in ABLATIONS]
     if unknown:
         sys.exit(f"{path}: ablación desconocida {unknown}; válidas: {ABLATIONS}")
+    if config["ablation"] and config.get("keyword_match", "substring") != "substring":
+        sys.exit(f"{path}: `keyword_match` no se combina con `ablation`, que pone su propia puntuación")
     if "template" not in config:
         sys.exit(f"{path}: falta `template` (ruta de la plantilla o manifiesto de taxonomía)")
     template = Path(config["template"])
@@ -244,7 +246,12 @@ def _ablated(ablations: Sequence[str], no_divide_k: float) -> Iterator[None]:
     bonus = domain_classifier._PATH_SIGNAL_BONUS  # herramienta de medición: usa un interno
 
     def catalog_scores(
-        catalog: list[str], haystack: str, folder_slug: str, extra_keywords: dict[str, list[str]] | None = None
+        catalog: list[str],
+        haystack: str,
+        folder_slug: str,
+        extra_keywords: dict[str, list[str]] | None = None,
+        *,
+        whole_words: bool = False,  # las ablaciones ponen su propia puntuación
     ) -> list[tuple[str, float]]:
         text = fold(haystack[:HEAD_CHARS] if "head_only" in ablations else haystack)
         folder = fold(folder_slug)
@@ -263,7 +270,12 @@ def _ablated(ablations: Sequence[str], no_divide_k: float) -> Iterator[None]:
         return scores
 
     def score_catalog(
-        catalog: list[str], haystack: str, folder_slug: str, extra_keywords: dict[str, list[str]] | None = None
+        catalog: list[str],
+        haystack: str,
+        folder_slug: str,
+        extra_keywords: dict[str, list[str]] | None = None,
+        *,
+        whole_words: bool = False,
     ) -> tuple[str | None, float]:
         ranked = sorted(catalog_scores(catalog, haystack, folder_slug, extra_keywords), key=lambda item: -item[1])
         if not ranked or ranked[0][1] <= 0:
@@ -373,6 +385,7 @@ async def _dry_run(
         "decisions": bool(config.get("decisions", False)),  # W5: lo decidido por personas siempre «acierta»
         "semantic": bool(config.get("semantic", False)),
         "ai_scope": ai_scope,
+        "keyword_match": str(config.get("keyword_match", "substring")),
     }
     if "semantic_threshold" in config:
         options["semantic_threshold"] = float(config["semantic_threshold"])

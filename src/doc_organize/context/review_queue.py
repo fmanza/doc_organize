@@ -106,6 +106,10 @@ def review_queue(context: Context, *, roots: Sequence[str] | None = None, propos
     folder = next((axis for axis in context.taxonomy_axes if axis.organizes == "folder"), None)
     subfolder = next((axis for axis in context.taxonomy_axes if axis.organizes == "subfolder"), None)
     path_by_key = {key: path for path, key in keys.items()}
+    if context.excluded_documents:  # 4.1.0: una exclusión por revisar señala su original, que no está en el contexto
+        with_excluded = document_keys([*keys, *context.excluded_documents], roots)
+        for path in context.excluded_documents:
+            path_by_key.setdefault(with_excluded[path], path)
 
     items = [
         _item(

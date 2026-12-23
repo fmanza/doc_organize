@@ -27,6 +27,10 @@ flowchart TD
 - `build(decisions=True)` (por defecto) usa las del proyecto, `decisions=False` ninguna, o se pasa una lista.
 - Los documentos se identifican por su ruta relativa a la raíz de escaneo (`scan_roots`; por defecto, la carpeta común
   de todos los originales), como en la [evaluación](evaluation.md).
+- **Una exclusión no caduca** (4.1.0): si el original excluido cambia, el documento **sigue fuera** y la decisión queda
+  además en `Context.stale_decisions`, así que sale en la cola de revisión. Antes, el documento volvía al contexto y al
+  sitio con solo editarlo. Para readmitirlo, revoca la decisión; para dar por buena la exclusión de la versión nueva,
+  guarda otro `exclude` con su huella. Vale también para las que guarda `exclude_from_context`.
 
 ## 2. API Reference
 
@@ -85,13 +89,19 @@ para revisarla.
 
 | Dónde | `reason` | Por qué |
 |---|---|---|
-| `stale_decisions` | `source_changed` | El original cambió desde la decisión (`source_sha256` distinto; sin huella, vale para cualquier versión) |
+| `stale_decisions` | `source_changed` | El original cambió desde la decisión (`source_sha256` distinto; sin huella, vale para cualquier versión). Un `exclude` se aplica igualmente (4.1.0) y `detail` lo dice |
 | `stale_decisions` | `unknown_axis` / `unknown_value` | El eje o el valor ya no están en el catálogo, o un eje que organiza no tiene exactamente un valor |
 | `stale_decisions` | `no_manifest` | Construcción sin manifiesto |
 | `stale_decisions` | `not_versioned` | Un `set_current_version` sobre un documento que no está en ningún grupo de [versiones](versions.md) |
 | `orphan_decisions` | `missing_document` | El documento no está en la construcción (o no tiene conversión y la decisión no es `exclude`) |
 
 `Context.decisions_applied` cuenta las aplicadas y `Context.excluded_documents` lista los originales excluidos.
+
+**Fichero dañado (4.1.0).** Si `decisions.json` existe y no se puede interpretar (JSON cortado, codificación, una lista que
+falta) o es un enlace simbólico, `build` se detiene con `DecisionsUnreadableError` (es un `ContextError` y un `ValueError`)
+**antes** de tocar el contexto. Antes se avisaba en el registro y se construía sin decisiones, con lo que volvía lo
+excluido. El almacén lanza el mismo error al leer y al guardar, y nunca escribe encima de un fichero dañado. Restaura el
+fichero desde una copia, o construye con `decisions=False` si aceptas hacerlo sin decisiones.
 
 ## 3. Componentes y Clases
 
@@ -102,6 +112,9 @@ escritura atómica y bloqueo entre procesos. Una decisión nueva sustituye a las
 historial (`revoked()`, con `revoke_reason="replaced"`). Un `confirm` o un `exclude` sustituyen todo lo del documento;
 un `set_axis`, lo del mismo eje y un `exclude`. Un `confirm` anterior se conserva y el `set_axis` gana en su eje.
 `revoke(decision_id, *, author=None, reason=None) -> bool` retira una decisión.
+
+`add_many(decisions) -> list[ClassificationDecision]` (4.1.0) guarda varias con una sola lectura y una sola escritura: el
+resultado es el de llamar a `add` con cada una en el mismo orden, y se guardan todas o ninguna.
 
 ### Referencia a partir de decisiones
 
@@ -116,7 +129,7 @@ decisión a esa versión), el eje y el valor afectados, su confianza y una expli
 
 | Prioridad | `reason` | Cuándo |
 |---|---|---|
-| 0 | `stale_decision` | Una decisión no se aplicó: original o catálogo cambiados (`stale_decisions`) o, desde 2.4.2, el documento ya no está (`orphan_decisions`, detalle `missing_document`, sin `source_path`) |
+| 0 | `stale_decision` | Una decisión por revisar: original o catálogo cambiados (`stale_decisions`; una exclusión sigue aplicada y el elemento trae el `source_path` del original, sin `source_sha256`) o, desde 2.4.2, el documento ya no está (`orphan_decisions`, detalle `missing_document`, sin `source_path`) |
 | 1 | `unclassified` | Sin conversión, o con el eje que organiza en carpeta vacío |
 | 2 | `rules_ai_disagreement` | La IA propuso otro dominio que el que quedó |
 | 3 | `unverified_evidence` | La cita de la IA no aparece en el documento (su confianza quedó bajo el umbral) |

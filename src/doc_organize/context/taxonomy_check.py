@@ -37,7 +37,18 @@ from pathlib import PurePosixPath
 from pydantic import BaseModel, Field, computed_field
 
 from doc_organize.context.axis_rules import TAG_AXIS_TEXT_CHARS, AxisRuleScorer
-from doc_organize.context.domain_classifier import _DEFAULT_THRESHOLD, DomainClassifier, MaterialTypeClassifier, fold_accents, read_conversion_json
+from doc_organize.context.domain_classifier import (
+    _DEFAULT_THRESHOLD,
+    DomainClassifier,
+    KeywordMatch,
+    MaterialTypeClassifier,
+    entry_terms,
+    fold_accents,
+    read_conversion_json,
+    uses_whole_words,
+    whole_word_term,
+    whole_word_text,
+)
 from doc_organize.context.evaluation import common_root, document_keys
 from doc_organize.core.models import ConversionResult, TaxonomyAxis, TaxonomyManifest
 from doc_organize.utils.folding import FoldedText, fold
@@ -63,6 +74,11 @@ class CorpusDocument:
     def haystack(self) -> str:
         """Título y texto plegados, como los compara `score_catalog` (subcadenas)."""
         return fold_accents(f"{self.title or ''} {self.chunks_text}".lower())
+
+    @cached_property
+    def words(self) -> FoldedText:
+        """Título y texto, como los compara `score_catalog` con `whole_words` (palabras completas, 4.1.0)."""
+        return whole_word_text(f"{self.title or ''} {self.chunks_text}")
 
     @cached_property
     def tag_text(self) -> FoldedText:
@@ -218,25 +234,33 @@ class TaxonomyRulesReport(BaseModel):
         return "\n".join(lines)
 
 
-def check_taxonomy_rules(manifest: TaxonomyManifest, corpus: RulesCorpus, *, threshold: float = _DEFAULT_THRESHOLD) -> TaxonomyRulesReport:
+def check_taxonomy_rules(
+    manifest: TaxonomyManifest, corpus: RulesCorpus, *, threshold: float = _DEFAULT_THRESHOLD, keyword_match: KeywordMatch = "substring"
+) -> TaxonomyRulesReport:
     """Clasifica `corpus` por reglas con `manifest` (como `ContextBuilder.build` sin IA) y mide cada eje.
 
     Args:
         manifest: Manifiesto candidato (no se guarda).
         corpus: Documentos ya leídos (`RulesCorpus.load`).
         threshold: Umbral de la construcción (el de `build`, por defecto).
+        keyword_match: Cómo se comparan las palabras del catálogo en los ejes que organizan (4.1.0): el mismo valor que
+            en `build`, o el informe no diría lo que hará la construcción.
+
+    Raises:
+        ValueError: `keyword_match` desconocido.
     """
+    whole_words = uses_whole_words(keyword_match)
     return TaxonomyRulesReport(
-        axes=[_check_axis(manifest, axis, corpus, threshold) for axis in manifest.axes],
+        axes=[_check_axis(axis, corpus, threshold, whole_words) for axis in manifest.axes],
         documents=len(corpus.documents),
         unreadable=len(corpus.unreadable),
     )
 
 
-def _check_axis(manifest: TaxonomyManifest, axis: TaxonomyAxis, corpus: RulesCorpus, threshold: float) -> AxisRulesReport:
+def _check_axis(axis: TaxonomyAxis, corpus: RulesCorpus, threshold: float, whole_words: bool) -> AxisRulesReport:
     report = AxisRulesReport(axis=axis.key, organizes=axis.organizes, documents=len(corpus.documents))
-    score = _scorer(axis, threshold)
-    terms = _terms_by_entry(axis, threshold)
+    score = _scorer(axis, threshold, whole_words)
+    terms = _terms_by_entry(axis, threshold, whole_words)
     counts: Counter[str] = Counter()
     for item in corpus.documents:
         scores = score(item)  # (slug, puntuación) de cada entrada, en el orden del catálogo
@@ -246,7 +270,7 @@ def _check_axis(manifest: TaxonomyManifest, axis: TaxonomyAxis, corpus: RulesCor
                 report.uncovered_examples.append(item.key)
                 near = max(scores, key=lambda pair: pair[1], default=None)
                 if near is not None and near[1] > 0 and axis.organizes is not None:
-                    matched, missing = _split_terms(axis, terms[near[0]], item)
+                    matched, missing = _split_terms(axis, terms[near[0]], item, whole_words)
                     report.near_misses[item.key] = NearMiss(slug=near[0], score=round(near[1], 3), matched=matched, missing=missing)
             continue
         report.covered += 1
@@ -256,30 +280,30 @@ def _check_axis(manifest: TaxonomyManifest, axis: TaxonomyAxis, corpus: RulesCor
             if len(report.conflict_examples) < REPORT_EXAMPLES:
                 tied = [slug for slug, value in ranked if ranked[0][1] - value < CONFLICT_MARGIN]
                 report.conflict_examples[item.key] = tied
-                report.conflict_terms[item.key] = {slug: _split_terms(axis, terms[slug], item)[0] for slug in tied}
+                report.conflict_terms[item.key] = {slug: _split_terms(axis, terms[slug], item, whole_words)[0] for slug in tied}
     slugs = _slugs(axis)
     report.entry_counts = {slug: counts.get(slug, 0) for slug in slugs}
     report.empty_entries = [slug for slug in slugs if not counts.get(slug)]
     report.shared_terms = _shared_terms(axis)
-    report.unused_keywords = _unused_keywords(axis, corpus)
+    report.unused_keywords = _unused_keywords(axis, corpus, whole_words)
     return report
 
 
-def _scorer(axis: TaxonomyAxis, threshold: float) -> Scorer:
+def _scorer(axis: TaxonomyAxis, threshold: float, whole_words: bool) -> Scorer:
     """Función documento → `[(slug, puntuación)]` de cada entrada, con los puntuadores de `build`. En los ejes que
     organizan, todas las entradas; en los que etiquetan, las que llegan al umbral."""
     keywords = {DomainClassifier._slugify(entry.slug): entry.keywords for entry in axis.entries if entry.keywords}
     if axis.organizes == "folder":
-        domains = DomainClassifier(candidate_domains=[entry.slug for entry in axis.entries], threshold=threshold)
+        domains = DomainClassifier([entry.slug for entry in axis.entries], threshold, whole_words=whole_words)
         return lambda item: domains.score_candidates(item.document, item.chunks_text, item.title, extra_keywords=keywords)
     if axis.organizes == "subfolder":
-        materials = MaterialTypeClassifier([entry.slug for entry in axis.entries], threshold=threshold)
+        materials = MaterialTypeClassifier([entry.slug for entry in axis.entries], threshold, whole_words=whole_words)
         return lambda item: materials.score_candidates(title=item.title, chunks_text=item.chunks_text, extra_keywords=keywords)
     tags = AxisRuleScorer(axis, threshold)
     return lambda item: [(value.slug, value.confidence) for value in tags.scores(item.tag_text)]
 
 
-def _terms_by_entry(axis: TaxonomyAxis, threshold: float) -> dict[str, list[str]]:
+def _terms_by_entry(axis: TaxonomyAxis, threshold: float, whole_words: bool) -> dict[str, list[str]]:
     """Los términos con los que puntúan las reglas cada entrada (por el slug con el que aparece en el informe)."""
     if axis.organizes is None:
         scorer = AxisRuleScorer(axis, threshold)
@@ -287,14 +311,21 @@ def _terms_by_entry(axis: TaxonomyAxis, threshold: float) -> dict[str, list[str]
     terms = {}
     for entry in axis.entries:
         slug = DomainClassifier._slugify(entry.slug)
-        terms[slug] = [fold_accents(term) for term in [*slug.replace("-", " ").split(), *entry.keywords] if term]
+        terms[slug] = entry_terms(slug, entry.keywords, whole_words=whole_words)
     return terms
 
 
-def _split_terms(axis: TaxonomyAxis, terms: list[str], item: CorpusDocument) -> tuple[list[str], list[str]]:
+def _split_terms(axis: TaxonomyAxis, terms: list[str], item: CorpusDocument, whole_words: bool) -> tuple[list[str], list[str]]:
     """Los términos que aparecen en el documento y los que no, con el criterio de las reglas del eje."""
-    found = [term for term in terms if (item.tag_text.contains(term) if axis.organizes is None else term in item.haystack)]
+    found = [term for term in terms if _appears(axis, term, item, whole_words)]
     return found, [term for term in terms if term not in found]
+
+
+def _appears(axis: TaxonomyAxis, term: str, item: CorpusDocument, whole_words: bool) -> bool:
+    """Si `term` (ya plegado) está en el documento, con el criterio de las reglas del eje."""
+    if axis.organizes is None:
+        return item.tag_text.contains(term)
+    return item.words.contains(term) if whole_words else term in item.haystack
 
 
 def _ranked(scores: list[tuple[str, float]], threshold: float) -> list[tuple[str, float]]:
@@ -310,18 +341,14 @@ def _slugs(axis: TaxonomyAxis) -> list[str]:
     return [DomainClassifier._slugify(entry.slug) for entry in axis.entries]
 
 
-def _unused_keywords(axis: TaxonomyAxis, corpus: RulesCorpus) -> dict[str, list[str]]:
+def _unused_keywords(axis: TaxonomyAxis, corpus: RulesCorpus, whole_words: bool) -> dict[str, list[str]]:
     """Palabras clave de cada entrada que no aparecen en ningún documento, con el criterio de las reglas del eje."""
     unused: dict[str, list[str]] = {}
+    fold_keyword = fold if axis.organizes is None else whole_word_term if whole_words else fold_accents
     for entry in axis.entries:
         for keyword in entry.keywords:
-            if axis.organizes is None:
-                term = fold(keyword)
-                found = bool(term) and any(item.tag_text.contains(term) for item in corpus.documents)
-            else:
-                term = fold_accents(keyword)
-                found = bool(term) and any(term in item.haystack for item in corpus.documents)
-            if not found:
+            term = fold_keyword(keyword)
+            if not term or not any(_appears(axis, term, item, whole_words) for item in corpus.documents):
                 unused.setdefault(entry.slug, []).append(keyword)
     return unused
 

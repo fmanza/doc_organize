@@ -22,6 +22,8 @@ Para medir, se compara la clasificación con una **referencia** etiquetada a man
 |---|---|---|
 | **Las personas mandan** | Una decisión (`confirm`, `set_axis`, `exclude` o `set_current_version`) se aplica en cada construcción tras las reglas y antes de la semántica y la IA; lo decidido queda como clasificado por una persona | Una reconstrucción desharía el trabajo de revisión |
 | **Decisión desfasada, no aplicada** | Si el original cambió desde la decisión (otra huella), o su eje o su valor ya no están en el catálogo, no se aplica y queda para revisarla; si el documento no está en la construcción, queda como huérfana | Se aplicaría una corrección pensada para otro contenido |
+| **Lo excluido sigue excluido (4.1.0)** | Si cambia el original de un documento excluido, sigue fuera y su decisión vuelve a la cola para que alguien la revise | Un documento sacado a propósito se publicaría con solo editarlo |
+| **Sin decisiones legibles no se construye (4.1.0)** | Si el fichero de decisiones está dañado, la construcción se detiene antes de tocar el contexto | Se publicaría lo excluido y se perderían las correcciones sin aviso |
 | **Una decisión sustituye a la anterior** | Una decisión nueva sobre lo mismo sustituye a la anterior, que pasa al historial como revocada | Decisiones contradictorias sobre el mismo documento |
 | **Claves relativas** | Los documentos se identifican por su ruta relativa a la raíz de escaneo, no por la ruta absoluta | Decisiones y referencia dejarían de valer al cambiar de equipo o contenedor |
 | **La cola no cambia nada** | La cola de revisión solo lee el contexto y ordena por prioridad; lo ya decidido por una persona no vuelve salvo que su decisión esté desfasada | Revisar dos veces lo mismo |
@@ -82,7 +84,8 @@ sin clasificar con dominio asignado no aparecía en ningún sitio.
   documentos y conserva el mejor borrador; la propuesta la revisa una persona.
 - **Saber si el contexto está al día** (`check_context_freshness`): qué originales cambiaron, aparecieron o
   desaparecieron desde la última construcción, sin leer los originales.
-- **Decisión desfasada u huérfana**: no se aplica; aparece en el contexto y vuelve a la cola de revisión.
+- **Decisión desfasada u huérfana**: no se aplica (salvo una exclusión, que se mantiene); aparece en el contexto y vuelve a
+  la cola de revisión.
 - **Agente que llega a un tope o se cancela**: termina con el motivo de parada y lo que tenga hasta entonces.
 
 ## 4. Criterios de Aceptación

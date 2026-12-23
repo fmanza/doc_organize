@@ -472,7 +472,8 @@ async def exclude_from_context(
 
     Para el modo `copy` de la resolución, en el que el original se queda donde está y la siguiente construcción del
     contexto lo volvería a incluir. Con `move` no hace falta: el original y su conversión salen de su sitio. Las decisiones
-    llevan la huella del original (si cambia, dejan de aplicarse) y se pueden revocar como cualquier otra.
+    llevan la huella del original: si cambia, el documento sigue excluido y la decisión sale en la cola de revisión
+    (4.1.0), por si ya no es un duplicado. Se pueden revocar como cualquier otra.
 
     Como todas las decisiones de clasificación, solo se aplican al construir **con manifiesto de taxonomía**; sin él
     quedan en `Context.stale_decisions` con `no_manifest`.
@@ -497,17 +498,16 @@ async def exclude_from_context(
     if not discarded:
         return 0
     keys = document_keys([path for doc, keep in discarded for path in (doc.full_path, keep.full_path)], roots)
-    store = ClassificationDecisionStore(project_root)
-    for doc, keep in discarded:
-        await store.add(
-            ClassificationDecision(
-                document_key=keys[doc.full_path],
-                source_sha256=doc.sha256_hash,
-                action="exclude",
-                author=author,
-                reason=f"Duplicado por contenido de «{keys[keep.full_path]}»",
-            )
+    await ClassificationDecisionStore(project_root).add_many(
+        ClassificationDecision(
+            document_key=keys[doc.full_path],
+            source_sha256=doc.sha256_hash,
+            action="exclude",
+            author=author,
+            reason=f"Duplicado por contenido de «{keys[keep.full_path]}»",
         )
+        for doc, keep in discarded
+    )
     return len(discarded)
 
 

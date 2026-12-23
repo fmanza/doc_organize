@@ -6,6 +6,30 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+API ampliada y compatible. **Al actualizar** cambian dos cosas al construir el contexto: lo excluido sigue excluido aunque su
+original cambie, y un fichero de decisiones dañado detiene la construcción en lugar de ignorarse.
+
+### Added
+
+- `ContextBuilder.build(keyword_match="word")`: las reglas de carpeta y subcarpeta solo cuentan palabras completas («acta» ya no
+  encaja en «redactar»). También en `check_taxonomy_rules` y `TaxonomyDesignAgent`. Por defecto sigue `"substring"`, con el mismo
+  resultado: en la referencia medida, la palabra completa no mejora de forma clara.
+- `ClassificationDecisionStore.add_many`: guarda varias decisiones con una sola lectura y escritura. La usa `exclude_from_context`.
+- `DecisionsUnreadableError` (es un `ContextError` y un `ValueError`).
+
+### Changed
+
+- **Una exclusión no caduca**: si cambia el original de un documento excluido, sigue fuera del contexto y su decisión aparece en
+  `Context.stale_decisions` y en la cola de revisión. Antes, el documento volvía al contexto y al sitio. Vale también para las
+  exclusiones de `exclude_from_context`.
+- **Un `decisions.json` dañado, o que es un enlace simbólico, detiene la construcción** antes de tocar el contexto. Antes se
+  construía sin decisiones y volvía lo excluido. Para construir sin ellas, `decisions=False`. El almacén tampoco escribe encima.
+
+### Fixed
+
+- Un `.json` de conversión válido pero con otra forma (una lista, `chunks` que no es una lista, un texto nulo) ya no detiene la
+  construcción del contexto: ese documento queda sin clasificar por artefactos incompletos, y un texto nulo cuenta como vacío.
+
 ## [4.0.0] - 2026-12-23
 
 **Incompatible (MAJOR)** solo en la búsqueda de duplicados: las firmas no cambian, el resultado sí. Mismas dependencias y mismos

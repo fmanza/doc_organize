@@ -29,9 +29,16 @@ from doc_organize.context.axis_rules import TAG_AXIS_TEXT_CHARS, AxisRuleScorer,
 from doc_organize.context.context_history import ContextHistoryPolicy, append_context_build, build_record
 from doc_organize.context.context_registry import ContextRegistry
 from doc_organize.context.conversion_document import ConversionDocument, read_conversion_document
-from doc_organize.context.decisions import ClassificationDecisionStore, apply_decisions, not_applied_without_manifest
+from doc_organize.context.decisions import ClassificationDecisionStore, apply_decisions, not_applied_without_manifest, unreadable_decisions
 from doc_organize.context.document_properties import read_document_properties
-from doc_organize.context.domain_classifier import DomainClassifier, MaterialTypeClassifier, read_conversion_json, resolve_title_and_type
+from doc_organize.context.domain_classifier import (
+    DomainClassifier,
+    KeywordMatch,
+    MaterialTypeClassifier,
+    read_conversion_json,
+    resolve_title_and_type,
+    uses_whole_words,
+)
 from doc_organize.context.evaluation import document_keys
 from doc_organize.context.language_detection import detect_language
 from doc_organize.context.project_profile import compose_profile, profile_prompt_text
@@ -366,6 +373,7 @@ class ContextBuilder:
         *,
         candidate_domains: list[str] | None = None,
         threshold: float = _DEFAULT_THRESHOLD,
+        keyword_match: KeywordMatch = "substring",
         taxonomy_manifest: TaxonomyManifest | None = None,
         taxonomy_template_name: str | None = None,
         output_folder_name: str = "organizado",
@@ -403,6 +411,11 @@ class ContextBuilder:
             candidate_domains: Catálogo de dominios permitidos, o `None` para descubrirlos de las carpetas. Ignorado si
                 se da `taxonomy_manifest` (su catálogo manda).
             threshold: Confianza mínima de las reglas para dar por clasificado un eje.
+            keyword_match: Cómo buscan las reglas las palabras del catálogo en los ejes que organizan (dominio y tipo de
+                material, 4.1.0). `"substring"` (por defecto, como siempre) busca trozos de texto: «calidad» encaja en
+                «localidad». `"word"` busca palabras o frases completas y no cuenta las palabras vacías del nombre de la
+                entrada («de», «la», «y»...); a cambio, un plural ya no encaja con su singular. Cambia qué documentos
+                llegan al umbral: compáralo antes con `dry_run_classify`. Los ejes que solo etiquetan no cambian.
             taxonomy_manifest: Manifiesto de taxonomía (`load_taxonomy_manifest` o una plantilla), o `None`.
             taxonomy_template_name: Plantilla de la que viene `taxonomy_manifest`, si es de una plantilla (informativo,
                 `Context.taxonomy_template_name`).
@@ -432,7 +445,8 @@ class ContextBuilder:
             decisions: Decisiones de personas (2.0.0, F6): `True` (por defecto) aplica las del proyecto
                 (`ClassificationDecisionStore`, `<raíz>/.doc_organize/decisions.json`), `False` ninguna, o una lista
                 concreta. Se aplican tras las reglas y antes de la IA, solo con `taxonomy_manifest`; lo que no se pudo
-                aplicar queda en `Context.stale_decisions`/`orphan_decisions`.
+                aplicar queda en `Context.stale_decisions`/`orphan_decisions`. Una exclusión se aplica aunque el original
+                haya cambiado, y queda además en `stale_decisions` para revisarla (4.1.0).
             scan_roots: Raíces de escaneo para las claves de los documentos en las decisiones (`document_key`); por
                 defecto, la carpeta común de todos los originales.
             semantic: Sub-fase semántica (2.0.0, G4, opt-in): rellena con embeddings (tarea `embed` de `llm`) los ejes
@@ -469,8 +483,12 @@ class ContextBuilder:
 
         Raises:
             OperationCancelledError: Se canceló con `cancel_token`.
-            ValueError: `ai_max_failures < 1`, `ai_max_documents < 0`, o `ai_scope`/`enrich` sin `llm`.
+            DecisionsUnreadableError: Con `decisions=True`, el fichero de decisiones existe y no se puede leer (4.1.0). No
+                se guarda nada: el contexto anterior sigue como estaba.
+            ValueError: `ai_max_failures < 1`, `ai_max_documents < 0`, `keyword_match` desconocido, o `ai_scope`/`enrich`
+                sin `llm`.
         """
+        whole_words = uses_whole_words(keyword_match)
         if ai_max_failures is not None and ai_max_failures < 1:
             raise ValueError("ai_max_failures debe ser >= 1 (o None)")
         if ai_max_documents is not None and ai_max_documents < 0:
@@ -516,7 +534,7 @@ class ContextBuilder:
         reads = _BuildReads()  # lectura única de cada `.json` para todo lo que no es IA (2.0.0, B)
         if taxonomy_manifest is not None:
             classified, unclassified = await self._classify_with_manifest(
-                documents, taxonomy_manifest, threshold, reads=reads, cancel_token=cancel_token
+                documents, taxonomy_manifest, threshold, whole_words=whole_words, reads=reads, cancel_token=cancel_token
             )
             decision_outcome = apply_decisions(
                 human_decisions, classified, unclassified, taxonomy_manifest, slugify=DomainClassifier._slugify, roots=scan_roots
@@ -550,7 +568,7 @@ class ContextBuilder:
                 )
         else:
             decision_outcome = not_applied_without_manifest(human_decisions)
-            classifier = DomainClassifier(candidate_domains=candidate_domains, threshold=threshold)
+            classifier = DomainClassifier(candidate_domains=candidate_domains, threshold=threshold, whole_words=whole_words)
             classified, unclassified = await self._classify_by_rules(documents, classifier, reads, cancel_token)
             if llm is not None and ai_scope != "off" and unclassified:
                 classified, unclassified = await self._classify_with_ai(
@@ -718,6 +736,7 @@ class ContextBuilder:
         manifest: TaxonomyManifest,
         threshold: float,
         *,
+        whole_words: bool = False,
         reads: _BuildReads | None = None,
         cancel_token: CancelToken | None = None,
     ) -> tuple[dict[str, list[DomainDocument]], list[ConversionResult]]:
@@ -735,8 +754,8 @@ class ContextBuilder:
         """
         domain_slugs = [entry.slug for entry in manifest.folder_axis.entries]
         material_slugs = [entry.slug for entry in manifest.subfolder_axis.entries]
-        domain_classifier = DomainClassifier(candidate_domains=domain_slugs, threshold=threshold)
-        material_classifier = MaterialTypeClassifier(material_slugs, threshold=threshold)
+        domain_classifier = DomainClassifier(candidate_domains=domain_slugs, threshold=threshold, whole_words=whole_words)
+        material_classifier = MaterialTypeClassifier(material_slugs, threshold=threshold, whole_words=whole_words)
 
         # `entry.slug` saneado (no el original tal cual) porque es la clave por la que
         # `score_catalog()` busca en `extra_keywords` — debe coincidir con los slugs ya
@@ -755,7 +774,7 @@ class ContextBuilder:
         material_names = {DomainClassifier._slugify(entry.slug): entry.name for entry in manifest.subfolder_axis.entries}
         domain_names = {DomainClassifier._slugify(entry.slug): entry.name for entry in manifest.folder_axis.entries}
         # 2.0.0 (A2): los ejes que solo etiquetan, con su propio puntuador por palabra completa; los organizadores
-        # siguen con `score_catalog` (mismo resultado que 1.x).
+        # siguen con `score_catalog` (mismo resultado que 1.x, salvo con `keyword_match="word"`).
         tag_scorers = [AxisRuleScorer(axis, threshold) for axis in manifest.tag_axes]
 
         def classify(document: ConversionResult, chunks_text: str, title: str | None) -> tuple[str, DomainDocument]:
@@ -988,16 +1007,20 @@ class ContextBuilder:
         return provide
 
     async def _load_decisions(self, project: Project, decisions: bool | Sequence[ClassificationDecision]) -> list[ClassificationDecision]:
-        """Las decisiones de esta construcción: las del proyecto (`True`), ninguna (`False`) o las dadas. Un fichero de
-        decisiones ilegible se registra y no para la construcción (como si no hubiera decisiones)."""
+        """Las decisiones de esta construcción: las del proyecto (`True`), ninguna (`False`) o las dadas.
+
+        Raises:
+            DecisionsUnreadableError: El fichero existe y no se puede leer (4.1.0): construir sin él devolvería al
+                contexto los documentos excluidos.
+        """
         if decisions is False:
             return []
         if decisions is True:
+            store = ClassificationDecisionStore(project.root_path)
             try:
-                return await ClassificationDecisionStore(project.root_path).load()
-            except (OSError, ValueError) as exc:
-                self.logger.warning("No se pudieron leer las decisiones del proyecto: %s: %s", type(exc).__name__, exc)
-                return []
+                return await store.load()
+            except OSError as exc:
+                raise unreadable_decisions(store.path, f"no se puede abrir ({type(exc).__name__})") from exc
         return list(decisions)
 
     async def _cache_hits[T](

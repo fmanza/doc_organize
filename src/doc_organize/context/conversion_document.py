@@ -201,9 +201,15 @@ def _image_descriptions(chunk: Mapping[str, Any]) -> tuple[ImageDescription, ...
     return tuple(ImageDescription(text=text) for text in _strings(chunk.get("image_descriptions")))
 
 
+def chunk_text(raw: Mapping[str, Any]) -> str:
+    """El texto de un fragmento del `.json` (vacío si falta o es nulo)."""
+    text = raw.get("text")
+    return "" if text is None else str(text)
+
+
 def _chunk(raw: Mapping[str, Any]) -> ConversionChunk:
     return ConversionChunk(
-        text=str(raw.get("text", "")),
+        text=chunk_text(raw),
         headings=_strings(raw.get("headings")),
         id=_str_or_none(raw.get("id")),
         labels=_strings(raw.get("labels")),
@@ -249,7 +255,7 @@ def _conversion(raw: Any) -> ConversionInfo | None:
 
 
 def parse_conversion_document(payload: Any) -> ConversionDocument | None:
-    """`ConversionDocument` a partir del JSON ya leído; `None` si no es un objeto.
+    """`ConversionDocument` a partir del JSON ya leído; `None` si no es un objeto o su `chunks` no es una lista.
 
     Lee el formato 2 (2.17.0) y los anteriores: lo que un `.json` no trae queda en `None` o vacío.
 
@@ -258,13 +264,13 @@ def parse_conversion_document(payload: Any) -> ConversionDocument | None:
         >>> document.text, document.chunks[0].headings, document.format_version
         ('Hola suelto', ('1. Objeto',), None)
     """
-    if not isinstance(payload, dict):
+    if not isinstance(payload, dict) or not isinstance(raw_chunks := payload.get("chunks", []), list):
         return None
     chunks = []
-    for chunk in payload.get("chunks") or []:
+    for chunk in raw_chunks:
         if isinstance(chunk, dict):
             chunks.append(_chunk(chunk))
-        else:
+        elif chunk is not None:
             chunks.append(ConversionChunk(text=str(chunk)))
     title = payload.get("title")
     sha = payload.get("sha256_hash")
@@ -281,15 +287,20 @@ def parse_conversion_document(payload: Any) -> ConversionDocument | None:
 
 
 async def read_conversion_document(json_path: str) -> ConversionDocument | None:
-    """Lee el `.json` de conversión de `json_path`; `None` si no existe, no se puede leer o no es JSON válido."""
+    """Lee el `.json` de conversión de `json_path`; `None` si no existe, no se puede leer o está dañado: no es UTF-8 o
+    JSON válido, no es un objeto o su `chunks` no es una lista (4.1.0)."""
+    document = None
     try:
         raw = await asyncio.to_thread(Path(json_path).read_text, encoding="utf-8")
-        return parse_conversion_document(json.loads(raw))
+        document = parse_conversion_document(json.loads(raw))
     except OSError:
         logger.warning("No se pudo leer el .json de conversión: %s", json_path)
-    except json.JSONDecodeError:
+        return None
+    except ValueError, RecursionError:  # JSON o UTF-8 no válidos
+        pass
+    if document is None:
         logger.warning("El .json de conversión no es válido: %s", json_path)
-    return None
+    return document
 
 
 __all__ = [
