@@ -42,6 +42,15 @@ def _key(path: str | Path) -> str:
     return os.path.normcase(str(path))
 
 
+def _list_dir(path: Path) -> list[os.DirEntry[str]]:
+    with os.scandir(path) as entries:
+        return list(entries)
+
+
+def _lstat(path: Path, listed: os.DirEntry[str] | None) -> os.stat_result:
+    return path.lstat() if listed is None else listed.stat(follow_symlinks=False)
+
+
 @dataclass(frozen=True)
 class EntryFilter:
     """Qué entradas se saltan en el recorrido: `IGNORED_NAMES`, rutas excluidas y patrones de nombre (G41, 1.3.0).
@@ -300,8 +309,10 @@ class DocumentScanner:
         entry_filter: EntryFilter,
         unreadable: list[str] | None = None,
         unreadable_files: dict[str, str] | None = None,
+        *,
+        listed: os.DirEntry[str] | None = None,
     ) -> DirectoryTreeNode | None:
-        """Devuelve `None` si `path` desapareció entre `iterdir()` y esta llamada
+        """Devuelve `None` si `path` desapareció entre listar su carpeta y esta llamada
         (TOCTOU: fichero borrado/movido por otra app mientras el escaneo está en
         curso) — el llamador omite ese hijo del árbol en vez de dejar que la
         excepción aborte el escaneo completo por un único fichero (AUDIT_CODE,
@@ -310,10 +321,14 @@ class DocumentScanner:
         Un `lstat()` con reintentos (G11) decide si es enlace, carpeta o fichero:
         así un error de E/S no se confunde con «no es un enlace» ni «no es una
         carpeta» (hasta Python 3.13, `is_symlink()` e `is_dir()` se tragan o
-        propagan ese error según la versión)."""
+        propagan ese error según la versión).
+
+        `listed` es la entrada de `os.scandir` (3.7.0): en Windows trae los
+        metadatos con el listado, sin otra llamada por fichero, que en una carpeta
+        de red es casi todo el tiempo del recorrido. La raíz no la tiene."""
         extension = path.suffix.lower().lstrip(".")
         try:
-            st = retry_io(path.lstat, retries=self._io_retries, backoff_s=self._io_retry_backoff_s, what=f"leer '{path}'")
+            st = retry_io(partial(_lstat, path, listed), retries=self._io_retries, backoff_s=self._io_retry_backoff_s, what=f"leer '{path}'")
         except FileNotFoundError as exc:
             self.logger.warning("No se pudo leer '%s' (¿se eliminó durante el escaneo?): %s", path, exc)
             return None
@@ -323,11 +338,11 @@ class DocumentScanner:
                 unreadable_files[str(path)] = f"No se pudieron leer sus metadatos: {exc}"
             return None
         # Una junction de Windows apunta a otra carpeta igual que un symlink: tampoco se sigue (G11, 1.1.0).
-        if S_ISLNK(st.st_mode) or path.is_junction():
+        if S_ISLNK(st.st_mode) or (path if listed is None else listed).is_junction():
             return DirectoryTreeNode(name=path.name, type="file", path=str(path))
         if S_ISDIR(st.st_mode):
             return self._build_dir_node(path, files, allowed_extensions, entry_filter, unreadable, unreadable_files)
-        return self._build_file_node(path, files, allowed_extensions, unreadable_files)
+        return self._build_file_node(path, st, files, allowed_extensions)
 
     def _build_dir_node(
         self,
@@ -340,14 +355,14 @@ class DocumentScanner:
     ) -> DirectoryTreeNode:
         children: list[DirectoryTreeNode] = []
         for entry in self._list_dir_entries(path, entry_filter, unreadable):
-            child = self._build_node(entry, files, allowed_extensions, entry_filter, unreadable, unreadable_files)
+            child = self._build_node(path / entry.name, files, allowed_extensions, entry_filter, unreadable, unreadable_files, listed=entry)
             if child is not None:
                 children.append(child)
         return DirectoryTreeNode(name=path.name or str(path), type="dir", path=str(path), children=children)
 
-    def _list_dir_entries(self, path: Path, entry_filter: EntryFilter, unreadable: list[str] | None = None) -> list[Path]:
+    def _list_dir_entries(self, path: Path, entry_filter: EntryFilter, unreadable: list[str] | None = None) -> list[os.DirEntry[str]]:
         try:
-            listed = retry_io(lambda: list(path.iterdir()), retries=self._io_retries, backoff_s=self._io_retry_backoff_s, what=f"listar '{path}'")
+            listed = retry_io(partial(_list_dir, path), retries=self._io_retries, backoff_s=self._io_retry_backoff_s, what=f"listar '{path}'")
             entries = sorted(listed, key=lambda p: p.name)
         except OSError as exc:
             # Se sigue con el resto del arbol (una subcarpeta sin permisos no debe abortar el escaneo), pero se anota:
@@ -356,22 +371,12 @@ class DocumentScanner:
             if unreadable is not None:
                 unreadable.append(str(path))
             return []
-        return [entry for entry in entries if not entry_filter.skips(entry)]
+        return [entry for entry in entries if not entry_filter.skips(path / entry.name)]
 
     def _build_file_node(
-        self, path: Path, files: list[_DiscoveredFile], allowed_extensions: frozenset[str], unreadable_files: dict[str, str] | None = None
-    ) -> DirectoryTreeNode | None:
+        self, path: Path, stat: os.stat_result, files: list[_DiscoveredFile], allowed_extensions: frozenset[str]
+    ) -> DirectoryTreeNode:
         extension = path.suffix.lower().lstrip(".")
-        try:
-            stat = retry_io(path.stat, retries=self._io_retries, backoff_s=self._io_retry_backoff_s, what=f"leer '{path}'")
-        except FileNotFoundError as exc:
-            self.logger.warning("No se pudo leer '%s' (¿se eliminó durante el escaneo?): %s", path, exc)
-            return None
-        except OSError as exc:
-            self.logger.warning("No se pudo leer '%s': %s", path, exc)
-            if unreadable_files is not None and extension in allowed_extensions:
-                unreadable_files[str(path)] = f"No se pudieron leer sus metadatos: {exc}"
-            return None
         if extension in allowed_extensions:
             files.append(
                 _DiscoveredFile(
@@ -395,7 +400,7 @@ class DocumentScanner:
 
         async def _hash_one(item: _DiscoveredFile) -> DocumentMetadata | None:
             known = known_entries.get(str(item.full_path))
-            if known is not None and known.size_bytes == item.size_bytes and known.timestamp == item.modified_time:
+            if known is not None and await self._is_unchanged(item, known, semaphore):
                 digest = known.sha256_hash
             else:
                 async with semaphore:
@@ -432,6 +437,26 @@ class DocumentScanner:
 
         results = await asyncio.gather(*(_hash_one(item) for item in files))
         return [doc for doc in results if doc is not None]
+
+    @staticmethod
+    async def _is_unchanged(item: _DiscoveredFile, known: CacheEntry, semaphore: asyncio.Semaphore) -> bool:
+        """Si `item` conserva el tamaño y la fecha de la caché, para reutilizar su hash (G11).
+
+        En Windows los datos del listado de la carpeta pueden ir por detrás de los del fichero (escrito por otro enlace
+        físico, o aún abierto), así que antes de no leerlo se comprueban en el propio fichero. Si no coinciden, `item`
+        se queda con los del fichero.
+        """
+        if known.size_bytes != item.size_bytes or known.timestamp != item.modified_time:
+            return False
+        if os.name != "nt":
+            return True
+        async with semaphore:
+            try:
+                stat = await asyncio.to_thread(item.full_path.stat)
+            except OSError:
+                return False  # el hash dirá si ha desaparecido o no se puede leer
+        item.size_bytes, item.modified_time = stat.st_size, stat.st_mtime
+        return known.size_bytes == stat.st_size and known.timestamp == stat.st_mtime
 
 
 __all__ = ["DocumentScanner"]

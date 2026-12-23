@@ -169,16 +169,16 @@ async def test_scanner_records_file_that_exhausts_retries_and_keeps_the_folder(s
 
 @pytest.mark.asyncio
 async def test_scanner_retries_metadata_read_on_transient_error(source: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    original_lstat = Path.lstat
+    original_lstat = scanner_module._lstat
     failures = {"left": 10**6}
 
-    def _flaky_lstat(self: Path) -> os.stat_result:
-        if self.name == "c.pdf" and failures["left"] > 0:
+    def _flaky_lstat(path: Path, listed: Any) -> os.stat_result:
+        if path.name == "c.pdf" and failures["left"] > 0:
             failures["left"] -= 1
-            raise _eio(str(self))
-        return original_lstat(self)
+            raise _eio(str(path))
+        return original_lstat(path, listed)
 
-    monkeypatch.setattr(Path, "lstat", _flaky_lstat)
+    monkeypatch.setattr(scanner_module, "_lstat", _flaky_lstat)
 
     async with DocumentScanner() as scanner:
         without_retries = await scanner.scan_folders([str(source)])

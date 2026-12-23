@@ -165,14 +165,14 @@ async def test_scan_skips_file_that_disappears_before_stat(tmp_path, monkeypatch
     (tmp_path / "vanishes.pdf").write_bytes(b"contenido-a-punto-de-desaparecer")
     (tmp_path / "survives.pdf").write_bytes(b"contenido-real")
 
-    original_stat = Path.stat
+    original_lstat = document_scanner_module._lstat
 
-    def _flaky_stat(self: Path, *args: object, **kwargs: object) -> object:
-        if self.name == "vanishes.pdf":
-            raise FileNotFoundError(f"simulado: '{self}' desapareció durante el escaneo")
-        return original_stat(self, *args, **kwargs)
+    def _flaky_lstat(path: Path, listed: object) -> object:
+        if path.name == "vanishes.pdf":
+            raise FileNotFoundError(f"simulado: '{path}' desapareció durante el escaneo")
+        return original_lstat(path, listed)
 
-    monkeypatch.setattr(Path, "stat", _flaky_stat)
+    monkeypatch.setattr(document_scanner_module, "_lstat", _flaky_lstat)
 
     async with DocumentScanner() as scanner:
         result = await scanner.scan_folders([str(tmp_path)])

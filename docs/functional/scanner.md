@@ -23,6 +23,7 @@ Inventariar todos los documentos en una carpeta (respetando extensiones soportad
 | **Extensiones soportadas** | Matriz definida en `constants.SUPPORTED_EXTENSIONS` | Se intentaría convertir ficheros que no se saben procesar |
 | **Ignorar nombres** | `.git/`, `__pycache__/`, `.DS_Store`, más las rutas excluidas y los patrones de nombre que indique el usuario (`exclude_paths`, `ignore_patterns`, 1.3.0) | Se escanearían ficheros internos del sistema o carpetas que el usuario quiso dejar fuera |
 | **Hash determinista** | Mismo archivo = mismo SHA-256 siempre | Documentos sin cambios parecerían modificados y no se detectarían los duplicados exactos |
+| **Borrados con prudencia** (3.7.0) | Un documento solo se marca como borrado si su carpeta se leyó bien y el fichero no está; una carpeta que aparece vacía no cuenta (ver [Documentos borrados](../api/scan.md#documentos-borrados-370)) | Una unidad de red caída haría pasar por borrado todo su contenido |
 | **Concurrencia segura** | Hashing paralelo sin bloqueos en archivos | La aplicación dejaría de responder mientras calcula hashes de ficheros grandes |
 
 ### Límites y Restricciones

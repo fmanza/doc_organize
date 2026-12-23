@@ -4,14 +4,13 @@ Utilities for file hashing with SHA-256.
 This module provides the **single source of truth** for SHA-256 computation.
 Both DocumentScanner and CacheManager delegate to hash_file() here.
 
-Implements async I/O to avoid blocking the event loop during large file reads.
+The whole file is read and hashed in one worker thread, so the event loop is never blocked.
 """
 
+import asyncio
 import hashlib
 
 from pathlib import Path
-
-import aiofiles
 
 __all__ = ["hash_file"]
 
@@ -20,12 +19,12 @@ async def hash_file(file_path: str, chunk_size: int = 65536) -> str:
     """
     Compute SHA-256 hash of a file asynchronously.
 
-    Reads the file in chunks via aiofiles to avoid blocking the event loop.
+    Reads and hashes the file in a worker thread with `hashlib.file_digest` (3.7.0).
     This is the **unique source of truth** for hashing across doc_organize.
 
     Args:
         file_path: Absolute or relative path to the file.
-        chunk_size: Number of bytes to read per iteration (default: 64KB).
+        chunk_size: Kept for compatibility; it has no effect since 3.7.0.
 
     Returns:
         Hex-encoded SHA-256 digest (lowercase, 64 characters).
@@ -45,6 +44,10 @@ async def hash_file(file_path: str, chunk_size: int = 65536) -> str:
         >>> asyncio.run(main())
         True
     """
+    return await asyncio.to_thread(_hash_sync, file_path)
+
+
+def _hash_sync(file_path: str) -> str:
     path = Path(file_path)
 
     if not path.exists():
@@ -53,16 +56,8 @@ async def hash_file(file_path: str, chunk_size: int = 65536) -> str:
     if not path.is_file():
         raise OSError(f"Path is not a file: {file_path}")
 
-    sha256_hash = hashlib.sha256()
-
     try:
-        async with aiofiles.open(path, "rb") as f:
-            while True:
-                chunk = await f.read(chunk_size)
-                if not chunk:
-                    break
-                sha256_hash.update(chunk)
+        with path.open("rb") as handle:
+            return hashlib.file_digest(handle, "sha256").hexdigest()
     except OSError as e:
         raise OSError(f"Cannot read file {file_path}: {e}") from e
-
-    return sha256_hash.hexdigest()

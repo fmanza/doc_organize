@@ -14,6 +14,8 @@ import pytest
 
 from pydantic import ValidationError
 
+import doc_organize.scanner.document_scanner as scanner_module
+
 from doc_organize import ScanCommand, ScanOptions
 from doc_organize.cache import CacheManager
 from doc_organize.converter import DocumentConverter
@@ -282,14 +284,14 @@ async def test_with_force_excluded_entries_are_orphans_but_unreadable_are_kept(
     await _scan(layout, source, ScanOptions(use_ocr=False))
     outputs = _write_outputs(layout, source, "borradores/b.pdf", "@eaDir/thumb.pdf", "docs/informe.pdf")
     unreadable = source / "docs"
-    original_iterdir = Path.iterdir
+    original_list_dir = scanner_module._list_dir
 
-    def _iterdir(self: Path) -> Any:
-        if self == unreadable:
-            raise PermissionError(13, "sin permiso", str(self))
-        return original_iterdir(self)
+    def _list_dir(path: Path) -> Any:
+        if path == unreadable:
+            raise PermissionError(13, "sin permiso", str(path))
+        return original_list_dir(path)
 
-    monkeypatch.setattr(Path, "iterdir", _iterdir)
+    monkeypatch.setattr(scanner_module, "_list_dir", _list_dir)
     fake.converted.clear()
 
     summary = await _scan(
@@ -303,7 +305,7 @@ async def test_with_force_excluded_entries_are_orphans_but_unreadable_are_kept(
     assert outputs["docs/informe.pdf"].exists()  # carpeta ilegible: protegida (L-10d)
     assert sorted(fake.converted) == ["a.pdf", "d.pdf"]
 
-    monkeypatch.setattr(Path, "iterdir", original_iterdir)
+    monkeypatch.setattr(scanner_module, "_list_dir", original_list_dir)
     fake.converted.clear()
     restored = await _scan(layout, source, ScanOptions(use_ocr=False))  # lo borrado por «forzar» vuelve como nuevo
 

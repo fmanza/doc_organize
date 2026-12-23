@@ -131,7 +131,6 @@ Detalle: `.ai/architecture.md`, `.github/SHARED_INSTRUCTIONS.md` («Arquitectura
 | **Docling** (`docling[rapidocr]`) | Extracción de documentos + OCR en CPU, dependencia obligatoria |
 | **Pydantic v2** | Modelos y validación |
 | **aiosqlite** | Backend de `CacheManager` |
-| **aiofiles** | I/O async (p. ej. `hash_file()`) |
 | **numpy, rapidfuzz** | Matrices de embeddings (numpy directo desde 2.2.0), similitud de nombres |
 | **pypdfium2, py3langid, tzdata** | Metadatos PDF, idioma, zonas horarias |
 | **httpx** (extra `ai`) | `LlmClient` y clientes de uso contra el LiteLLM Proxy |
