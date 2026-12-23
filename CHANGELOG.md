@@ -6,11 +6,17 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-23
+
 API ampliada y compatible. **Al actualizar** cambian dos cosas al construir el contexto: lo excluido sigue excluido aunque su
 original cambie, y un fichero de decisiones dañado detiene la construcción en lugar de ignorarse.
 
 ### Added
 
+- `Reorganizer.reorganize(incremental=True)`: copia solo los documentos que cambiaron, comparando tamaño y fecha de cada copia con su
+  original, y borra al final lo que sobra. El resultado es el de la copia completa. En una medida con 2000 documentos en disco local, de
+  46 s a entre 2 y 4 s sin cambios. No se ha medido en carpetas de red.
+- `Reorganizer.reorganize(cancel_token=)`: se puede cancelar entre documentos; con `incremental=True`, ninguno queda a medias.
 - `ContextBuilder.build(keyword_match="word")`: las reglas de carpeta y subcarpeta solo cuentan palabras completas («acta» ya no
   encaja en «redactar»). También en `check_taxonomy_rules` y `TaxonomyDesignAgent`. Por defecto sigue `"substring"`, con el mismo
   resultado: en la referencia medida, la palabra completa no mejora de forma clara.

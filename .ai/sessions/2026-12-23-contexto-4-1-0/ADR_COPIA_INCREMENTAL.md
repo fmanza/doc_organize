@@ -1,6 +1,6 @@
 # ADR: copia incremental y cancelable de la carpeta reorganizada
 
-**Estado**: PROPUESTO. Pendiente de aprobación. No hay código escrito de esta decisión.
+**Estado**: APROBADO el 2026-12-23.
 **Fecha**: 2026-12-23
 **Alcance previsto**: 4.1.0, `context/reorganizer.py`
 
@@ -92,6 +92,20 @@ también fuera incremental, este punto habría que revisarlo.
 2. Implementación y documentación.
 3. Medida con 1, 100 y todos los documentos cambiados de 2000, en local y en red.
 
+## Resultado (2026-12-23)
+
+Programado como se propone, en la 4.1.0. Una medida en disco local, Windows, con los 2000 documentos sintéticos:
+
+| Copia | Tiempo |
+|---|---|
+| Completa (primera / repetida) | 36,4 s / 46,2 s |
+| Incremental, 0 / 1 / 100 / 2000 cambiados | 4,1 s / 1,9 s / 4,3 s / 53,1 s |
+
+- Más lenta que el prototipo (0,46 s) porque comprueba también enlaces y ficheros que sobran. Con todo cambiado no ahorra.
+- La medida en red del punto 3 **no se ha hecho**: sigue PENDIENTE DE VERIFICAR.
+- Si falla el cambio de carpeta, la copia anterior no se devuelve a su sitio: el punto 5 la borraría a continuación.
+- En Windows, un `rename` denegado se repite tres veces (0,75 s en total) antes de dar el documento por fallido.
+
 ## Aprobación
 
-Pendiente.
+2026-12-23, persona usuaria: «Apruebo el ADR de la copia incremental».

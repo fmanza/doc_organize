@@ -50,7 +50,7 @@ descripción. La revisión por personas, la evaluación contra una referencia y 
 | **Caché de IA (2.0.0)** | Reconstruir sin cambios (mismo documento, prompt, modelo, catálogo y redacción) no vuelve a llamar al modelo | Cada reconstrucción volvería a pagar las mismas llamadas al modelo |
 | **Cita verificada (2.0.0)** | Cada valor que asigna la IA lleva su cita; si no aparece en el documento, el valor queda por debajo del umbral para revisarlo | Se daría por bueno un valor que la IA no puede justificar con el texto |
 | **Copiar, nunca mover** | `Reorganizer` copia los tres artefactos (original + `.md` + `.json`); la fuente original nunca se toca | Se moverían o perderían los documentos originales del usuario |
-| **Reconstrucción limpia** | Cada construcción reconstruye desde cero: dominios/documentos ya no vigentes se eliminan de `context.json` y de `organizado/`, sin copias huérfanas | Quedarían copias huérfanas de dominios o documentos eliminados en `organizado/` |
+| **Reconstrucción limpia** | Cada construcción reconstruye desde cero: dominios/documentos ya no vigentes se eliminan de `context.json` y de `organizado/`, sin copias huérfanas. Con `incremental=True` (4.1.0) solo se copia lo que cambió y se borra lo que sobra al final, con el mismo resultado | Quedarían copias huérfanas de dominios o documentos eliminados en `organizado/` |
 | **Estado honesto ante fallo parcial** | Si la reorganización o la generación del sitio fallan a mitad, `context.json` persiste `reorganized`/`site_generated=false` — nunca se reporta éxito falso. `SiteGenerator` lanza `SiteBuildError` si no puede construir el sitio, nunca lo deja sin construir en silencio | Se daría por reorganizado o publicado un proyecto que no lo está |
 | **Una operación a la vez** | La librería no bloquea: evitar un escaneo, una deduplicación u otra construcción de contexto simultáneos sobre el mismo proyecto es responsabilidad del consumidor (doc_organize_web encola las ejecuciones) | Dos construcciones a la vez reescribirían `context.json` y el historial, y una borraría la copia reorganizada que la otra está escribiendo (`Reorganizer` borra y reconstruye cada dominio) |
 | **Manifiesto y catálogo simple son excluyentes** | Con `taxonomy_manifest`, `ContextBuilder.build()` clasifica por el manifiesto; rechazar que además llegue `candidate_domains` (en vez de ignorarlo en silencio) es responsabilidad del consumidor | El catálogo simple que se pasó se ignoraría sin que nadie lo sepa |
@@ -393,6 +393,13 @@ deduplicación desde 0.12.1:
   destino del enlace ni dejar copias parciales; el resto sigue. Los fallos quedan en
   `Context.reorganize_failed_documents`, para que el consumidor los avise.
 - Una ruta que pase por un enlace del sistema (p. ej. `/tmp` en macOS) falla: hay que trabajar con rutas reales.
+
+### Copiar solo lo que cambió
+
+Desde 4.1.0, `Reorganizer.reorganize(incremental=True)` compara cada copia con su original (tamaño y fecha) y solo rehace las que
+difieren. La carpeta sigue siendo utilizable mientras se copia, y se puede cancelar entre documentos sin dejar ninguno a medias.
+Por defecto se sigue copiando todo. No se ha medido en carpetas de red. Detalle:
+[Copia incremental y cancelable](../api/context.md#copia-incremental-y-cancelable-410).
 
 ## 4. Criterios de Aceptación
 
