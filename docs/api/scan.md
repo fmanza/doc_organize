@@ -199,7 +199,9 @@ Qué pasa con lo que ya estaba convertido:
 | Se quita la exclusión o el patrón | Vuelve al recorrido como `unchanged`: no se reconvierte | Igual |
 | Se quita después de un `force` que lo borró | Vuelve como `new` y se reconvierte | Igual |
 
-Con `force` siguen protegidos los documentos de carpetas o ficheros que no se pudieron leer (L-10d, G11).
+Con `force` siguen protegidos los documentos de carpetas o ficheros que no se pudieron leer (L-10d, G11). Y si una carpeta
+aparece **sin ningún documento** cuando la caché tenía documentos suyos, el escaneo lanza `InvalidPathError` sin borrar
+nada (3.5.3): suele ser una unidad de red desmontada. Si la has vaciado a propósito, borra la caché y vuelve a escanear.
 `ScanSummary.excluded_cached` cuenta cuántas entradas de la caché anterior al escaneo quedan bajo una exclusión o
 encajan con un patrón (en algún tramo de su ruta bajo la carpeta escaneada); se calcula desde la caché, sin recorrer
 el disco. Con `force`, son las que se han borrado por estar excluidas.

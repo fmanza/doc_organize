@@ -193,8 +193,8 @@ class Project(BaseModel):  # doc_organize.core.models
 **Propiedades**:
 - Centralizado (fuera de cualquier proyecto)
 - Permite ubicaciones distintas por proyecto
-- Escritura atómica vía temp file + `os.replace()`
-- Locking async (`asyncio.Lock`) para concurrencia (rara)
+- Escritura atómica vía temp file único + `os.replace()`
+- `asyncio.Lock` en proceso y, desde 3.5.3, bloqueo entre procesos (`projects.json.lock`) al escribir
 
 #### Rutas de salida de un documento (`doc_organize.projects.layout`, 0.12.0)
 
@@ -312,7 +312,7 @@ class ScannedFoldersStore:
 Lista persistente por proyecto (`<project.root_path>/scanned_folders.json`, o `registry_path`, p. ej.
 `ProjectLayout.scanned_folders_json` si el estado vive aparte) de
 las carpetas guardadas para escanear (p. ej. desde el menú Escaneo de doc_organize_web). Mismo patrón de
-concurrencia que `ProjectRegistry` (lock en proceso + escritura atómica).
+concurrencia que `ProjectRegistry` (lock en proceso y entre procesos + escritura atómica).
 
 | Método | Descripción | Excepciones |
 |---|---|---|

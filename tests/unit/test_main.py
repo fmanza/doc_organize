@@ -450,6 +450,7 @@ async def test_scan_command_force_removes_output_of_removed_file(tmp_path) -> No
     input_dir.mkdir()
     stale_path = input_dir / "stale.pdf"
     _make_native_pdf(stale_path)
+    _make_native_pdf(input_dir / "sigue.pdf")  # 3.5.3: con la carpeta vacía, `force` se para sin borrar (ESC-5)
 
     run_kwargs = {
         "paths": [str(input_dir)],
@@ -468,7 +469,7 @@ async def test_scan_command_force_removes_output_of_removed_file(tmp_path) -> No
 
     summary = await ScanCommand().run(force=True, **run_kwargs)
 
-    assert summary.scanned == 0
+    assert summary.scanned == 1
     assert not generated[0].exists()  # el output huerfano se borro
 
 

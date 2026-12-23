@@ -13,7 +13,7 @@ import pytest
 
 from doc_organize.context.offline_site import check_site_offline
 from doc_organize.context.reorganizer import Reorganizer
-from doc_organize.context.site_generator import SiteGenerator
+from doc_organize.context.site_generator import ZENSICAL_DEFAULT_EXTENSIONS, SiteGenerator
 from doc_organize.core.models import Context, Domain, DomainDocument, Project
 
 #: Un manejador `on*` dentro de una etiqueta HTML (no como texto).
@@ -279,3 +279,88 @@ async def test_real_offline_build_has_no_original_nor_conversion_json(tmp_path) 
     assert not any(name.endswith((".pdf", ".json")) and not name.startswith(("assets/", "search")) for name in published), published
     assert {"calidad/pdf/informe/informe.html", "calidad/pdf/informe/img/informe/figura.png", "llms.txt"} <= published
     assert "_offline/mermaid/mermaid.min.js" in published and check_site_offline(result.site_dir).ok
+
+
+# --- 3.5.3: HTML del texto que la neutralización toma por código -------------------------------------------------------
+
+_POC = "<script>window.POC=1</script>"
+DISGUISED = {
+    "acentos escapados": rf"hola \`{_POC}\` fin",
+    "dentro de una tabla": f"| a | b |\n|---|---|\n| x | \\`{_POC}\\` |",
+    "acento en la apertura de la valla": f"``` a`b\n{_POC}\n```",
+}
+
+
+@pytest.mark.slow
+@pytest.mark.asyncio
+@pytest.mark.skipif(importlib.util.find_spec("zensical") is None, reason="Requiere el extra 'site' (zensical)")
+async def test_html_disguised_as_code_is_never_interpreted(tmp_path) -> None:
+    """Python-Markdown y la neutralización no coinciden en qué es código: el build no interpreta HTML del texto."""
+    code = f"en línea `{_POC}` y en bloque:\n\n```html\n{_POC}\n```\n\nantes <!-- image --> después\n\n<!-- image -->"
+    markdown = "# Informe\n\n" + "\n\n".join([code, *DISGUISED.values()])
+    project, context = await _reorganized(tmp_path, markdown)
+
+    result = await SiteGenerator().generate(project, context, offline=True, timeout=300)
+
+    page = (result.site_dir / "calidad" / "pdf" / "informe" / "informe.html").read_text(encoding="utf-8")
+    assert _POC not in page
+    assert page.count("&lt;script") >= len(DISGUISED) + 1  # sigue viéndose como texto
+    assert "&lt;!-- image" not in page and "<table>" in page and 'class="language-html' in page
+    assert check_site_offline(result.site_dir).ok, check_site_offline(result.site_dir).problems()
+
+
+@pytest.mark.slow
+@pytest.mark.asyncio
+@pytest.mark.skipif(importlib.util.find_spec("zensical") is None, reason="Requiere el extra 'site' (zensical)")
+async def test_build_site_rebuilds_an_offline_configuration(tmp_path) -> None:
+    project, context = await _reorganized(tmp_path, f"# Informe\n\n{DISGUISED['acentos escapados']}")
+    generator = SiteGenerator()
+    result = await generator.generate(project, context, offline=True, build=False)
+
+    await generator.build_site(project, timeout=300)
+
+    assert _POC not in (result.site_dir / "calidad" / "pdf" / "informe" / "informe.html").read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(importlib.util.find_spec("zensical") is None, reason="Requiere el extra 'site' (zensical)")
+def test_offline_extensions_match_the_installed_zensical_defaults() -> None:
+    """Declarar `markdown_extensions` sustituye las de Zensical: la copia tiene que seguir a la versión instalada."""
+    from zensical.config import DEFAULT_MARKDOWN_EXTENSIONS
+
+    installed = {name: {key: value for key, value in options.items() if not callable(value)} for name, options in DEFAULT_MARKDOWN_EXTENSIONS.items()}
+    assert ZENSICAL_DEFAULT_EXTENSIONS == installed
+
+
+_THEME = '<script>__md_scope=new URL("{base}",location)</script><script id="__config" type="application/json">{{}}</script>'
+
+
+def test_check_accepts_only_the_inline_scripts_of_the_theme(tmp_path) -> None:
+    site = _site(tmp_path, {"404.html": _THEME.format(base="/"), "a/b.html": _THEME.format(base="../..")})
+    assert check_site_offline(site).ok
+
+    (site / "a" / "b.html").write_text(_THEME.format(base="../..") + _POC, encoding="utf-8")
+
+    report = check_site_offline(site)
+    assert not report.ok and [(issue.file, issue.detail) for issue in report.active_content] == [("a/b.html", "<script> en línea: window.POC=1")]
+
+
+def test_check_rejects_inline_scripts_without_a_theme_page(tmp_path) -> None:
+    assert not check_site_offline(_site(tmp_path, {"index.html": _THEME.format(base=".")})).ok
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        '<base href="x/">',
+        '<meta http-equiv="Refresh" content="0;url=https://evil.example">',
+        "<iframe></iframe>",
+        '<img srcdoc="x">',
+        "<object></object>",
+        "<embed>",
+        '<svg><a xlink:href="javascript:alert(1)">x</a></svg>',
+        "<script>alert(1)",
+    ],
+)
+def test_check_rejects_other_active_elements(tmp_path, html) -> None:
+    report = check_site_offline(_site(tmp_path, {"index.html": html, "404.html": ""}))
+    assert report.active_content and not report.ok

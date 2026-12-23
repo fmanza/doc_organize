@@ -4,7 +4,6 @@ Lista persistente de carpetas de escaneo por proyecto (menú Escaneo).
 
 import asyncio
 import json
-import os
 
 from datetime import UTC, datetime
 from pathlib import Path
@@ -16,7 +15,9 @@ from doc_organize.core.exceptions import (
     ScannedFolderNotFoundError,
 )
 from doc_organize.core.models import Project, ScannedFolder
+from doc_organize.projects._registry_lock import registry_lock
 from doc_organize.projects.layout import ProjectLayout
+from doc_organize.utils.atomic_write import write_text_atomic
 from doc_organize.utils.logging import get_logger
 
 
@@ -32,9 +33,7 @@ class ScannedFoldersStore:
     eliminar de la lista.
 
     Mismo patrón de concurrencia que `ProjectRegistry`: un `asyncio.Lock` en
-    proceso + escritura atómica (fichero temporal + `os.replace`); las
-    escrituras son poco frecuentes (añadir/eliminar una carpeta, o completar un
-    escaneo), así que no hace falta más que eso.
+    proceso, un bloqueo entre procesos (`<fichero>.lock`) y escritura atómica.
 
     Attributes:
         logger (logging.Logger): Logger estructurado de la instancia.
@@ -83,7 +82,7 @@ class ScannedFoldersStore:
             raise InvalidPathError(f"La carpeta no existe: {path}")
         normalized = str(candidate)
 
-        async with self._lock:
+        async with self._lock, registry_lock(self._registry_path(project)):
             folders = await self._load(project)
             existing = next((f for f in folders if f.path == normalized), None)
             if existing is not None:
@@ -103,7 +102,7 @@ class ScannedFoldersStore:
                 conserva como registro histórico de qué se ha escaneado.
         """
         normalized = str(Path(path).expanduser().resolve())
-        async with self._lock:
+        async with self._lock, registry_lock(self._registry_path(project)):
             folders = await self._load(project)
             entry = next((f for f in folders if f.path == normalized), None)
             if entry is None:
@@ -127,7 +126,7 @@ class ScannedFoldersStore:
         normalized = {str(Path(p).expanduser().resolve()) for p in paths}
         now = datetime.now(UTC).isoformat()
 
-        async with self._lock:
+        async with self._lock, registry_lock(self._registry_path(project)):
             folders = await self._load(project)
             by_path = {f.path: f for f in folders}
             for path in normalized:
@@ -157,10 +156,7 @@ class ScannedFoldersStore:
     async def _save(self, project: Project, folders: list[ScannedFolder]) -> None:
         registry_path = self._registry_path(project)
         payload = {"folders": [f.model_dump() for f in folders]}
-        tmp_path = registry_path.with_suffix(".tmp")
-        await asyncio.to_thread(registry_path.parent.mkdir, parents=True, exist_ok=True)
-        await asyncio.to_thread(tmp_path.write_text, json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
-        await asyncio.to_thread(os.replace, tmp_path, registry_path)
+        await asyncio.to_thread(write_text_atomic, registry_path, json.dumps(payload, indent=2, ensure_ascii=False))
 
 
 __all__ = ["ScannedFoldersStore"]

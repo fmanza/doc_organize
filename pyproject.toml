@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "doc_organize"
-version = "3.5.2"
+version = "3.5.3"
 description = "Sistema de extracción de contenido de documentos en Markdown y JSON documentación y organización."
 readme = "README.md"
 requires-python = ">=3.14"
@@ -119,6 +119,11 @@ ignore_missing_imports = false
 module = ["docling.*"]
 follow_imports = "skip"
 ignore_errors = true
+
+# `markdown` no publica tipos: solo lo importa la extensión que carga `zensical build` (3.5.3).
+[[tool.mypy.overrides]]
+module = ["markdown", "markdown.*"]
+ignore_missing_imports = true
 
 # pypdfium2 y py3langid no publican tipos (sin py.typed); se usan en context/document_properties.py y
 # context/language_detection.py.

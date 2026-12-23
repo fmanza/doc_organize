@@ -117,6 +117,11 @@ hay CSP que lo aísle: un `<script>` podría leer el índice de búsqueda (todo 
 | Listas de atributos (`{onclick=…}`, `{: style=… }`) | Escapadas |
 | Bloques de código y `código en línea` | Tal cual |
 
+Desde 3.5.3 hay una segunda barrera, porque la neutralización y Python-Markdown no siempre coinciden en qué es código:
+`zensical.toml` declara la extensión `doc_organize_no_raw_html`, que quita al build la capacidad de interpretar HTML del
+texto. La carga `SiteGenerator` por `PYTHONPATH`, así que la configuración de un sitio sin conexión se construye con
+`SiteGenerator.build_site`, no con `zensical build` a mano.
+
 Es idempotente. `SiteResult.neutralized` dice qué páginas cambiaron y `neutralized_counts`, cuánto por tipo.
 
 **CSP en `<meta>` (D6 b): no se incluye.** El spike de M0 mostró que el tema necesita `'unsafe-inline'` en
@@ -131,7 +136,9 @@ y Firefox con `file://`. La protección es la neutralización.
   enlaces `<a href>` externos sí valen, porque no se cargan solos;
 - enlaces internos a ficheros que existen (un enlace a una carpeta no abre su `index.html` desde `file://`);
 - el índice de búsqueda en JavaScript;
-- ningún enlace `javascript:` ni atributo `on*` en el HTML.
+- ningún enlace `javascript:` ni atributo `on*` en el HTML;
+- desde 3.5.3, ningún `<iframe>`, `<object>`, `<embed>`, `<base>`, `srcdoc` ni `<meta http-equiv="refresh">`, y ningún
+  script en línea que no sea del tema. Los del tema son los de `404.html`; si falta, no se acepta ninguno.
 
 `report.ok` es `True` si todo está bien; `report.problems()` lo explica. `report.script_references` lista, solo como
 información, las URLs de terceros que hay dentro del JavaScript del tema: el tema las usa **bajo demanda** para

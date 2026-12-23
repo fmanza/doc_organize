@@ -12,7 +12,9 @@ Sitio del contexto sin conexión (2.0.0, F3): comprobación y ZIP reproducible p
 - **enlaces internos a ficheros**: desde `file://` un enlace a una carpeta no abre su `index.html` (caso real de doc_ia
   con el logo); y que existan;
 - **índice de búsqueda en JavaScript** (`search.js`), que es lo que funciona desde `file://`;
-- **nada activo de los documentos** (D6): enlaces `javascript:` y atributos `on*` en el HTML.
+- **nada activo de los documentos** (D6): enlaces `javascript:`, atributos `on*` y, desde 3.5.3, `<iframe>`, `<object>`,
+  `<embed>`, `<base>`, `srcdoc`, redirecciones `<meta refresh>` y scripts en línea que no sean del tema. Los del tema son
+  los de `404.html`, que Zensical genera sin contenido de documentos; si falta, ningún script en línea vale.
 
 `write_site_zip` empaqueta un `site/` que pasa la comprobación en un ZIP **reproducible** (mismo `site/` → mismo
 SHA-256), con `start_server.py` y `VER_SITIO.md`.
@@ -66,6 +68,12 @@ _THIRD_PARTY_JS = re.compile(r"https?://(?:unpkg\.com|cdn\.jsdelivr\.net|cdnjs\.
 #: Esquemas que no son ficheros del sitio.
 _EXTERNAL_SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*:", re.IGNORECASE)
 _MAX_LISTED = 50
+#: Elementos que meten otro documento en la página o cambian a dónde apuntan sus enlaces. El tema no usa ninguno.
+_ACTIVE_TAGS = frozenset({"iframe", "frame", "object", "embed", "base"})
+#: Página que Zensical genera solo con el tema: sus scripts en línea son los de confianza.
+_THEME_PAGE = "404.html"
+#: Lo único que cambia de una página a otra en los scripts del tema: la ruta relativa a la raíz del sitio.
+_THEME_BASE = re.compile(r'new URL\("[./]*",\s*location\)')
 
 
 class OfflineIssue(BaseModel):
@@ -83,7 +91,8 @@ class OfflineSiteReport(BaseModel):
         remote_resources (list[OfflineIssue]): Recursos que se cargarían de terceros.
         folder_links (list[OfflineIssue]): Enlaces internos a carpetas (no abren desde `file://`).
         broken_links (list[OfflineIssue]): Enlaces internos a ficheros que no existen.
-        active_content (list[OfflineIssue]): Enlaces `javascript:` o atributos `on*` (contenido activo).
+        active_content (list[OfflineIssue]): Enlaces `javascript:`, atributos `on*`, marcos, redirecciones o scripts en
+            línea que no son del tema (contenido activo).
         search_index_js (bool): Si está el índice de búsqueda en JavaScript.
         script_references (list[OfflineIssue]): URLs de terceros dentro del JavaScript (las del tema, bajo demanda);
             informativas, no impiden entregar el sitio.
@@ -134,13 +143,14 @@ def check_site_offline(site_dir: str | Path) -> OfflineSiteReport:
     if not root.is_dir():
         raise FileNotFoundError(f"No existe el sitio: {root}")
     report = OfflineSiteReport()
+    theme_scripts = _theme_scripts(root / _THEME_PAGE)
     for path in sorted(root.rglob("*")):
         if not path.is_file() or path.is_symlink():
             continue
         relative = path.relative_to(root).as_posix()
         if path.suffix == ".html":
             report.pages += 1
-            _check_page(root, path, relative, report)
+            _check_page(root, path, relative, report, theme_scripts)
         elif path.suffix == ".js":
             if path.name == "search.js" or (path.name.startswith("search") and path.name.endswith(".js")):
                 report.search_index_js = True
@@ -149,9 +159,32 @@ def check_site_offline(site_dir: str | Path) -> OfflineSiteReport:
     return report
 
 
-def _check_page(root: Path, path: Path, relative: str, report: OfflineSiteReport) -> None:
+def _theme_scripts(page: Path) -> frozenset[str]:
+    """Scripts en línea de `404.html`, normalizados; vacío si no está (entonces ninguno es de confianza)."""
+    if page.is_symlink() or not page.is_file():
+        return frozenset()
+    return frozenset(_normalized(script) for script in _parse(page).inline_scripts)
+
+
+def _normalized(script: str) -> str:
+    return _THEME_BASE.sub('new URL("",location)', script.strip())
+
+
+def _parse(path: Path) -> _PageParser:
     parser = _PageParser()
     parser.feed(path.read_text(encoding="utf-8", errors="replace"))
+    parser.close()
+    return parser
+
+
+def _check_page(root: Path, path: Path, relative: str, report: OfflineSiteReport, theme_scripts: frozenset[str]) -> None:
+    parser = _parse(path)
+    report.active_content.extend(OfflineIssue(file=relative, detail=detail) for detail in parser.active)
+    report.active_content.extend(
+        OfflineIssue(file=relative, detail=f"<script> en línea: {script.strip()[:80]}")
+        for script in parser.inline_scripts
+        if script.strip() and _normalized(script) not in theme_scripts
+    )
     for tag, attribute, value in parser.found:
         url = value.strip()
         if attribute.startswith("on"):
@@ -183,22 +216,43 @@ def _check_internal(root: Path, path: Path, relative: str, url: str, report: Off
 
 
 class _PageParser(HTMLParser):
-    """Atributos con URL y manejadores `on*` de una página."""
+    """Atributos con URL, manejadores `on*`, elementos activos y scripts en línea de una página."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.found: list[tuple[str, str, str]] = []
         self._stylesheets: set[str] = set()
+        self.active: list[str] = []
+        self.inline_scripts: list[str] = []
+        self._in_script = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = {name.lower(): value or "" for name, value in attrs}
         if tag == "link" and "stylesheet" in values.get("rel", "").lower():
             self._stylesheets.add(values.get("href", ""))
+        if tag in _ACTIVE_TAGS:
+            self.active.append(f"<{tag}>")
+        if tag == "meta" and values.get("http-equiv", "").strip().lower() == "refresh":
+            self.active.append("<meta http-equiv=refresh>")
+        if "srcdoc" in values:
+            self.active.append(f"<{tag} srcdoc=…>")
+        # Un `src` no exime: el navegador ignora el contenido, pero entonces no hay motivo para que lo tenga.
+        self._in_script = tag == "script" and values.get("type", "").strip().lower() != "application/json"
+        if self._in_script:
+            self.inline_scripts.append("")
         for name, value in values.items():
-            if name.startswith("on") or name in ("href", "src", "data", "srcset", "action", "formaction", "poster"):
+            if name.startswith("on") or name in ("href", "src", "data", "srcset", "action", "formaction", "poster", "xlink:href"):
                 self.found.append((tag, name, value))
 
     handle_startendtag = handle_starttag
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "script":
+            self._in_script = False
+
+    def handle_data(self, data: str) -> None:
+        if self._in_script:
+            self.inline_scripts[-1] += data
 
     def stylesheet(self, href: str) -> bool:
         return href in self._stylesheets

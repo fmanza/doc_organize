@@ -22,7 +22,8 @@ instalables desde fuera.
 
 | Versión | Python | Dependencias clave | Estado |
 |---|---|---|---|
-| 3.5.2 | `>=3.14` | Mismas dependencias que 3.5.1. Seguridad: `Domain.slug`, `DomainDocument.document_type` y `material_type` se validan como tramo de carpeta simple; `Reorganizer` ya no copia ni borra fuera de la carpeta reorganizada | ✅ Activa |
+| 3.5.3 | `>=3.14` | Mismas dependencias que 3.5.2. Seguridad: el sitio sin conexión no interpreta HTML de los documentos y rechaza scripts ajenos al tema; una página que no se puede redactar para la generación. Corrección: `force` no borra las conversiones de una carpeta que aparece vacía | ✅ Activa |
+| 3.5.2 | `>=3.14` | Mismas dependencias que 3.5.1. Seguridad: `Domain.slug`, `DomainDocument.document_type` y `material_type` se validan como tramo de carpeta simple; `Reorganizer` ya no copia ni borra fuera de la carpeta reorganizada | ❌ EOL |
 | 3.5.1 | `>=3.14` | Mismas dependencias que 3.5.0. Solo refactors internos: `core/models` y `scan_command` repartidos en submódulos, logging perezoso con `%s`, menos `Any`; la API pública no cambia | ❌ EOL |
 | 3.5.0 | `>=3.14` | Mismas dependencias que 3.4.3; Python mínimo 3.14 (antes 3.12) y CI solo en 3.14. El extra `[av]` ya instala en 3.14. Corrección: `complete_json` y `stream_json` aceptan el bloque de código con JSON aunque el modelo escriba texto alrededor (G76) | ❌ EOL |
 | 3.4.3 | `>=3.12` | Mismas dependencias que 3.4.2. Corrección: `check_context_freshness` ya no da como nuevos los documentos excluidos por una persona (`Context.excluded_documents`) | ❌ EOL |

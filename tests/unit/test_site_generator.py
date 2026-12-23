@@ -641,3 +641,26 @@ async def test_generate_rejects_a_linked_output_folder_before_writing(tmp_path):
 
     assert list(secret.iterdir()) == []
     assert not (tmp_path / "proyecto" / "zensical.toml").exists()
+
+
+# --- 3.5.3: una página que no se puede redactar no se publica -----------------------------------------------------------
+
+
+@pytest.mark.parametrize("failure", ["write", "read"])
+def test_a_page_that_cannot_be_redacted_stops_the_site(tmp_path, monkeypatch, failure) -> None:
+    from doc_organize.context import site_generator as module
+
+    (tmp_path / "a.md").write_text("password: Sup3rS3creta!2026\n", encoding="utf-8")
+
+    def _fails(*_args: object, **_kwargs: object) -> None:
+        raise PermissionError(13, "Acceso denegado")
+
+    if failure == "write":
+        monkeypatch.setattr(module, "write_text_atomic", _fails)
+    else:
+        monkeypatch.setattr(Path, "read_bytes", _fails)
+
+    with pytest.raises(SiteBuildError, match=r"a\.md") as error:
+        module._redact_pages(tmp_path, ["a.md"])
+
+    assert "Sup3rS3creta" not in str(error.value)
