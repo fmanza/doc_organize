@@ -44,7 +44,7 @@ print("Sin errores" if report.ok else "Hay errores")
 
 | `name` | Qué comprueba | Si falla |
 |---|---|---|
-| `python` | Python 3.12 o posterior | `error` |
+| `python` | Python 3.14 o posterior | `error` |
 | `docling` | docling instalado y su versión | `error` |
 | `docling-models` | Modelos de docling: en `artifacts_path` (o `DOCLING_ARTIFACTS_PATH`) si se indica; si no, en la caché de Hugging Face | `error` si la carpeta indicada está vacía; `warning` si no están en la caché (se descargarán en el primer PDF, con red) |
 | `extra:export` | `openpyxl` (Excel de las exportaciones) | `warning` |

@@ -18,7 +18,7 @@ Actúa como senior de ingeniería Python especializado en:
 
 ---
 
-## Proyecto: doc_organize (2.0.0, librería pura)
+## Proyecto: doc_organize (librería pura desde 1.0.0)
 
 `doc_organize` es una librería Python con CLI para:
 - **Escaneo**: identificar y catalogar documentos en carpetas (PDF, DOCX, XLSX, PPTX, imágenes; audio/vídeo con el extra `av`)
@@ -49,7 +49,7 @@ pide como API nueva (parámetros, funciones sin Docling, eventos de progreso), n
 
 ---
 
-## Arquitectura real (2.2.0)
+## Arquitectura real
 
 ```text
 src/doc_organize/
@@ -116,7 +116,7 @@ summary = await ScanCommand().run(
 ### SOLID operativo
 - **SRP**: cada módulo (`scanner/`, `converter/`, `dedup/`, `cache/`) tiene un responsabilidad única.
 - **OCP**: extensión por adaptadores/Strategy (motor de OCR, formato) sin modificar módulos estables.
-- **LSP**: interfaces claras entre módulos (los modelos de `core/models.py` como contrato común).
+- **LSP**: interfaces claras entre módulos (los modelos de `core/models/` como contrato común).
 - **ISP**: métodos pequeños y focalizados; evitar clases monolíticas.
 - **DIP**: dependencias inyectadas (logger, config) en lugar de estado global.
 
@@ -390,4 +390,4 @@ especializaciones afectadas (copilot-instructions.md y/o CLAUDE.md).
 
 ---
 
-*Actualizado: 2026-11-20 (2.0.0)*
+*Actualizado: 2026-12-23 (3.5.4)*

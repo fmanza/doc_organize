@@ -6,6 +6,28 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [3.5.4] - 2026-12-23
+
+Misma API pública y mismo comportamiento que 3.5.3. Cambian las dependencias declaradas y el CI.
+
+### Changed
+
+- **Dependencias retiradas**: `pandas`, `pillow`, `python-magic` y `python-magic-bin` se declaraban sin que la librería
+  las importara. `pandas` y `pillow` siguen llegando con Docling; `python-magic(-bin)` deja de instalarse. Si tu código
+  las usa, decláralas en tu proyecto.
+- `check_environment` exige Python 3.14, igual que el paquete (daba por bueno 3.12 y lo recomendaba).
+- El clasificador de madurez pasa de «Alpha» a «Production/Stable».
+
+### Internal
+
+- El CI comprueba el formato (`ruff format --check`) e instala el extra `site`: antes se saltaba las pruebas que
+  construyen el sitio, incluidas las de seguridad de la 3.5.3.
+- Acciones de terceros fijadas por SHA. Retirado `doc_agents.yml` con su script: se ejecutaba cada semana con permiso de
+  escritura sobre un módulo que ya no existe.
+- `black` sale del extra `dev` (el formato lo da ruff) y entra `pillow`, que usan las pruebas.
+- Documentación corregida: carpetas con nombres repetidos en el contexto, salidas compartidas por documentos con el mismo
+  nombre, versión mínima de Python y dependencias.
+
 ## [3.5.3] - 2026-12-23
 
 Mismas dependencias que 3.5.2 y misma API pública. **Si has entregado sitios sin conexión hechos con documentos de

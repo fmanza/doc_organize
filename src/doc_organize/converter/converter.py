@@ -440,9 +440,7 @@ class DocumentConverter:
         self,
         source_doc: DocumentMetadata,
         # Any: objeto real de Docling (ConversionResult) -- `docling.*` tiene
-        # `follow_imports = "skip"` en mypy (pyproject.toml) por incompatibilidad
-        # de sus stubs (via scipy-stubs) con Python 3.11 (AUDIT_CODE, sesión
-        # 2026-09-03/04).
+        # `follow_imports = "skip"` en mypy (pyproject.toml).
         docling_result: Any,
         output_dir: Path,
         ocr_required: bool,

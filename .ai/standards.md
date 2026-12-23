@@ -8,13 +8,13 @@
 - **Formatter**: `ruff format` (`quote-style = "double"`, `indent-style = "space"`, `line-ending = "auto"`)
 - **Linter**: `ruff check` (`target-version = "py312"`, `extend-select = ["E", "W", "F", "I", "B", "C4", "UP", "N"]`,
   `ignore = ["E501"]` — línea larga permitida, `line-length = 150`). `ruff` acotado a `<0.18` en el extra `dev`.
-- **Type checker**: `mypy` (`python_version = "3.12"`, `plugins = ["pydantic.mypy"]`, `warn_return_any = true`,
+- **Type checker**: `mypy` (`python_version = "3.14"`, `plugins = ["pydantic.mypy"]`, `warn_return_any = true`,
   `warn_unused_configs = true`, `strict = false`). `docling.*` con `follow_imports = "skip"` e `ignore_errors = true`;
   `pypdfium2` y `py3langid.*` con `ignore_missing_imports`. (El motivo original del `skip` de Docling era mantener
   compatibilidad con 3.11, que ya no se soporta; **pendiente** confirmar si sigue haciendo falta.)
 - **Import sort**: `ruff` isort (`known-first-party = ["doc_organize"]`, `combine-as-imports = true`,
   `lines-between-types = 1`)
-- **Python**: `>=3.12` (`requires-python`; classifiers 3.12–3.14); CI testea 3.12–3.14 en Ubuntu y Windows
+- **Python**: `>=3.14` (`requires-python`); CI testea 3.14 en Ubuntu y Windows
   (`tests.yml`)
 
 ## Tipado
