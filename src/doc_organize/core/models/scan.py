@@ -178,6 +178,13 @@ class ScanOptions(BaseModel):
             "No detecta un cambio que conserve tamaño y fecha"
         ),
     )
+    allow_empty_roots: bool = Field(
+        default=False,
+        description=(
+            "Aceptar que una carpeta escaneada aparezca vacía cuando la caché tenía documentos suyos (3.7.0). Con `False` se "
+            "supone que es una unidad desmontada: con `force`, el escaneo se detiene sin borrar nada; sin él, sus documentos no se marcan como borrados"
+        ),
+    )
     capture_owner: bool = Field(
         default=False,
         description=(

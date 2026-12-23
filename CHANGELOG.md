@@ -6,6 +6,37 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-23
+
+API ampliada y compatible. **Al actualizar**, el primer escaneo marca como borrados los documentos de la caché cuyo original
+ya no está: `check_context_freshness` deja de darlos por vigentes. No se borra ninguna conversión.
+
+### Added
+
+- **Documentos borrados**: un escaneo marca con `DocumentStatus.DELETED` los documentos de la caché cuyo original ya no está y los
+  cuenta en `ScanSummary.deleted` (también en el evento `SCANNED`). La conversión se conserva, y si el original vuelve igual no
+  se reconvierte. No se marca lo excluido, lo que no se pudo leer ni lo de una carpeta que aparece vacía.
+- `ScanOptions.allow_empty_roots`: acepta que una carpeta escaneada aparezca vacía. Sin ella, un escaneo normal avisa y no marca
+  nada, y uno con `force` se detiene, como desde 3.5.3 (antes había que borrar la caché para seguir).
+- `CacheManager.replace_all(entries)`: sustituye la caché entera en una transacción.
+
+### Changed
+
+- **Hash más rápido**: cada fichero se lee entero en un hilo (`hashlib.file_digest`). En una medida, 256 MB pasan de 0,66 a
+  0,20 s en disco local. `hash_file` conserva su firma; `chunk_size` ya no influye.
+- **Recorrido más rápido**, sobre todo en Windows con carpetas de red: los metadatos llegan con el listado, sin tres llamadas más
+  por fichero. Con 3000 ficheros por SMB contra el propio equipo, de 14,2 a 0,13 s; no se ha medido con un servidor remoto.
+- Con `reuse_unchanged_hashes` en Windows, el tamaño y la fecha se comprueban en el propio fichero antes de reutilizar su hash.
+
+### Fixed
+
+- **`force` podía dejar la caché vacía** si se cortaba entre vaciarla y volver a guardar lo que se conserva.
+- **`force` se detiene también si la carpeta deja de responder durante el recorrido**, en lugar de dar por borrado lo que faltaba.
+
+### Removed
+
+- Dependencia `aiofiles`, que ya no se usa. Si tu código la usa, decláralo en tu proyecto.
+
 ## [3.6.0] - 2026-12-23
 
 Mismas dependencias que 3.5.4. API ampliada y compatible: todo lo nuevo es opcional. **Tres cosas cambian al actualizar**,

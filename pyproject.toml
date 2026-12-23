@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "doc_organize"
-version = "3.6.0"
+version = "3.7.0"
 description = "Sistema de extracción de contenido de documentos en Markdown y JSON documentación y organización."
 readme = "README.md"
 requires-python = ">=3.14"
@@ -27,7 +27,6 @@ dependencies = [
     "docling[rapidocr]>=2.156.0",
     "docling-core>=2.109.0",  # se importa directamente (troceado y serializadores del formato 2)
     "pydantic>=2.0",
-    "aiofiles>=23.0",
     "aiosqlite>=0.19",
     "rapidfuzz>=3.0",
     "numpy>=1.26",  # ya lo trae Docling; se importa directamente en dedup/ y en el índice de embeddings (2.2.0)
@@ -53,7 +52,6 @@ dev = [
     # Revisados los avisos de 0.16/0.17 (deuda del CHANGELOG 0.9.3); subirla con su PR de Dependabot.
     "ruff>=0.1.0,<0.18",
     "mypy>=1.0",
-    "types-aiofiles>=23.0",
     "types-PyYAML>=6.0",
     "types-openpyxl>=3.1",
     "openpyxl>=3.1",  # tests de doc_organize.export (extra `export`)

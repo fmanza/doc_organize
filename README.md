@@ -18,6 +18,8 @@ tipo de material, que organizan carpetas, y los que solo etiquetan, como el marc
 quiere, con embeddings e IA a través de un LiteLLM Proxy; reorganiza una copia en carpetas y genera un sitio navegable
 con Zensical, también para verlo sin conexión, y un paquete para subir a un chat o agente de IA.
 
+> **3.7.0**: el escaneo marca los documentos cuyo original se ha borrado, no confunde una unidad desmontada con un borrado y
+> recorre las carpetas de red mucho más rápido.
 > **3.6.0**: ningún documento pierde su salida en silencio (`acta.pdf` y `acta.docx` ya no se pisan;
 > `extension_in_output` les da una a cada uno), las conversiones a medias se marcan (`partial`), y hay límites de páginas
 > y tamaño y elección del motor de OCR.
@@ -166,7 +168,7 @@ python scripts/build_docs_zip.py
 **Verificación de integridad:**
 ```bash
 sha256sum -c doc_organize-docs-*.zip.sha256
-# Output: doc_organize-docs-3.6.0.zip: OK
+# Output: doc_organize-docs-3.7.0.zip: OK
 ```
 
 ## Estructura del proyecto

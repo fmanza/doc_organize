@@ -18,6 +18,7 @@ classDiagram
         +get_changes(cache: dict, current_docs: list) tuple[list[str], list[str], list[str]]
         +save_entries(entries: list[CacheEntry]) None
         +clear() None
+        +replace_all(entries) None
         +compute_hash(file_path: str) str
     }
     
@@ -108,7 +109,8 @@ class CacheManager:
         entries: list[CacheEntry]
     ) -> None
 
-    async def clear(self) -> None                          # vacía cache_entries (forzar rescan)
+    async def clear(self) -> None                          # vacía cache_entries
+    async def replace_all(self, entries: Iterable[CacheEntry]) -> None   # 3.7.0: sustituye todo en una transacción
     async def compute_hash(self, file_path: str) -> str    # delega en utils.hash_utils.hash_file()
 ```
 
@@ -121,7 +123,7 @@ Para leer la caché que escribe otro proceso (p. ej. la API de doc_organize_web 
 - Abre con la URI `file:...?mode=ro`: no ejecuta `PRAGMA journal_mode=WAL`, no crea la tabla ni migra columnas.
 - `CacheNotFoundError` (subclase de `CacheError`) si el fichero no existe; no se crea.
 - `CacheError` si la caché no tiene el esquema actual (ábrela una vez en escritura para migrarla) o si se llama a
-  `save_entries`/`clear`.
+  `save_entries`/`clear`/`replace_all`.
 
 ```python
 from doc_organize import CacheManager, CacheNotFoundError, ConversionStatus
@@ -356,6 +358,14 @@ Guarda/actualiza entradas en caché (upsert transaccional).
 
 **Excepciones**:
 - `CacheError` — Errores de base de datos, o caché abierta con `read_only=True`
+
+---
+
+##### replace_all (Async, 3.7.0)
+
+Sustituye todo el contenido de la caché por las entradas indicadas en una sola transacción. Lo usa el escaneo con `force`: si
+se corta a mitad, la caché queda como estaba, y quien la lee a la vez ve la anterior o la nueva, nunca una vacía. En solo
+lectura lanza `CacheError`.
 
 ---
 

@@ -11,6 +11,8 @@ from typing import Any
 
 import pytest
 
+import doc_organize.scanner.document_scanner as scanner_module
+
 from doc_organize import CancelToken, ProgressEvent, ScanCommand, ScanOptions, resolve_output_paths
 from doc_organize.cache import CacheManager
 from doc_organize.converter import DocumentConverter
@@ -211,14 +213,14 @@ async def test_root_name_in_output_separates_roots(tmp_path: Path, two_roots: tu
 def unreadable(monkeypatch: pytest.MonkeyPatch) -> Callable[[Path], None]:
     """Hace que listar una carpeta concreta falle como un montaje de red caído."""
     blocked: set[Path] = set()
-    original_iterdir = Path.iterdir
+    original_list_dir = scanner_module._list_dir
 
-    def _iterdir(self: Path):  # type: ignore[no-untyped-def]
-        if self in blocked:
-            raise PermissionError(13, "Acceso denegado", str(self))
-        return original_iterdir(self)
+    def _list_dir(path: Path) -> list[Any]:
+        if path in blocked:
+            raise PermissionError(13, "Acceso denegado", str(path))
+        return original_list_dir(path)
 
-    monkeypatch.setattr(Path, "iterdir", _iterdir)
+    monkeypatch.setattr(scanner_module, "_list_dir", _list_dir)
     return blocked.add
 
 

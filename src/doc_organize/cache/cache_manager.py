@@ -730,6 +730,35 @@ class CacheManager:
         await self._connection.commit()
         self.logger.info("Cache vaciada (forzar rescan)")
 
+    async def replace_all(self, entries: Iterable[CacheEntry]) -> None:
+        """Sustituye todo el contenido de la caché por `entries` en una sola transacción (3.7.0).
+
+        A diferencia de `clear()` seguido de `save_entries()`, un corte a mitad deja la caché como estaba, y quien la lee
+        a la vez ve la anterior o la nueva, nunca una vacía.
+
+        Args:
+            entries: Las entradas que quedan; ninguna vacía la caché.
+
+        Raises:
+            CacheError: La caché está abierta en solo lectura.
+
+        Example:
+            >>> import asyncio, tempfile
+            >>> from pathlib import Path
+            >>> async def main():
+            ...     async with CacheManager(Path(tempfile.mkdtemp()) / "cache.db") as cache:
+            ...         await cache.replace_all([])
+            ...         return await cache.count_entries()
+            >>> asyncio.run(main())
+            0
+        """
+        self._ensure_writable()
+        rows = [_entry_row(entry) for entry in entries]
+        async with self._transaction():
+            await self._connection.execute("DELETE FROM cache_entries")
+            await self._connection.executemany(_UPSERT, rows)
+        self.logger.info("Caché sustituida: %s entradas", len(rows))
+
     async def delete_entries(self, paths: Iterable[str]) -> list[str]:
         """Borra las entradas de estas rutas exactas y devuelve las que existían (3.2.0, G47).
 
@@ -824,27 +853,28 @@ class CacheManager:
         self._ensure_writable()
         if not entries:
             return
-        rows = [
-            (
-                entry.file_path,
-                entry.sha256_hash,
-                entry.timestamp,
-                entry.status.value,
-                entry.conversion_status.value if entry.conversion_status else None,
-                entry.error_message,
-                entry.error_retry_count,
-                entry.size_bytes,
-                entry.created_time,
-                entry.mime_type,
-                entry.file_permissions,
-                entry.owner_name,
-                int(entry.partial) if entry.partial is not None else None,
-            )
-            for entry in entries
-        ]
-        await self._connection.executemany(_UPSERT, rows)
+        await self._connection.executemany(_UPSERT, [_entry_row(entry) for entry in entries])
         await self._connection.commit()
         self.logger.info("Cache actualizado: %s entradas", len(entries))
+
+
+def _entry_row(entry: CacheEntry) -> tuple[object, ...]:
+    """Los parámetros de `_UPSERT` para `entry`."""
+    return (
+        entry.file_path,
+        entry.sha256_hash,
+        entry.timestamp,
+        entry.status.value,
+        entry.conversion_status.value if entry.conversion_status else None,
+        entry.error_message,
+        entry.error_retry_count,
+        entry.size_bytes,
+        entry.created_time,
+        entry.mime_type,
+        entry.file_permissions,
+        entry.owner_name,
+        int(entry.partial) if entry.partial is not None else None,
+    )
 
 
 def _values_of(paths: Iterable[str]) -> list[str]:

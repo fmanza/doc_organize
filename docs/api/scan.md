@@ -116,6 +116,7 @@ de 1.0.
 | `io_retries` | `int ≥ 0` | `0` | **1.1.0.** Reintentos ante errores de E/S transitorios |
 | `io_retry_backoff_s` | `float ≥ 0` | `1.0` | **1.1.0.** Espera antes del primer reintento; se duplica en cada uno |
 | `reuse_unchanged_hashes` | `bool` | `False` | **1.1.0.** Reutilizar el hash de la caché si coinciden tamaño y fecha |
+| `allow_empty_roots` | `bool` | `False` | **3.7.0.** Aceptar que una carpeta escaneada aparezca vacía cuando la caché tenía documentos suyos; ver [Documentos borrados](#documentos-borrados-370) |
 | `exclude_paths` | `list[str]` | `[]` | **1.3.0.** Carpetas o ficheros (rutas absolutas) que no se recorren, ni ellos ni su contenido |
 | `ignore_patterns` | `list[str]` | `[]` | **1.3.0.** Patrones `fnmatch` de nombre (fichero o carpeta) que no se recorren, sin distinguir mayúsculas |
 | `capture_owner` | `bool` | `False` | **1.5.0.** Guardar la cuenta propietaria de cada documento (`owner_name`); ver [Metadatos de fichero](scanner.md#metadatos-de-fichero-150) |
@@ -173,6 +174,26 @@ convertido, y lo ya procesado con OCR, se guarda en la caché; el resto de candi
   rehashea todo.
 - **Enlaces**: los enlaces simbólicos, y desde 1.1.0 las *junctions* de Windows, no se siguen. Solo se resuelve la
   carpeta raíz indicada.
+
+#### Documentos borrados (3.7.0)
+
+Un escaneo marca con `DocumentStatus.DELETED` (`CacheEntry.status`) los documentos de la caché cuyo original ya no está.
+Marcar no borra nada: la conversión sigue en su sitio hasta un escaneo con `force`. `ScanSummary.deleted` cuenta los que se
+detectan en ese escaneo, y `check_context_freshness` los da por quitados.
+
+| Situación | Se marca |
+|---|---|
+| El fichero ya no está y su carpeta se leyó bien | Sí |
+| Su carpeta o el propio fichero no se pudieron leer | No |
+| Lo cubre una exclusión | No |
+| Sigue en disco, pero este escaneo no lo incluye (un vídeo sin `include_audio_video`) | No |
+| La carpeta escaneada aparece vacía o deja de responder a mitad | No, con un aviso: puede ser una unidad desmontada |
+| Es de una carpeta que no se ha escaneado esta vez | No |
+| El original vuelve con el mismo contenido | Se quita la marca, sin reconvertir |
+
+Si has vaciado una carpeta a propósito, `allow_empty_roots=True` marca sus documentos o, con `force`, los borra de la caché
+junto con sus conversiones. Solo se vigilan las carpetas escaneadas: una unidad montada en una **subcarpeta** que se cae y
+aparece vacía sí se toma por borrada, así que escanéala como carpeta propia.
 
 #### Salidas compartidas (3.6.0)
 
@@ -243,7 +264,8 @@ Qué pasa con lo que ya estaba convertido:
 
 Con `force` siguen protegidos los documentos de carpetas o ficheros que no se pudieron leer (L-10d, G11). Y si una carpeta
 aparece **sin ningún documento** cuando la caché tenía documentos suyos, el escaneo lanza `InvalidPathError` sin borrar
-nada (3.5.3): suele ser una unidad de red desmontada. Si la has vaciado a propósito, borra la caché y vuelve a escanear.
+nada (3.5.3): suele ser una unidad de red desmontada. Si la has vaciado a propósito, escanea con
+`allow_empty_roots=True` (3.7.0).
 `ScanSummary.excluded_cached` cuenta cuántas entradas de la caché anterior al escaneo quedan bajo una exclusión o
 encajan con un patrón (en algún tramo de su ruta bajo la carpeta escaneada); se calcula desde la caché, sin recorrer
 el disco. Con `force`, son las que se han borrado por estar excluidas.
@@ -272,6 +294,7 @@ class ScanSummary:
     excluded_cached: int = 0          # 1.3.0: entradas de la caché bajo exclusiones o patrones (G41)
     partial: int = 0                  # 3.6.0: documentos convertidos a medias
     output_collisions: int = 0        # 3.6.0: documentos sin convertir porque su salida es la de otro
+    deleted: int = 0                  # 3.7.0: documentos de la caché cuyo original ya no está
 
     def render(self) -> str           # resumen legible, el que imprime el CLI
 ```

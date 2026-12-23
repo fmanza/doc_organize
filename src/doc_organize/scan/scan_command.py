@@ -30,7 +30,7 @@ from doc_organize.cache import CacheManager
 from doc_organize.converter import DocumentConverter
 from doc_organize.converter.converter import INPUT_LIMIT_ERROR_PREFIX
 from doc_organize.core.constants import MAX_AUTO_ERROR_RETRIES
-from doc_organize.core.exceptions import InvalidPathError, OperationCancelledError
+from doc_organize.core.exceptions import OperationCancelledError
 from doc_organize.core.models import (
     CacheEntry,
     ConversionResult,
@@ -51,6 +51,7 @@ from doc_organize.core.models import (
 from doc_organize.core.progress import CancelToken, ProgressCallback, checkpoint
 from doc_organize.dedup import DeduplicationManager
 from doc_organize.projects.layout import resolve_images_dir
+from doc_organize.scan._deleted_documents import find_deleted, refuse_unmounted_roots
 from doc_organize.scan._error_report import collect_error_entries, collect_stale_error_paths
 from doc_organize.scan._ocr_stage import collect_stale_ocr_candidates, stream_ocr_batch
 from doc_organize.scan._output_collisions import delete_outputs, find_output_collisions
@@ -105,6 +106,9 @@ class ScanSummary:
     #: Documentos que no se convierten porque su salida es la de otro (3.6.0): en error, sin contar en
     #: `conversion_errors`. Se vuelven a comprobar en cada escaneo.
     output_collisions: int = 0
+    #: Documentos de la caché cuyo original ya no está (3.7.0), los que se detectan en este escaneo. Sin `force` se marcan con
+    #: `DocumentStatus.DELETED` y conservan su conversión; con `force` se borran su entrada y su conversión.
+    deleted: int = 0
 
     def render(self) -> str:
         lines = [
@@ -117,6 +121,8 @@ class ScanSummary:
             lines.append(f"Convertidos a medias (faltan páginas o hubo errores): {self.partial}")
         if self.output_collisions:
             lines.append(f"Sin convertir porque irían a la misma salida que otro documento: {self.output_collisions}")
+        if self.deleted:
+            lines.append(f"Ya no están en su carpeta: {self.deleted}")
         if self.error_retries_capped:
             lines.append(f"Sin reintentar (límite de {MAX_AUTO_ERROR_RETRIES} reintentos alcanzado): {self.error_retries_capped}")
         if self.io_errors:
@@ -220,7 +226,8 @@ class _ChangeSet:
     error_retries_capped_paths: set[str]
     docs_to_process: list[DocumentMetadata]
     collision_entries: list[CacheEntry]
-    collision_warnings: list[str]
+    #: Avisos que salen al comparar con la caché: salidas compartidas y carpetas que parecen desmontadas.
+    warnings: list[str]
 
 
 class ScanCommand:
@@ -453,6 +460,7 @@ class ScanCommand:
                         "new": summary.new,
                         "modified": summary.modified,
                         "unchanged": summary.unchanged,
+                        "deleted": summary.deleted,
                         # Total real de ficheros que se van a convertir en esta
                         # ejecucion -- distinto de "scanned" (todos los documentos
                         # descubiertos, incluidos los que no se tocan) y de
@@ -473,7 +481,7 @@ class ScanCommand:
                         # guardada que ya no exista en disco se descarta en silencio si
                         # no se retransmite aquí — el cliente ya muestra cada evento tal
                         # cual en el cuadro de progreso.
-                        "warnings": [*path_warnings, *changes.collision_warnings],
+                        "warnings": [*path_warnings, *changes.warnings],
                     },
                 )
 
@@ -642,14 +650,20 @@ class ScanCommand:
             entry_filter = EntryFilter.build(opts.exclude_paths, opts.ignore_patterns)
             excluded_paths = {path for path in cached_entries if entry_filter.covers_cached(path, resolved_roots)}
             summary.excluded_cached = len(excluded_paths)
+        current_paths = {doc.full_path for doc in discovery.documents}
+        deleted_warnings: list[str] = []
         if opts.force:
-            current_paths = {doc.full_path for doc in discovery.documents}
             orphaned_paths = set(cached_entries) - current_paths
             # L-10d: lo que cuelga de una carpeta que no se pudo listar no ha desaparecido (p. ej. un montaje de
             # red caído): ni se borra su salida ni se pierde su entrada de caché.
             # G11: lo mismo con un fichero que no se pudo leer.
             unlisted_paths = {path for path in orphaned_paths if _is_under_any(path, discovery.unreadable_dirs) or path in discovery.unreadable_files}
-            self._refuse_emptied_roots(resolved_roots, current_paths, orphaned_paths - unlisted_paths - excluded_paths)
+            missing_paths = orphaned_paths - unlisted_paths - excluded_paths
+            if not opts.allow_empty_roots:
+                await asyncio.to_thread(refuse_unmounted_roots, resolved_roots, current_paths, missing_paths)
+            deleted_paths, _ = await asyncio.to_thread(
+                find_deleted, self._not_marked(missing_paths, cached_entries), resolved_roots, current_paths, allow_empty_roots=True
+            )
             await self._delete_orphaned_outputs(
                 orphaned_paths - unlisted_paths,
                 output_dir,
@@ -658,9 +672,8 @@ class ScanCommand:
                 kept_paths=current_paths | unlisted_paths,
                 renamed_paths=set(cached_entries) - unlisted_paths,
             )
-            await cache.clear()
             unlisted_entries = {path: cached_entries[path] for path in sorted(unlisted_paths)}
-            await cache.save_entries(list(unlisted_entries.values()))
+            await cache.replace_all(unlisted_entries.values())
             cached_entries = {}
             preserved_entries = unlisted_entries
         else:
@@ -669,6 +682,16 @@ class ScanCommand:
                 for path, entry in cached_entries.items()
                 if path in excluded_paths or path in discovery.unreadable_files or _is_under_any(path, discovery.unreadable_dirs)
             }
+            missing_paths = set(cached_entries) - current_paths - set(preserved_entries)
+            deleted_paths, deleted_warnings = await asyncio.to_thread(
+                find_deleted,
+                self._not_marked(missing_paths, cached_entries),
+                resolved_roots,
+                current_paths,
+                allow_empty_roots=opts.allow_empty_roots,
+            )
+            await self._mark_deleted(cache, cached_entries, deleted_paths)
+        summary.deleted = len(deleted_paths)
         new_files, modified_files, unchanged_files = cache.get_changes(cached_entries, discovery.documents)
         summary.new, summary.modified, summary.unchanged = (
             len(new_files),
@@ -716,7 +739,7 @@ class ScanCommand:
             error_retries_capped_paths=error_retries_capped_paths,
             docs_to_process=docs_to_process,
             collision_entries=collision_entries,
-            collision_warnings=collisions.warnings,
+            warnings=[*deleted_warnings, *collisions.warnings],
         )
 
     async def _save_entries_best_effort(self, cache: CacheManager, entries: list[CacheEntry]) -> None:
@@ -807,24 +830,6 @@ class ScanCommand:
             encoding="utf-8",
         )
         return validation.clean_paths, validation.warnings
-
-    @staticmethod
-    def _refuse_emptied_roots(roots: Sequence[str], current_paths: set[str], missing_paths: set[str]) -> None:
-        """Para el `force` si una raíz no da ningún documento y la caché tenía documentos suyos (ESC-5, 3.5.3).
-
-        Un punto de montaje cuya unidad de red se ha caído existe, se lee sin error y está vacío: sin esto, `force` daba
-        todo por borrado y eliminaba sus conversiones. No distingue una carpeta vaciada a propósito.
-
-        Raises:
-            InvalidPathError: Alguna raíz está así; no se ha borrado nada.
-        """
-        for root in roots:
-            lost = sum(1 for path in missing_paths if _is_under_any(path, [root]))
-            if lost and not any(_is_under_any(path, [root]) for path in current_paths):
-                raise InvalidPathError(
-                    f"La carpeta '{root}' aparece sin documentos y la caché tiene {lost} suyos: no se fuerza el escaneo, porque borraría "
-                    "sus conversiones. Comprueba que la unidad está montada; si la has vaciado a propósito, borra la caché y vuelve a escanear."
-                )
 
     @staticmethod
     async def _delete_orphaned_outputs(
@@ -1255,6 +1260,25 @@ class ScanCommand:
         # L-2: el lote corre en un hilo y paró antes del siguiente documento; lo procesado ya está en `entries`.
         checkpoint(cancel_token)
 
+    @staticmethod
+    def _not_marked(paths: set[str], cached_entries: dict[str, CacheEntry]) -> set[str]:
+        """De `paths`, los que un escaneo anterior no marcó ya como borrados."""
+        return {path for path in paths if cached_entries[path].status is not DocumentStatus.DELETED}
+
+    async def _mark_deleted(self, cache: CacheManager, cached_entries: dict[str, CacheEntry], deleted_paths: set[str]) -> None:
+        """Marca en la caché los documentos cuyo original ya no está (3.7.0). No toca ningún fichero.
+
+        Un fallo al guardar no para el escaneo: el siguiente los vuelve a detectar.
+        """
+        if not deleted_paths:
+            return
+        for path in sorted(deleted_paths):
+            cached_entries[path] = cached_entries[path].model_copy(update={"status": DocumentStatus.DELETED})
+        try:
+            await cache.save_entries([cached_entries[path] for path in sorted(deleted_paths)])
+        except Exception as exc:  # noqa: BLE001 - como `_refresh_file_metadata`: la conversión no depende de ello
+            self.logger.warning("No se pudieron marcar en la caché los documentos borrados: %s: %s", type(exc).__name__, exc)
+
     async def _refresh_file_metadata(
         self,
         cache: CacheManager,
@@ -1265,13 +1289,16 @@ class ScanCommand:
         """Actualiza en la caché los metadatos de fichero de lo que no se reconvierte (1.5.0).
 
         Sin esto, una entrada de una versión anterior, o un cambio de permisos o propietario sin cambio de contenido,
-        no llegaría a la caché hasta que el documento cambiase. Un fallo al guardar (p. ej. base bloqueada) no para el
+        no llegaría a la caché hasta que el documento cambiase. También quita la marca de borrado (3.7.0) a un documento
+        que ha vuelto con el mismo contenido: no se reconvierte. Un fallo al guardar (p. ej. base bloqueada) no para el
         escaneo: el siguiente lo vuelve a intentar.
         """
         stale: list[CacheEntry] = []
         for path in unchanged_paths:
             doc, entry = docs_by_path[path], cached_entries[path]
-            update = {name: getattr(doc, name) for name in _FILE_METADATA_FIELDS}
+            update: dict[str, Any] = {name: getattr(doc, name) for name in _FILE_METADATA_FIELDS}
+            if entry.status is DocumentStatus.DELETED:
+                update["status"] = DocumentStatus.UNCHANGED
             if any(getattr(entry, name) != value for name, value in update.items()):
                 cached_entries[path] = entry.model_copy(update=update)
                 stale.append(cached_entries[path])
