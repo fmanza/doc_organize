@@ -1,13 +1,16 @@
 """Tests unitarios de DeduplicationManager (REQ-005)."""
 
 import json
+import random
 
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from rapidfuzz import fuzz, utils
+
 from doc_organize.core.models import DocumentMetadata, DuplicateReason
-from doc_organize.dedup import DeduplicationManager
+from doc_organize.dedup import DeduplicationManager, deduplication
 
 
 def _doc(full_path: str, sha256_hash: str, modified_time: float, extension: str = "pdf") -> DocumentMetadata:
@@ -64,7 +67,90 @@ def test_version_conflict_detected_by_suffix(manager: DeduplicationManager) -> N
     assert len(groups) == 1
     group = groups[0]
     assert group.reason == DuplicateReason.VERSION_CONFLICT
-    assert group.canonical_doc.full_path == v1.full_path
+    assert group.canonical_doc.full_path == v2.full_path  # 4.0.0: la nueva, no la más antigua
+
+
+@pytest.mark.parametrize(
+    ("names", "kept"),
+    [
+        # Con número en todos manda el número, aunque la fecha (el orden de la lista) diga otra cosa.
+        (["manual_v10.pdf", "manual_v9.pdf"], "manual_v10.pdf"),
+        (["manual_v1.10.pdf", "manual_v1.9.pdf"], "manual_v1.10.pdf"),
+        # Sin número en alguno, la fecha: `informe` puede ser el original o el que está en uso.
+        (["informe.pdf", "informe_v2.pdf"], "informe_v2.pdf"),
+        (["informe_v1.pdf", "informe.pdf"], "informe.pdf"),
+        # ... pero nunca una versión numerada que no sea la más alta.
+        (["informe.pdf", "informe_v3.pdf", "informe_v2.pdf"], "informe_v3.pdf"),
+        (["informe_borrador.pdf", "informe_final.pdf"], "informe_final.pdf"),
+        (["informe - copia.pdf", "informe.pdf"], "informe.pdf"),
+        (["informe.pdf", "informe (1).pdf"], "informe (1).pdf"),
+        (["manual_v2 - copia.pdf", "manual_v2.pdf", "manual_v1.pdf"], "manual_v2.pdf"),
+    ],
+)
+@pytest.mark.parametrize("reverse", [False, True])
+def test_version_conflict_keeps_the_newest(manager: DeduplicationManager, names: list[str], kept: str, reverse: bool) -> None:
+    """Los nombres van del fichero más antiguo al más reciente."""
+    docs = [_doc(f"/repo/{name}", f"hash-{name}", modified_time=float(index)) for index, name in enumerate(names)]
+
+    [group] = manager.find_duplicates(list(reversed(docs)) if reverse else docs)
+
+    assert group.reason == DuplicateReason.VERSION_CONFLICT
+    assert group.canonical_doc.display_name == kept
+    assert {doc.display_name for doc in group.duplicates} == set(names) - {kept}
+
+
+def test_version_conflict_tie_on_date_is_broken_by_path(manager: DeduplicationManager) -> None:
+    docs = [_doc("/repo/informe_final.pdf", "hash-a", 1.0), _doc("/repo/informe_borrador.pdf", "hash-b", 1.0)]
+    assert manager.find_duplicates(docs)[0].canonical_doc.display_name == "informe_borrador.pdf"
+
+
+@pytest.mark.parametrize(
+    "paths",
+    [
+        ["/repo/2023/facturas/enero.pdf", "/repo/2024/facturas/enero.pdf"],  # mismo nombre, otra carpeta
+        ["/repo/2023/manual_v1.pdf", "/repo/2024/manual_v2.pdf"],
+        ["/repo/foto (1).pdf", "/repo/foto (2).pdf"],  # renombrados juntos: no hay un `foto` del que sean copia
+        ["/repo/informe-ventas.pdf", "/repo/informe_ventas.pdf"],  # nada lo marca como versión
+        ["/repo/final.pdf", "/repo/semifinal.pdf"],
+        ["/repo/acta (2023).pdf", "/repo/acta (2024).pdf"],
+    ],
+)
+def test_different_documents_are_not_versions(manager: DeduplicationManager, paths: list[str]) -> None:
+    docs = [_doc(path, f"hash-{index}", float(index)) for index, path in enumerate(paths)]
+    assert manager.find_duplicates(docs) == []
+
+
+def test_versions_need_the_same_extension(manager: DeduplicationManager) -> None:
+    docs = [_doc("/repo/manual_v1.docx", "hash-1", 1.0, "docx"), _doc("/repo/manual_v2.pdf", "hash-2", 2.0, "pdf")]
+    assert manager.find_duplicates(docs) == []
+
+
+def test_exact_duplicates_are_still_found_across_folders(manager: DeduplicationManager) -> None:
+    docs = [_doc("/repo/2023/enero.pdf", "same-hash", 1.0), _doc("/repo/2024/enero.pdf", "same-hash", 2.0)]
+    [group] = manager.find_duplicates(docs)
+    assert (group.reason, group.canonical_doc.full_path) == (DuplicateReason.EXACT_DUPLICATE, "/repo/2023/enero.pdf")
+
+
+@pytest.mark.parametrize("block", [1, 7, 512])
+def test_fuzzy_groups_do_not_depend_on_the_block_size(manager: DeduplicationManager, monkeypatch: pytest.MonkeyPatch, block: int) -> None:
+    """4.0.0: por bloques salen los mismos grupos que comparando todas las parejas de una vez."""
+    monkeypatch.setattr(deduplication, "_FUZZY_BLOCK_ROWS", block)
+    rng = random.Random(7)
+    words = ["acta", "contrato", "informe", "ventas", "anual", "obra", "norte", "sur", "plan", "resumen"]
+    docs = [_doc(f"/repo/{'_'.join(rng.sample(words, 3))}{index}.pdf", f"hash-{index}", float(index)) for index in range(60)]
+
+    groups = manager.find_duplicates(docs, fuzzy_threshold=88)
+
+    names = [utils.default_process(doc.display_name.removesuffix(".pdf")) for doc in docs]
+    component = list(range(len(docs)))
+    for i in range(len(docs)):
+        for j in range(i + 1, len(docs)):
+            if fuzz.WRatio(names[i], names[j]) >= 88:
+                old, new = component[j], component[i]
+                component = [new if value == old else value for value in component]
+    expected = {frozenset(doc.full_path for k, doc in enumerate(docs) if component[k] == label) for label in component}
+    assert groups
+    assert {frozenset(d.full_path for d in [g.canonical_doc, *g.duplicates]) for g in groups} == {members for members in expected if len(members) > 1}
 
 
 def test_different_base_names_are_not_grouped(manager: DeduplicationManager) -> None:

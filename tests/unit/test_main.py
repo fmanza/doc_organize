@@ -1,6 +1,8 @@
 """Tests de main.py (CLI, Fase D-1): resolucion de rutas y orquestacion de `scan`."""
 
+import io
 import json
+import os
 
 from pathlib import Path
 from typing import Self
@@ -892,25 +894,73 @@ def test_main_deduplicate_end_to_end(tmp_path, capsys) -> None:
     input_dir.mkdir()
     original = input_dir / "original.pdf"
     original.write_bytes(b"contenido-duplicado")
-    (input_dir / "copia.pdf").write_bytes(original.read_bytes())
+    os.utime(original, (1_000_000, 1_000_000))
+    copy = input_dir / "otro.pdf"
+    copy.write_bytes(original.read_bytes())
+    command = ["deduplicate", "--paths", str(input_dir), "--project", "Proyecto CLI Dedup", "--registry-path", registry_path]
 
-    exit_code = main(
-        [
-            "deduplicate",
-            "--paths",
-            str(input_dir),
-            "--project",
-            "Proyecto CLI Dedup",
-            "--registry-path",
-            registry_path,
-        ]
-    )
-
-    assert exit_code == 0
+    # 4.0.0: sin `--mode` solo informa.
+    assert main(command) == 0
     output = capsys.readouterr().out
     assert "Grupos de duplicados detectados: 1" in output
-    assert "Archivos movidos a duplicados/: 1" in output
+    assert "Archivos que se apartarían (no se ha movido nada): 1" in output
+    assert f"se conserva  {original}" in output
+    assert f"se aparta    {copy}" in output
     assert (base / "Proyecto CLI Dedup" / "duplicados" / "DEDUP_REPORT.json").exists()
+    assert original.exists() and copy.exists()
+
+    assert main([*command, "--mode", "move", "--yes"]) == 0
+    assert "Archivos movidos a duplicados/: 1" in capsys.readouterr().out
+    assert original.exists() and not copy.exists()
+
+
+@pytest.fixture
+def dedup_command(tmp_path: Path) -> tuple[list[str], Path]:
+    """`deduplicate` sobre dos ficheros idénticos; el segundo es el que se apartaría."""
+    source = tmp_path / "docs"
+    source.mkdir()
+    for index, name in enumerate(["a.pdf", "b.pdf"]):
+        (source / name).write_bytes(b"igual")
+        os.utime(source / name, (1_000_000 + index, 1_000_000 + index))
+    return ["deduplicate", "--paths", str(source), "--duplicates-dir", str(tmp_path / "estado" / "duplicados")], source / "b.pdf"
+
+
+@pytest.mark.parametrize("mode", ["move", "copy"])
+def test_deduplicate_without_terminal_needs_yes(dedup_command: tuple[list[str], Path], mode: str, monkeypatch, capsys) -> None:
+    command, duplicate = dedup_command
+    monkeypatch.setattr("sys.stdin", io.StringIO("s\n"))  # una tubería no es una confirmación
+
+    assert main([*command, "--mode", mode]) == 1
+
+    assert "--yes" in capsys.readouterr().err
+    assert duplicate.exists()
+    assert not (duplicate.parents[1] / "estado").exists()
+
+
+@pytest.mark.parametrize(("answer", "moved"), [("s", True), ("Sí", True), ("", False), ("n", False), (None, False)])
+def test_deduplicate_asks_before_moving(dedup_command: tuple[list[str], Path], answer: str | None, moved: bool, monkeypatch) -> None:
+    command, duplicate = dedup_command
+
+    def reply(_prompt: str) -> str:
+        if answer is None:
+            raise EOFError
+        return answer
+
+    monkeypatch.setattr("sys.stdin.isatty", lambda: True, raising=False)
+    monkeypatch.setattr("builtins.input", reply)
+
+    assert main([*command, "--mode", "move"]) == (0 if moved else 1)
+    assert duplicate.exists() is not moved
+
+
+def test_deduplicate_copy_keeps_the_original(dedup_command: tuple[list[str], Path], capsys) -> None:
+    command, duplicate = dedup_command
+
+    assert main([*command, "--mode", "copy", "--yes"]) == 0
+
+    assert "Archivos copiados a duplicados/: 1" in capsys.readouterr().out
+    assert duplicate.exists()
+    assert len(list((duplicate.parents[1] / "estado" / "duplicados").rglob("b.pdf"))) == 1
 
 
 # ===== Subcomandos retirados en 1.0.0 (L-11) =====

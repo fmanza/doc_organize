@@ -25,8 +25,17 @@ python -m doc_organize deduplicate --project "Mi Proyecto" --paths /ruta/a/docum
 python -m doc_organize scan --project "Mi Proyecto" --paths /ruta/a/documentos
 ```
 
-`deduplicate` busca duplicados exactos y conflictos de versión (por hash SHA-256)
-y los mueve a `duplicados/`. Cada ejecución queda registrada, sin sobrescribir las
+`deduplicate` busca duplicados exactos (por hash SHA-256) y versiones de un mismo
+documento en la misma carpeta (`manual_v1`, `manual_v2`), y muestra qué se
+conservaría y qué se apartaría. Desde 4.0.0 **no mueve nada** si no se le pide:
+
+```bash
+--mode move   # mueve los descartados a duplicados/ (pide confirmación)
+--mode copy   # los copia, sin tocar los originales (pide confirmación)
+--yes         # no pide confirmación; obligatorio si no hay terminal
+```
+
+Cada ejecución queda registrada, sin sobrescribir las
 anteriores, en `duplicados/DEDUP_HISTORY.jsonl`.
 
 `scan` escanea `/ruta/a/documentos` recursivamente, convierte los

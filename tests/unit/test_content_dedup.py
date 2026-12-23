@@ -408,3 +408,19 @@ async def test_results_say_which_model_answered() -> None:
 
     assert (embedded.model, embedded.served_model, embedded.dimension) == ("doc-organize-dedup", "ollama/bge-m3", 3)
     assert (answered.value, answered.model, answered.served_model) == (True, "doc-organize-agent", "qwen2.5:14b")
+
+
+def test_nearest_is_the_stable_order_with_ties() -> None:
+    """4.0.0: sin ordenar la fila entera salen los mismos vecinos, también con valores repetidos."""
+    rng = np.random.default_rng(5)
+    for _ in range(500):
+        row = rng.integers(0, 5, int(rng.integers(1, 30))) / 4
+        count = int(rng.integers(1, 12))
+        assert set(content._nearest(row, count)) == set(np.argsort(-row, kind="stable")[:count].tolist())
+
+
+def test_blocks_by_document_with_documents_without_pieces() -> None:
+    matrix = np.arange(8.0).reshape(4, 2)
+    blocks = content._blocks_by_document(matrix, np.array([0, 0, 2, 4]), 6)
+    assert [len(block) for block in blocks] == [2, 0, 1, 0, 1, 0]
+    assert np.array_equal(np.vstack(blocks), matrix)

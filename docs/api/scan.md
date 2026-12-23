@@ -312,12 +312,13 @@ class DeduplicationSummary:
     duration_seconds: float = 0.0
     warnings: list[str] = field(default_factory=list)
     failed_paths: list[str] = field(default_factory=list)
+    mode: DedupMode = "move"         # 4.0.0
 
     def render(self) -> str
 ```
 
-Resumen del evento `COMPLETED` de `deduplicate_streaming` (mismos campos que su `data`):
-`DeduplicationSummary(**event.data)`.
+Resumen del evento `COMPLETED` de `deduplicate_streaming`: `DeduplicationSummary(**event.data, mode=...)`. `mode` (4.0.0, `move`
+por defecto) es el modo con el que se llamó; `render()` lo usa para decir si se movió, se copió o solo se informó.
 
 ## 3. Componentes y Clases
 

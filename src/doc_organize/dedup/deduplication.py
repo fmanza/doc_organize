@@ -20,13 +20,17 @@ import numpy as np
 
 from rapidfuzz import fuzz, process, utils
 
-from doc_organize.core.constants import DEDUP_HISTORY_JSONL_NAME, DEDUP_REPORT_JSON_NAME, VERSION_SUFFIX_PATTERN
+from doc_organize.core.constants import DEDUP_HISTORY_JSONL_NAME, DEDUP_REPORT_JSON_NAME
 from doc_organize.core.exceptions import InvalidPathError
 from doc_organize.core.models import ConversionResult, DeduplicationReport, DedupMode, DocumentMetadata, DuplicateGroup, DuplicateReason
 from doc_organize.projects.layout import duplicate_conversions_dir
 from doc_organize.utils.io_retry import retry_io_async
 from doc_organize.utils.logging import get_logger
 from doc_organize.utils.path_utils import _copy_nofollow, _open_dir_nofollow, ensure_no_symlinks
+from doc_organize.utils.version_names import VersionName, read_version_name
+
+#: Filas de la matriz de nombres parecidos que se calculan a la vez: la memoria crece con los documentos, no con su cuadrado.
+_FUZZY_BLOCK_ROWS = 512
 
 
 class DeduplicationManager:
@@ -36,7 +40,8 @@ class DeduplicationManager:
     (hash, nombre, fecha de modificacion), sin tocar disco.
     `resolve_duplicates` es async porque mueve archivos en el sistema de
     ficheros. Por defecto se conserva el documento mas antiguo de cada
-    grupo (`user_choice` permite sobrescribir esa eleccion).
+    grupo, salvo en los conflictos de version, donde se conserva la mas nueva
+    (4.0.0; `user_choice` permite sobrescribir esa eleccion).
 
     Attributes:
         logger (logging.Logger): Logger estructurado de la instancia.
@@ -79,9 +84,15 @@ class DeduplicationManager:
 
     def find_duplicates(self, docs: list[DocumentMetadata], fuzzy_threshold: int | None = None) -> list[DuplicateGroup]:
         """Agrupa `docs` en duplicados exactos (mismo hash), conflictos de
-        version (mismo nombre base + extension, hash distinto) y, si se indica
-        `fuzzy_threshold`, similitud aproximada de nombre sobre lo que quede sin
-        agrupar tras las dos pasadas anteriores.
+        version y, si se indica `fuzzy_threshold`, similitud aproximada de
+        nombre sobre lo que quede sin agrupar tras las dos pasadas anteriores.
+
+        Un conflicto de version (4.0.0) son dos o mas ficheros de la **misma
+        carpeta y extension**, con hash distinto, cuyo nombre solo difiere en una
+        marca de version: un numero (`v2`, `rev 3`), `final`, `borrador`,
+        `draft`, `- copia` o `(1)`. Se conserva la mas nueva: el numero mas alto y,
+        si algun fichero no lleva numero, la fecha mas reciente entre ese y la
+        version mas alta.
 
         `fuzzy_threshold` es `None` por defecto (retrocompatible, cero
         regresiones): sin él, el comportamiento es idéntico al de antes de esta
@@ -112,14 +123,14 @@ class DeduplicationManager:
             else:
                 unique_hash_docs.append(hash_docs[0])
 
-        by_base: dict[tuple[str, str], list[DocumentMetadata]] = {}
+        by_base: dict[tuple[str, str, str], list[tuple[DocumentMetadata, VersionName]]] = {}
         for doc in unique_hash_docs:
-            base = self._extract_base_name(doc.display_name)
-            by_base.setdefault((base, doc.extension), []).append(doc)
+            name = read_version_name(doc.display_name)
+            by_base.setdefault((str(Path(doc.full_path).parent), name.base, doc.extension), []).append((doc, name))
 
-        for base_docs in by_base.values():
-            if len(base_docs) > 1:
-                groups.append(self._build_group(base_docs, DuplicateReason.VERSION_CONFLICT))
+        for members in by_base.values():
+            if _are_versions([name for _, name in members]):
+                groups.append(self._build_group([doc for doc, _ in members], DuplicateReason.VERSION_CONFLICT, canonical=_newest_version(members)))
 
         if fuzzy_threshold is not None:
             grouped_paths = {doc.full_path for group in groups for doc in [group.canonical_doc, *group.duplicates]}
@@ -385,13 +396,6 @@ class DeduplicationManager:
         await asyncio.to_thread(_append)
 
     @staticmethod
-    def _extract_base_name(display_name: str) -> str:
-        stem = Path(display_name).stem
-        match = VERSION_SUFFIX_PATTERN.match(stem)
-        base = match.group("base") if match else stem
-        return base.lower()
-
-    @staticmethod
     def _build_fuzzy_groups(docs: list[DocumentMetadata], fuzzy_threshold: int) -> list[DuplicateGroup]:
         """Agrupa `docs` (ya sin duplicados exactos ni conflictos de versión) por
         similitud aproximada de `display_name`, normalizando cada nombre antes de
@@ -409,10 +413,11 @@ class DeduplicationManager:
         revisiones, fechas), donde uno es sustancialmente prefijo/substring del
         otro y `ratio` penaliza fuerte solo por la diferencia de longitud.
 
-        Usa `rapidfuzz.process.cdist` para calcular la matriz de scores completa
-        de una vez (vectorizado en C), y `numpy` para extraer de ella, también
-        vectorizado, los pares con score >= `fuzzy_threshold` -- ningún doble
+        Usa `rapidfuzz.process.cdist` para calcular los scores por bloques de
+        filas (vectorizado en C), cada pareja una sola vez, y `numpy` para extraer
+        de cada bloque los pares con score >= `fuzzy_threshold` -- ningún doble
         bucle Python sobre pares de nombres, solo sobre las aristas ya filtradas.
+        Por bloques (4.0.0) la memoria no crece con el cuadrado de los documentos.
         Esos pares se agrupan por componentes conexas (union-find): dos
         documentos terminan en el mismo grupo si hay una cadena de pares que los
         conecta, sin exigir que absolutamente todos los pares del grupo superen
@@ -422,7 +427,6 @@ class DeduplicationManager:
             return []
 
         names = [utils.default_process(Path(doc.display_name).stem) for doc in docs]
-        score_matrix = process.cdist(names, names, scorer=fuzz.WRatio, score_cutoff=fuzzy_threshold, workers=-1)
 
         parent = list(range(len(docs)))
 
@@ -437,9 +441,13 @@ class DeduplicationManager:
             if root_a != root_b:
                 parent[root_a] = root_b
 
-        above_threshold = np.triu(score_matrix >= fuzzy_threshold, k=1)
-        for i, j in np.argwhere(above_threshold).tolist():
-            union(i, j)
+        for start in range(0, len(names), _FUZZY_BLOCK_ROWS):
+            # Solo las columnas desde `start`: las anteriores ya se compararon en su bloque.
+            scores = process.cdist(
+                names[start : start + _FUZZY_BLOCK_ROWS], names[start:], scorer=fuzz.WRatio, score_cutoff=fuzzy_threshold, workers=-1
+            )
+            for i, j in np.argwhere(np.triu(scores >= fuzzy_threshold, k=1)).tolist():
+                union(start + i, start + j)
 
         components: dict[int, list[DocumentMetadata]] = {}
         for index, doc in enumerate(docs):
@@ -458,9 +466,10 @@ class DeduplicationManager:
         return str(uuid.UUID(hashlib.sha256(material.encode("utf-8")).hexdigest()[:32]))
 
     @staticmethod
-    def _build_group(docs: list[DocumentMetadata], reason: DuplicateReason) -> DuplicateGroup:
-        # Empate de fecha → ruta menor (2.4.1), como `same_content`: el canónico no depende del orden del escaneo.
-        canonical = min(docs, key=lambda d: (d.modified_time, d.full_path))
+    def _build_group(docs: list[DocumentMetadata], reason: DuplicateReason, *, canonical: DocumentMetadata | None = None) -> DuplicateGroup:
+        if canonical is None:
+            # Empate de fecha → ruta menor (2.4.1), como `same_content`: el canónico no depende del orden del escaneo.
+            canonical = min(docs, key=lambda d: (d.modified_time, d.full_path))
         duplicates = [doc for doc in docs if doc.full_path != canonical.full_path]
         return DuplicateGroup(
             group_id=DeduplicationManager.stable_group_id(docs, reason),
@@ -533,6 +542,24 @@ class DeduplicationManager:
                 raise
         else:
             shutil.move(source_abs, target)
+
+
+def _are_versions(names: list[VersionName]) -> bool:
+    """Si unos ficheros de la misma carpeta, base y extensión son versiones de un documento: alguno lleva marca.
+
+    `foto (1)` y `foto (2)` sin un `foto` al lado no lo son: así nombra Windows los ficheros que se renombran juntos, que
+    son documentos distintos.
+    """
+    return len(names) > 1 and any(name.marked for name in names) and not all(name.numbered_copy for name in names)
+
+
+def _newest_version(members: list[tuple[DocumentMetadata, VersionName]]) -> DocumentMetadata:
+    """La versión que se conserva (4.0.0): la de número más alto. Un fichero sin número no se puede comparar así (`informe`
+    puede ser anterior a `informe_v1` o el que está en uso), y entonces decide la fecha entre ese y la más alta. Con la
+    misma fecha, la ruta menor."""
+    highest = max((name.numbers for _, name in members if name.numbers is not None), default=None)
+    candidates = [doc for doc, name in members if name.numbers is None or name.numbers == highest]
+    return min(candidates, key=lambda doc: (-doc.modified_time, doc.full_path))
 
 
 # `dir_fd` + `O_NOFOLLOW` (POSIX): abrir cada tramo sin seguir enlaces y operar relativo a esos descriptores (los

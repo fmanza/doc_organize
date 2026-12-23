@@ -143,7 +143,9 @@ aproximada de nombre.
 
 **Agrupación**:
 1. Por SHA-256 exacto → `reason=exact_duplicate`
-2. Por nombre base (sin extensión, sin versión) → `reason=version_conflict`
+2. Por versión (4.0.0): misma carpeta y extensión, y un nombre que solo difiere en una marca (`v2`, `rev 3`, `ed. 2`,
+   `final`, `borrador`, `draft`, `- copia`, `(1)`) → `reason=version_conflict`. Al menos uno tiene que llevar marca;
+   `foto (1)` y `foto (2)` sin un `foto` al lado no se agrupan
 3. (opcional, si `fuzzy_threshold` no es `None`) Por similitud aproximada de `display_name` entre
    los documentos que no quedaron agrupados en 1-2, usando `rapidfuzz.process.cdist` (vectorizado)
    y componentes conexas del grafo de similitud (score ≥ `fuzzy_threshold`, sin exigir
@@ -152,7 +154,9 @@ aproximada de nombre.
    interactivo de "Revisar Duplicados" (elección manual del usuario por grupo).
 
 **Selección de canónico**:
-- Documento más antiguo (mínimo `modified_time`; con la misma fecha, la ruta menor desde 2.4.1, para que no dependa
+- `version_conflict` (4.0.0): la versión más nueva. Si todas llevan número, la más alta; si alguna no, la fecha más reciente
+  entre las que no llevan número y la más alta (con la misma fecha, la ruta menor)
+- Los demás: documento más antiguo (mínimo `modified_time`; con la misma fecha, la ruta menor desde 2.4.1, para que no dependa
   del orden del escaneo) — en grupos `fuzzy_name_match` es una propuesta,
   no se aplica sin que el usuario la confirme (o la sobrescriba) explícitamente
 
@@ -233,7 +237,8 @@ class DeduplicationReport(BaseModel):  # doc_organize.core.models
 
 ### Notas Internas
 
-- **Naming**: `_extract_base_name()` normaliza nombres (strip extensión, sufijo versión, lowercase)
+- **Marcas de versión** (4.0.0): `utils.version_names.read_version_name()` separa el nombre de sus marcas. Lo comparte con
+  [Versiones de un documento](versions.md), que solo admite números explícitos (`parse_version`)
 - **Movimiento seguro**: las rutas se normalizan sin resolver enlaces (nunca contienen `..`) y no se siguen enlaces
   simbólicos (desde 0.12.1): si algún tramo del origen, de `duplicates_dir` o de la carpeta destino es un enlace, el
   fichero falla (`failed_paths`); `resolve_duplicates()` y `deduplicate_streaming()` rechazan de entrada un
@@ -250,13 +255,13 @@ class DeduplicationReport(BaseModel):  # doc_organize.core.models
 
 | Dependencia | Propósito | Requerida | Comportamiento sin ella |
 |---|---|---|---|
-| `core.constants.VERSION_SUFFIX_PATTERN` | Detecta sufijos de versión | Sí | — |
+| `utils.version_names.read_version_name()` | Marcas de versión en el nombre | Sí | — |
 | `core.models.DuplicateGroup`, `DeduplicationReport` | Modelos | Sí | — |
 | `core.exceptions.InvalidPathError` | `duplicates_dir` enlazado | Sí | — |
 | `utils.path_utils.ensure_no_symlinks()` | Rutas absolutas sin resolver ni seguir enlaces | Sí | — |
 | `utils.logging` | Logging | Sí | — |
-| `rapidfuzz.process.cdist`, `rapidfuzz.fuzz.WRatio`, `rapidfuzz.utils.default_process` | Matriz de scores de similitud de nombre (3ª pasada, vectorizado, con normalización previa) | Sí | — |
-| `numpy` (dependencia directa desde 2.2.0) | Extrae, vectorizado, los pares de la matriz de scores por encima del umbral; similitudes por bloques de `ContentDuplicateFinder` | Sí | — |
+| `rapidfuzz.process.cdist`, `rapidfuzz.fuzz.WRatio`, `rapidfuzz.utils.default_process` | Scores de similitud de nombre (3ª pasada, por bloques desde 4.0.0, vectorizado, con normalización previa) | Sí | — |
+| `numpy` (dependencia directa desde 2.2.0) | Extrae, vectorizado, los pares de scores por encima del umbral; similitudes por bloques de `ContentDuplicateFinder` | Sí | — |
 
 ## 5. Ejemplos Relacionados
 

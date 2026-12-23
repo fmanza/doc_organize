@@ -75,14 +75,6 @@ AV_SUPPORTED_EXTENSIONS: frozenset[str] = frozenset(
 #: Decision explicita: no se parsea `.gitignore` del repositorio escaneado.
 IGNORED_NAMES: frozenset[str] = frozenset({".git", "__pycache__", ".DS_Store"})
 
-#: Sufijo de version en el nombre de archivo (REQ-005, AUDIT_PLAN revision 4):
-#: "documento_v1.pdf", "documento-final.pdf", "documento draft.pdf", etc.
-#: El grupo "base" es el nombre sin el sufijo de version.
-VERSION_SUFFIX_PATTERN = re.compile(
-    r"^(?P<base>.+?)[_\-\s]?(v\d+|final|draft)$",
-    re.IGNORECASE,
-)
-
 #: Nombre por defecto de la base de datos de cache (REQ-006).
 DEFAULT_CACHE_DB_NAME = "cache.db"
 
@@ -203,5 +195,4 @@ __all__ = [
     "TAXONOMY_MANIFEST_FILE_NAME",
     "UNCLASSIFIED_FILE_NAME",
     "UNCLASSIFIED_SLUG",
-    "VERSION_SUFFIX_PATTERN",
 ]

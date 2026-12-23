@@ -9,7 +9,8 @@ parecido; resuelve moviendo (o copiando) los descartados a una carpeta aparte.
 
 Identificar:
 1. **Duplicados exactos**: Mismo SHA-256 (archivo idéntico en dos lugares)
-2. **Conflictos de versión**: Mismo nombre base, SHA-256 distinto (versiones diferentes del mismo documento)
+2. **Conflictos de versión**: SHA-256 distinto, misma carpeta y extensión, y un nombre que solo difiere en una marca de
+   versión (`v2`, `rev 3`, `final`, `borrador`, `draft`, `- copia`, `(1)`) (4.0.0; ver [Versiones](#versiones-de-un-documento-400))
 3. **Similitud aproximada de nombre** (opcional, `fuzzy_threshold`): nombres de archivo parecidos
    (score RapidFuzz ≥ `fuzzy_threshold`%) entre los documentos que no quedaron ya agrupados por
    las dos pasadas anteriores
@@ -31,7 +32,10 @@ Resolver moviendo documentos descartados a carpeta de duplicados (o copiándolos
 
 | Regla | Descripción | Impacto si se viola |
 |---|---|---|
-| **Canónico = antiguo** | Conserva documento más antiguo por `modified_time`, y con la misma fecha la ruta menor (2.4.1) (propuesta, no aplicada sola, en grupos `fuzzy_name_match`, `same_content` y `semantic_content_match`) | Se apartaría la primera copia y se conservaría una posterior; sin un criterio fijo (antes de 2.4.1, con fechas iguales) la propuesta cambiaba entre ejecuciones |
+| **Versión = la nueva (4.0.0)** | En `version_conflict` se conserva la versión más nueva: el número más alto o, si alguna no lleva número, la fecha | Se apartaría el documento vigente y quedaría el obsoleto |
+| **Versión = misma carpeta (4.0.0)** | Dos ficheros de carpetas distintas no son versiones del mismo documento | Se apartarían documentos distintos que se llaman igual, como `2023/enero.pdf` y `2024/enero.pdf` |
+| **Mover se pide (4.0.0)** | La orden `deduplicate` solo informa; `--mode move` y `copy` piden confirmación o `--yes` | Una orden lanzada para mirar movería ficheros |
+| **Canónico = antiguo** | En los demás grupos conserva el documento más antiguo por `modified_time`, y con la misma fecha la ruta menor (2.4.1) (propuesta, no aplicada sola, en grupos `fuzzy_name_match`, `same_content` y `semantic_content_match`) | Se apartaría la primera copia y se conservaría una posterior; sin un criterio fijo (antes de 2.4.1, con fechas iguales) la propuesta cambiaba entre ejecuciones |
 | **Elección del usuario** | Si el grupo trae `user_choice`, se conserva ese documento en lugar del canónico | Se movería el documento que la persona decidió conservar |
 | **Replica estructura** | Duplicados se mueven a `duplicates_dir/original/path` | No se sabría de dónde venía cada duplicado para devolverlo a su sitio |
 | **Auditable** | `DEDUP_REPORT.json` con timestamps y decisiones | No quedaría constancia de qué se movió ni por qué |
@@ -60,7 +64,7 @@ sequenceDiagram
     participant Sistema
     
     Usuario->>DeduplicationManager: find_duplicates([doc1, doc2, doc3, ...])
-    DeduplicationManager->>DeduplicationManager: Agrupar por hash<br/>Agrupar por nombre base
+    DeduplicationManager->>DeduplicationManager: Agrupar por hash<br/>Agrupar versiones por carpeta
     DeduplicationManager->>Usuario: return [DuplicateGroup, ...]
     
     Usuario->>DeduplicationManager: resolve_duplicates(groups, duplicates_dir)
@@ -72,14 +76,28 @@ sequenceDiagram
 
 **Paso a paso:**
 
-1. **Análisis**: Agrupa documentos por hash exacto, por nombre base y, si se indica
+1. **Análisis**: Agrupa documentos por hash exacto, por versión y, si se indica
    `fuzzy_threshold`, por similitud aproximada de nombre sobre lo que quede sin agrupar
-2. **Selección**: Elige documento canónico (más antiguo) de cada grupo — en los grupos por
+2. **Selección**: Elige qué conservar en cada grupo (el más antiguo; en versiones, la más nueva) — en los grupos por
    similitud aproximada es solo una propuesta, nunca se aplica sin confirmación (ver más abajo)
 3. **Resolución**: Mueve no-canónicos a `duplicates_dir`, preservando estructura original
 4. **Auditoría**: Escribe `DEDUP_REPORT.json` (solo el último run) y añade una
    línea a `DEDUP_HISTORY.jsonl` (histórico acumulado)
 5. **Retorno**: Reporte con resumen ejecutivo
+
+### Versiones de un documento (4.0.0)
+
+| Ficheros de la misma carpeta | Resultado |
+|---|---|
+| `manual_v9`, `manual_v10` | Se conserva `manual_v10`: con número en todos, el más alto |
+| `informe`, `informe_v2` | La fecha más reciente: `informe` puede ser el original o el que está en uso |
+| `informe`, `informe_v2`, `informe_v3` | La más reciente entre `informe` e `informe_v3` |
+| `informe`, `informe - copia`, `informe (1)` | La fecha: una copia no es una versión más nueva |
+| `foto (1)`, `foto (2)` | No se agrupan si no hay un `foto`: así nombra Windows los ficheros que se renombran juntos |
+| `acta_2023`, `acta_2024` | No se agrupan: un año no es una versión |
+
+La marca va separada del nombre: `semifinal` no lleva ninguna. La fecha es la de modificación, que una copia puede haber
+cambiado; por eso la orden `deduplicate` enseña primero el resultado.
 
 ### Similitud aproximada de nombre (`fuzzy_threshold`)
 
@@ -113,9 +131,12 @@ escaneo, a petición explícita del usuario, no un paso automático dentro de é
 
 | Modo | Qué hace |
 |---|---|
-| `move` (por defecto) | Mueve los descartados a `duplicates_dir` |
+| `move` (por defecto en la API) | Mueve los descartados a `duplicates_dir` |
 | `copy` | Copia los descartados a `duplicates_dir` sin tocar el origen (apto para orígenes de solo lectura) |
 | `report_only` | No toca ningún fichero ni crea `duplicates_dir`: solo cuenta los descartados y escribe el informe |
+
+La orden `deduplicate` elige el modo con `--mode`, que desde 4.0.0 es `report_only` por defecto: enseña qué se conservaría y
+qué se apartaría en cada grupo.
 
 Desde 2.2.0, con `conversions` (la conversión de cada original) y en modo `move`, el `.md`, el `.json` y las imágenes
 del descartado se mueven con él a `duplicates_dir/Conversión/`: deja de entrar en el contexto y se puede devolver a su
@@ -160,8 +181,8 @@ aplica al construir con manifiesto de taxonomía). Guía completa: [Duplicados p
 | Término | Definición |
 |---|---|
 | Duplicado exacto | Mismo SHA-256: archivo idéntico en dos lugares |
-| Conflicto de versión | Mismo nombre base, SHA-256 distinto: versiones diferentes del mismo documento |
+| Conflicto de versión | SHA-256 distinto, misma carpeta y extensión, y un nombre que solo difiere en una marca de versión |
 | Similitud aproximada de nombre | Nombres de archivo parecidos (score ≥ `fuzzy_threshold`%); nunca se resuelve sola |
 | Mismo contenido | El mismo texto normalizado (sin formato, mayúsculas ni puntuación) en ficheros distintos |
 | Contenido parecido | Similitud por embeddings con la tarea de IA `dedup`; incluye un documento contenido en otro |
-| Documento canónico | El que se conserva de cada grupo: el más antiguo, salvo elección del usuario (`user_choice`) |
+| Documento canónico | El que se conserva de cada grupo: el más antiguo o, en versiones, el más nuevo, salvo elección del usuario (`user_choice`) |

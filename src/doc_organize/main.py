@@ -8,8 +8,9 @@ import sys
 
 from pathlib import Path
 
+from doc_organize.core.constants import DEDUP_REPORT_JSON_NAME
 from doc_organize.core.exceptions import DocOrganizeError, InvalidPathError
-from doc_organize.core.models import DedupEventType
+from doc_organize.core.models import DedupEventType, DeduplicationReport, DuplicateReason
 from doc_organize.export import (
     load_cache_entries,
     load_context_history,
@@ -74,10 +75,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="Generar descripción textual de imágenes (modelo local ligero) en el .json, solo para documentos PDF/imagen",
     )
 
-    dedup_parser = subparsers.add_parser("deduplicate", help="Buscar y mover duplicados, a petición del usuario (REQ-005)", parents=[registry_flag])
+    dedup_parser = subparsers.add_parser("deduplicate", help="Buscar duplicados y, si se pide, apartarlos (REQ-005)", parents=[registry_flag])
     dedup_parser.add_argument("--paths", nargs="+", required=True, help="Carpetas de entrada a deduplicar")
     dedup_parser.add_argument("--project", help="Nombre de un proyecto existente (REQ-008)")
     dedup_parser.add_argument("--duplicates-dir", help="Carpeta de duplicados (uso avanzado sin proyecto)")
+    dedup_parser.add_argument(
+        "--mode",
+        choices=["report_only", "copy", "move"],
+        default="report_only",
+        help="Qué hacer con los descartados: solo informar (por defecto, 4.0.0), copiarlos o moverlos a la carpeta de duplicados",
+    )
+    dedup_parser.add_argument("--yes", action="store_true", help="Con --mode copy o move, no pedir confirmación (obligatorio sin terminal)")
 
     _add_export_parser(subparsers, registry_flag)
 
@@ -271,12 +279,51 @@ async def _run_scan(args: argparse.Namespace) -> int:
 
 async def _run_deduplicate(args: argparse.Namespace) -> int:
     duplicates_dir, folders_json = await _resolve_dedup_paths(args)
-    summary = DeduplicationSummary()
-    async for event in ScanCommand().deduplicate_streaming(paths=args.paths, duplicates_dir=duplicates_dir, folders_json=folders_json):
+    if args.mode != "report_only" and not args.yes and not _confirm_dedup(args.mode, duplicates_dir):
+        print("No se ha tocado ningún fichero.")
+        return 1
+    summary = DeduplicationSummary(mode=args.mode)
+    async for event in ScanCommand().deduplicate_streaming(
+        paths=args.paths, duplicates_dir=duplicates_dir, folders_json=folders_json, mode=args.mode
+    ):
         if event.event is DedupEventType.COMPLETED:
-            summary = DeduplicationSummary(**event.data)
+            summary = DeduplicationSummary(**event.data, mode=args.mode)
+    report_path = duplicates_dir / DEDUP_REPORT_JSON_NAME
+    if args.mode == "report_only" and summary.groups_found:
+        report = DeduplicationReport.model_validate_json(await asyncio.to_thread(report_path.read_text, encoding="utf-8"))
+        print(_render_groups(report))
     print(summary.render())
+    print(f"Informe: {report_path}")
+    if args.mode == "report_only" and summary.moved:
+        print("Para apartarlos, repite la orden con --mode move (o --mode copy, que no toca los originales).")
     return 0
+
+
+def _confirm_dedup(mode: str, duplicates_dir: Path) -> bool:
+    """Pide confirmación antes de mover o copiar (4.0.0).
+
+    Raises:
+        DocOrganizeError: No hay terminal donde preguntar: hay que pasar `--yes`.
+    """
+    no_terminal = DocOrganizeError(f"--mode {mode} necesita confirmación y no hay terminal donde pedirla: añade --yes.")
+    if not sys.stdin.isatty():
+        raise no_terminal
+    action = "moverán" if mode == "move" else "copiarán"
+    try:
+        answer = input(f"Los duplicados y las versiones antiguas se {action} a '{duplicates_dir}'. ¿Continuar? [s/N] ")
+    except EOFError as exc:  # en Windows, `NUL` dice que es una terminal
+        raise no_terminal from exc
+    return answer.strip().lower() in {"s", "si", "sí"}
+
+
+def _render_groups(report: DeduplicationReport) -> str:
+    """Qué se conservaría y qué se apartaría en cada grupo."""
+    lines = []
+    for group in report.groups:
+        lines.append("Mismo fichero:" if group.reason is DuplicateReason.EXACT_DUPLICATE else "Versiones del mismo documento:")
+        lines.append(f"  se conserva  {group.canonical_doc.full_path}")
+        lines.extend(f"  se aparta    {doc.full_path}" for doc in group.duplicates)
+    return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
