@@ -6,6 +6,11 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-24
+
+API ampliada y compatible: mismas dependencias y mismos formatos en disco. Sin activar las opciones nuevas, solo cambia la copia
+incremental.
+
 ### Added
 
 - **`ScanOptions.repair_outputs`** (`--repair-outputs` en el CLI): un escaneo vuelve a convertir los documentos sin cambios cuyo `.md`
