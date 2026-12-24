@@ -442,3 +442,69 @@ async def test_an_original_that_is_markdown_is_conserved_too(tmp_path, copied):
     await Reorganizer().reorganize(project, _context(docs), incremental=True)
     assert copied == []
     assert _tree(output) == before
+
+
+_SECOND = 1_000_000_000
+
+
+def _set_dates(root: Path, date) -> None:
+    for path in root.rglob("*"):
+        if path.is_file():
+            ns = date(path.stat().st_mtime_ns)
+            os.utime(path, ns=(ns, ns))
+
+
+async def _copied_with_whole_seconds(root: Path) -> tuple[Project, dict[str, list[DomainDocument]], Path]:
+    """Una copia en un destino que trunca las fechas al segundo, como una carpeta de Windows montada en Docker Desktop."""
+    docs = {"uno": [_doc(root, "a", images=("x.png",)), _doc(root, "b")]}
+    for folder in ("origen", "Conversión"):
+        _set_dates(root / folder, lambda ns: ns // _SECOND * _SECOND + 987_654_300)
+    output = await Reorganizer().reorganize(_project(root), _context(docs))
+    _set_dates(output, lambda ns: ns // _SECOND * _SECOND)
+    return _project(root), docs, output
+
+
+async def test_dates_truncated_to_the_second_still_match(tmp_path, copied):
+    project, docs, output = await _copied_with_whole_seconds(tmp_path)
+    before = _tree(output)
+    copied.clear()
+    await Reorganizer().reorganize(project, _context(docs), incremental=True)
+    assert copied == []
+    assert _tree(output) == before
+
+
+@pytest.mark.parametrize("shift", [-_SECOND, _SECOND, 100, 987_654_200], ids=["antes", "despues", "fraccion", "casi-exacta"])
+async def test_any_other_date_is_copied_again(tmp_path, copied, shift):
+    project, docs, output = await _copied_with_whole_seconds(tmp_path)
+    page = output / "uno" / "pdf" / "a" / "a.md"
+    ns = page.stat().st_mtime_ns + shift
+    os.utime(page, ns=(ns, ns))
+    copied.clear()
+    await Reorganizer().reorganize(project, _context(docs), incremental=True)
+    assert copied == ["a.pdf"]
+
+
+async def test_a_page_rewritten_where_dates_are_truncated_is_copied_again(tmp_path, copied):
+    project, docs, output = await _copied_with_whole_seconds(tmp_path)
+    page, original = output / "uno" / "pdf" / "a" / "a.md", Path(docs["uno"][0].markdown_path).read_bytes()
+    page.write_bytes(b"x" * len(original))
+    copied.clear()
+    await Reorganizer().reorganize(project, _context(docs), incremental=True)
+    assert copied == ["a.pdf"]
+    assert page.read_bytes() == original
+
+
+@pytest.mark.parametrize(
+    ("copy", "source", "same"),
+    [
+        (1_234_567_891, 1_234_567_891, True),
+        (1_234_567_800, 1_234_567_891, True),  # 100 ns: NTFS y SMB
+        (1_000_000_000, 1_234_567_891, True),  # 1 s
+        (1_234_567_000, 1_234_567_891, False),
+        (1_234_567_900, 1_234_567_891, False),  # Hacia arriba no: sería posterior al origen
+        (2_000_000_000, 1_999_999_999, False),
+        (0, 1_234_567_891, False),
+    ],
+)
+async def test_same_date(copy, source, same):
+    assert module._same_date(copy, source) is same

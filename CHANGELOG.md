@@ -6,6 +6,12 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Fixed
+
+- **La copia incremental copiaba todo en una carpeta de Windows montada en Docker Desktop**, porque ese destino guarda la fecha sin
+  las fracciones de segundo. Ahora vale también la fecha del original truncada al segundo o a 100 ns. Con 100 documentos sintéticos
+  sin cambios, de 16,6 a 2,1 s (una medida). Sin medir en carpetas de red (SMB, NFS).
+
 ## [4.2.0] - 2026-12-24
 
 API ampliada y compatible: mismas dependencias, mismos formatos en disco y las mismas asignaciones con los mismos vectores.

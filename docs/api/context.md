@@ -893,8 +893,13 @@ el contexto se borra al final. No hay índice que guardar ni que se desincronice
 
 Medido una vez con 2000 documentos sintéticos (200 KB cada original), en disco local y Windows: copia completa repetida, 46 s;
 incremental sin cambios o con uno, de 2 a 4 s; con 100 cambiados, 4 s; con todos, 53 s. **No se ha medido en carpetas de red**
-(SMB, NFS). Si el sistema de ficheros redondea las fechas, ningún documento coincide y se copian todos: se pierde el ahorro, no la
-corrección.
+(SMB, NFS).
+
+**Destinos que truncan la fecha**: una carpeta de Windows montada en Docker Desktop guarda la fecha de las copias sin las
+fracciones de segundo. Vale la fecha exacta del original o esa misma truncada al segundo o a 100 ns; cualquier otra, aunque sea del
+mismo segundo, hace copiar el documento. Medido una vez ahí con 100 documentos sintéticos sin cambios: de 16,6 s copiándolos todos
+a 2,1 s sin copiar ninguno. En un destino así tampoco se detecta un original que cambia dos veces en el mismo segundo sin cambiar de
+tamaño. Con otra precisión de fecha se copian todos: se pierde el ahorro, no la corrección.
 
 **Colisiones de nombre (0.14.0, L-8d)**: si dos o más documentos de un dominio comparten `<tipo>` y `<stem>` sin
 distinguir mayúsculas (en SMB/Windows «Acta» y «acta» son la misma carpeta; también se ignoran los puntos y espacios

@@ -42,6 +42,10 @@ _STAGING_PREFIX = ".tmp-"
 _RENAME_RETRY_DELAYS: tuple[float, ...] = (0.05, 0.2, 0.5) if os.name == "nt" else ()
 """Esperas (s) para repetir un `rename` denegado: en Windows, el antivirus o el indexador abren un momento lo recién escrito."""
 
+_DATE_STEPS_NS = (100, 1_000_000_000)
+"""Precisión (ns) con la que algunos destinos guardan la fecha de una copia: 100 ns en NTFS y SMB; 1 s en una carpeta de
+Windows montada en Docker Desktop."""
+
 
 def resolve_document_slug_parts(document: DomainDocument) -> tuple[str, str]:
     """`(tipo, stem)`: determina la carpeta de un documento clasificado
@@ -210,7 +214,8 @@ class Reorganizer:
         (que se rehace en cada llamada) y se notifica por `on_document_failed`.
 
         Con `incremental=True` (4.1.0) no se borra nada al empezar. Se conserva la copia que tiene los mismos ficheros
-        que su origen, con el mismo tamaño y la misma fecha; ante cualquier diferencia, el documento se copia entero en
+        que su origen, con el mismo tamaño y la misma fecha (o truncada, si el destino la guarda con menos precisión);
+        ante cualquier diferencia, el documento se copia entero en
         una carpeta temporal y se cambia de nombre. Lo que ya no está en `context` se borra al final. El resultado es
         el de la copia completa, también después de que `SiteGenerator` reescriba páginas: esas se vuelven a copiar. No
         se detecta un origen que cambió sin cambiar de tamaño ni de fecha.
@@ -447,7 +452,8 @@ def _copy_artifacts(document: DomainDocument, artifacts: _Artifacts, target_dir:
 
 
 def _is_current(document: DomainDocument, target_dir: Path, checked: set[Path]) -> bool:
-    """Si `target_dir` tiene exactamente lo que dejaría copiar `document`: mismos ficheros, tamaños y fechas (4.1.0).
+    """Si `target_dir` tiene exactamente lo que dejaría copiar `document`: mismos ficheros, tamaños y fechas (4.1.0; ver
+    `_same_date`).
 
     Ante un enlace o cualquier error al mirar, `False`: se intenta copiar de nuevo, y es la copia la que lo comprueba
     todo. `checked` son las carpetas ya vistas sin enlaces en esta ejecución: revisarlas por cada documento costaba más
@@ -471,9 +477,31 @@ def _is_current(document: DomainDocument, target_dir: Path, checked: set[Path]) 
             if _signature(os.lstat(images_dir)) is None:
                 expected |= {"img": None, folder: None} | _snapshot(images_dir, f"{folder}/")
         folder_without_links(target_dir.parent)
-        return _signature(os.lstat(target_dir)) is None and _snapshot(target_dir) == expected
+        return _signature(os.lstat(target_dir)) is None and _matches(_snapshot(target_dir), expected)
     except OSError:
         return False
+
+
+def _matches(copies: dict[str, tuple[int, int] | None], expected: dict[str, tuple[int, int] | None]) -> bool:
+    """Si están los mismos ficheros y carpetas, y cada copia tiene el tamaño y la fecha de su origen."""
+    if copies.keys() != expected.keys():
+        return False
+    for name, source in expected.items():
+        copy = copies[name]
+        if copy is None or source is None:
+            if copy is not source:
+                return False
+        elif copy[0] != source[0] or not _same_date(copy[1], source[1]):
+            return False
+    return True
+
+
+def _same_date(copy_ns: int, source_ns: int) -> bool:
+    """Si `copy_ns` es la fecha del origen, exacta o truncada a lo que guarda el destino (`_DATE_STEPS_NS`).
+
+    No es un margen: solo vale el valor truncado, así que otra fecha del mismo segundo no pasa por buena.
+    """
+    return copy_ns == source_ns or any(copy_ns == source_ns - source_ns % step for step in _DATE_STEPS_NS)
 
 
 def _signature(st: os.stat_result) -> tuple[int, int] | None:
