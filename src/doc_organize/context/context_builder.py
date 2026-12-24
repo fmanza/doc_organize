@@ -472,7 +472,9 @@ class ContextBuilder:
                 (`AiPhaseStats.stopped = "connection"`, L-3a); un 401/403 la detiene siempre en el acto (`"auth"`).
             ai_max_documents: Tope de documentos enviados en cada fase de IA (L-3b); al alcanzarlo, `"budget"`. Si la
                 tarea de la fase tiene su propio tope (`TaskSettings.max_documents`, 2.0.0), manda el menor.
-            persist: `False` devuelve el contexto sin guardarlo ni tocar el histórico (2.0.0, G3: `dry_run_classify`).
+            persist: `False` devuelve el contexto sin guardarlo ni tocar el histórico (2.0.0, G3: `dry_run_classify`). Para
+                copiar los documentos antes de guardar, y que cancelar la copia no deje un contexto nuevo sin copiar, se
+                guarda después con `save` (4.3.0).
 
             Al detenerse una fase, los documentos pendientes no se envían y la construcción termina con normalidad. Los
             recuentos y tokens quedan en `Context.ai_stats`, y el prompt y modelo de cada tarea en
@@ -653,7 +655,7 @@ class ContextBuilder:
         assign_organized_paths(context, project.root_path)  # L-8d: ruta final de cada documento, para el consumidor
         checkpoint(cancel_token)  # nunca se persiste un contexto a medias
         if persist:
-            await self._save_and_record(project, context)
+            await self.save(project, context)
         self.logger.info(
             "Contexto construido para '%s': %s dominio(s), %s documento(s) sin clasificar", project.name, len(domains), len(unclassified)
         )
@@ -1271,13 +1273,32 @@ class ContextBuilder:
             classification=DocumentClassification(axes={LEGACY_FOLDER_AXIS_KEY: [_single_axis_ai_value(answer.choices[0], rules.threshold)]}),
         )
 
-    async def _save_and_record(self, project: Project, context: Context) -> None:
-        """Persiste `context` y añade la construcción al histórico (`ProjectLayout.context_history`, 1.5.0).
+    async def save(self, project: Project, context: Context) -> None:
+        """Guarda `context` y añade la construcción al histórico (`ProjectLayout.context_history`, 1.5.0).
+
+        `build` lo llama al terminar. Se usa aparte (4.3.0) con un contexto de `build(persist=False)`, después de copiar los
+        documentos y construir el sitio: si algo se cancela o falla antes, siguen el contexto y el histórico anteriores.
+        No se puede cancelar a medias.
 
         El contexto anterior se lee antes de sobrescribirlo, para registrar qué documentos cambiaron y para conservar
         su `created_at` (1.6.0): reconstruir actualiza `updated_at`, no la fecha de creación. Si no se puede leer
         (dañado), se compara con nada, `created_at` queda en la hora de esta construcción y la construcción no falla;
         si el histórico no se puede escribir, se avisa y el contexto ya guardado se mantiene.
+
+        Args:
+            project: Proyecto propietario del contexto.
+            context: El contexto que se guarda. Su `created_at` pasa a ser el del contexto anterior, si lo hay.
+
+        Raises:
+            OSError: No se pudo escribir el contexto.
+
+        Example:
+            >>> async def publish(project, documents, token):
+            ...     builder = ContextBuilder()
+            ...     context = await builder.build(project, documents, persist=False, cancel_token=token)
+            ...     await Reorganizer().reorganize(project, context, incremental=True, cancel_token=token)
+            ...     context.reorganized = True
+            ...     await builder.save(project, context)
         """
         try:
             previous: Context | None = await self.registry.load_context(project)

@@ -13,6 +13,8 @@ releases publicados antes de esa versión).
   defecto. No rehace nada si la carpeta de conversiones está vacía, ni pisa sin OCR la mitad que quede de un PDF.
 - **Filtro `partial` en `CacheManager.list_mime_types` y `list_subfolders`**, como en `count_entries` y `load_cache_page`: los recuentos
   por tipo y por subcarpeta pueden contar solo las conversiones a medias.
+- **`ContextBuilder.save`**: guarda un contexto de `build(persist=False)` y lo añade al histórico. Permite copiar los documentos antes de
+  guardar, para que cancelar la copia deje el contexto anterior como estaba. `build` no cambia.
 
 ### Fixed
 
