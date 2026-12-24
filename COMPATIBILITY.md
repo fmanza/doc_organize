@@ -22,7 +22,8 @@ instalables desde fuera.
 
 | Versión | Python | Dependencias clave | Estado |
 |---|---|---|---|
-| 4.1.0 | `>=3.14` | Mismas dependencias que 4.0.0. API ampliada: copia incremental y cancelable (`Reorganizer`), `keyword_match`, `add_many` y `DecisionsUnreadableError`. **Cambio de comportamiento**: lo excluido sigue excluido aunque cambie su original y un `decisions.json` dañado detiene la construcción. Sin cambios de formato en disco | ✅ Activa |
+| 4.2.0 | `>=3.14` | Mismas dependencias que 4.1.0. API ampliada: `suggest_semantic_threshold` y `SemanticThresholdSuggestion`. Mismas asignaciones semánticas, calculadas con numpy; el índice de embeddings se guarda también a medias. Sin cambios de formato en disco | ✅ Activa |
+| 4.1.0 | `>=3.14` | Mismas dependencias que 4.0.0. API ampliada: copia incremental y cancelable (`Reorganizer`), `keyword_match`, `add_many` y `DecisionsUnreadableError`. **Cambio de comportamiento**: lo excluido sigue excluido aunque cambie su original y un `decisions.json` dañado detiene la construcción. Sin cambios de formato en disco | ❌ EOL |
 | 4.0.0 | `>=3.14` | Mismas dependencias que 3.7.0. **MAJOR** en la búsqueda de duplicados: versiones solo dentro de la misma carpeta, se conserva la nueva y `deduplicate` solo informa por defecto ([guía](docs/guides/migracion_4_0.md)). Sin cambios en disco: la caché y las conversiones valen en los dos sentidos | ❌ EOL |
 | 3.7.0 | `>=3.14` | Retirada `aiofiles`, que ya no se usa; el resto, igual que 3.6.0. El escaneo marca los documentos borrados (`DocumentStatus.DELETED`), un valor que las versiones anteriores ya leen. Sin cambios en el esquema de la caché | ❌ EOL |
 | 3.6.0 | `>=3.14` | Mismas dependencias que 3.5.4. Nuevas opciones de escaneo (`extension_in_output`, `max_pages`, `max_file_size_mb`, motor de OCR) y conversiones a medias marcadas. La caché gana una columna opcional (`partial`): se añade sola y la 3.5.x la ignora | ❌ EOL |

@@ -38,7 +38,9 @@ async with LlmClient(settings) as client:
 ### Qué hace en cada llamada
 
 - **Redacta** las credenciales de cada mensaje antes de enviarlo (`AiSettings.redact_credentials`, por defecto
-  activado) y devuelve el recuento por regla en `LlmResult.redacted`.
+  activado) y devuelve el recuento por regla en `LlmResult.redacted`. Si el contenido es una lista de partes, redacta el
+  texto de cada una (4.2.0). No lo detecta todo:
+  [qué se le escapa](../functional/context.md#credenciales-en-el-texto-170).
 - Pide **`json_schema` estricto** con el esquema de la tarea. Si el proxy lo rechaza (HTTP 400), cae **una vez** a
   `json_object` y lo recuerda para ese modelo. Si el modelo ignora el formato y responde con algo que no es JSON (3.1.0),
   repite **una vez** con el esquema en un mensaje del sistema y lo recuerda; si sigue sin serlo,

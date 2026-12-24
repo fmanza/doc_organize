@@ -1139,12 +1139,7 @@ class LlmClient:
         counts: Counter[str] = Counter()
         sent = []
         for message in messages:
-            content = message.get("content")
-            if isinstance(content, str):
-                result = redact_credentials(content)
-                counts.update(finding.rule for finding in result.findings)
-                message = {**message, "content": result.text}
-            sent.append(dict(message))
+            sent.append({**message, "content": _redact_content(message["content"], counts)} if "content" in message else dict(message))
         return sent, dict(sorted(counts.items()))
 
     def _structured_request(self, model: str, sent: list[Message], schema: dict[str, Any], name: str) -> tuple[list[Message], dict[str, Any]]:
@@ -1241,6 +1236,20 @@ class LlmClient:
             return parse(data)
         except (ValueError, TypeError, KeyError, AttributeError) as exc:
             raise AiResponseError(f"La respuesta de '{task}' no cumple su esquema: {type(exc).__name__}") from exc
+
+
+def _redact_content(content: Any, counts: Counter[str]) -> Any:
+    """El contenido de un mensaje sin credenciales: un texto o una lista de partes (4.2.0), de las que se redactan los textos
+    (`text`) y lo que lleven dentro (`content`). Lo demás (imágenes, ficheros) queda igual. No modifica el original."""
+    if isinstance(content, str):
+        result = redact_credentials(content)
+        counts.update(finding.rule for finding in result.findings)
+        return result.text
+    if isinstance(content, list | tuple):
+        return [_redact_content(part, counts) for part in content]
+    if isinstance(content, Mapping):
+        return {key: _redact_content(value, counts) if key in ("text", "content") else value for key, value in content.items()}
+    return content
 
 
 def _with_schema_prompt(messages: list[Message], schema: dict[str, Any]) -> list[Message]:

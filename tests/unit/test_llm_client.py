@@ -99,6 +99,29 @@ async def test_credentials_are_redacted_before_leaving() -> None:
 
 
 @pytest.mark.asyncio
+async def test_credentials_are_redacted_in_content_made_of_parts() -> None:
+    """El formato de contenido en partes (4.2.0): texto suelto, partes de texto y contenido anidado."""
+    proxy = _Proxy()
+    image = {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAAA"}}
+    content = [
+        {"type": "text", "text": f"password: {SECRET}"},
+        image,
+        f"clave = {SECRET}",
+        {"type": "tool_result", "content": [{"type": "text", "text": f"pwd={SECRET}"}]},
+        {"type": "tool_result", "content": f"contraseña: {SECRET}"},
+    ]
+    original = json.dumps(content)
+
+    result = await _ask(_client(proxy), content=content)
+
+    [sent] = [message["content"] for message in proxy.bodies()[0]["messages"]]
+    assert SECRET not in json.dumps(proxy.bodies()[0], ensure_ascii=False)
+    assert sent[0] == {"type": "text", "text": "password: «REDACTADO»"} and sent[1] == image
+    assert result.redacted == {"password": 4}
+    assert json.dumps(content) == original  # los mensajes de quien llama no se tocan
+
+
+@pytest.mark.asyncio
 async def test_without_redaction_the_text_goes_as_is() -> None:
     proxy = _Proxy()
 

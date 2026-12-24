@@ -548,6 +548,7 @@ class ContextBuilder:
                     threshold=semantic_threshold,
                     locked=decision_outcome.locked,
                     slugify=DomainClassifier._slugify,
+                    cancel_token=cancel_token,
                 )
             if llm is not None and ai_scope != "off":
                 classified = await self._classify_with_manifest_ai(
@@ -563,7 +564,15 @@ class ContextBuilder:
                     profile=profile_text,
                     locked=decision_outcome.locked,
                     hints=self._hints_provider(
-                        llm, classified, taxonomy_manifest, project, ai_examples, example_exclusions, enabled=semantic, roots=scan_roots
+                        llm,
+                        classified,
+                        taxonomy_manifest,
+                        project,
+                        ai_examples,
+                        example_exclusions,
+                        enabled=semantic,
+                        roots=scan_roots,
+                        cancel_token=cancel_token,
                     ),
                 )
         else:
@@ -983,6 +992,7 @@ class ContextBuilder:
         *,
         enabled: bool,
         roots: Sequence[str] | None,
+        cancel_token: CancelToken | None,
     ) -> HintsProvider | None:
         """Las ayudas de la IA (ejemplos y preselección, G4), si la sub-fase semántica está activa."""
         if not enabled:
@@ -1002,6 +1012,7 @@ class ContextBuilder:
                 examples=examples,
                 exclude=excluded,
                 slugify=DomainClassifier._slugify,
+                cancel_token=cancel_token,
             )
 
         return provide
