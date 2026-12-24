@@ -14,7 +14,7 @@ from doc_organize.core.constants import SCAN_HISTORY_FOLDER_NAME, SCAN_HISTORY_J
 from doc_organize.core.exceptions import DocOrganizeError
 from doc_organize.core.models import AvStatus, ConversionStatus, DedupEventType, ScanEventType
 from doc_organize.dedup import DeduplicationManager
-from doc_organize.main import DeduplicationSummary, ScanCommand, _resolve_dedup_paths, _resolve_scan_paths, build_parser, main
+from doc_organize.main import DeduplicationSummary, ScanCommand, ScanSummary, _resolve_dedup_paths, _resolve_scan_paths, build_parser, main
 from doc_organize.projects import ProjectRegistry
 
 _SAMPLE_TEXT = "Informe de prueba doc_organize.\nDocumento de fixture para tests del CLI."
@@ -879,6 +879,21 @@ def test_main_scan_force_end_to_end(tmp_path, capsys) -> None:
 
     assert exit_code == 0
     assert "Convertidos: 1" in output
+
+
+@pytest.mark.parametrize("extra", [[], ["--repair-outputs"]])
+def test_scan_passes_repair_outputs(tmp_path, monkeypatch, extra) -> None:
+    received = {}
+
+    async def run(self, **kwargs):
+        received.update(kwargs)
+        return ScanSummary()
+
+    monkeypatch.setattr(ScanCommand, "run", run)
+    args = ["scan", "--paths", str(tmp_path), "--output-dir", str(tmp_path / "out"), "--cache-file", str(tmp_path / "cache.db")]
+    assert main([*args, *extra]) == 0
+    assert received["options"].repair_outputs is bool(extra)
+    assert (received["options"].use_ocr, received["options"].force) == (False, False)
 
 
 def test_main_deduplicate_end_to_end(tmp_path, capsys) -> None:

@@ -6,6 +6,27 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-24
+
+API ampliada y compatible: mismas dependencias y mismos formatos en disco. Sin activar las opciones nuevas, solo cambia la copia
+incremental.
+
+### Added
+
+- **`ScanOptions.repair_outputs`** (`--repair-outputs` en el CLI): un escaneo vuelve a convertir los documentos sin cambios cuyo `.md`
+  o `.json` falta o está dañado, sin reconvertir el proyecto entero con `force`. Los cuenta `ScanSummary.broken_outputs`. Apagado por
+  defecto. No rehace nada si la carpeta de conversiones está vacía, ni pisa sin OCR la mitad que quede de un PDF.
+- **Filtro `partial` en `CacheManager.list_mime_types` y `list_subfolders`**, como en `count_entries` y `load_cache_page`: los recuentos
+  por tipo y por subcarpeta pueden contar solo las conversiones a medias.
+- **`ContextBuilder.save`**: guarda un contexto de `build(persist=False)` y lo añade al histórico. Permite copiar los documentos antes de
+  guardar, para que cancelar la copia deje el contexto anterior como estaba. `build` no cambia.
+
+### Fixed
+
+- **La copia incremental copiaba todo en una carpeta de Windows montada en Docker Desktop**, porque ese destino guarda la fecha sin
+  las fracciones de segundo. Ahora vale también la fecha del original truncada al segundo o a 100 ns. Con 100 documentos sintéticos
+  sin cambios, de 16,6 a 2,1 s (una medida). Sin medir en carpetas de red (SMB, NFS).
+
 ## [4.2.0] - 2026-12-24
 
 API ampliada y compatible: mismas dependencias, mismos formatos en disco y las mismas asignaciones con los mismos vectores.

@@ -71,6 +71,7 @@ classDiagram
 | Función/Clase | Firma simplificada | Descripción | Retorna |
 |---|---|---|---|
 | `ContextBuilder.build` | `build(project, documents, *, taxonomy_manifest=None, llm=None, ai_scope="off", ...)` | Reglas (siempre) + IA (opt-in); persiste el contexto. Ver [ContextBuilder](#contextbuilder) | `Context` |
+| `ContextBuilder.save` | `save(project, context)` | (4.3.0) Guarda un contexto de `build(persist=False)` y lo añade al histórico. Ver [Copiar antes de guardar](#copiar-antes-de-guardar-430) | `None` |
 | `DomainClassifier.classify` | `classify(documents)` | Clasificación por reglas (Sub-fase A) | `tuple[dict[str, list[DomainDocument]], list[ConversionResult]]` |
 | `MaterialTypeClassifier.classify_text` | `classify_text(*, title, chunks_text)` | Tipo de material por reglas | `tuple[str \| None, float]` |
 | `AxisRuleScorer.classify` | `classify(text)` | Reglas de los ejes que solo etiquetan | `list[AxisValue]` |
@@ -352,7 +353,7 @@ Orquesta Sub-fase A (reglas, siempre) + Sub-fase B (IA, opt-in) y persiste el `C
 | `keyword_match` | `"substring" \| "word"` | (4.1.0) Cómo buscan las reglas las palabras de los ejes que organizan: `"substring"` (por defecto, como siempre) también dentro de otras; `"word"`, solo palabras o frases completas. Ver [Palabra completa](#palabra-completa-410) |
 | `ai_max_failures` | `int \| None` | (0.14.0, L-3a) Detiene una fase de IA tras este número de errores de conexión **seguidos** (`AiPhaseStats.stopped = "connection"`). `None`: nunca para por eso. `< 1` → `ValueError` |
 | `ai_max_documents` | `int \| None` | (0.14.0, L-3b) Tope de documentos enviados en cada fase de IA; al alcanzarlo con documentos pendientes, para con `"budget"`. `None`: sin tope. `< 0` → `ValueError` |
-| `persist` | `bool` | (2.0.0) `False`: devuelve el contexto sin guardarlo ni añadirlo al histórico. Ver [Clasificación de prueba](evaluation.md#clasificacion-de-prueba) |
+| `persist` | `bool` | (2.0.0) `False`: devuelve el contexto sin guardarlo ni añadirlo al histórico. Ver [Clasificación de prueba](evaluation.md#clasificacion-de-prueba) y [Copiar antes de guardar](#copiar-antes-de-guardar-430) |
 
 `ai_scope` o `enrich` sin `llm` lanza `ValueError`, y también un `keyword_match` desconocido. Un `decisions.json` dañado
 lanza `DecisionsUnreadableError` (4.1.0; ver [Decisiones de personas](decisions.md)).
@@ -893,8 +894,30 @@ el contexto se borra al final. No hay índice que guardar ni que se desincronice
 
 Medido una vez con 2000 documentos sintéticos (200 KB cada original), en disco local y Windows: copia completa repetida, 46 s;
 incremental sin cambios o con uno, de 2 a 4 s; con 100 cambiados, 4 s; con todos, 53 s. **No se ha medido en carpetas de red**
-(SMB, NFS). Si el sistema de ficheros redondea las fechas, ningún documento coincide y se copian todos: se pierde el ahorro, no la
-corrección.
+(SMB, NFS).
+
+**Destinos que truncan la fecha**: una carpeta de Windows montada en Docker Desktop guarda la fecha de las copias sin las
+fracciones de segundo. Vale la fecha exacta del original o esa misma truncada al segundo o a 100 ns; cualquier otra, aunque sea del
+mismo segundo, hace copiar el documento. Medido una vez ahí con 100 documentos sintéticos sin cambios: de 16,6 s copiándolos todos
+a 2,1 s sin copiar ninguno. En un destino así tampoco se detecta un original que cambia dos veces en el mismo segundo sin cambiar de
+tamaño. Con otra precisión de fecha se copian todos: se pierde el ahorro, no la corrección.
+
+#### Copiar antes de guardar (4.3.0)
+
+`build` guarda el contexto y lo apunta en el histórico al terminar de clasificar, antes de que se copie nada. Si después se cancela
+la copia, queda guardado un contexto nuevo cuyos documentos no están copiados. Para evitarlo, guarda al final:
+
+```python
+builder = ContextBuilder()
+context = await builder.build(project, documents, persist=False, cancel_token=token)
+await Reorganizer().reorganize(project, context, incremental=True, cancel_token=token)
+context.reorganized = True
+await builder.save(project, context)  # contexto e histórico, solo si todo lo anterior terminó
+```
+
+El resultado es el mismo que con `build` a secas. Si se cancela o falla algo antes de `save`, el contexto y el histórico siguen como
+estaban, y la carpeta reorganizada puede tener ya documentos de la clasificación nueva: la siguiente copia incremental la completa.
+El sitio, si se genera, va entre la copia y `save`. `save` no se cancela a medias.
 
 **Colisiones de nombre (0.14.0, L-8d)**: si dos o más documentos de un dominio comparten `<tipo>` y `<stem>` sin
 distinguir mayúsculas (en SMB/Windows «Acta» y «acta» son la misma carpeta; también se ignoran los puntos y espacios

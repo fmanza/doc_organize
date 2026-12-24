@@ -185,6 +185,13 @@ class ScanOptions(BaseModel):
             "supone que es una unidad desmontada: con `force`, el escaneo se detiene sin borrar nada; sin él, sus documentos no se marcan como borrados"
         ),
     )
+    repair_outputs: bool = Field(
+        default=False,
+        description=(
+            "Volver a convertir los documentos sin cambios cuyo `.md` o `.json` falta o está dañado (4.3.0). Mira las dos salidas "
+            "de cada documento: en una carpeta de red alarga el escaneo"
+        ),
+    )
     capture_owner: bool = Field(
         default=False,
         description=(

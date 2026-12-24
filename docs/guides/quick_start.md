@@ -49,6 +49,7 @@ Flags útiles de `scan`:
 ```bash
 --use-ocr                   # reprocesa con OCR los documentos sin capa de texto nativa
 --use-gpu                   # OCR acelerado por GPU (requiere el extra ocr-gpu), solo con --use-ocr
+--repair-outputs            # rehace los documentos sin cambios cuyo .md o .json falta o está dañado
 --force                     # vacía la caché y reconvierte todos los documentos
 --include-audio-video       # incluye audio/vídeo (requiere el extra av y ffmpeg)
 --extract-images            # extrae las imágenes embebidas a img/<nombre> junto al .md

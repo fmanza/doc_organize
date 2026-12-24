@@ -178,6 +178,7 @@ reflejar 2.x).
 - **2.4.1**: progreso final del escaneo con unidades; canónico de la deduplicación estable ante empates de fecha.
 - **2.4.2**: claves fuera de `repr()`; decisiones huérfanas en la cola de revisión; bloqueo del historial con más margen.
 - **3.0.0**: se retira GitHub Copilot (obsoleto desde 2.1.0); `LlmClient.count_tokens` (`TokenCount`, `/utils/token_counter` de LiteLLM).
+- **4.3.0**: `repair_outputs`, `ContextBuilder.save`, filtro `partial` en los recuentos y copia incremental con fechas truncadas.
 - **4.2.0**: clasificación semántica más rápida y cancelable, embeddings guardados a medias y umbral sugerido.
 - **4.1.0**: las exclusiones no caducan, copia incremental y cancelable de la carpeta reorganizada, `keyword_match`.
 - **4.0.0**: versiones solo en la misma carpeta, se conserva la nueva y `deduplicate` solo informa por defecto.

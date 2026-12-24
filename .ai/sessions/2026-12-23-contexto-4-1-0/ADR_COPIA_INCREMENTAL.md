@@ -106,6 +106,12 @@ Programado como se propone, en la 4.1.0. Una medida en disco local, Windows, con
 - Si falla el cambio de carpeta, la copia anterior no se devuelve a su sitio: el punto 5 la borraría a continuación.
 - En Windows, un `rename` denegado se repite tres veces (0,75 s en total) antes de dar el documento por fallido.
 
+## Nota (2026-12-24): fechas truncadas
+
+Medido en una carpeta de Windows montada en Docker Desktop: `utime` guarda la fecha truncada al segundo, pero un fichero escrito en
+el momento conserva las fracciones. Se acepta la fecha truncada (al segundo o a 100 ns), no un margen: la página que reescribe el sitio
+sigue saliendo distinta. SMB y NFS siguen PENDIENTE DE VERIFICAR.
+
 ## Aprobación
 
 2026-12-23, persona usuaria: «Apruebo el ADR de la copia incremental».

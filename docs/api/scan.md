@@ -117,6 +117,7 @@ de 1.0.
 | `io_retry_backoff_s` | `float ≥ 0` | `1.0` | **1.1.0.** Espera antes del primer reintento; se duplica en cada uno |
 | `reuse_unchanged_hashes` | `bool` | `False` | **1.1.0.** Reutilizar el hash de la caché si coinciden tamaño y fecha |
 | `allow_empty_roots` | `bool` | `False` | **3.7.0.** Aceptar que una carpeta escaneada aparezca vacía cuando la caché tenía documentos suyos; ver [Documentos borrados](#documentos-borrados-370) |
+| `repair_outputs` | `bool` | `False` | **4.3.0.** Volver a convertir los documentos sin cambios cuya salida falta o está dañada; ver [Salidas perdidas o dañadas](#salidas-perdidas-o-danadas-430) |
 | `exclude_paths` | `list[str]` | `[]` | **1.3.0.** Carpetas o ficheros (rutas absolutas) que no se recorren, ni ellos ni su contenido |
 | `ignore_patterns` | `list[str]` | `[]` | **1.3.0.** Patrones `fnmatch` de nombre (fichero o carpeta) que no se recorren, sin distinguir mayúsculas |
 | `capture_owner` | `bool` | `False` | **1.5.0.** Guardar la cuenta propietaria de cada documento (`owner_name`); ver [Metadatos de fichero](scanner.md#metadatos-de-fichero-150) |
@@ -214,6 +215,24 @@ una opción de todo el proyecto, haya choques o no, para que quien calcule las r
 que saber si los hubo. Si la cambias en un proyecto ya convertido, escanea con `force`: reconvierte todo y borra las
 salidas con el nombre anterior.
 
+#### Salidas perdidas o dañadas (4.3.0)
+
+La caché recuerda que el original no ha cambiado, no que su `.md` y su `.json` sigan ahí. Con `repair_outputs=True` (en el
+CLI, `--repair-outputs`), el escaneo mira las dos salidas de cada documento sin cambios y convierte de nuevo **solo** los que
+las han perdido. Los cuenta `ScanSummary.broken_outputs` y los avisa el evento `SCANNED`.
+
+- **Qué detecta**: un `.md` o un `.json` que falta, un `.json` vacío, cortado o relleno de ceros, y un `.md` vacío que la
+  conversión no dejó vacío. No detecta un fichero dañado por el medio ni imágenes extraídas que falten. Un `.md` corregido a
+  mano se respeta.
+- **Carpeta de conversiones vacía o que no existe**: no se rehace nada y se avisa, porque puede ser una unidad desmontada. Si se
+  borró a propósito, usa `force`.
+- **Salidas con el nombre de otras opciones** (`extension_in_output`, `root_name_in_output`): no se dan por perdidas. Cambiar
+  esas opciones sigue exigiendo `force`.
+- **Sin OCR**: un PDF o una imagen que conserva una de las dos salidas no se rehace, porque sin OCR se podría perder el texto que
+  tenía. Se avisa; un escaneo con OCR lo arregla.
+- **Coste**: está apagado por defecto porque mira dos ficheros por documento. En una carpeta de Windows montada en Docker Desktop,
+  unos 6 ms por documento (una medida con 600). **No se ha medido en carpetas de red** (SMB, NFS).
+
 #### Conversiones a medias (3.6.0)
 
 Docling puede terminar sin haber convertido todas las páginas, porque se agotó el tiempo o porque alguna falló. Ese
@@ -295,6 +314,7 @@ class ScanSummary:
     partial: int = 0                  # 3.6.0: documentos convertidos a medias
     output_collisions: int = 0        # 3.6.0: documentos sin convertir porque su salida es la de otro
     deleted: int = 0                  # 3.7.0: documentos de la caché cuyo original ya no está
+    broken_outputs: int = 0           # 4.3.0: documentos sin cambios que se rehacen por salida perdida o dañada
 
     def render(self) -> str           # resumen legible, el que imprime el CLI
 ```
