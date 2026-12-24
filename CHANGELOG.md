@@ -11,6 +11,8 @@ releases publicados antes de esa versión).
 - **`ScanOptions.repair_outputs`** (`--repair-outputs` en el CLI): un escaneo vuelve a convertir los documentos sin cambios cuyo `.md`
   o `.json` falta o está dañado, sin reconvertir el proyecto entero con `force`. Los cuenta `ScanSummary.broken_outputs`. Apagado por
   defecto. No rehace nada si la carpeta de conversiones está vacía, ni pisa sin OCR la mitad que quede de un PDF.
+- **Filtro `partial` en `CacheManager.list_mime_types` y `list_subfolders`**, como en `count_entries` y `load_cache_page`: los recuentos
+  por tipo y por subcarpeta pueden contar solo las conversiones a medias.
 
 ### Fixed
 

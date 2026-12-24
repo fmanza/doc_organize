@@ -512,12 +512,13 @@ class CacheManager:
         conversion_status: ConversionStatus | str | None = None,
         folder: str | None = None,
         exclude: CacheExclusions | None = None,
+        partial: bool | None = None,
     ) -> list[tuple[str, int]]:
         """Tipos MIME presentes en la caché con cuántas entradas tiene cada uno (G43, 1.6.0).
 
         Para construir el filtro por tipo de una lista sin leer la caché entera. Admite los mismos filtros que
-        `count_entries` (salvo el propio `mime_type`; `folder` desde 2.9.0, `exclude` desde 3.2.0). Las entradas sin tipo
-        (anteriores a 1.5.0) no aparecen.
+        `count_entries` (salvo el propio `mime_type`; `folder` desde 2.9.0, `exclude` desde 3.2.0, `partial` desde 4.3.0). Las
+        entradas sin tipo (anteriores a 1.5.0) no aparecen.
 
         Returns:
             list[tuple[str, int]]: `(tipo, entradas)`, de más a menos entradas y, con empate, por tipo.
@@ -535,7 +536,7 @@ class CacheManager:
         if "mime_type" not in self._optional_present:
             return []
         with self._excluding(exclude) as token:
-            where, params = self._build_filters(search, relative_to, conversion_status, folder=folder, excluded_token=token)
+            where, params = self._build_filters(search, relative_to, conversion_status, folder=folder, excluded_token=token, partial=partial)
             condition = " AND mime_type IS NOT NULL" if where else " WHERE mime_type IS NOT NULL"
             query = f"SELECT mime_type, COUNT(*) FROM cache_entries{where}{condition} GROUP BY mime_type ORDER BY COUNT(*) DESC, mime_type ASC"
             async with self._connection.execute(query, params) as cursor:
@@ -550,6 +551,7 @@ class CacheManager:
         conversion_status: ConversionStatus | str | None = None,
         mime_type: str | Sequence[str] | None = None,
         exclude: CacheExclusions | None = None,
+        partial: bool | None = None,
     ) -> list[tuple[str, int]]:
         """Subcarpetas inmediatas de `parent` con cuántas entradas cuelgan de cada una (2.9.0).
 
@@ -566,6 +568,7 @@ class CacheManager:
             mime_type (str | Sequence[str] | None): Igual que en `count_entries`.
             exclude (CacheExclusions | None): Igual que en `count_entries` (3.2.0, G47): una subcarpeta cuyas entradas
                 están todas excluidas no aparece.
+            partial (bool | None): Igual que en `count_entries` (4.3.0).
 
         Returns:
             list[tuple[str, int]]: `(nombre, entradas)`, ordenadas por nombre sin distinguir mayúsculas ni tildes.
@@ -589,7 +592,9 @@ class CacheManager:
         # entradas, tres llamadas por fila pasaban de 1 s en el CI.
         merged: dict[str, tuple[str, int]] = {}
         with self._excluding(exclude) as token:
-            where, params = self._build_filters(search, relative_to if search else None, conversion_status, mime_type, excluded_token=token)
+            where, params = self._build_filters(
+                search, relative_to if search else None, conversion_status, mime_type, excluded_token=token, partial=partial
+            )
             query = f"SELECT name, COUNT(*) FROM (SELECT py_child(file_path, ?, ?) AS name FROM cache_entries{where}) WHERE name IS NOT NULL GROUP BY name"
             async with self._connection.execute(query, [_normalize_root(relative_to), normalized, *params]) as cursor:
                 async for name, count in cursor:

@@ -86,6 +86,8 @@ class CacheManager:
         relative_to: str | Path | None = None,
         conversion_status: ConversionStatus | str | None = None,
         folder: str | None = None,                          # 2.9.0
+        exclude: CacheExclusions | None = None,             # 3.2.0
+        partial: bool | None = None,                        # 4.3.0
     ) -> list[tuple[str, int]]
 
     async def list_subfolders(                              # 2.9.0
@@ -96,6 +98,8 @@ class CacheManager:
         search: str | None = None,
         conversion_status: ConversionStatus | str | None = None,
         mime_type: str | Sequence[str] | None = None,
+        exclude: CacheExclusions | None = None,             # 3.2.0
+        partial: bool | None = None,                        # 4.3.0
     ) -> list[tuple[str, int]]
     
     def get_changes(
@@ -182,7 +186,7 @@ Lee una página de `cache_entries`, ordenada por `file_path` (o por `order_by`, 
 | `order_by` | `CacheOrderBy` | Columna de orden (1.2.0): `"file_path"` (por defecto), `"timestamp"`, `"conversion_status"`, `"status"`, `"size_bytes"` o `"error_retry_count"`; desde 1.6.0 también `"mime_type"`, `"created_time"` y `"owner_name"` |
 | `descending` | `bool` | Orden descendente de `order_by` (1.2.0). Por defecto `False` |
 | `mime_type` | `str \| Sequence[str] \| None` | Igual que en `count_entries` (1.6.0) |
-| `partial` | `bool \| None` | 3.6.0, también en `count_entries`. `True`: solo las [conversiones a medias](scan.md#conversiones-a-medias-360); `False`: el resto, con las entradas anteriores a 3.6.0. `None` no filtra |
+| `partial` | `bool \| None` | 3.6.0, también en `count_entries`; desde 4.3.0, en `list_mime_types` y `list_subfolders`. `True`: solo las [conversiones a medias](scan.md#conversiones-a-medias-360); `False`: el resto, con las entradas anteriores a 3.6.0. `None` no filtra |
 
 | Retorno | Tipo | Descripción |
 |---|---|---|
