@@ -18,6 +18,8 @@ tipo de material, que organizan carpetas, y los que solo etiquetan, como el marc
 quiere, con embeddings e IA a través de un LiteLLM Proxy; reorganiza una copia en carpetas y genera un sitio navegable
 con Zensical, también para verlo sin conexión, y un paquete para subir a un chat o agente de IA.
 
+> **4.2.0**: la clasificación semántica tarda segundos en lugar de minutos, un fallo a medias no pierde los embeddings ya pedidos y
+> `suggest_semantic_threshold` propone un umbral para cada modelo.
 > **4.1.0**: lo que una persona excluye sigue excluido aunque cambie el original, y la carpeta reorganizada se puede copiar solo
 > con lo que cambió (`incremental=True`) y cancelar.
 > **4.0.0**: en la búsqueda de duplicados, las versiones solo se buscan dentro de la misma carpeta, se conserva la nueva y la
@@ -172,7 +174,7 @@ python scripts/build_docs_zip.py
 **Verificación de integridad:**
 ```bash
 sha256sum -c doc_organize-docs-*.zip.sha256
-# Output: doc_organize-docs-4.1.0.zip: OK
+# Output: doc_organize-docs-4.2.0.zip: OK
 ```
 
 ## Estructura del proyecto

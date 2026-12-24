@@ -368,7 +368,7 @@ diciendo que había una contraseña):
 
 | Dónde | Qué se redacta | Cómo se desactiva |
 |---|---|---|
-| Todo lo que sale hacia la IA (`LlmClient`: clasificación, descripción, diseño de taxonomía, agentes y embeddings) | Texto de cada mensaje | `AiSettings(redact_credentials=False)` |
+| Todo lo que sale hacia la IA (`LlmClient`: clasificación, descripción, diseño de taxonomía, agentes y embeddings) | Texto de cada mensaje, también si su contenido es una lista de partes (4.2.0) | `AiSettings(redact_credentials=False)` |
 | Sitio (`SiteGenerator.generate`) | Páginas de la carpeta reorganizada y títulos del `nav` | `generate(redact_credentials=False)` |
 | Paquete para IA (`write_ai_context_bundle`, 2.0.0) | Títulos, descripciones y textos | `write_ai_context_bundle(redact=False)` |
 
@@ -382,6 +382,17 @@ usuario y contraseña en una URL, JWT, claves de acceso de AWS, tokens de GitHub
 evidentes (`xxxxxx`, `***`, `<…>`, `${VAR}`), URL ni valores ya redactados; en las reglas por palabra clave el valor
 tiene que tener algún carácter que no sea letra, así que **una contraseña solo de letras no se detecta**. Es una red de
 seguridad, no una garantía: el aviso de privacidad de la IA sigue valiendo.
+
+**Lo que no se detecta**, y conviene saber antes de elegir un proveedor de IA externo:
+
+- una contraseña formada solo por letras, o de menos de 6 caracteres;
+- un valor sin su palabra clave al lado: en otra celda de una tabla o detrás de una frase («la contraseña del
+  servidor es …»);
+- un valor repartido entre dos mensajes o dos partes de un mensaje;
+- las credenciales dentro de imágenes o ficheros adjuntos, y los argumentos de las llamadas a herramientas (`tool_calls`);
+- los datos personales o confidenciales que no son credenciales: nombres, direcciones, números de cuenta.
+
+Si un documento no puede salir de tu red, no lo envíes a un proveedor externo: la redacción reduce el riesgo, no lo elimina.
 
 ### Reorganizar sin seguir enlaces simbólicos
 

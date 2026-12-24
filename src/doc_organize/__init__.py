@@ -72,6 +72,9 @@ _EXPORTS: dict[str, str] = {
     "ValueMetrics": "doc_organize.context.evaluation",
     "ConfidenceBin": "doc_organize.context.evaluation",
     "UNCLASSIFIED_SLUG": "doc_organize.core.constants",
+    # Umbral semántico sugerido (4.2.0)
+    "suggest_semantic_threshold": "doc_organize.context.semantic_threshold",
+    "SemanticThresholdSuggestion": "doc_organize.context.semantic_threshold",
     # Decisiones de personas (2.0.0, F6)
     "ClassificationDecision": "doc_organize.core.models",
     "ClassificationDecisionStore": "doc_organize.context.decisions",
@@ -407,6 +410,7 @@ if TYPE_CHECKING:  # pragma: no cover - solo para analizadores estáticos (mypy,
         audit_taxonomy,
     )
     from doc_organize.context.review_queue import ReviewItem, review_queue
+    from doc_organize.context.semantic_threshold import SemanticThresholdSuggestion, suggest_semantic_threshold
     from doc_organize.context.site_generator import SiteGenerator, SiteResult
     from doc_organize.context.taxonomy_agent import DEFAULT_DESIGN_LIMITS, TaxonomyDesignAgent, TaxonomyDesignProposal
     from doc_organize.context.taxonomy_check import AxisRulesReport, NearMiss, RulesCorpus, TaxonomyRulesReport, check_taxonomy_rules

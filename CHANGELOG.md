@@ -6,6 +6,31 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-24
+
+API ampliada y compatible: mismas dependencias, mismos formatos en disco y las mismas asignaciones con los mismos vectores.
+
+### Added
+
+- `suggest_semantic_threshold` (y `SemanticThresholdSuggestion`): a partir de una referencia y de una clasificación de prueba, el umbral
+  semántico con mejor F1 para el modelo de embeddings que se usa. Con pocos ejemplos no sugiere nada y dice cuántos hay. El umbral
+  por defecto sigue siendo 0,75. Solo se ha probado con vectores sintéticos: comprueba la sugerencia con otros documentos.
+
+### Changed
+
+- **Clasificación semántica más rápida**: las similitudes se calculan con numpy, por bloques, con las mismas asignaciones, ejemplos y
+  preselección. En una medida con 2000 documentos y 2000 valores de 768 dimensiones, de unos 353 s a 0,8 s, sin contar la lectura de
+  los documentos.
+- Ese cálculo va en un hilo y ya no detiene el resto de la aplicación. `cancel_token` se mira también durante toda la fase semántica.
+
+### Fixed
+
+- **Un error o una cancelación a mitad de los embeddings ya no pierde los que se habían recibido**: el índice se guarda cada minuto y al
+  salir. También en la búsqueda de contenido parecido.
+- Un guardado del índice cortado entre sus dos ficheros ya no obliga a pedirlo entero otra vez.
+- La redacción de credenciales cubre los mensajes cuyo contenido es una lista de partes. Antes solo se redactaba el contenido de texto;
+  la librería no envía listas, pero quien usa `LlmClient` directamente puede hacerlo.
+
 ## [4.1.0] - 2026-12-23
 
 API ampliada y compatible. **Al actualizar** cambian dos cosas al construir el contexto: lo excluido sigue excluido aunque su

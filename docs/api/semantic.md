@@ -39,6 +39,9 @@ print(context.ai_stats.semantic_classification)  # textos embebidos, sacados del
 - En un eje de **varios valores**, todos los que llegan al umbral, hasta 5.
 - Lo asignado queda con `classified_by="semantic"` y la similitud como confianza.
 - Un fallo del modelo de embeddings no para la construcción: queda en `semantic_classification.failed`.
+- Desde 4.2.0 las similitudes se calculan con numpy, por bloques y en un hilo; los valores muy próximos al umbral, al margen
+  o a un empate se recalculan uno a uno, así que las asignaciones son las mismas que antes. `cancel_token` se mira al leer
+  los documentos, entre lotes de embeddings y durante el cálculo.
 
 ## 2. API Reference
 
@@ -52,6 +55,13 @@ print(context.ai_stats.semantic_classification)  # textos embebidos, sacados del
         - embedding_index_info
         - clear_embedding_index
 
+::: doc_organize.context.semantic_threshold
+    options:
+      show_root_heading: false
+      members:
+        - suggest_semantic_threshold
+        - SemanticThresholdSuggestion
+
 La fase semántica (`doc_organize.context.semantic`) y el índice (`EmbeddingIndex`) son internos: se usan a través
 de `ContextBuilder.build(semantic=True)` y de los duplicados por contenido, y pueden cambiar sin aviso.
 
@@ -63,6 +73,36 @@ en `context.ai_stats.semantic_classification` (ver el ejemplo de la sección 1).
 `embedding_index_info(project_root)` dice qué índices hay (uno por modelo), cuántos vectores guarda cada uno, su
 dimensión y cuánto ocupa; `clear_embedding_index(project_root, model=None)` borra el de un modelo o todos (la siguiente
 construcción con `semantic=True` vuelve a pedir los vectores; no lo llames mientras se construye).
+
+### Umbral sugerido (4.2.0)
+
+Cada modelo de embeddings reparte las similitudes de forma distinta: con uno, 0,75 separa bien, y con otro no se asigna casi
+nada. `suggest_semantic_threshold` busca el umbral con mejor F1 sobre una [referencia](evaluation.md#la-referencia):
+
+```python
+from doc_organize import dry_run_classify, load_gold_xlsx, suggest_semantic_threshold
+
+gold = load_gold_xlsx("referencia.xlsx")
+roots = ["/ruta/a/documentos"]  # las carpetas escaneadas: las mismas en las dos llamadas
+trial = await dry_run_classify(
+    project, documents, gold=gold, roots=roots, taxonomy_manifest=manifest, llm=llm, decisions=False,
+    semantic=True, semantic_threshold=0.0,  # con 0, todas las propuestas quedan en el contexto de prueba
+)
+suggestion = suggest_semantic_threshold(trial.context, gold, roots=roots)
+if suggestion.threshold is None:
+    print(f"Faltan ejemplos: hay {suggestion.examples} de {suggestion.min_examples}")
+else:
+    print(suggestion.threshold, suggestion.f1, "frente a", suggestion.default_f1, "con 0,75")
+```
+
+- **No cambia nada por sí sola**: pasa el valor como `semantic_threshold` a `build`. El umbral por defecto sigue en 0,75.
+- Un **ejemplo** es un eje etiquetado de un documento para el que la semántica propone algo. Lo que resuelven las reglas no
+  cuenta, porque no depende del umbral. Con menos de `min_examples` (30 por defecto), o si ninguna propuesta acierta,
+  `threshold` es `None`. Los 30 son una cautela, no un tamaño de muestra calculado.
+- El F1 se mide sobre los **mismos documentos** con los que se elige el umbral, así que es optimista. Antes de adoptarlo,
+  compáralo con 0,75 en documentos que no hayas usado para elegirlo
+  ([Medir la clasificación](../guides/medir_clasificacion.md)).
+- Vale para el modelo con el que se hizo la prueba: si cambias de modelo de embeddings, repítela.
 
 ## 3. Componentes y Clases
 
@@ -87,6 +127,10 @@ respuesta y la evaluación saldría inflada (B16). El prefijo `system` no cambia
 `<raíz>/.doc_organize/embeddings/<huella del modelo>/` (los 16 primeros caracteres del SHA-256 del nombre; `vectors.bin`, números `float32` que desde 2.2.0 se leen con numpy como una matriz, con el mismo formato en disco, e `index.json`). La clave de cada texto es la huella
 del modelo, de si se redactó y del texto: cambiar de modelo o de texto da vectores nuevos. Los textos se redactan antes
 de enviarlos (`LlmClient.embed`); aun así, el índice deriva del contenido de los documentos: trátalo como `Conversión/`.
+
+Desde 4.2.0 el índice se guarda cada minuto mientras se piden vectores y siempre que la petición termina por un error o una
+cancelación: al repetir la construcción solo se pide lo que falta. Si el proceso muere de golpe, se pierde como mucho lo
+recibido desde el último guardado.
 
 Las claves son huellas de texto: el índice no dice a qué documento pertenece cada vector. Los duplicados por contenido
 (tarea `dedup`, 2.2.0) guardan sus vectores en el mismo sitio, en el índice de su propio modelo.

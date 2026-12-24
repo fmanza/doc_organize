@@ -20,6 +20,7 @@ al 95 % es de **±7 puntos**. Una mejora de 1 o 2 puntos entre dos evaluaciones 
 | `load_gold_xlsx`, `GoldStandard` | La referencia: el valor correcto de cada eje para unos documentos |
 | `dry_run_classify` | Clasificar con una configuración sin guardar nada |
 | `evaluate_classification` | Exactitud, cobertura, F1 por valor, F1 macro, exactitud sobre lo asignado, matriz de confusión y exactitud por tramo de confianza ([Evaluación](../api/evaluation.md)) |
+| `suggest_semantic_threshold` (4.2.0) | Umbral semántico con mejor F1 para el modelo de embeddings, elegido en el tramo de calibrar ([Umbral sugerido](../api/semantic.md#umbral-sugerido-420)) |
 | `compare_classifications` | Diferencia pareada entre dos configuraciones, con intervalo de confianza y McNemar |
 | `scripts/benchmark/run.py` (repositorio) | Todo lo anterior en un comando, con partición, ablaciones, repeticiones e informe |
 

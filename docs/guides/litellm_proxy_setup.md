@@ -199,7 +199,9 @@ Con Ollama detrás del proxy (ver el bloque comentado de `config.yaml.example`):
 
 LiteLLM puede usar los modelos de una suscripción de GitHub Copilot con el proveedor `github_copilot`. Sirve para
 pruebas y mediciones sin GPU. Es un **destino externo**: los pasajes de los documentos salen de tu red, así que úsalo
-solo con documentos que puedan enviarse fuera y con el consentimiento de quien los custodia.
+solo con documentos que puedan enviarse fuera y con el consentimiento de quien los custodia. La redacción de credenciales no lo
+detecta todo; por ejemplo, no reconoce una contraseña formada solo por letras
+([qué se le escapa](../functional/context.md#credenciales-en-el-texto-170)).
 
 **Requisitos**: una cuenta de GitHub con Copilot activo y los modelos que vayas a usar habilitados en su
 configuración de Copilot.
