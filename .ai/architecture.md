@@ -1,7 +1,7 @@
 # 🏗️ Arquitectura de doc_organize
 
-**Versión:** 2.2.0 (`pyproject.toml`) — librería pura desde 1.0.0
-**Última actualización:** 2026-11-24
+**Versión:** la de `pyproject.toml` — librería pura desde 1.0.0
+**Última actualización:** 2026-12-24 (paquetes contrastados con la 4.2.0; el resto del texto es de la 2.3.0)
 **Fuentes vigentes:** `.github/SHARED_INSTRUCTIONS.md` («Arquitectura real»),
 `.github/instructions/architecture.instructions.md` (regla #6), `src/doc_organize/__init__.py` (`_EXPORTS`)
 
@@ -33,6 +33,7 @@ solo de Nivel 1 (salvo excepciones documentadas abajo); Nivel 1 de nada del paqu
 │    │                    #   DedupEvent, ContextBuildEvent, Context, TaxonomyManifest, AiSettings, TaskSettings…)
 │    ├── exceptions.py    # DocOrganizeError y su jerarquía
 │    ├── constants.py     # Extensiones soportadas, límites…
+│    ├── output_folder.py # Nombre de la carpeta reorganizada
 │    └── progress.py      # CancelToken, ProgressEvent, Phase
 │
 │    utils/               # hash_utils (hash_file), path_utils (safe_path_join), logging, date_format,

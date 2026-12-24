@@ -178,6 +178,12 @@ reflejar 2.x).
 - **2.4.1**: progreso final del escaneo con unidades; canónico de la deduplicación estable ante empates de fecha.
 - **2.4.2**: claves fuera de `repr()`; decisiones huérfanas en la cola de revisión; bloqueo del historial con más margen.
 - **3.0.0**: se retira GitHub Copilot (obsoleto desde 2.1.0); `LlmClient.count_tokens` (`TokenCount`, `/utils/token_counter` de LiteLLM).
+- **4.2.0**: clasificación semántica más rápida y cancelable, embeddings guardados a medias y umbral sugerido.
+- **4.1.0**: las exclusiones no caducan, copia incremental y cancelable de la carpeta reorganizada, `keyword_match`.
+- **4.0.0**: versiones solo en la misma carpeta, se conserva la nueva y `deduplicate` solo informa por defecto.
+- **3.7.0**: documentos borrados (`DocumentStatus.DELETED`) y escaneo más rápido.
+- **3.6.0**: salidas compartidas, conversiones a medias, límites de entrada y OCR configurable.
+- **3.1.0 a 3.5.4**: ver `CHANGELOG.md`. Python 3.14 como mínimo desde la 3.5.0.
 - **2.17.0**: formato de conversión 2 (bloque `conversion`, fragmentos con `id` y `labels`, tablas en Markdown, descripciones automáticas aparte), `iter_passages`, `count_pages`; docling ≥2.156.
 - **2.16.0**: tarea de IA `answer`, respuestas fundamentadas con validación de citas y capacidades del modelo (chat de doc_organize_web).
 - **2.15.2**: el revisor acepta claves con tildes en otra forma Unicode (nombres de macOS).
