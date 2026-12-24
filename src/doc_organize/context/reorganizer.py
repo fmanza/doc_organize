@@ -1,23 +1,46 @@
 """
 Copia física de los documentos clasificados a la carpeta reorganizada del proyecto.
+
+Dos formas (4.1.0): la completa borra cada dominio y lo copia entero; la incremental (`incremental=True`) compara cada
+copia con su origen, solo rehace las que difieren y borra al final lo que sobra. Las dos dejan el mismo árbol. No hay
+índice: la copia conserva la fecha del origen, así que el propio origen dice si la copia vale.
 """
 
 import asyncio
+import contextlib
 import hashlib
 import os
+import stat
+import tempfile
+import time
 import unicodedata
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Collection
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 from doc_organize.core.exceptions import IncompleteConversionArtifactsError, InvalidPathError
 from doc_organize.core.models import Context, Domain, DomainDocument, Project
 from doc_organize.core.output_folder import validate_path_segment
+from doc_organize.core.progress import CancelToken, checkpoint
 from doc_organize.projects.layout import validate_output_folder_name
 from doc_organize.utils.logging import get_logger
-from doc_organize.utils.path_utils import copy_file_nofollow, copy_tree_nofollow, ensure_no_symlinks, ensure_tree_has_no_symlinks, remove_tree
+from doc_organize.utils.path_utils import (
+    copy_file_nofollow,
+    copy_tree_nofollow,
+    ensure_no_symlinks,
+    ensure_tree_has_no_symlinks,
+    is_link_stat,
+    remove_tree,
+)
 
 logger = get_logger(__name__)
+
+_STAGING_PREFIX = ".tmp-"
+"""Carpeta temporal de la copia incremental, dentro de la reorganizada: cambiar de sitio es entonces un `rename`."""
+
+_RENAME_RETRY_DELAYS: tuple[float, ...] = (0.05, 0.2, 0.5) if os.name == "nt" else ()
+"""Esperas (s) para repetir un `rename` denegado: en Windows, el antivirus o el indexador abren un momento lo recién escrito."""
 
 
 def resolve_document_slug_parts(document: DomainDocument) -> tuple[str, str]:
@@ -159,6 +182,8 @@ class Reorganizer:
         on_document_copied: Callable[[int, int, str], Awaitable[None]] | None = None,
         *,
         on_document_failed: Callable[[int, int, str, str], Awaitable[None]] | None = None,
+        incremental: bool = False,
+        cancel_token: CancelToken | None = None,
     ) -> Path:
         """Copia todos los documentos clasificados de `context` a la carpeta de salida.
 
@@ -184,14 +209,25 @@ class Reorganizer:
         copiado de él, se añade su `source_path` a `context.reorganize_failed_documents`
         (que se rehace en cada llamada) y se notifica por `on_document_failed`.
 
+        Con `incremental=True` (4.1.0) no se borra nada al empezar. Se conserva la copia que tiene los mismos ficheros
+        que su origen, con el mismo tamaño y la misma fecha; ante cualquier diferencia, el documento se copia entero en
+        una carpeta temporal y se cambia de nombre. Lo que ya no está en `context` se borra al final. El resultado es
+        el de la copia completa, también después de que `SiteGenerator` reescriba páginas: esas se vuelven a copiar. No
+        se detecta un origen que cambió sin cambiar de tamaño ni de fecha.
+
         Args:
             on_document_copied: Si se da, se invoca `await on_document_copied(index, total, source_path)`
                 tras copiar cada documento (`index` empezando en 1) — pensado para
                 que el consumidor retransmita el progreso en tiempo real (semáforo). `None` (default) no tiene efecto
                 ninguno: los llamadores existentes no cambian de comportamiento.
+                Con `incremental`, también por cada documento cuya copia se conserva.
             on_document_failed: Si se da, se invoca `await on_document_failed(index, total, source_path, error)`
                 por cada documento que no se pudo copiar (mismo `index` que habría tenido en
                 `on_document_copied`).
+            incremental: Copiar solo lo que cambió (4.1.0). Por defecto, copia completa.
+            cancel_token: Se mira antes de tocar nada y entre documentos (4.1.0). Con `incremental`, cada documento
+                queda entero, el nuevo o el anterior, no se borra lo que sobra y otra llamada incremental sigue desde
+                ahí. Sin él, la carpeta queda a medias: ya se había borrado.
 
         Returns:
             La carpeta de salida (`<project.root_path>/<context.output_folder_name>/`).
@@ -205,6 +241,8 @@ class Reorganizer:
                 carpeta reorganizada) o la carpeta de salida es o pasa por un enlace — antes de tocar nada.
             IncompleteConversionArtifactsError: Si a algún documento le falta el
                 original, el `.md` o el `.json` en disco — antes de tocar nada.
+            OperationCancelledError: Se canceló con `cancel_token`; `reorganize_failed_documents` no se actualiza.
+            OSError: No se pudo borrar una copia que sobra o crear la carpeta temporal.
         """
         output_root = Path(project.root_path) / validate_output_folder_name(context.output_folder_name)
         await asyncio.to_thread(self.check_output_root, output_root)
@@ -218,30 +256,55 @@ class Reorganizer:
                     validate_path_segment(segment)
                 self._validate_artifacts(document)
 
-        current_slugs = {domain.slug for domain in context.domains}
-        await self._remove_stale_domain_dirs(output_root, current_slugs)
-
-        total = sum(len(domain.documents) for domain in context.domains)
-        index = 0
-        failed: list[str] = []
-        for domain in context.domains:
-            await self._reset_domain_dir(output_root, domain.slug)
-            organized_paths = resolve_organized_paths(domain, project.root_path)
-            for document, organized_path in zip(domain.documents, organized_paths, strict=True):
-                index += 1
-                document.organized_path = organized_path
-                try:
-                    await self._copy_document(output_root, organized_path, document)
-                except OSError as exc:
-                    failed.append(document.source_path)
-                    self.logger.warning("No se pudo reorganizar '%s': %s", document.source_path, exc)
-                    if on_document_failed is not None:
-                        await on_document_failed(index, total, document.source_path, str(exc))
-                    continue
-                if on_document_copied is not None:
-                    await on_document_copied(index, total, document.source_path)
+        checkpoint(cancel_token)
+        paths = [resolve_organized_paths(domain, project.root_path) for domain in context.domains]
+        documents = [pair for domain, organized in zip(context.domains, paths, strict=True) for pair in zip(domain.documents, organized, strict=True)]
+        if incremental:
+            tree = _expected_tree([domain.slug for domain in context.domains], [path for organized in paths for path in organized])
+            staging = await asyncio.to_thread(_start_incremental, output_root, tree)
+            try:
+                failed = await self._copy_all(output_root, documents, on_document_copied, on_document_failed, cancel_token, staging)
+            finally:
+                await asyncio.to_thread(remove_tree, staging, ignore_errors=True)
+            await asyncio.to_thread(_remove_unexpected, output_root, tree)
+        else:
+            await self._remove_stale_domain_dirs(output_root, {domain.slug for domain in context.domains})
+            for domain in context.domains:
+                await self._reset_domain_dir(output_root, domain.slug)
+            failed = await self._copy_all(output_root, documents, on_document_copied, on_document_failed, cancel_token, None)
         context.reorganize_failed_documents = failed
         return output_root
+
+    async def _copy_all(
+        self,
+        output_root: Path,
+        documents: list[tuple[DomainDocument, str]],
+        on_document_copied: Callable[[int, int, str], Awaitable[None]] | None,
+        on_document_failed: Callable[[int, int, str, str], Awaitable[None]] | None,
+        cancel_token: CancelToken | None,
+        staging: Path | None,
+    ) -> list[str]:
+        """Copia los documentos, uno a uno; con `staging`, solo los que difieren. Devuelve los que fallaron."""
+        failed: list[str] = []
+        checked: set[Path] = set()
+        for index, (document, organized_path) in enumerate(documents, start=1):
+            checkpoint(cancel_token)
+            document.organized_path = organized_path
+            try:
+                if staging is None:
+                    await self._copy_document(output_root, organized_path, document)
+                else:
+                    await asyncio.to_thread(self._update_document_sync, output_root, organized_path, document, staging / str(index), checked)
+            except OSError as exc:
+                failed.append(document.source_path)
+                self.logger.warning("No se pudo reorganizar '%s': %s", document.source_path, exc)
+                if on_document_failed is not None:
+                    await on_document_failed(index, len(documents), document.source_path, str(exc))
+                continue
+            if on_document_copied is not None:
+                await on_document_copied(index, len(documents), document.source_path)
+        checkpoint(cancel_token)
+        return failed
 
     @staticmethod
     def check_output_root(output_root: Path) -> None:
@@ -305,40 +368,252 @@ class Reorganizer:
     @staticmethod
     def _copy_document_sync(output_root: Path, organized_path: str, document: DomainDocument) -> None:
         """Copia los artefactos de `document` a la carpeta de `organized_path` sin seguir enlaces; si falla, borra lo copiado."""
-        source = Path(document.source_path)
-        markdown = Path(document.markdown_path)
-        json_file = Path(document.json_path)
-        _document_type, stem = resolve_document_slug_parts(document)
-
-        # Todo se comprueba antes de copiar nada: un enlace en cualquier artefacto no deja ni una copia parcial.
-        for artifact in (source, markdown, json_file):
-            ensure_no_symlinks(artifact)
-        images_dir: Path | None = None
-        if document.images_dir is not None:
-            images_dir = ensure_no_symlinks(document.images_dir)
-            if os.path.isdir(images_dir):
-                ensure_tree_has_no_symlinks(images_dir)
-            else:
-                images_dir = None
-
+        artifacts = _checked_artifacts(document)
         target_dir = ensure_no_symlinks(output_root.joinpath(*PurePosixPath(organized_path).parent.parts))
         created = not os.path.lexists(target_dir)
         try:
-            target_dir.mkdir(parents=True, exist_ok=True)
-            # Con `overwrite`: la carpeta es solo de este documento (L-8d); solo pisa restos de una copia anterior.
-            copy_file_nofollow(source, target_dir / source.name, overwrite=True)
-            copy_file_nofollow(markdown, target_dir / markdown.name, overwrite=True)
-            copy_file_nofollow(json_file, target_dir / json_file.name, overwrite=True)
-            if images_dir is not None:
-                # Mismo layout relativo ("img/<stem>/") que asume la referencia
-                # `![](img/<stem>/imagen.png)` del `.md` (ver `converter.resolve_images_dir`)
-                # — el `.md` no se reescribe, así que la carpeta debe quedar sibling
-                # con el mismo nombre para que la ruta relativa siga resolviendo.
-                copy_tree_nofollow(images_dir, target_dir / "img" / stem)
+            _copy_artifacts(document, artifacts, target_dir)
         except OSError:
             if created:
                 remove_tree(target_dir, ignore_errors=True)
             raise
+
+    @staticmethod
+    def _update_document_sync(output_root: Path, organized_path: str, document: DomainDocument, work_dir: Path, checked: set[Path]) -> None:
+        """Deja al día la copia de `document` (4.1.0): la conserva si vale o la prepara en `work_dir` y la cambia por la
+        anterior. Si falla no queda ninguna copia, como en la completa."""
+        target_dir = output_root.joinpath(*PurePosixPath(organized_path).parent.parts)
+        try:
+            if _is_current(document, target_dir, checked):
+                return
+            artifacts = _checked_artifacts(document)
+            _copy_artifacts(document, artifacts, work_dir)
+            ensure_no_symlinks(target_dir.parent)
+            target_dir.parent.mkdir(parents=True, exist_ok=True)
+            if os.path.lexists(target_dir):
+                previous = work_dir.with_name(f"{work_dir.name}-anterior")
+                _rename(target_dir, previous)
+                _rename(work_dir, target_dir)
+                with contextlib.suppress(OSError):  # lo que quede se borra con la carpeta temporal
+                    _remove_entry(previous)
+            else:
+                _rename(work_dir, target_dir)
+        except OSError:
+            try:
+                ensure_no_symlinks(target_dir.parent)
+                _remove_entry(target_dir)
+            except OSError as exc:
+                logger.error("No se pudo borrar la copia anterior de '%s', que no está al día: %s", document.source_path, exc)
+            raise
+
+
+@dataclass(frozen=True)
+class _Artifacts:
+    """Los ficheros de origen de un documento, ya comprobados (sin enlaces)."""
+
+    source: Path
+    markdown: Path
+    json_file: Path
+    images_dir: Path | None
+
+
+def _checked_artifacts(document: DomainDocument) -> _Artifacts:
+    """Todo se comprueba antes de copiar nada: un enlace en cualquier artefacto no deja ni una copia parcial."""
+    source, markdown, json_file = Path(document.source_path), Path(document.markdown_path), Path(document.json_path)
+    for artifact in (source, markdown, json_file):
+        ensure_no_symlinks(artifact)
+    images_dir: Path | None = None
+    if document.images_dir is not None:
+        images_dir = ensure_no_symlinks(document.images_dir)
+        if os.path.isdir(images_dir):
+            ensure_tree_has_no_symlinks(images_dir)
+        else:
+            images_dir = None
+    return _Artifacts(source, markdown, json_file, images_dir)
+
+
+def _copy_artifacts(document: DomainDocument, artifacts: _Artifacts, target_dir: Path) -> None:
+    """Copia los artefactos a `target_dir` (que se crea si falta) sin seguir enlaces."""
+    target_dir.mkdir(parents=True, exist_ok=True)
+    # Con `overwrite`: la carpeta es solo de este documento (L-8d); solo pisa restos de una copia anterior.
+    for artifact in (artifacts.source, artifacts.markdown, artifacts.json_file):
+        copy_file_nofollow(artifact, target_dir / artifact.name, overwrite=True)
+    if artifacts.images_dir is not None:
+        # Mismo layout relativo ("img/<stem>/") que asume la referencia
+        # `![](img/<stem>/imagen.png)` del `.md` (ver `converter.resolve_images_dir`)
+        # — el `.md` no se reescribe, así que la carpeta debe quedar sibling
+        # con el mismo nombre para que la ruta relativa siga resolviendo.
+        copy_tree_nofollow(artifacts.images_dir, target_dir / "img" / artifacts.markdown.stem)
+
+
+def _is_current(document: DomainDocument, target_dir: Path, checked: set[Path]) -> bool:
+    """Si `target_dir` tiene exactamente lo que dejaría copiar `document`: mismos ficheros, tamaños y fechas (4.1.0).
+
+    Ante un enlace o cualquier error al mirar, `False`: se intenta copiar de nuevo, y es la copia la que lo comprueba
+    todo. `checked` son las carpetas ya vistas sin enlaces en esta ejecución: revisarlas por cada documento costaba más
+    que comparar. Solo sirve para decidir si se conserva; antes de copiar se revisa la ruta entera.
+    """
+
+    def folder_without_links(folder: Path) -> None:
+        if folder not in checked:
+            ensure_no_symlinks(folder)
+            checked.add(folder)
+
+    try:
+        # En el orden en que se copian: si dos se llaman igual (un original `.md`), queda el último.
+        expected: dict[str, tuple[int, int] | None] = {}
+        for file in (Path(document.source_path), Path(document.markdown_path), Path(document.json_path)):
+            folder_without_links(file.parent)
+            expected[file.name] = _signature(os.lstat(file))
+        if document.images_dir is not None and os.path.lexists(document.images_dir):
+            images_dir, folder = Path(document.images_dir), f"img/{Path(document.markdown_path).stem}"
+            folder_without_links(images_dir.parent)
+            if _signature(os.lstat(images_dir)) is None:
+                expected |= {"img": None, folder: None} | _snapshot(images_dir, f"{folder}/")
+        folder_without_links(target_dir.parent)
+        return _signature(os.lstat(target_dir)) is None and _snapshot(target_dir) == expected
+    except OSError:
+        return False
+
+
+def _signature(st: os.stat_result) -> tuple[int, int] | None:
+    """Tamaño y fecha (ns) de un fichero; `None` si es una carpeta.
+
+    Raises:
+        OSError: Ni una cosa ni la otra: un enlace o una unión de Windows, por ejemplo.
+    """
+    if is_link_stat(st):
+        raise OSError("Es un enlace (no se sigue)")
+    if stat.S_ISDIR(st.st_mode):
+        return None
+    if not stat.S_ISREG(st.st_mode):
+        raise OSError("No es una carpeta ni un fichero normal")
+    return st.st_size, st.st_mtime_ns
+
+
+def _snapshot(folder: Path, prefix: str = "") -> dict[str, tuple[int, int] | None]:
+    """`_signature` de todo lo que hay en `folder`, por ruta relativa. Con `lstat` de cada fichero: en Windows, el tamaño y
+    la fecha que da el listado de la carpeta pueden ir atrasados."""
+    found: dict[str, tuple[int, int] | None] = {}
+    for name in os.listdir(folder):
+        path = folder / name
+        signature = found[prefix + name] = _signature(os.lstat(path))
+        if signature is None:
+            found |= _snapshot(path, f"{prefix}{name}/")
+    return found
+
+
+_Tree = dict[str, dict[str, set[str]]]
+"""Carpetas que tiene que haber: dominio → tipo → carpeta de cada documento."""
+
+
+def _expected_tree(slugs: list[str], organized_paths: list[str]) -> _Tree:
+    tree: _Tree = {slug: {} for slug in slugs}
+    for path in organized_paths:
+        slug, tipo, folder, _markdown = PurePosixPath(path).parts
+        tree[slug].setdefault(tipo, set()).add(folder)
+    return tree
+
+
+def _start_incremental(output_root: Path, tree: _Tree) -> Path:
+    """Quita lo que impediría escribir (enlaces o ficheros en el sitio de una carpeta), ajusta mayúsculas y crea la
+    carpeta temporal, que devuelve."""
+    output_root.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=_STAGING_PREFIX, dir=output_root))
+    try:
+        _match_case(output_root, tree)
+        for slug, tipos in tree.items():
+            domain_dir = output_root / slug
+            if domain_dir.is_symlink() or domain_dir.is_junction():
+                os.unlink(domain_dir)
+            if not domain_dir.is_dir():
+                continue
+            _match_case(domain_dir, tipos)
+            for tipo, folders in tipos.items():
+                tipo_dir = domain_dir / tipo
+                if tipo_dir.is_symlink() or tipo_dir.is_junction() or tipo_dir.is_file():
+                    _remove_entry(tipo_dir)
+                if tipo_dir.is_dir():
+                    _match_case(tipo_dir, folders)
+    except BaseException:
+        remove_tree(staging, ignore_errors=True)
+        raise
+    return staging
+
+
+def _match_case(parent: Path, names: Collection[str]) -> None:
+    """Donde no se distinguen mayúsculas (Windows, SMB), renombra «Calidad» a «calidad» si ahora se espera así."""
+    present = set(os.listdir(parent))
+    for name in set(names) - present:
+        for other in present - set(names):
+            if _is_same_entry(parent, other, name):
+                os.rename(parent / other, parent / name)
+
+
+def _is_same_entry(parent: Path, name: str, expected: str) -> bool:
+    """Si `name` y `expected` son la misma entrada de `parent` (en Windows y SMB, «Acta» y «acta»)."""
+    if name == expected:
+        return True
+    if _collision_key(name) != _collision_key(expected):
+        return False
+    try:
+        return os.path.samestat(os.lstat(parent / name), os.lstat(parent / expected))
+    except OSError:
+        return False
+
+
+def _remove_unexpected(output_root: Path, tree: _Tree) -> None:
+    """Borra lo que la copia completa no habría dejado. En la raíz, solo carpetas: los ficheros son del sitio.
+
+    Raises:
+        OSError: Algo no se pudo borrar. No se calla: seguiría publicándose un documento que ya no está en el contexto.
+    """
+
+    def sweep(folder: Path, names: Collection[str], *, only_dirs: bool = False) -> None:
+        for name in os.listdir(folder):
+            path = folder / name
+            if any(_is_same_entry(folder, name, expected) for expected in ((name,) if name in names else names)) or (only_dirs and not path.is_dir()):
+                continue
+            _remove_entry(path)
+            logger.info("Copia obsoleta eliminada tras reorganizar: %s", path)
+
+    sweep(output_root, tree, only_dirs=True)
+    for slug, tipos in tree.items():
+        domain_dir = output_root / slug
+        if not domain_dir.is_dir():
+            continue
+        sweep(domain_dir, tipos)
+        for tipo, folders in tipos.items():
+            if (domain_dir / tipo).is_dir():
+                sweep(domain_dir / tipo, folders)
+                _remove_if_empty(domain_dir / tipo)
+        _remove_if_empty(domain_dir)
+
+
+def _remove_if_empty(folder: Path) -> None:
+    with contextlib.suppress(OSError):
+        folder.rmdir()
+
+
+def _rename(source: Path, target: Path) -> None:
+    """`os.rename`, repetido si Windows lo deniega un momento (ver `_RENAME_RETRY_DELAYS`)."""
+    for delay in _RENAME_RETRY_DELAYS:
+        try:
+            os.rename(source, target)
+            return
+        except PermissionError:
+            time.sleep(delay)
+    os.rename(source, target)
+
+
+def _remove_entry(path: Path) -> None:
+    """Borra lo que haya en `path`: una carpeta entera, un fichero o un enlace (nunca su destino). Si no existe, nada."""
+    if path.is_symlink() or path.is_junction() or path.is_dir():
+        _remove_dir_or_link(path)
+    elif os.path.lexists(path):
+        if os.name == "nt":
+            os.chmod(path, stat.S_IWRITE)  # Windows no borra un fichero de solo lectura
+        os.unlink(path)
 
 
 def _remove_dir_or_link(path: Path) -> None:

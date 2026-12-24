@@ -120,6 +120,19 @@ class DomainNotFoundError(ContextError):
     """No hay ningun dominio con ese slug en el contexto del proyecto."""
 
 
+class DecisionsUnreadableError(ContextError, ValueError):
+    """`decisions.json` existe pero no se puede leer o está dañado (4.1.0): no se sabe qué excluyó una persona.
+
+    `ContextBuilder.build` se detiene sin guardar nada: seguir como si no hubiera decisiones devolvería al contexto los
+    documentos excluidos. Restaura el fichero desde una copia o, para construir sin decisiones a propósito, pasa
+    `decisions=False`. También es un `ValueError`, que es lo que lanzaba `ClassificationDecisionStore` con un fichero dañado.
+
+    Example:
+        >>> issubclass(DecisionsUnreadableError, DocOrganizeError), issubclass(DecisionsUnreadableError, ValueError)
+        (True, True)
+    """
+
+
 class TaxonomyManifestError(ContextError):
     """`taxonomy_manifest.md` existe pero su front matter falta, no es YAML válido, o no cumple el schema de `TaxonomyManifest`."""
 
@@ -236,6 +249,7 @@ __all__ = [
     "ContextError",
     "ContextNotFoundError",
     "ConversionError",
+    "DecisionsUnreadableError",
     "DocOrganizeError",
     "DocumentError",
     "DomainNotFoundError",

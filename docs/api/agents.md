@@ -256,6 +256,9 @@ reglas de `ContextBuilder.build` (mismos puntuadores, umbral y texto), sin guard
   algunos sin cubrir, la entrada que **más se acercó** al umbral con los términos que encajan y los que faltan
   (`near_misses`).
 
+`check_taxonomy_rules(manifest, corpus, keyword_match="word")` (4.1.0) comprueba con palabra completa; usa el mismo valor que
+en `build`. `TaxonomyDesignAgent(llm, keyword_match="word")` hace lo mismo con las comprobaciones del diseñador.
+
 `RulesCorpus.load(documents)` lee los textos una vez, para comprobar muchas variantes. `report.improves_on(base)` es
 `True` si ningún eje pierde cobertura ni gana conflictos y alguno mejora.
 

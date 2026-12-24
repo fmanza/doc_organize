@@ -84,6 +84,13 @@ reales. Si vuelve a pasar, mide con tus documentos (`DOC_ORGANIZE_MEMORY_TEST=1`
 
 Ver [Escaneo](../api/scan.md#carpetas-de-red-io_retries-document_timeout_s-reuse_unchanged_hashes-g11).
 
+## La construcción del contexto se detiene con `DecisionsUnreadableError`
+
+`<raíz>/.doc_organize/decisions.json` existe y no se puede interpretar (4.1.0). No se ha cambiado ni el contexto ni el
+fichero. Restáuralo desde una copia, o corrígelo a mano si es un JSON cortado. Construir con `decisions=False` funciona, pero
+**los documentos excluidos vuelven al contexto** y no se aplica ninguna corrección. Ver
+[Decisiones de personas](../api/decisions.md).
+
 ## `detect_gpu_status()` dice "GPU no activa" aunque ya la instalé y funciona
 
 Primero, comprueba el estado real desde el mismo entorno donde corre

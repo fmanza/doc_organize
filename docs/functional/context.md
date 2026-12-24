@@ -44,13 +44,13 @@ descripción. La revisión por personas, la evaluación contra una referencia y 
 | **Fuente de clasificación** | El `.json` de conversión (`chunks`/`title`), nunca el `.md` — ya troceado por sección, sin reparsear Markdown | Se volvería a trocear el Markdown que la conversión ya dejó troceado por sección |
 | **Nunca inventa dominios** | Con catálogo predefinido, un documento solo se asigna a un dominio de ese catálogo — ni las reglas ni la IA crean uno nuevo | Aparecerían dominios fuera del catálogo acordado |
 | **IA es fallback, nunca primera pasada** | Sub-fase B solo se intenta con documentos que la Sub-fase A deja por debajo del umbral de confianza, y opt-in explícito (`ai_scope="unclassified"`, o `"missing_axes"` para rellenar también los ejes que solo etiquetan; por defecto `"off"`). La IA solo rellena ejes vacíos. **Excepción (2.7.0)**: con `ai_scope="all"` (opt-in, con manifiesto) la IA clasifica todos los documentos en los ejes organizadores y sustituye a las reglas, porque en F0 acertó entre 2,5 y 4 veces más que ellas; la propuesta de las reglas queda guardada por eje | Se enviarían a la IA documentos ya clasificados, con más coste y riesgo de cambiar lo decidido por las reglas |
-| **Las personas mandan (2.0.0)** | Con manifiesto, las decisiones de personas (`decisions.json`) se aplican tras las reglas y antes de la semántica y la IA; la que no se puede aplicar queda en `Context.stale_decisions`/`orphan_decisions` | Una reconstrucción desharía el trabajo de revisión |
+| **Las personas mandan (2.0.0)** | Con manifiesto, las decisiones de personas (`decisions.json`) se aplican tras las reglas y antes de la semántica y la IA; la que no se puede aplicar queda en `Context.stale_decisions`/`orphan_decisions`. Una exclusión se mantiene aunque el original cambie, y avisa (4.1.0). Con el fichero de decisiones dañado no se construye | Una reconstrucción desharía el trabajo de revisión |
 | **Semántica opcional (2.0.0)** | Con `semantic=True` y manifiesto, los ejes vacíos se rellenan por parecido con embeddings (`classified_by="semantic"`), antes de la IA | Se llamaría a la IA por ejes que los embeddings podían rellenar sin ella |
 | **Versiones (2.0.0)** | `versions="all"` (por defecto) no cambia nada; `"mark"` marca versión y vigente; `"current_only"` solo clasifica, publica y envía a la IA la vigente (la más alta o la que decidió una persona); con `version_across_extensions` (2.5.0) agrupa también entre formatos y la misma versión en varios formatos es vigente entera | Versiones antiguas pasarían por la IA y se publicarían como vigentes |
 | **Caché de IA (2.0.0)** | Reconstruir sin cambios (mismo documento, prompt, modelo, catálogo y redacción) no vuelve a llamar al modelo | Cada reconstrucción volvería a pagar las mismas llamadas al modelo |
 | **Cita verificada (2.0.0)** | Cada valor que asigna la IA lleva su cita; si no aparece en el documento, el valor queda por debajo del umbral para revisarlo | Se daría por bueno un valor que la IA no puede justificar con el texto |
 | **Copiar, nunca mover** | `Reorganizer` copia los tres artefactos (original + `.md` + `.json`); la fuente original nunca se toca | Se moverían o perderían los documentos originales del usuario |
-| **Reconstrucción limpia** | Cada construcción reconstruye desde cero: dominios/documentos ya no vigentes se eliminan de `context.json` y de `organizado/`, sin copias huérfanas | Quedarían copias huérfanas de dominios o documentos eliminados en `organizado/` |
+| **Reconstrucción limpia** | Cada construcción reconstruye desde cero: dominios/documentos ya no vigentes se eliminan de `context.json` y de `organizado/`, sin copias huérfanas. Con `incremental=True` (4.1.0) solo se copia lo que cambió y se borra lo que sobra al final, con el mismo resultado | Quedarían copias huérfanas de dominios o documentos eliminados en `organizado/` |
 | **Estado honesto ante fallo parcial** | Si la reorganización o la generación del sitio fallan a mitad, `context.json` persiste `reorganized`/`site_generated=false` — nunca se reporta éxito falso. `SiteGenerator` lanza `SiteBuildError` si no puede construir el sitio, nunca lo deja sin construir en silencio | Se daría por reorganizado o publicado un proyecto que no lo está |
 | **Una operación a la vez** | La librería no bloquea: evitar un escaneo, una deduplicación u otra construcción de contexto simultáneos sobre el mismo proyecto es responsabilidad del consumidor (doc_organize_web encola las ejecuciones) | Dos construcciones a la vez reescribirían `context.json` y el historial, y una borraría la copia reorganizada que la otra está escribiendo (`Reorganizer` borra y reconstruye cada dominio) |
 | **Manifiesto y catálogo simple son excluyentes** | Con `taxonomy_manifest`, `ContextBuilder.build()` clasifica por el manifiesto; rechazar que además llegue `candidate_domains` (en vez de ignorarlo en silencio) es responsabilidad del consumidor | El catálogo simple que se pasó se ignoraría sin que nadie lo sepa |
@@ -229,7 +229,7 @@ ejemplo empaquetadas con la propia librería ("calidad-iso9001", "ens", "ia-iso4
 fallback de solo lectura cuando no hay una plantilla de usuario con ese nombre.
 
 Desde 2.10.0 las plantillas empaquetadas están escritas para cómo puntúan las reglas los ejes que organizan
-(`score_catalog`: aciertos ÷ términos, como subcadena): cada valor tiene pocas palabras clave (como mucho 6 términos
+(`score_catalog`: aciertos ÷ términos, como subcadena salvo con `keyword_match="word"`, 4.1.0): cada valor tiene pocas palabras clave (como mucho 6 términos
 contando las palabras del slug), frases propias del tipo o del tema («este procedimiento», «evaluacion de
 proveedores») en lugar de palabras que salen en casi cualquier documento de un sistema de gestión («norma»,
 «registro», «seguridad») y ningún término compartido entre valores del mismo eje. `calidad` trae además descripciones
@@ -393,6 +393,13 @@ deduplicación desde 0.12.1:
   destino del enlace ni dejar copias parciales; el resto sigue. Los fallos quedan en
   `Context.reorganize_failed_documents`, para que el consumidor los avise.
 - Una ruta que pase por un enlace del sistema (p. ej. `/tmp` en macOS) falla: hay que trabajar con rutas reales.
+
+### Copiar solo lo que cambió
+
+Desde 4.1.0, `Reorganizer.reorganize(incremental=True)` compara cada copia con su original (tamaño y fecha) y solo rehace las que
+difieren. La carpeta sigue siendo utilizable mientras se copia, y se puede cancelar entre documentos sin dejar ninguno a medias.
+Por defecto se sigue copiando todo. No se ha medido en carpetas de red. Detalle:
+[Copia incremental y cancelable](../api/context.md#copia-incremental-y-cancelable-410).
 
 ## 4. Criterios de Aceptación
 

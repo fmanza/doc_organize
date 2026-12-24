@@ -11,7 +11,8 @@ la persona lo resuelve con una `ClassificationDecision` (fijar un eje, confirmar
 reglas, sin que las reglas ni la IA la cambien.
 
 Una decisión va atada a la versión del original con su huella (`source_sha256`): si el original cambia, deja de
-aplicarse y vuelve a la cola para que alguien la revise. El ejemplo construye el contexto sin Docling (escribe a mano el
+aplicarse y vuelve a la cola para que alguien la revise. Una exclusión también vuelve a la cola, pero se mantiene: el
+documento sigue fuera (4.1.0). El ejemplo construye el contexto sin Docling (escribe a mano el
 original, su `.md` y su `.json`, como en [Construir el contexto](context-build.md)) y solo con reglas, sin IA.
 
 ### Requisitos

@@ -2,21 +2,43 @@
 Clasificación de documentos por dominio mediante reglas (Sub-fase A, sin IA).
 """
 
-import asyncio
-import json
 import re
 import unicodedata
 
 from pathlib import Path
+from typing import Literal
 
+from doc_organize.context.conversion_document import read_conversion_document
 from doc_organize.core.models import ConversionResult, DomainDocument
+from doc_organize.utils.folding import FoldedText
 from doc_organize.utils.logging import get_logger
 
 logger = get_logger(__name__)
 
 _DEFAULT_THRESHOLD = 0.5
+KeywordMatch = Literal["substring", "word"]
+"""Cómo buscan las reglas de los ejes que organizan (4.1.0): `substring`, por trozos de texto («calidad» encaja en
+«localidad»; lo de siempre), o `word`, por palabras o frases completas (`catalog_scores(whole_words=True)`)."""
 _PATH_SIGNAL_BONUS = 0.25
 _WORD_RE = re.compile(r"[a-záéíóúñü0-9]+")
+_NON_WORD = re.compile(r"[^0-9a-z]+")
+_COMBINING_MARKS = re.compile("[\u0300-\u036f]+")
+#: Palabras del nombre de una entrada que no dicen de qué trata: con `whole_words` no puntúan (4.1.0). Ya plegadas.
+_EMPTY_WORDS = frozenset(
+    "a al ante bajo con contra de del desde e el en entre hacia hasta la las lo los o para por que segun sin sobre su sus tras u un una unas "  # noqa: SIM905 - una lista ocuparía 50 líneas
+    "unos y an and at by for from in into of on or the to with".split()
+)
+
+
+def uses_whole_words(keyword_match: KeywordMatch) -> bool:
+    """`True` con `"word"`.
+
+    Raises:
+        ValueError: `keyword_match` no es `"substring"` ni `"word"`.
+    """
+    if keyword_match not in ("substring", "word"):
+        raise ValueError(f'keyword_match debe ser "substring" o "word", no {keyword_match!r}')
+    return keyword_match == "word"
 
 
 async def read_conversion_json(json_path: str) -> tuple[str, str | None] | None:
@@ -28,23 +50,12 @@ async def read_conversion_json(json_path: str) -> tuple[str, str | None] | None:
 
     Returns:
         `(chunks_text, title)`, o `None` si el fichero no existe, no se puede leer
-        o no es JSON válido — el llamador debe tratar el documento como artefacto
-        incompleto (sin clasificar), nunca puntuarlo con contenido inventado.
+        o está dañado (`read_conversion_document`, mismo criterio desde 4.1.0) — el
+        llamador debe tratar el documento como artefacto incompleto (sin clasificar),
+        nunca puntuarlo con contenido inventado.
     """
-    try:
-        raw = await asyncio.to_thread(Path(json_path).read_text, encoding="utf-8")
-    except OSError:
-        logger.warning("No se pudo leer el .json de conversión, documento sin clasificar: %s", json_path)
-        return None
-    try:
-        payload = json.loads(raw)
-    except json.JSONDecodeError:
-        logger.warning("El .json de conversión no es válido, documento sin clasificar: %s", json_path)
-        return None
-
-    chunks = payload.get("chunks", [])
-    texts = (chunk.get("text", "") if isinstance(chunk, dict) else str(chunk) for chunk in chunks)
-    return " ".join(texts), payload.get("title")
+    document = await read_conversion_document(json_path)
+    return None if document is None else (document.text, document.title)
 
 
 def resolve_title_and_type(document: ConversionResult, title: str | None) -> tuple[str, str]:
@@ -93,6 +104,7 @@ class DomainClassifier:
     Attributes:
         candidate_domains (list[str] | None): Catálogo de slugs permitidos, o `None` para descubrir.
         threshold (float): Score mínimo (0-1) para clasificar sin pasar a la Sub-fase B.
+        whole_words (bool): Comparar por palabras completas en vez de por trozos (`catalog_scores`, 4.1.0).
         logger (logging.Logger): Logger estructurado de la instancia.
 
     Example:
@@ -112,7 +124,8 @@ class DomainClassifier:
         (['ciberseguridad'], [])
     """
 
-    def __init__(self, candidate_domains: list[str] | None = None, threshold: float = _DEFAULT_THRESHOLD) -> None:
+    def __init__(self, candidate_domains: list[str] | None = None, threshold: float = _DEFAULT_THRESHOLD, *, whole_words: bool = False) -> None:
+        self.whole_words = whole_words
         self.candidate_domains = self._normalize_candidate_domains(candidate_domains)
         self.threshold = threshold
         self.logger = logger
@@ -202,7 +215,7 @@ class DomainClassifier:
         self, folder_slug: str, chunks_text: str, title: str | None, extra_keywords: dict[str, list[str]] | None = None
     ) -> tuple[str | None, float]:
         haystack = f"{title or ''} {chunks_text}".lower()
-        return score_catalog(self.candidate_domains or [], haystack, folder_slug, extra_keywords=extra_keywords)
+        return score_catalog(self.candidate_domains or [], haystack, folder_slug, extra_keywords=extra_keywords, whole_words=self.whole_words)
 
     def score_domain(
         self, document: ConversionResult, chunks_text: str, title: str | None, *, extra_keywords: dict[str, list[str]] | None = None
@@ -228,7 +241,8 @@ class DomainClassifier:
         if not self.candidate_domains:
             return []
         folder_slug = self._slugify(Path(document.source_path).parent.name)
-        return catalog_scores(self.candidate_domains, f"{title or ''} {chunks_text}".lower(), folder_slug, extra_keywords=extra_keywords)
+        haystack = f"{title or ''} {chunks_text}".lower()
+        return catalog_scores(self.candidate_domains, haystack, folder_slug, extra_keywords=extra_keywords, whole_words=self.whole_words)
 
     @staticmethod
     def _slugify(name: str) -> str:
@@ -266,8 +280,55 @@ def fold_accents(text: str) -> str:
     return folded if folded.isascii() else folded.translate(_ACCENT_FOLDING)
 
 
+def whole_word_text(text: str) -> FoldedText:
+    """`text` preparado para buscar palabras o frases completas con `FoldedText.contains` (4.1.0).
+
+    Lo mismo que `FoldedText.of`, pero con `fold_accents`, que no tarda segundos con un documento de varios MB. Los
+    términos se pliegan con `whole_word_term`, para que texto y término pasen por lo mismo.
+
+    Example:
+        >>> whole_word_text("Conforme a ISO-9001:2015").contains(whole_word_term("ISO 9001"))
+        True
+    """
+    folded = whole_word_term(text)
+    return FoldedText(padded=f" {folded} ", words=frozenset(folded.split()))
+
+
+def whole_word_term(text: str) -> str:
+    """Un término plegado para `whole_word_text`: sin tildes ni mayúsculas y con un espacio entre palabras.
+
+    Example:
+        >>> whole_word_term("Gestión/Calidad")
+        'gestion calidad'
+    """
+    return _NON_WORD.sub(" ", _COMBINING_MARKS.sub("", fold_accents(text))).strip()
+
+
+def entry_terms(slug: str, keywords: list[str], *, whole_words: bool = False) -> list[str]:
+    """Los términos plegados con los que puntúa una entrada: las palabras de su slug y sus palabras clave.
+
+    Con `whole_words` (4.1.0) las palabras vacías del slug («de», «la», «y»...) no cuentan, salvo que no tenga otras, ni
+    las palabras clave sin letras ni dígitos.
+
+    Example:
+        >>> entry_terms("seguridad-de-la-informacion", ["SGSI"], whole_words=True)
+        ['seguridad', 'informacion', 'sgsi']
+    """
+    words = slug.replace("-", " ").split()
+    if not whole_words:
+        return [fold_accents(term) for term in [*words, *(keyword for keyword in keywords if keyword)]]
+    folded = [whole_word_term(word) for word in words]
+    terms = [word for word in folded if word not in _EMPTY_WORDS] or folded
+    return [term for term in [*terms, *map(whole_word_term, keywords)] if term]
+
+
 def score_catalog(
-    catalog: list[str], haystack: str, folder_slug: str, extra_keywords: dict[str, list[str]] | None = None
+    catalog: list[str],
+    haystack: str,
+    folder_slug: str,
+    extra_keywords: dict[str, list[str]] | None = None,
+    *,
+    whole_words: bool = False,
 ) -> tuple[str | None, float]:
     """Puntúa cada slug de `catalog` contra `haystack` (título+chunks en minúsculas), con
     bonus si coincide con `folder_slug` (señal secundaria de ruta, §2.4 del `00_REQUEST.md`
@@ -287,6 +348,7 @@ def score_catalog(
             puntúa solo por las palabras del slug — comportamiento sin cambios para
             `DomainClassifier._best_from_catalog` (AUDIT_CODE, sesión de manifiesto de
             taxonomía: antes de esto, `keywords` del manifiesto se leía pero nunca se usaba).
+        whole_words: Como en `catalog_scores`.
 
     Returns:
         `(slug, score)` del mejor candidato de `catalog`, o `(None, 0.0)` si `catalog` está
@@ -294,34 +356,44 @@ def score_catalog(
     """
     best_slug: str | None = None
     best_score = 0.0
-    for slug, score in catalog_scores(catalog, haystack, folder_slug, extra_keywords):
+    for slug, score in catalog_scores(catalog, haystack, folder_slug, extra_keywords, whole_words=whole_words):
         if score > best_score:  # estricto: en empate gana el primero del catálogo
             best_slug, best_score = slug, score
     return best_slug, best_score
 
 
 def catalog_scores(
-    catalog: list[str], haystack: str, folder_slug: str, extra_keywords: dict[str, list[str]] | None = None
+    catalog: list[str],
+    haystack: str,
+    folder_slug: str,
+    extra_keywords: dict[str, list[str]] | None = None,
+    *,
+    whole_words: bool = False,
 ) -> list[tuple[str, float]]:
     """La puntuación de **cada** slug de `catalog` (en su orden), con el criterio de `score_catalog`, que se queda con la
     mejor. Para ver empates y casi empates entre entradas (`check_taxonomy_rules`, 2.0.0).
 
+    Por defecto busca trozos de texto: «calidad» encaja en «localidad». Con `whole_words` (4.1.0) solo cuentan palabras o
+    frases completas, sin las palabras vacías del slug (`entry_terms`); a cambio, un plural ya no encaja con su singular.
+
     Example:
         >>> catalog_scores(["calidad", "seguridad-informacion"], "manual de calidad y seguridad", "")
         [('calidad', 1.0), ('seguridad-informacion', 0.5)]
+        >>> catalog_scores(["calidad"], "vecinos de la localidad", "")
+        [('calidad', 1.0)]
+        >>> catalog_scores(["calidad"], "vecinos de la localidad", "", whole_words=True)
+        [('calidad', 0.0)]
     """
-    haystack = fold_accents(haystack)
+    text = whole_word_text(haystack) if whole_words else None
+    haystack = fold_accents(haystack) if text is None else ""
     folder = fold_accents(folder_slug)
     scores = []
     for slug in catalog:
-        keywords = slug.replace("-", " ").split()
-        if extra_keywords:
-            keywords = keywords + [keyword for keyword in extra_keywords.get(slug, []) if keyword]
-        keywords = [fold_accents(keyword) for keyword in keywords]
-        if not keywords:
+        terms = entry_terms(slug, (extra_keywords or {}).get(slug, []), whole_words=whole_words)
+        if not terms:
             continue
-        hits = sum(1 for keyword in keywords if keyword in haystack)
-        score = hits / len(keywords)
+        hits = sum(1 for term in terms if (term in haystack if text is None else text.contains(term)))
+        score = hits / len(terms)
         if folder and fold_accents(slug) == folder:
             score = min(1.0, score + _PATH_SIGNAL_BONUS)
         scores.append((slug, score))
@@ -339,6 +411,7 @@ class MaterialTypeClassifier:
     Attributes:
         material_types (list[str]): Catálogo de slugs de tipo de material permitidos (saneados).
         threshold (float): Score mínimo (0-1) para clasificar; por debajo, `classify_text()` devuelve `None`.
+        whole_words (bool): Comparar por palabras completas en vez de por trozos (`catalog_scores`, 4.1.0).
         logger (logging.Logger): Logger estructurado de la instancia.
 
     Example:
@@ -348,7 +421,8 @@ class MaterialTypeClassifier:
         'normativa'
     """
 
-    def __init__(self, material_types: list[str], threshold: float = _DEFAULT_THRESHOLD) -> None:
+    def __init__(self, material_types: list[str], threshold: float = _DEFAULT_THRESHOLD, *, whole_words: bool = False) -> None:
+        self.whole_words = whole_words
         self.material_types = self._normalize(material_types)
         self.threshold = threshold
         self.logger = logger
@@ -366,12 +440,13 @@ class MaterialTypeClassifier:
             el placeholder `sin-clasificar` en vez de excluir el documento).
         """
         haystack = f"{title or ''} {chunks_text}".lower()
-        slug, score = score_catalog(self.material_types, haystack, folder_slug="", extra_keywords=extra_keywords)
+        slug, score = score_catalog(self.material_types, haystack, folder_slug="", extra_keywords=extra_keywords, whole_words=self.whole_words)
         return (slug, score) if slug is not None and score >= self.threshold else (None, score)
 
     def score_candidates(self, *, title: str | None, chunks_text: str, extra_keywords: dict[str, list[str]] | None = None) -> list[tuple[str, float]]:
         """La puntuación de cada tipo de material, con el criterio de `classify_text`."""
-        return catalog_scores(self.material_types, f"{title or ''} {chunks_text}".lower(), folder_slug="", extra_keywords=extra_keywords)
+        haystack = f"{title or ''} {chunks_text}".lower()
+        return catalog_scores(self.material_types, haystack, folder_slug="", extra_keywords=extra_keywords, whole_words=self.whole_words)
 
     @staticmethod
     def _normalize(material_types: list[str]) -> list[str]:
@@ -389,4 +464,12 @@ class MaterialTypeClassifier:
         return normalized
 
 
-__all__ = ["DomainClassifier", "MaterialTypeClassifier", "read_conversion_json", "resolve_title_and_type", "score_catalog"]
+__all__ = [
+    "DomainClassifier",
+    "KeywordMatch",
+    "MaterialTypeClassifier",
+    "catalog_scores",
+    "read_conversion_json",
+    "resolve_title_and_type",
+    "score_catalog",
+]

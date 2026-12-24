@@ -114,6 +114,7 @@ WEB_NAMES = (
     "UsageSourceAuthError",
     "UsageSourceConnectionError",
     "ContextNotFoundError",
+    "DecisionsUnreadableError",
     "TaxonomyManifestError",
     "TaxonomyTemplateError",
     "ContextBuildRecord",

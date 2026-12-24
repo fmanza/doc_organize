@@ -80,12 +80,13 @@ def ensure_no_symlinks(path: str | Path) -> Path:
             st = os.lstat(current)
         except FileNotFoundError:
             break
-        if _is_link(st):
+        if is_link_stat(st):
             raise OSError(errno.ELOOP, "La ruta pasa por un enlace simbólico (no se sigue)", str(current))
     return absolute
 
 
-def _is_link(st: os.stat_result) -> bool:
+def is_link_stat(st: os.stat_result) -> bool:
+    """Si el `lstat` es de un enlace simbólico o de una unión de Windows."""
     return stat.S_ISLNK(st.st_mode) or getattr(st, "st_reparse_tag", 0) == _IO_REPARSE_TAG_MOUNT_POINT
 
 
@@ -105,7 +106,7 @@ def ensure_tree_has_no_symlinks(path: str | Path) -> Path:
         with os.scandir(pending.pop()) as entries:
             for entry in entries:
                 st = entry.stat(follow_symlinks=False)
-                if _is_link(st):
+                if is_link_stat(st):
                     raise OSError(errno.ELOOP, "La ruta pasa por un enlace simbólico (no se sigue)", entry.path)
                 if stat.S_ISDIR(st.st_mode):
                     pending.append(Path(entry.path))
@@ -240,7 +241,7 @@ def _copy_tree_lstat(source: Path, target: Path) -> None:
     with os.scandir(source) as iterator:
         entries = [(entry.name, entry.stat(follow_symlinks=False)) for entry in iterator]
     for name, st in entries:
-        if _is_link(st):
+        if is_link_stat(st):
             raise OSError(errno.ELOOP, "La ruta pasa por un enlace simbólico (no se sigue)", str(source / name))
         if stat.S_ISDIR(st.st_mode):
             (target / name).mkdir(exist_ok=True)
@@ -351,6 +352,7 @@ __all__ = [
     "copy_tree_nofollow",
     "ensure_no_symlinks",
     "ensure_tree_has_no_symlinks",
+    "is_link_stat",
     "is_subpath",
     "move_tree",
     "paths_within_roots",

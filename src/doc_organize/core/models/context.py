@@ -374,7 +374,8 @@ class ClassificationDecision(BaseModel):
 
     Se aplica en cada construcción **después de las reglas y antes de la IA**: los ejes decididos quedan con
     `classified_by="human"` y ni las reglas ni la IA los cambian. Si el original cambió desde la decisión
-    (`source_sha256` distinto), deja de aplicarse y aparece en `Context.stale_decisions` para revisarla.
+    (`source_sha256` distinto), deja de aplicarse y aparece en `Context.stale_decisions` para revisarla. Un `exclude` es la
+    excepción (4.1.0): el documento sigue excluido y la decisión aparece igualmente ahí para revisarla.
 
     Attributes:
         id (str): Identificador único (lo pone `ClassificationDecisionStore.add` si falta).
@@ -425,7 +426,8 @@ class ClassificationDecision(BaseModel):
 
 
 class DecisionIssue(BaseModel):
-    """Una decisión que no se aplicó en una construcción, y por qué (2.0.0, F6).
+    """Una decisión que hay que revisar tras una construcción, y por qué (2.0.0, F6). No se aplicó, salvo un `exclude` con
+    `source_changed` (4.1.0): ese documento sigue excluido y `detail` lo dice.
 
     `reason`: `source_changed` (el original cambió desde la decisión), `unknown_axis`/`unknown_value` (el eje o el
     valor ya no están en el catálogo), `missing_document` (el documento no está en la construcción), `no_manifest`
@@ -548,7 +550,8 @@ class Context(BaseModel):
     ai_stats: AiStats = Field(default_factory=AiStats, description="Qué hizo la IA en esta construcción (2.0.0): alcance, recuentos y tokens")
     decisions_applied: int = Field(default=0, description="Decisiones de personas aplicadas en esta construcción (2.0.0, F6)")
     stale_decisions: list[DecisionIssue] = Field(
-        default_factory=list, description="Decisiones que no se aplicaron porque el original o el catálogo cambiaron (2.0.0, F6)"
+        default_factory=list,
+        description="Decisiones por revisar porque el original o el catálogo cambiaron; no se aplicaron, salvo los `exclude` (2.0.0, F6)",
     )
     orphan_decisions: list[DecisionIssue] = Field(
         default_factory=list, description="Decisiones de documentos que no están en esta construcción (2.0.0, F6)"
