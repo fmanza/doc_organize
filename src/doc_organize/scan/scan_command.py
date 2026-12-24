@@ -51,6 +51,7 @@ from doc_organize.core.models import (
 from doc_organize.core.progress import CancelToken, ProgressCallback, checkpoint
 from doc_organize.dedup import DeduplicationManager
 from doc_organize.projects.layout import resolve_images_dir
+from doc_organize.scan._broken_outputs import BrokenOutputs, find_broken_outputs
 from doc_organize.scan._deleted_documents import find_deleted, refuse_unmounted_roots
 from doc_organize.scan._error_report import collect_error_entries, collect_stale_error_paths
 from doc_organize.scan._ocr_stage import collect_stale_ocr_candidates, stream_ocr_batch
@@ -109,6 +110,9 @@ class ScanSummary:
     #: Documentos de la caché cuyo original ya no está (3.7.0), los que se detectan en este escaneo. Sin `force` se marcan con
     #: `DocumentStatus.DELETED` y conservan su conversión; con `force` se borran su entrada y su conversión.
     deleted: int = 0
+    #: Documentos sin cambios que se vuelven a convertir porque su salida falta o está dañada (4.3.0); solo con
+    #: `ScanOptions.repair_outputs`.
+    broken_outputs: int = 0
 
     def render(self) -> str:
         lines = [
@@ -123,6 +127,8 @@ class ScanSummary:
             lines.append(f"Sin convertir porque irían a la misma salida que otro documento: {self.output_collisions}")
         if self.deleted:
             lines.append(f"Ya no están en su carpeta: {self.deleted}")
+        if self.broken_outputs:
+            lines.append(f"Sin cambios, pero con la salida perdida o dañada: {self.broken_outputs}")
         if self.error_retries_capped:
             lines.append(f"Sin reintentar (límite de {MAX_AUTO_ERROR_RETRIES} reintentos alcanzado): {self.error_retries_capped}")
         if self.io_errors:
@@ -729,6 +735,19 @@ class ScanCommand:
             cached_entries[path] = entry
             collision_entries.append(entry)
         to_process_paths |= collisions.reconvert
+        broken = BrokenOutputs()
+        if opts.repair_outputs:
+            broken = await asyncio.to_thread(
+                find_broken_outputs,
+                set(unchanged_files) - to_process_paths - set(collisions.errors),
+                docs_by_path,
+                cached_entries,
+                output_dir,
+                discovery.clean_paths,
+                opts,
+            )
+        summary.broken_outputs = len(broken.reconvert)
+        to_process_paths |= broken.reconvert
         error_retry_paths, error_retries_capped_paths = self._collect_stale_error_paths(
             cached_entries, docs_by_path, to_process_paths | set(collisions.errors)
         )
@@ -746,7 +765,7 @@ class ScanCommand:
             error_retries_capped_paths=error_retries_capped_paths,
             docs_to_process=docs_to_process,
             collision_entries=collision_entries,
-            warnings=[*deleted_warnings, *collisions.warnings],
+            warnings=[*deleted_warnings, *collisions.warnings, *broken.warnings],
         )
 
     async def _save_entries_best_effort(self, cache: CacheManager, entries: list[CacheEntry]) -> None:

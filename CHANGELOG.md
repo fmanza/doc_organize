@@ -6,6 +6,12 @@ releases publicados antes de esa versión).
 
 ## [Unreleased]
 
+### Added
+
+- **`ScanOptions.repair_outputs`** (`--repair-outputs` en el CLI): un escaneo vuelve a convertir los documentos sin cambios cuyo `.md`
+  o `.json` falta o está dañado, sin reconvertir el proyecto entero con `force`. Los cuenta `ScanSummary.broken_outputs`. Apagado por
+  defecto. No rehace nada si la carpeta de conversiones está vacía, ni pisa sin OCR la mitad que quede de un PDF.
+
 ### Fixed
 
 - **La copia incremental copiaba todo en una carpeta de Windows montada en Docker Desktop**, porque ese destino guarda la fecha sin

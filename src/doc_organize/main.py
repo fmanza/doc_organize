@@ -10,7 +10,7 @@ from pathlib import Path
 
 from doc_organize.core.constants import DEDUP_REPORT_JSON_NAME
 from doc_organize.core.exceptions import DocOrganizeError, InvalidPathError
-from doc_organize.core.models import DedupEventType, DeduplicationReport, DuplicateReason
+from doc_organize.core.models import DedupEventType, DeduplicationReport, DuplicateReason, ScanOptions
 from doc_organize.export import (
     load_cache_entries,
     load_context_history,
@@ -59,6 +59,11 @@ def build_parser() -> argparse.ArgumentParser:
     scan_parser.add_argument("--use-ocr", action="store_true", help="Reprocesar con OCR los documentos que lo necesiten")
     scan_parser.add_argument("--use-gpu", action="store_true", help="Usar motor OCR acelerado por GPU (EasyOCR) si --use-ocr")
     scan_parser.add_argument("--force", action="store_true", help="Forzar rescan completo: vacía la caché y reconvierte todos los documentos")
+    scan_parser.add_argument(
+        "--repair-outputs",
+        action="store_true",
+        help="Volver a convertir los documentos sin cambios cuyo .md o .json falta o está dañado (4.3.0)",
+    )
     scan_parser.add_argument(
         "--include-audio-video",
         action="store_true",
@@ -264,12 +269,15 @@ async def _run_scan(args: argparse.Namespace) -> int:
         output_dir=output_dir,
         cache_db=cache_db,
         folders_json=folders_json,
-        use_ocr=args.use_ocr,
-        use_gpu=args.use_gpu,
-        force=args.force,
-        include_audio_video=args.include_audio_video,
-        extract_images=args.extract_images,
-        use_picture_description=args.use_picture_description,
+        options=ScanOptions(
+            use_ocr=args.use_ocr,
+            use_gpu=args.use_gpu,
+            force=args.force,
+            repair_outputs=args.repair_outputs,
+            include_audio_video=args.include_audio_video,
+            extract_images=args.extract_images,
+            use_picture_description=args.use_picture_description,
+        ),
         error_log_path=error_log_path,
         history_log_path=history_log_path,
     )

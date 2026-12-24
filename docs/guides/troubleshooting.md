@@ -84,6 +84,12 @@ reales. Si vuelve a pasar, mide con tus documentos (`DOC_ORGANIZE_MEMORY_TEST=1`
 
 Ver [Escaneo](../api/scan.md#carpetas-de-red-io_retries-document_timeout_s-reuse_unchanged_hashes-g11).
 
+## Falta el `.md` o el `.json` de un documento ya convertido
+
+Un escaneo normal no lo vuelve a crear, porque el original no ha cambiado. Escanea con `ScanOptions(repair_outputs=True)` o
+`doc_organize scan … --repair-outputs` (4.3.0): convierte solo esos documentos. Para los PDF y las imágenes, añade el OCR. Ver
+[Salidas perdidas o dañadas](../api/scan.md#salidas-perdidas-o-danadas-430).
+
 ## La construcción del contexto se detiene con `DecisionsUnreadableError`
 
 `<raíz>/.doc_organize/decisions.json` existe y no se puede interpretar (4.1.0). No se ha cambiado ni el contexto ni el
